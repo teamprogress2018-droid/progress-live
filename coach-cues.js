@@ -75,7 +75,7 @@
     catch(e){if(!Array.isArray(window.EX_CUES))window.EX_CUES=[];CC.ok=false;}
     CC.loaded=true;
     ccLoadVoice();
-    if(document.getElementById('m-cc')&&document.getElementById('m-cc').classList.contains('open'))ccRender();
+    if(document.getElementById('m-cc')&&document.getElementById('m-cc').classList.contains('show'))ccRender();
   }
   async function ccLoadVoice(){
     if(window._clientAppMode||typeof window._getDoc!=='function'||!window._db||!window._uid)return;
@@ -124,7 +124,7 @@
     ccEnsureModal();
     CC.open=name||null;CC.err='';
     ccRender();
-    if(typeof openM==='function')openM('m-cc');else document.getElementById('m-cc').classList.add('open');
+    if(typeof openM==='function')openM('m-cc');else document.getElementById('m-cc').classList.add('show');
     if(!CC.voice)ccLoadVoice().then(()=>ccRender());
   }
   function ccRender(){

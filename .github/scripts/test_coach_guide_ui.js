@@ -113,7 +113,7 @@ const wait = (page, ms) => page.waitForTimeout(ms);
     ccOpen();
     await new Promise((r) => setTimeout(r, 50));
     const body = () => document.getElementById('cc-body');
-    const out = { open: document.getElementById('m-cc').classList.contains('open'), list: body().innerText, rows: body().querySelectorAll('.cc-row').length };
+    const out = { open: document.getElementById('m-cc').classList.contains('show'), list: body().innerText, rows: body().querySelectorAll('.cc-row').length };
     body().querySelector('.cc-row').click();
     await new Promise((r) => setTimeout(r, 50));
     out.editor = body().innerText;
