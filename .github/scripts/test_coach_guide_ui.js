@@ -64,7 +64,8 @@ const wait = (page, ms) => page.waitForTimeout(ms);
   const ex1 = await page.evaluate(() => {
     const cue = document.querySelector('[data-cg-cue]'); const save = document.querySelector('[data-cs-primary="save"]').getBoundingClientRect();
     const reps = document.querySelector('[data-cs-field="reps"]').getBoundingClientRect();
-    return { cue: cue.innerText, rep: !!cue.querySelector('[data-cg-repeat][aria-label="Powtórz wskazówkę"]'), pain: !!cue.querySelector('[data-cg-pain]'), saveIn: save.bottom <= innerHeight, repsAbove: reps.bottom <= save.top, spoken: window.__spoken.join(' | ') };
+    const R = (e) => { const r = e && e.getBoundingClientRect(); return r ? [Math.round(r.top), Math.round(r.bottom)] : null; }; const dbg = { cue: R(cue), note: R(cue.querySelector('[data-cg-note]')), line: R(cue.querySelector('.cg-cue-line')), act: R(cue.querySelector('.cg-cue-act')), reps: R(document.querySelector('[data-cs-field="reps"]')), save: R(document.querySelector('[data-cs-primary="save"]')), foot: R(document.querySelector('.cs-ex-foot')), body: [...document.querySelectorAll('.cs-ex-body > *')].map((e) => e.className.split(' ')[0] + ':' + Math.round(e.getBoundingClientRect().height)).join(','), disp: getComputedStyle(cue).display };
+    return { dbg, cue: cue.innerText, rep: !!cue.querySelector('[data-cg-repeat][aria-label="Powtórz wskazówkę"]'), pain: !!cue.querySelector('[data-cg-pain]'), saveIn: save.bottom <= innerHeight, repsAbove: reps.bottom <= save.top, spoken: window.__spoken.join(' | ') };
   });
   ok('seria: „W ruchu: Siadaj między pięty.” + „↻ Powtórz” + „Ból”', /W ruchu: Siadaj między pięty\./.test(ex1.cue) && ex1.rep && ex1.pain, ex1.cue);
   ok('Twoja notatka z planu nad wskazówką („Dla Ciebie:”)', /Dla Ciebie: Schodź wolniej, 3 sekundy w dół/.test(ex1.cue), ex1.cue);
