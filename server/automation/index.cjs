@@ -105,3 +105,5 @@ if (WA_ON) exports.whatsappWebhook = onRequest({region: 'europe-west1', maxInsta
 // ---------- Progress Voice: imię klienta głosem trenera (ElevenLabs) ----------
 // Wdrażana osobno (pilot.sh voice) — wymaga sekretu ELEVENLABS_API_KEY.
 exports.voiceNameClips = require('./voice-names.cjs').voiceNameClipsFunction();
+// Prowadzenie treningu: zatwierdzone wskazówki techniczne głosem trenera (ten sam sekret, pilot.sh voice).
+exports.voiceCueClips = require('./voice-cues.cjs').voiceCueClipsFunction();

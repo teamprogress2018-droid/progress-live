@@ -33,10 +33,10 @@ const OWNED = ['clients', 'plans', 'sessions', 'exercises', 'exerciseGifs', 'coa
   'packages', 'invoices', 'formSends', 'reportHistory', 'forms', 'programs', 'checkins',
   'clientNotes', 'clientDocs', 'onboardingFlows', 'planTemplates', 'settings', 'notifications',
   'integrationConfigs', 'forumGroups', 'forumPosts', 'forumComments', 'odWorkouts', 'odPrograms',
-  'odProgress', 'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases'];
+  'odProgress', 'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases', 'exerciseCues'];
 const PRIVATE = ['plans', 'sessions', 'tasks', 'packages', 'invoices', 'metricEntries',
   'progressPhotos', 'odProgress', 'messages', 'checkins', 'formSends', 'commsCases'];
-const SHARED = ['exercises', 'exerciseGifs', 'coachVideos', 'resources', 'odWorkouts', 'odPrograms', 'metricGroups'];
+const SHARED = ['exercises', 'exerciseGifs', 'coachVideos', 'resources', 'odWorkouts', 'odPrograms', 'metricGroups', 'exerciseCues'];
 const OWNER_ONLY = OWNED.filter(col => ![...PRIVATE, ...SHARED, 'clients', 'forumGroups', 'forumPosts', 'forumComments'].includes(col));
 const base = 'http://' + HOST + '/v1/projects/' + PROJECT + '/databases/(default)/documents';
 const fullName = p => 'projects/' + PROJECT + '/databases/(default)/documents/' + p;
@@ -501,6 +501,14 @@ test('communication: client cases, contact preferences, push subscriptions and s
   denied(await read('clientVoice/' + clientA, ownerB), 'another trainer cannot read voice names');
   denied(await write('clientVoice/' + clientA, {trainerId: trainerA, clientId: clientA, items: {}}, ownerA), 'trainer cannot write voice names (server only)');
   denied(await write('clientVoice/' + clientA, {trainerId: trainerA, clientId: clientA, items: {}}, userA), 'client cannot write voice names');
+  await seed('cueVoice/' + trainerA, {trainerId: trainerA, items: {'Plecy proste.': 'c_0123456789abcdef.mp3'}});
+  ok(await read('cueVoice/' + trainerA, ownerA), 'trainer reads own cue voice list');
+  ok(await read('cueVoice/' + trainerA, userA), 'client of the trainer reads cue voice list');
+  ok(await read('cueVoice/' + trainerA, sibling), 'every client of the trainer reads cue voice list');
+  denied(await read('cueVoice/' + trainerA, ownerB), 'another trainer cannot read cue voice list');
+  denied(await read('cueVoice/' + trainerA, userB), 'client of another trainer cannot read cue voice list');
+  denied(await write('cueVoice/' + trainerA, {trainerId: trainerA, items: {}}, ownerA), 'trainer cannot write cue voice list (server only)');
+  denied(await write('cueVoice/' + trainerA, {trainerId: trainerA, items: {}}, userA), 'client cannot write cue voice list');
   ok(await patch('commsPrefs/' + clientA, {categories: {meetings: true, plan: true, checkins: true, habits: false}}, userA), 'client turns off habit reminders (3.0)');
   denied(await patch('commsPrefs/' + clientA, {categories: {meetings: true, ads: true}}, userA), 'unknown notification category rejected');
 

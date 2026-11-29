@@ -184,7 +184,7 @@ function mapFbDoc(d,colName){
   return {...data,id:logical,_fbId:d.id};
 }
 window.mapFbDoc=mapFbDoc;
-const tenantCatalogCollections=['odWorkouts','odPrograms','resources','metricGroups'];
+const tenantCatalogCollections=['odWorkouts','odPrograms','resources','metricGroups','exerciseCues'];
 function tenantDocumentId(colName,obj,owner){
   if(obj._fbId)return obj._fbId;
   return tenantCatalogCollections.includes(colName)?owner+'__'+obj.id:obj.id;

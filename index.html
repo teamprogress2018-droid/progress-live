@@ -15,12 +15,12 @@
 <link rel="stylesheet" href="globals.css?v=17&ux-look=1&pclean=1">
 <link rel="stylesheet" href="styles.css?v=194&ux-look=1&cal-who=1&pclean=1">
 <link rel="stylesheet" href="research-academy.css?v=3">
-<link rel="stylesheet" href="theme.css?v=23&layout-v2=2&generator-ux=2&book-visuals=5&ux-empty-dash=1&ux-contrast=1&ux-menu=1&ux-rest=1&ux-look=1&ux-a11y=1&ux-add-client=1&comms=1&muscle-map=1&comms-status=1&push-cov=1&pclean=1">
+<link rel="stylesheet" href="theme.css?v=23&cues=1&layout-v2=2&generator-ux=2&book-visuals=5&ux-empty-dash=1&ux-contrast=1&ux-menu=1&ux-rest=1&ux-look=1&ux-a11y=1&ux-add-client=1&comms=1&muscle-map=1&comms-status=1&push-cov=1&pclean=1">
 <link rel="stylesheet" href="generator-workbench.css?v=2">
 <link rel="stylesheet" href="plan-client.css?v=1&editor=1&nutrition=1&client=1">
 <link rel="stylesheet" href="diet-plan-view.css?v=1&wizard=1&sumy=1&progress=1">
 <link rel="stylesheet" href="landing.css?v=2&ux-login=1&ux-start=1&ux-contrast=1&ux-menu=1&ux-rest=1&ux-tiles-kb=1&safe-area=1&pclean=1">
-<link rel="stylesheet" href="client-simple.css?v=9&ux-rest=1&ux-client-nav=1&ux-client-fix=1&set-screen=1&meet-card=1&pkg-left=1&mobile-fix=1&ex-hist-swipe=1&comms=1&trening-ux=1&pclean=1&nav4=1&ex-simple=1&mod1=1&mod2=1&mod3=1&prog2=1&rodo=1&pain=1&acct=1&pl3-s1=1&pl3-ready=1&pv=1&xp=1&pj=1&pw=1&coach=1&ac=1&vc=1&pai=1&pclean-c=1">
+<link rel="stylesheet" href="client-simple.css?v=9&guide=1&ux-rest=1&ux-client-nav=1&ux-client-fix=1&set-screen=1&meet-card=1&pkg-left=1&mobile-fix=1&ex-hist-swipe=1&comms=1&trening-ux=1&pclean=1&nav4=1&ex-simple=1&mod1=1&mod2=1&mod3=1&prog2=1&rodo=1&pain=1&acct=1&pl3-s1=1&pl3-ready=1&pv=1&xp=1&pj=1&pw=1&coach=1&ac=1&vc=1&pai=1&pclean-c=1">
 <style>
   /* Stała kontrolka ukrycia/usunięcia na każdej karcie biblioteki. */
   .ex-card-delete-btn{position:absolute;top:6px;right:34px;z-index:2;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:14px;line-height:1;cursor:pointer;padding:4px 5px;}
@@ -846,6 +846,7 @@
         <button type="button" class="btn btn-ghost btn-sm lib2-more-btn" id="lib-more-btn" onclick="toggleLibMoreMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="lib-more-menu" aria-label="Więcej narzędzi biblioteki" title="Narzędzia: import, duplikaty, ukryte">⋯</button>
         <div class="lib2-pop" id="lib-more-menu" role="menu" hidden>
           <button type="button" class="lib2-pop-item" role="menuitem" id="lib-import-gif" onclick="closeLibMoreMenu();openExGifImport()">🎞 Import GIF / MP4</button>
+          <button type="button" class="lib2-pop-item" role="menuitem" id="lib-cues-btn" onclick="closeLibMoreMenu();ccOpen()">✓ Wskazówki do ćwiczeń</button>
           <button type="button" class="lib2-pop-item" role="menuitem" onclick="closeLibMoreMenu();setExTab('all');exCatFilter='__media_gap';renderLib()">◌ Materiały do uzupełnienia</button>
           <button type="button" class="lib2-pop-item" role="menuitem" id="lib-review-dups" onclick="closeLibMoreMenu();reviewExerciseDuplicates()">Sprawdź duplikaty</button>
           <button type="button" class="lib2-pop-item" role="menuitem" id="lib-sweep-dups" style="display:none;" onclick="closeLibMoreMenu();removeImportedCatalogDuplicates()">Usuń duplikaty</button>
@@ -4493,7 +4494,7 @@ const cfg={apiKey:"AIzaSyDrbke0QdB55k_4smzhKufQ75eAluu-r_8",authDomain:"progress
 const app=initializeApp(cfg);const db=getFirestore(app);const auth=getAuth(app);
 const storage=getStorage(app);
 const functions=getFunctions(app,'europe-west1');
-window._youtubeCurationCall=httpsCallable(functions,'youtubeCurationSuggest',{timeout:45000});window._voiceNamesCall=httpsCallable(functions,'voiceNameClips',{timeout:120000});
+window._youtubeCurationCall=httpsCallable(functions,'youtubeCurationSuggest',{timeout:45000});window._voiceNamesCall=httpsCallable(functions,'voiceNameClips',{timeout:120000});window._voiceCuesCall=httpsCallable(functions,'voiceCueClips',{timeout:120000});
 window._storage=storage;window._storageRef=ref;window._uploadBytes=uploadBytes;window._getDownloadURL=getDownloadURL;window._getBlob=getBlob;window._deleteObject=deleteObject;
 window._db=db;window._col=collection;window._add=addDoc;window._del=deleteDoc;window._doc=doc;window._get=getDocs;window._getDocsFromServer=getDocsFromServer;window._setDoc=setDoc;window._updateDoc=updateDoc;window._getDoc=getDoc;window._query=query;window._where=where;window._runTransaction=runTransaction;
 window._createUser=function(email,pass){return createUserWithEmailAndPassword(auth,email,pass);};
@@ -4932,6 +4933,8 @@ async function load(session=captureTenantSession()){
   window._tenantLoadedUid=session.uid;
   // Komunikacja (sprawy „Do odpowiedzi”, zgody klientów, statusy z serwera) — osobno: bez opublikowanych reguł odczyt jest odrzucany i nie blokuje startu.
   if(typeof window.commsTrainerLoad==='function')setTimeout(()=>{window.commsTrainerLoad(name=>tenantReadOwnedCollection(name,session).catch(()=>null));},0);
+  // Wskazówki do ćwiczeń (prowadzenie treningu): osobno, błąd odczytu (stare reguły) nie blokuje startu.
+  if(typeof window.ccTrainerLoad==='function')setTimeout(()=>{window.ccTrainerLoad(()=>tenantReadOwnedCollection('exerciseCues',session));},0);
   if(typeof window.liveFlushPendingSessions==='function')setTimeout(()=>{try{window.liveFlushPendingSessions();}catch(e){}},0);
   if(typeof window.pruneOldNotifications==='function')setTimeout(()=>{try{window.pruneOldNotifications();}catch(e){}},5000);
   // Jednorazowo: stare pola prywatne z kart klientów do clientPrivate. Usuwamy je z karty dopiero po udanym zapisie kopii.
@@ -5011,10 +5014,13 @@ async function load(session=captureTenantSession()){
 <script src="client-pain.js?v=2&pv=1"></script>
 <script src="client-readiness.js?v=1"></script>
 <script src="client-voice.js?v=5"></script>
-<script src="voice-commands.js?v=1"></script>
+<script src="voice-commands.js?v=2"></script>
 <script src="client-ai.js?v=1"></script>
 <script src="habits.js?v=1"></script>
 <script src="voice-names-app.js?v=1"></script>
+<script src="coach-cues-drafts.js?v=1"></script>
+<script src="coach-cues.js?v=1"></script>
+<script src="coach-guide.js?v=1"></script>
 <script src="10-client-app.js?v=56&tenant-isolation=2&save-status=1&trainer-mode-switch=2&login-timeout=1&ux-login=1&ux-start=1&ux-rest=1&ux-client-nav=1&clientplan=1&set-screen=1&mobile-fix=1&xss-ids=1&private-fields=1&comms=1&trening-ux=1&pclean=1&nav4=1&mod1=1&mod2=1&rodo=1&pain=1&acct=1&pl3-s1=1&pl3-ready=1&pv=1&xp=1"></script>
 <script src="comms-core.js?v=3"></script>
 <script src="comms-app.js?v=8&nav4=1"></script>

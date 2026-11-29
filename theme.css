@@ -2413,3 +2413,28 @@ button.exl-name { display: -webkit-box; width: 100%; padding: 0; border: 0; back
 .comms-cov-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
 .comms-cov-help summary { cursor: pointer; font-weight: 600; }
 .comms-cov-help p { margin: 6px 0 0; line-height: 1.45; }
+/* Wskazówki do ćwiczeń — panel trenera (coach-cues.js) */
+.cc-modal { max-width: 720px; width: calc(100% - 24px); }
+.cc-intro, .cc-status, .cc-rules { margin: 0 0 10px; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.45; }
+.cc-warn { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--warning) 12%, var(--bg-card)); color: var(--text-primary); font-size: 0.875rem; }
+.cc-err { margin: 0 0 10px; color: var(--danger); font-size: 0.875rem; }
+.cc-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.cc-tab { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-subtle, var(--border)); background: transparent; color: var(--text-primary); font: inherit; font-size: 0.8125rem; cursor: pointer; }
+.cc-tab.is-on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.cc-search { width: 100%; box-sizing: border-box; min-height: 40px; margin-bottom: 10px; }
+.cc-rec-all { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 0.875rem; }
+.cc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 55vh; overflow-y: auto; }
+.cc-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-subtle, var(--border)); background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cc-row-name em { color: var(--text-secondary); font-style: normal; font-size: 0.75rem; margin-left: 6px; }
+.cc-chip { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 650; background: var(--bg-elevated, var(--bg-card)); color: var(--text-secondary); }
+.cc-chip.is-approved { color: var(--success); background: color-mix(in srgb, var(--success) 12%, var(--bg-card)); }
+.cc-chip.is-todo { color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, var(--bg-card)); }
+.cc-empty { padding: 10px; color: var(--text-secondary); }
+.cc-back { margin-bottom: 8px; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; min-height: 36px; }
+.cc-name { margin: 0 0 4px; font-size: 1.125rem; }
+.cc-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.cc-field span { font-weight: 700; }
+.cc-field small { color: var(--text-secondary); }
+.cc-field textarea, .cc-field input { width: 100%; box-sizing: border-box; font: inherit; }
+.cc-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.cc-link { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }

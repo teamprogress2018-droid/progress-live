@@ -62,6 +62,17 @@ service firebase.storage {
       allow get: if isOwnClient(trainerId, clientId) || isOwnTrainer(trainerId);
       allow list, create, update, delete: if false;
     }
+    // Prowadzenie treningu: zatwierdzone wskazówki techniczne głosem trenera (bez danych klienta).
+    // Ścieżka coach-voice/{trainerId}/c_<hash>.mp3. Zapisuje tylko serwer; odtwarza trener i każdy jego klient.
+    function isTrainersClient(trainerId) {
+      return request.auth != null && firestore.exists(clientAccountPath())
+        && firestore.get(clientAccountPath()).data.role == 'client'
+        && firestore.get(clientAccountPath()).data.trainerId == trainerId;
+    }
+    match /coach-voice/{trainerId}/{fileName} {
+      allow get: if isOwnTrainer(trainerId) || isTrainersClient(trainerId);
+      allow list, create, update, delete: if false;
+    }
     // Every other path (e.g. a future progress-photos/ folder) is denied by default for everyone.
   }
 }

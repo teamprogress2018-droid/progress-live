@@ -66,6 +66,7 @@ function vcParse(text){
     r.sec=m?Math.round(Number(m[1])*(/^minut/.test(m[2])?60:1)):15;
   }
   else if(has(/\b(pomin|koniec|skoncz\w*) przerw\w*\b|\b(gotow\w*|start|jedziemy|lecimy)\b/))r.action='ready';
+  else if(has(/\b(powtorz|jeszcze raz)\b/)&&r.reps==null)r.action='repeat';
   else if(has(/\bcofnij\b/))r.action='undo';
   else if(has(/\b(poprzedni\w*|wstecz)\b/))r.action='prev';
   else if(has(/\b(nastepn\w*|dalej|kolejn\w*)\b/))r.action='next';
@@ -90,6 +91,8 @@ function vcRun(cmd){
   const a=cmd.action;
   if(!a)return said.length?{ok:true,msg:'Wpisano: '+said.join(' × ')+'. Powiedz „zapisz”, żeby zapisać serię.'}:{ok:false,msg:'Nie rozpoznano komendy. Spróbuj np. „60 kilo 10 powtórzeń, zapisz”.'};
   const pre=said.length?said.join(' × ')+' · ':'';
+  // Prowadzenie (coach-guide.js): na kroku „Przygotuj się” „gotowy”/„zapisz” tylko przechodzi do serii.
+  if(phase==='exercise'&&typeof cgPrepNeeded==='function'&&cgPrepNeeded(cw,cw.exIdx)&&(a==='ready'||a==='save')){cgReady();return {ok:true,msg:'Zaczynamy serię'};}
   if(a==='pain'){if(typeof cwPainOpen==='function'){cwPainOpen();return {ok:true,msg:'Otwarto zgłoszenie bólu — uzupełnij je dotykiem.'};}return {ok:false,msg:'Zgłoś ból z menu „…”.'};}
   if(a==='mute'||a==='unmute'){
     const on=typeof pvSettings==='function'&&pvSettings().enabled;
@@ -104,6 +107,7 @@ function vcRun(cmd){
   }
   if(phase==='rest'&&(a==='save'||a==='next'))return {ok:false,msg:'Trwa przerwa. Powiedz „pomiń przerwę”, żeby zacząć serię.'};
   if(phase!=='exercise')return {ok:false,msg:'Ta komenda działa na ekranie ćwiczenia.'};
+  if(a==='repeat'){if(typeof cgRepeat==='function'){cgRepeat();return {ok:true,msg:'Powtarzam wskazówkę'};}return {ok:false,msg:'Brak wskazówki do powtórzenia.'};}
   if(a==='tech'){cwOpenSheet('tech');return {ok:true,msg:'Technika ćwiczenia'};}
   if(a==='undo'){if(cw.lastSaved&&typeof cwUndoLastSet==='function'){cwUndoLastSet();return {ok:true,msg:'Cofnięto ostatnią serię'};}return {ok:false,msg:'Nie ma serii do cofnięcia.'};}
   if(a==='prev'){cwNav(-1);return {ok:true,msg:'Poprzednie ćwiczenie'};}
