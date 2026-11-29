@@ -21,7 +21,7 @@
   const CC_MAX_LEN=60,CC_MAX_LINES=3;
   const CC_MODES={
     guide:{label:'Prowadź mnie',hint:'Krok „Przygotuj się” przed nowym ćwiczeniem, wskazówka w trakcie serii i głos. Dla osób, które zaczynają.'},
-    key:{label:'Tylko najważniejsze',hint:'Jedna najważniejsza wskazówka przy serii, bez dodatkowego kroku.'},
+    key:{label:'Tylko najważniejsze',hint:'Jedna najważniejsza wskazówka przy serii, bez dodatkowego kroku i bez czytania na głos.'},
     self:{label:'Samodzielnie',hint:'Bez podpowiedzi w trakcie. Wskazówki zostają w „Jak wykonać ćwiczenie?”.'}
   };
   window.CC_MODES=CC_MODES;
@@ -262,6 +262,7 @@
         ${opt('','Automatycznie wg poziomu — '+CC_MODES[auto].label)}${opt('guide',CC_MODES.guide.label)}${opt('key',CC_MODES.key.label)}${opt('self',CC_MODES.self.label)}
       </select></label>
       <p class="wu-sub">${esc(CC_MODES[cur||auto].hint)}</p>
+      ${c.guidePrefs&&CC_MODES[c.guidePrefs.mode]?`<p class="wu-sub" data-cc-client-choice>Klient wybrał u siebie: <b>${esc(CC_MODES[c.guidePrefs.mode].label)}</b>${c.guidePrefs.at?' ('+esc(String(c.guidePrefs.at).slice(0,10))+')':''}. Jego wybór ma pierwszeństwo.</p>`:''}
       <p class="wu-sub">Zatwierdzone wskazówki: ${approved}. <button type="button" class="cs-link cc-link" data-act="cc-open">Sprawdź i zatwierdź wskazówki</button></p>
     </section>`;
   }

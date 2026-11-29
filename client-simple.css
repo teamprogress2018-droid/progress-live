@@ -1102,3 +1102,12 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
 .cg-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; }
 .cg-opt input { width: 22px; height: 22px; accent-color: var(--accent); }
 .cg-menu-btn { justify-content: flex-start; }
+.cg-cue { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; }
+.cg-cue-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cg-cue .cg-cue-line { flex: none; margin: 0; font-size: 1rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cg-cue .cg-cue-note { flex: none; margin: 0; font-size: 0.875rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-cue-act { display: flex; gap: 6px; }
+.cg-cue .cg-rep { width: 44px; padding: 0; font-size: 1.25rem; }
+.cg-cue .cg-pain { padding: 0 10px; }
+.cg-last { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--bg-elevated, var(--bg-card)); font-size: 0.9375rem; line-height: 1.4; }
+.cg-card .cg-modes { margin: 10px 0; }

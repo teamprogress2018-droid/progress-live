@@ -327,6 +327,11 @@ test('linked clients see only their records and explicitly shared libraries', as
   denied(await patch('clients/' + clientA, {consents: {privacy: {version: '2026-11-24', at}, health: {granted: 'yes', at}}}, userA), 'consent must be boolean');
   denied(await patch('clients/' + clientA, {consents: {privacy: {version: '2026-11-24', at}, admin: true}}, userA), 'consents accept only known keys');
   denied(await patch('clients/' + clientSibling, {consents: {privacy: {version: '2026-11-24', at}}}, userA), 'no consents on sibling profile');
+  ok(await patch('clients/' + clientA, {guidePrefs: {mode: 'key', over: {voice: true, video: false}, at}}, userA), 'client saves guided-workout settings');
+  denied(await patch('clients/' + clientA, {guidePrefs: {mode: 'boss', at}}, userA), 'guide mode only from the list');
+  denied(await patch('clients/' + clientA, {guidePrefs: {mode: 'guide', over: {voice: 'yes'}, at}}, userA), 'guide option must be boolean');
+  denied(await patch('clients/' + clientA, {guidePrefs: {mode: 'guide', over: {admin: true}, at}}, userA), 'guide options only known keys');
+  denied(await patch('clients/' + clientSibling, {guidePrefs: {mode: 'self', at}}, userA), 'no guide settings on sibling profile');
 });
 test('account binding cannot be rebound or forged by any trainer', async () => {
   const p = 'clientAccounts/' + userA.uid;
