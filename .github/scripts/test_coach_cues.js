@@ -9,7 +9,7 @@ let failed=0;const ok=(n,c,x)=>{console.log((c?'✓ ':'✗ ')+n+(c||!x?'':' — 
 
 const store={};
 const ctx={localStorage:{getItem:k=>store[k]==null?null:store[k],setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}},
-  document:{addEventListener(){},getElementById:()=>null},console,Date,Math,JSON,setTimeout,clearTimeout};
+  document:{addEventListener(){},getElementById:()=>null,querySelector:()=>null},console,Date,Math,JSON,setTimeout,clearTimeout};
 ctx.window=ctx;ctx.addEventListener=()=>{};
 vm.createContext(ctx);
 ['coach-cues-drafts.js','coach-cues.js','coach-guide.js'].forEach(f=>vm.runInContext(read(f),ctx,{filename:f}));
@@ -56,7 +56,13 @@ ok('wybór klienta „Samodzielnie” wyłącza podpowiedzi',W.cgSettings().mode
 W.cgSetMode('guide');W.cgToggle('voice');
 ok('pojedyncza opcja: głos wyłączony, reszta trybu bez zmian',W.cgSettings().mode==='guide'&&!W.cgSettings().voice&&W.cgSettings().prep);
 W.cgSetMode('key');
-ok('zmiana trybu czyści pojedyncze opcje',W.cgSettings().voice===true&&W.cgSettings().mode==='key');
+ok('zmiana trybu czyści pojedyncze opcje; „Tylko najważniejsze” bez głosu (decyzja 29.11)',W.cgSettings().voice===false&&W.cgSettings().mode==='key'&&W.cgSettings().cue===true);
+ok('opcje: film u góry domyślnie, widok zaawansowany tylko w „Samodzielnie”',W.CG_DEFAULTS.guide.video&&!W.CG_DEFAULTS.guide.adv&&W.CG_DEFAULTS.self.adv);
+W.CL[0].guidePrefs={mode:'self',over:{video:false},at:'2999-01-01T00:00:00.000Z'};
+ok('wybór zapisany na koncie (nowszy) działa na innym telefonie',W.cgSettings().mode==='self'&&W.cgSettings().video===false);
+W.CL[0].guidePrefs={mode:'self',over:{},at:'2000-01-01T00:00:00.000Z'};
+ok('nowszy wybór z telefonu wygrywa ze starszym z konta',W.cgSettings().mode==='key');
+delete W.CL[0].guidePrefs;
 ok('„Tylko najważniejsze” = pierwsze zdanie, „Prowadź mnie” = kolejne zdania przy seriach',W.cgMoveLine(W.EX_CUES[0],1,'key')==='Plecy proste'&&W.cgMoveLine(W.EX_CUES[0],1,'guide')==='Kolana w stronę palców'&&W.cgMoveLine(W.EX_CUES[0],2,'guide')==='Plecy proste');
 
 // Kiedy „Przygotuj się”
@@ -116,6 +122,7 @@ const calls=[];const fetchImpl=async(url,o)=>{calls.push(JSON.parse(o.body).text
   ok('funkcja voiceCueClips: eksport, wdrożenie pilot.sh voice, kopia przy wdrożeniu',/exports\.voiceCueClips/.test(read('server/automation/index.cjs'))&&/functions:autoflow-pending:voiceCueClips/.test(read('server/automation/pilot.sh'))&&/'voice-cues\.cjs'/.test(read('server/automation/prepare-deploy.cjs')));
   ok('aplikacja woła voiceCueClips przez httpsCallable',/window\._voiceCuesCall=httpsCallable\(functions,'voiceCueClips'/.test(idx));
   ok('klucz ElevenLabs tylko w sekrecie (brak klucza w kodzie)',!/sk_[a-z0-9]{20,}/i.test(read('server/automation/voice-cues.cjs')+read('coach-cues.js')+read('coach-guide.js')));
+  ok('firestore.rules: klient zapisuje tylko guidePrefs z listy trybów i opcji',/'consents', 'guidePrefs'\]\)\s*&& consentsValid\(request\.resource\.data\) && guidePrefsValid\(request\.resource\.data\)/.test(fr)&&/\['guide', 'key', 'self'\]/.test(fr));
   ok('Biblioteka → „⋯” → Wskazówki do ćwiczeń',/id="lib-cues-btn"[^>]*ccOpen\(\)/.test(idx));
   if(failed){console.error(failed+' failed');process.exit(1);}
   console.log('Prowadzenie treningu — OK');

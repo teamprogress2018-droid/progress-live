@@ -45,6 +45,17 @@ service cloud.firestore {
         && (!('health' in d.consents) || (d.consents.health is map && d.consents.health.keys().hasOnly(['granted', 'at'])
           && d.consents.health.granted is bool && smallText(d.consents.health.at, 40))));
     }
+    // Prowadzenie w treningu (coach-guide.js): wybór klienta zapisany na koncie, żeby działał na każdym telefonie.
+    function guideOpt(m, k) { return !(k in m) || m[k] is bool; }
+    function guidePrefsValid(d) {
+      return !('guidePrefs' in d) || (d.guidePrefs is map && d.guidePrefs.keys().hasOnly(['mode', 'over', 'at'])
+        && d.guidePrefs.get('mode', 'guide') in ['guide', 'key', 'self']
+        && smallText(d.guidePrefs.get('at', ''), 40)
+        && (!('over' in d.guidePrefs) || (d.guidePrefs.over is map
+          && d.guidePrefs.over.keys().hasOnly(['prep', 'cue', 'voice', 'pain', 'video', 'adv'])
+          && guideOpt(d.guidePrefs.over, 'prep') && guideOpt(d.guidePrefs.over, 'cue') && guideOpt(d.guidePrefs.over, 'voice')
+          && guideOpt(d.guidePrefs.over, 'pain') && guideOpt(d.guidePrefs.over, 'video') && guideOpt(d.guidePrefs.over, 'adv'))));
+    }
     function optionalImage(value) { return value == null || smallText(value, 800000); }
     function visibleFlags(flags) {
       return flags.keys().hasOnly(['home', 'plan', 'homework', 'progress', 'checkin', 'ondemand', 'resources', 'forum', 'messages', 'profile', 'calendar', 'bodyWeight'])
@@ -212,8 +223,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'appJoined', 'appJoinedAt', 'inviteAcceptedAt', 'inviteSent', 'appInvited',
           'goal', 'goalDesc', 'level', 'injuries', 'trainingFreq', 'preferredWeekdays',
-          'preferredTrainTime', 'weight', 'baselineDone', 'baselineAt', 'consents'])
-        && consentsValid(request.resource.data);
+          'preferredTrainTime', 'weight', 'baselineDone', 'baselineAt', 'consents', 'guidePrefs'])
+        && consentsValid(request.resource.data) && guidePrefsValid(request.resource.data);
     }
     match /{collection}/{docId} {
       allow read: if collection in ['plans', 'sessions', 'tasks', 'packages', 'invoices',

@@ -18,8 +18,10 @@
   'use strict';
   const esc=s=>typeof csEsc==='function'?csEsc(s):String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const MODES=()=>window.CC_MODES||{guide:{label:'Prowadź mnie'},key:{label:'Tylko najważniejsze'},self:{label:'Samodzielnie'}};
-  const CG_DEFAULTS={guide:{prep:true,cue:true,voice:true,pain:true},key:{prep:false,cue:true,voice:true,pain:false},self:{prep:false,cue:false,voice:false,pain:false}};
-  const CG_OPTS=[['prep','Krok „Przygotuj się” przed nowym ćwiczeniem'],['cue','Wskazówka w trakcie serii'],['voice','Wskazówki czytane na głos'],['pain','Przycisk „Czuję ból” przy serii']];
+  // Decyzje 29.11: początkujący — więcej (krok, wskazówka, głos); zaawansowani — bez kroku i bez wskazówek głosem.
+  // video = duży podgląd filmu nad serią; adv = widok zaawansowany (ostatni trening nad serią, zapas powtórzeń zawsze otwarty).
+  const CG_DEFAULTS={guide:{prep:true,cue:true,voice:true,pain:true,video:true,adv:false},key:{prep:false,cue:true,voice:false,pain:false,video:true,adv:false},self:{prep:false,cue:false,voice:false,pain:false,video:true,adv:true}};
+  const CG_OPTS=[['prep','Krok „Przygotuj się” przed nowym ćwiczeniem'],['cue','Wskazówka w trakcie serii'],['voice','Wskazówki czytane na głos'],['pain','Przycisk „Czuję ból” przy serii'],['video','Duży podgląd filmu nad serią'],['adv','Widok zaawansowany: ostatni trening nad serią i zapas powtórzeń (RIR) zawsze widoczny']];
   const CG_HONEST='Wskazówki przygotował Twój trener. Aplikacja nie ocenia Twojego ruchu — jeśli coś boli, przerwij.';
   const WEEK=7*864e5;
   const CG={loading:null,loadedFor:null,voice:null,urls:{},fetching:{}};
@@ -27,7 +29,13 @@
 
   function cgClient(){const id=window._clientId;return (window.CL||[]).find(c=>c&&c.id===id)||(window._clientAppMode?(window.CL||[])[0]:null)||null;}
   function cgKeyLs(){return 'pl_guide_v1:'+(window._clientId||'guest');}
-  function cgRaw(){try{const r=JSON.parse(localStorage.getItem(cgKeyLs())||'null');return r&&typeof r==='object'?r:{};}catch(e){return {};}}
+  /** Wybór klienta: nowszy z telefonu (localStorage) i z konta (client.guidePrefs — działa na innym telefonie). */
+  function cgRaw(){
+    let loc={};try{const r=JSON.parse(localStorage.getItem(cgKeyLs())||'null');if(r&&typeof r==='object')loc=r;}catch(e){}
+    const c=cgClient();const acc=c&&c.guidePrefs&&typeof c.guidePrefs==='object'&&CG_DEFAULTS[c.guidePrefs.mode]?c.guidePrefs:null;
+    if(acc&&(!CG_DEFAULTS[loc.mode]||String(acc.at||'')>String(loc.at||'')))return {mode:acc.mode,over:{...(acc.over||{})},at:acc.at||''};
+    return loc;
+  }
   function cgSettings(){
     const raw=cgRaw();const c=cgClient();
     const chosen=!!CG_DEFAULTS[raw.mode];
@@ -37,7 +45,19 @@
     Object.keys(CG_DEFAULTS.guide).forEach(k=>{if(typeof over[k]==='boolean')out[k]=over[k];});
     return out;
   }
-  function cgSave(raw){try{localStorage.setItem(cgKeyLs(),JSON.stringify(raw));}catch(e){}}
+  function cgSave(raw){
+    const over={};Object.keys(raw.over||{}).forEach(k=>{if(k in CG_DEFAULTS.guide&&typeof raw.over[k]==='boolean')over[k]=raw.over[k];});
+    const rec={mode:raw.mode,over,at:new Date().toISOString()};
+    try{localStorage.setItem(cgKeyLs(),JSON.stringify(rec));}catch(e){}
+    cgSaveAccount(rec);
+  }
+  /** Zapis na koncie klienta (pole guidePrefs, reguła guidePrefsValid). Bez sieci zostaje zapis w telefonie. */
+  async function cgSaveAccount(rec){
+    const c=cgClient();if(!c||!window._clientAppMode)return false;
+    c.guidePrefs=rec;
+    if(!window._setDoc||!window._doc||!window._db)return false;
+    try{await window._setDoc(window._doc(window._db,'clients',c.id),{guidePrefs:rec},{merge:true});return true;}catch(e){return false;}
+  }
   function cgSetMode(m){if(!CG_DEFAULTS[m])return;cgSave({mode:m,over:{}});cgRerender();}
   function cgToggle(k){
     if(!(k in CG_DEFAULTS.guide))return;
@@ -45,7 +65,10 @@
     const over=CG_DEFAULTS[raw.mode]&&raw.over?{...raw.over}:{};
     over[k]=!s[k];cgSave({mode:s.mode,over});cgRerender();
   }
-  function cgRerender(){if(window._cw&&typeof cwRender==='function')cwRender();}
+  function cgRerender(){
+    if(window._cw&&typeof cwRender==='function')cwRender();
+    if(document.querySelector('[data-cg-profile]')){const el=document.querySelector('[data-cg-profile]');el.outerHTML=cgProfileCardHTML();}
+  }
 
   /* ---------- dane ---------- */
   function cgTrainerId(){return window._clientAppMode?window._trainerId:window._uid;}
@@ -217,8 +240,11 @@
     const setIdx=(ex.sets||[]).findIndex(x=>!x.done);
     const line=cgMoveLine(cue,setIdx,s.mode);if(!line)return '';
     const flash=cw.cgFlash&&Date.now()-cw.cgFlash<1500;
+    // Indywidualna uwaga z planu (notatka przy ćwiczeniu) nad wspólną wskazówką; ważna („WAŻNE:”) i tak jest wyżej.
+    const note=typeof csNoteInfo==='function'?csNoteInfo(ex):null;
+    const noteLine=note&&note.full&&!note.key?`<p class="cg-cue-note" data-cg-note><span class="cg-cue-lbl">Dla Ciebie:</span> ${esc(note.body||note.full)}</p>`:'';
     return `<div class="cg-cue${flash?' is-flash':''}" data-cg-cue role="note" aria-label="Wskazówka trenera">
-      <p><span class="cg-cue-lbl">W ruchu:</span> ${esc(cgDot(line))}</p>
+      ${noteLine}<p><span class="cg-cue-lbl">W ruchu:</span> ${esc(cgDot(line))}</p>
       <button type="button" class="cg-rep" data-cg-repeat aria-label="Powtórz wskazówkę" onclick="cgRepeat()">↻ Powtórz</button>
       ${s.pain?`<button type="button" class="cg-pain" data-cg-pain onclick="cwReportProblem()">Czuję ból</button>`:''}
     </div>`;
@@ -232,19 +258,52 @@
           if(!cw.cgPrefetched){cw.cgPrefetched=1;cgPrefetch(cw);}
           const cue=cgCue(ex.name);
           if(cue&&cgPrepNeeded(cw,cw.exIdx))return cgPrepHTML(cw,ex,cue);
-          let html=origEx.apply(this,arguments);
           const s=cgSettings();
+          if(s.adv)cw.showRirQ=true;
+          let html=origEx.apply(this,arguments);
+          if(!s.video)html=html.replace(/<button type="button" class="cs-tech-btn cs-video[\s\S]*?<\/button>/,`<button type="button" class="cs-tech-btn cs-video no-media" data-cs-video onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie?</button>`);
           const note=cw.cgNote?`<p class="cg-note" role="status">${esc(cw.cgNote)}</p>`:'';
           if(cw.cgNote)cw.cgNote='';
           const mark='<section class="cs-set" aria-label="Bieżąca seria">';
           if(cue&&s.cue&&s.mode!=='self'&&html.includes('data-cs-primary="save"')&&html.includes(mark))html=html.replace(mark,cgCueHTML(cw,ex,cue,s)+mark);
           if(note&&html.includes(mark))html=html.replace(mark,note+mark);
+          if(s.adv&&html.includes(mark)&&html.includes('data-cs-primary="save"'))html=html.replace(mark,cgLastHTML(cw,ex)+mark);
           return html;
         }
       }catch(e){}
       return origEx.apply(this,arguments);
     };
     wrapped._cg=true;window.cwSimpleExerciseHTML=wrapped;
+  }
+  /** Widok zaawansowany: serie z ostatniego treningu z tym ćwiczeniem, od razu nad bieżącą serią. */
+  function cgLastHTML(cw,ex){
+    const h=typeof csExHistory==='function'?(csExHistory(cw,ex)||[])[0]:null;
+    if(!h||!Array.isArray(h.sets)||!h.sets.length)return '';
+    const num=v=>typeof csNum==='function'?csNum(v):String(v);
+    const sets=h.sets.filter(x=>x&&(x.reps!=null&&x.reps!==''||x.kg!=null&&x.kg!=='')).slice(0,8)
+      .map(x=>(x.reps!=null&&x.reps!==''?num(x.reps):'–')+(x.kg!=null&&x.kg!==''&&Number(x.kg)>0?' × '+num(x.kg)+' kg':'')+(x.rir!=null&&x.rir!==''?' · RIR '+esc(x.rir):''));
+    if(!sets.length)return '';
+    const date=h.date&&typeof cpgDate==='function'?cpgDate(h.date):(h.date||'');
+    return `<div class="cg-last" data-cg-last><span class="cg-cue-lbl">Ostatnio${date?' ('+esc(date)+')':''}:</span> ${sets.map(esc).join(' · ')}</div>`;
+  }
+  /** Karta w Profilu klienta: tryb + pojedyncze opcje (zapis w telefonie i na koncie). */
+  function cgProfileCardHTML(){
+    const s=cgSettings();const M=MODES();
+    const modeBtn=id=>`<button type="button" class="cg-mode${s.mode===id?' is-on':''}" data-cg-mode="${id}" aria-pressed="${s.mode===id}" onclick="cgSetMode('${id}')"><b>${esc(M[id].label)}</b><span>${esc(M[id].hint||'')}</span></button>`;
+    return `<section class="cs-card cg-card" aria-labelledby="cg-card-h" data-cg-profile>
+      <h2 id="cg-card-h" class="pv-h">Prowadzenie w treningu</h2>
+      <p class="pv-lead">Ile podpowiedzi chcesz w trakcie treningu. Na start ustawił to Twój trener.</p>
+      <div class="cg-modes" role="group" aria-label="Prowadzenie">${modeBtn('guide')}${modeBtn('key')}${modeBtn('self')}</div>
+      <details class="cg-more"><summary>Więcej ustawień</summary>
+        ${CG_OPTS.map(([k,l])=>`<label class="cg-opt"><input type="checkbox" data-cg-opt="${k}"${s[k]?' checked':''} onchange="cgToggle('${k}')"><span>${esc(l)}</span></label>`).join('')}
+      </details>
+      <p class="pv-note">Ustawienia zapisują się na Twoim koncie — działają też na innym telefonie.</p>
+    </section>`;
+  }
+  const origPvCard=window.pvSettingsCardHTML;
+  if(typeof origPvCard==='function'&&!origPvCard._cg){
+    const wrapped=function(){let h=origPvCard.apply(this,arguments);try{h=cgProfileCardHTML()+h;}catch(e){}return h;};
+    wrapped._cg=true;window.pvSettingsCardHTML=wrapped;
   }
   function cgTechBlock(cue){
     const li=a=>(a||[]).map(t=>`<li>${esc(cgDot(t))}</li>`).join('');
@@ -299,5 +358,5 @@
   }
   if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)cgLoad();}catch(e){}},4500));
 
-  Object.assign(window,{cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
+  Object.assign(window,{cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
 })();

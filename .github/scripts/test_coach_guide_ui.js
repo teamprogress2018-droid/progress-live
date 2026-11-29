@@ -33,9 +33,9 @@ const wait = (page, ms) => page.waitForTimeout(ms);
     localStorage.setItem('pl_pv_v1:c1', JSON.stringify({ voice: 'system' }));
     const today = todayYmd();
     window.CL = [{ id: 'c1', trainerId: 'cg-trainer', name: 'Anna Nowak', status: 'active', level: 'poczatkujacy', preferredWeekdays: [new Date().getDay()] }];
-    const ex = (n, s, r, kg) => ({ name: n, sets: String(s), reps: String(r), kg: String(kg), rest: '60s' });
+    const ex = (n, s, r, kg, note) => ({ name: n, sets: String(s), reps: String(r), kg: String(kg), rest: '60s', note: note || '' });
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'cg-trainer', name: 'Start', weekKeys: ['w1'], currentWeek: 'w1', startDate: today,
-      days: [{ day: 'Dzień 1', muscles: 'Full Body', exercises: [ex('Przysiad goblet', 2, 10, 12), ex('Pompki', 2, 8, 0)] }] }];
+      days: [{ day: 'Dzień 1', muscles: 'Full Body', exercises: [ex('Przysiad goblet', 2, 10, 12, 'Schodź wolniej, 3 sekundy w dół'), ex('Pompki', 2, 8, 0)] }] }];
     window.SE = []; window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
     window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} } };
     window.EX_CUES = [
@@ -67,6 +67,7 @@ const wait = (page, ms) => page.waitForTimeout(ms);
     return { cue: cue.innerText, pain: !!cue.querySelector('[data-cg-pain]'), saveIn: save.bottom <= innerHeight, repsAbove: reps.bottom <= save.top, spoken: window.__spoken.join(' | ') };
   });
   ok('seria: „W ruchu: Siadaj między pięty.” + „↻ Powtórz” + „Czuję ból”', /W ruchu: Siadaj między pięty\./.test(ex1.cue) && /Powtórz/.test(ex1.cue) && ex1.pain, ex1.cue);
+  ok('Twoja notatka z planu nad wskazówką („Dla Ciebie:”)', /Dla Ciebie: Schodź wolniej, 3 sekundy w dół/.test(ex1.cue), ex1.cue);
   ok('pola wyniku i „Zapisz serię” nadal na ekranie', ex1.saveIn && ex1.repsAbove, JSON.stringify(ex1));
   ok('głos: wskazówka przy serii po „Jestem gotowy”', /Siadaj między pięty\./.test(ex1.spoken), ex1.spoken);
   await page.evaluate(() => { window.__spoken.length = 0; });
@@ -95,15 +96,32 @@ const wait = (page, ms) => page.waitForTimeout(ms);
   await page.click('[data-cg-open]');
   await page.waitForSelector('.cs-sheet-wrap[data-cs-sheet="guide"]');
   const sheet = await page.evaluate(() => ({ modes: document.querySelectorAll('[data-cg-mode]').length, moreOpen: document.querySelector('.cg-more').open, opts: document.querySelectorAll('[data-cg-opt]').length }));
-  ok('ustawienia: 3 tryby, pojedyncze opcje schowane w „Więcej ustawień”', sheet.modes === 3 && !sheet.moreOpen && sheet.opts === 4, JSON.stringify(sheet));
+  ok('ustawienia: 3 tryby, pojedyncze opcje schowane w „Więcej ustawień”', sheet.modes === 3 && !sheet.moreOpen && sheet.opts === 6, JSON.stringify(sheet));
   await page.click('[data-cg-mode="self"]');
   await page.evaluate(() => cwSheetClose());
   await wait(page, 200);
-  ok('„Samodzielnie”: bez wskazówki przy serii', await page.evaluate(() => !document.querySelector('[data-cg-cue]') && JSON.parse(localStorage.getItem('pl_guide_v1:c1')).mode === 'self'));
+  ok('„Samodzielnie”: bez wskazówki przy serii, zapis w telefonie i na koncie', await page.evaluate(() => !document.querySelector('[data-cg-cue]') && JSON.parse(localStorage.getItem('pl_guide_v1:c1')).mode === 'self' && window.CL[0].guidePrefs && window.CL[0].guidePrefs.mode === 'self'));
+  const adv = await page.evaluate(() => {
+    window._cw.exercises[0].lastHistory = [{ date: '2026-11-20', sets: [{ reps: 10, kg: 12 }, { reps: 9, kg: 12, rir: 1 }] }];
+    cwRender();
+    const last = document.querySelector('[data-cg-last]');
+    return { last: last ? last.innerText : '', rir: !!document.querySelector('[data-cs-rir-toggle][aria-expanded="true"], .cs-rir-opts, [data-cs-rir]') };
+  });
+  ok('widok zaawansowany („Samodzielnie”): ostatni trening nad serią', /Ostatnio.*10 × 12 kg · 9 × 12 kg · RIR 1/.test(adv.last), adv.last);
+  await page.evaluate(() => cgToggle('video'));
+  await wait(page, 150);
+  ok('„Duży podgląd filmu” wyłączony: zostaje sam przycisk „Jak wykonać ćwiczenie?”', await page.evaluate(() => { const b = document.querySelector('[data-cs-video]'); return !!b && b.classList.contains('no-media') && !b.querySelector('img'); }));
   await page.evaluate(() => { cgSetMode('guide'); cwGoEx(1); });
   await page.waitForSelector('[data-cs-primary="save"]');
   ok('ćwiczenie bez zatwierdzonych wskazówek (szkic trenera): bez kroku i bez wskazówki', await page.evaluate(() => !document.querySelector('[data-cg-prep]') && !document.querySelector('[data-cg-cue]')));
   await page.evaluate(() => cwClose(true));
+  await page.evaluate(() => { cgSetMode('key'); setClientLiveScreen('profile'); });
+  await page.waitForSelector('[data-cg-profile]');
+  const prof = await page.evaluate(() => ({ on: (document.querySelector('[data-cg-profile] .cg-mode.is-on') || {}).innerText || '', opts: document.querySelectorAll('[data-cg-profile] [data-cg-opt]').length, voice: document.querySelector('[data-cg-profile] [data-cg-opt="voice"]').checked }));
+  ok('Profil: karta „Prowadzenie w treningu”, „Tylko najważniejsze” bez głosu', /Tylko najważniejsze/.test(prof.on) && prof.opts === 6 && prof.voice === false, JSON.stringify(prof));
+  await page.click('[data-cg-profile] [data-cg-mode="guide"]');
+  await wait(page, 150);
+  ok('Profil: zmiana trybu odświeża kartę', await page.evaluate(() => /Prowadź mnie/.test((document.querySelector('[data-cg-profile] .cg-mode.is-on') || {}).innerText || '')));
 
   // ---------- trener ----------
   const tr = await page.evaluate(async () => {

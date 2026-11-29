@@ -1102,3 +1102,6 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
 .cg-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; }
 .cg-opt input { width: 22px; height: 22px; accent-color: var(--accent); }
 .cg-menu-btn { justify-content: flex-start; }
+.cg-cue-note { flex: 1 1 100%; margin: 0; font-size: 1rem; line-height: 1.4; }
+.cg-last { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--bg-elevated, var(--bg-card)); font-size: 0.9375rem; line-height: 1.4; }
+.cg-card .cg-modes { margin: 10px 0; }
