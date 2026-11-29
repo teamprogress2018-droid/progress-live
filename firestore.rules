@@ -69,7 +69,7 @@ service cloud.firestore {
         'forms', 'programs', 'checkins', 'clientNotes', 'clientDocs', 'onboardingFlows',
         'planTemplates', 'settings', 'notifications', 'integrationConfigs', 'exerciseMediaImports', 'youtubeCuration', 'forumGroups',
         'forumPosts', 'forumComments', 'odWorkouts', 'odPrograms', 'odProgress',
-        'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases'];
+        'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases', 'exerciseCues'];
     }
     match /{collection}/{docId} {
       allow read, delete: if ownedCollection(collection) && owner();
@@ -220,7 +220,7 @@ service cloud.firestore {
           'metricEntries', 'progressPhotos', 'odProgress', 'messages', 'checkins', 'formSends']
         && ownClient(resource.data);
       allow read: if collection in ['exercises', 'exerciseGifs', 'coachVideos', 'resources',
-          'odWorkouts', 'odPrograms', 'metricGroups'] && sameTrainer(resource.data);
+          'odWorkouts', 'odPrograms', 'metricGroups', 'exerciseCues'] && sameTrainer(resource.data);
     }
     match /messages/{docId} {
       allow create: if ownClient(request.resource.data)
@@ -412,6 +412,12 @@ service cloud.firestore {
         && d.get('fallback', true) is bool;
     }
     // Progress Voice: spis nagrań z imieniem klienta (zapisuje tylko serwer — funkcja voiceNameClips).
+    // Prowadzenie treningu: spis nagrań zatwierdzonych wskazówek głosem trenera {items:{tekst:plik}}.
+    // Zapisuje tylko serwer (funkcja voiceCueClips); czyta trener-właściciel i jego klienci.
+    match /cueVoice/{trainerId} {
+      allow get: if owner() || sameTrainer(resource.data);
+      allow list, create, update, delete: if false;
+    }
     match /clientVoice/{clientId} {
       allow get: if owner() || ownClient(resource.data);
       allow list, create, update, delete: if false;

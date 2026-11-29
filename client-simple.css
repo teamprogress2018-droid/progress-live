@@ -1072,3 +1072,33 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
   .cs-video-frame { max-height: 20vh; }
   .cw-ex-mode .cs-ex-body { gap: 10px; }
 }
+/* Prowadzenie treningu krok po kroku (coach-guide.js): „Przygotuj się”, wskazówka „W ruchu”, ustawienia. */
+.cg-h { margin: 6px 0 0; font-size: 1.375rem; font-weight: 800; }
+.cg-steps { margin: 0; padding: 0; list-style: none; counter-reset: cg; display: flex; flex-direction: column; gap: 10px; }
+.cg-steps li { counter-increment: cg; display: flex; gap: 12px; align-items: flex-start; font-size: 1.125rem; line-height: 1.4; }
+.cg-steps li::before { content: counter(cg); flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft, var(--bg-elevated)); color: var(--text-primary); font-weight: 800; font-size: 1rem; }
+.cg-care { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--warning) 10%, var(--bg-card)); color: var(--text-primary); font-size: 1rem; line-height: 1.4; }
+.cg-care b { color: var(--warning); }
+.cg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.cg-row .cs-btn { flex: 1 1 140px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.cg-honest { margin: 0; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.4; }
+.cg-off { align-self: flex-start; min-height: 44px; }
+.cg-note { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--bg-elevated, var(--bg-card)); color: var(--text-secondary); font-size: 0.9375rem; }
+.cg-cue { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card); transition: background .3s; }
+.cg-cue.is-flash { background: var(--accent-soft, var(--bg-elevated)); }
+.cg-cue p { flex: 1 1 180px; margin: 0; font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
+.cg-cue-lbl { color: var(--text-secondary); font-weight: 700; }
+.cg-cue .cg-rep, .cg-cue .cg-pain, .cg-prep .cg-rep { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); font: inherit; font-size: 0.9375rem; font-weight: 650; cursor: pointer; }
+.cg-cue .cg-pain { color: var(--danger); }
+.cg-techcues { display: flex; flex-direction: column; gap: 6px; padding: 0 0 10px; border-bottom: 1px solid var(--border-subtle); }
+.cg-techcues h4 { margin: 4px 0 0; font-size: 1rem; font-weight: 750; }
+.cg-techcues ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 1rem; line-height: 1.4; }
+.cg-modes { display: flex; flex-direction: column; gap: 8px; }
+.cg-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cg-mode b { font-size: 1.0625rem; }
+.cg-mode span { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.35; }
+.cg-mode.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.cg-more summary { min-height: 44px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }
+.cg-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; }
+.cg-opt input { width: 22px; height: 22px; accent-color: var(--accent); }
+.cg-menu-btn { justify-content: flex-start; }

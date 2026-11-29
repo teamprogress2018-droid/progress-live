@@ -82,7 +82,7 @@ async function fetchInviteDoc(token){
 }
 
 const CLIENT_PRIVATE_COLLECTIONS=Object.freeze(['plans','sessions','tasks','packages','metricEntries','progressPhotos','odProgress','messages','checkins','formSends']);
-const CLIENT_SHARED_COLLECTIONS=Object.freeze(['exercises','exerciseGifs','metricGroups','coachVideos','resources','odWorkouts','odPrograms']);
+const CLIENT_SHARED_COLLECTIONS=Object.freeze(['exercises','exerciseGifs','metricGroups','coachVideos','resources','odWorkouts','odPrograms','exerciseCues']);
 function clientTenantError(code){const error=new Error(code);error.code=code;return error;}
 function clientTenantId(value){return typeof value==='string'&&value.length>0&&value.length<=1500&&!/[\/\x00]/.test(value)&&value!=='.'&&value!=='..';}
 function captureClientTenantSession(){
@@ -244,7 +244,8 @@ async function loadClientApp(account,session=captureClientTenantSession()){
   const visible=publicSettings.clientApp.visibleSections||{};
   // Plan i wskazówki techniczne są potrzebne zawsze. Opcjonalne biblioteki
   // pobieramy wyłącznie, gdy trener udostępnił odpowiadający im ekran.
-  const clientSharedNames=CLIENT_SHARED_COLLECTIONS.filter(name=>
+  // exerciseCues (prowadzenie treningu) wczytuje coach-guide.js osobno, bez blokowania startu (reguły mogą być starsze).
+  const clientSharedNames=CLIENT_SHARED_COLLECTIONS.filter(name=>name!=='exerciseCues').filter(name=>
     !['resources','odWorkouts','odPrograms'].includes(name)||
     (name==='resources'?visible.resources!==false:visible.ondemand!==false)
   );

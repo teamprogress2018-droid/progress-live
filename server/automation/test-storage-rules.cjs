@@ -151,6 +151,14 @@ function denied(status, label) { assert.equal(status, 403, label + ' (status ' +
   denied(await readObject(trainer2, vn).then(s => s === 404 ? 403 : s), 'voice name: another trainer cannot read');
   denied(await readObject(null, vn).then(s => s === 404 ? 403 : s), 'voice name: anonymous cannot read');
   denied(await listPrefix(client, 'client-voice/' + trainer + '/c1/'), 'voice name: client cannot list');
+  // Prowadzenie treningu: wskazówki głosem trenera — zapis tylko serwer, odczyt trener i jego klienci.
+  const cv = 'coach-voice/' + trainer + '/c_0123456789abcdef.mp3';
+  denied(await upload(trainer, cv, 'audio/mpeg'), 'cue voice: trainer cannot upload (server only)');
+  denied(await upload(client, cv, 'audio/mpeg'), 'cue voice: client cannot upload');
+  denied(await readObject(trainer2, cv).then(s => s === 404 ? 403 : s), 'cue voice: another trainer cannot read');
+  denied(await readObject(clientOther, cv).then(s => s === 404 ? 403 : s), 'cue voice: client of another trainer cannot read');
+  denied(await readObject(null, cv).then(s => s === 404 ? 403 : s), 'cue voice: anonymous cannot read');
+  denied(await listPrefix(client, 'coach-voice/' + trainer + '/'), 'cue voice: client cannot list');
   await db.doc('clientAccounts/' + client).set({uid: client, role: 'client', trainerId: trainer2, clientId: 'c1'});
   denied(await readObject(client, vid('v_webm12345.webm')), 'client video: client moved to another trainer loses access');
   console.log(count + ' storage rule assertions; failures: 0');
