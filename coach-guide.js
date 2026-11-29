@@ -242,11 +242,18 @@
     const flash=cw.cgFlash&&Date.now()-cw.cgFlash<1500;
     // Indywidualna uwaga z planu (notatka przy ćwiczeniu) nad wspólną wskazówką; ważna („WAŻNE:”) i tak jest wyżej.
     const note=typeof csNoteInfo==='function'?csNoteInfo(ex):null;
-    const noteLine=note&&note.full&&!note.key?`<p class="cg-cue-note" data-cg-note><span class="cg-cue-lbl">Dla Ciebie:</span> ${esc(note.body||note.full)}</p>`:'';
+    const noteTxt=note&&note.full&&!note.key?(note.body||note.full):'';
+    // Zwarty układ (iPhone 390 × 844: pola wyniku i „Zapisz serię” bez przewijania): tekst po lewej, przyciski po prawej,
+    // notatka w jednej linii (pełna w „Technice” i w title).
     return `<div class="cg-cue${flash?' is-flash':''}" data-cg-cue role="note" aria-label="Wskazówka trenera">
-      ${noteLine}<p><span class="cg-cue-lbl">W ruchu:</span> ${esc(cgDot(line))}</p>
-      <button type="button" class="cg-rep" data-cg-repeat aria-label="Powtórz wskazówkę" onclick="cgRepeat()">↻ Powtórz</button>
-      ${s.pain?`<button type="button" class="cg-pain" data-cg-pain onclick="cwReportProblem()">Czuję ból</button>`:''}
+      <div class="cg-cue-txt">
+        ${noteTxt?`<p class="cg-cue-note" data-cg-note title="${esc(noteTxt)}"><span class="cg-cue-lbl">Dla Ciebie:</span> ${esc(noteTxt)}</p>`:''}
+        <p class="cg-cue-line"><span class="cg-cue-lbl">W ruchu:</span> ${esc(cgDot(line))}</p>
+      </div>
+      <div class="cg-cue-act">
+        <button type="button" class="cg-rep" data-cg-repeat aria-label="Powtórz wskazówkę" title="Powtórz wskazówkę" onclick="cgRepeat()">↻</button>
+        ${s.pain?`<button type="button" class="cg-pain" data-cg-pain aria-label="Czuję ból — zgłoś trenerowi" onclick="cwReportProblem()">Ból</button>`:''}
+      </div>
     </div>`;
   }
   const origEx=window.cwSimpleExerciseHTML;

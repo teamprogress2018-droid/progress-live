@@ -64,9 +64,9 @@ const wait = (page, ms) => page.waitForTimeout(ms);
   const ex1 = await page.evaluate(() => {
     const cue = document.querySelector('[data-cg-cue]'); const save = document.querySelector('[data-cs-primary="save"]').getBoundingClientRect();
     const reps = document.querySelector('[data-cs-field="reps"]').getBoundingClientRect();
-    return { cue: cue.innerText, pain: !!cue.querySelector('[data-cg-pain]'), saveIn: save.bottom <= innerHeight, repsAbove: reps.bottom <= save.top, spoken: window.__spoken.join(' | ') };
+    return { cue: cue.innerText, rep: !!cue.querySelector('[data-cg-repeat][aria-label="Powtórz wskazówkę"]'), pain: !!cue.querySelector('[data-cg-pain]'), saveIn: save.bottom <= innerHeight, repsAbove: reps.bottom <= save.top, spoken: window.__spoken.join(' | ') };
   });
-  ok('seria: „W ruchu: Siadaj między pięty.” + „↻ Powtórz” + „Czuję ból”', /W ruchu: Siadaj między pięty\./.test(ex1.cue) && /Powtórz/.test(ex1.cue) && ex1.pain, ex1.cue);
+  ok('seria: „W ruchu: Siadaj między pięty.” + „↻ Powtórz” + „Ból”', /W ruchu: Siadaj między pięty\./.test(ex1.cue) && ex1.rep && ex1.pain, ex1.cue);
   ok('Twoja notatka z planu nad wskazówką („Dla Ciebie:”)', /Dla Ciebie: Schodź wolniej, 3 sekundy w dół/.test(ex1.cue), ex1.cue);
   ok('pola wyniku i „Zapisz serię” nadal na ekranie', ex1.saveIn && ex1.repsAbove, JSON.stringify(ex1));
   ok('głos: wskazówka przy serii po „Jestem gotowy”', /Siadaj między pięty\./.test(ex1.spoken), ex1.spoken);
