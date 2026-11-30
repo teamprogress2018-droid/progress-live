@@ -47,5 +47,5 @@ ok('pusty okres: bez zapisu grafiki', !/data-pw-save/.test(W2.pwSheetHTML({id:'c
 ok('grafika: rysowana bez masy/pomiarów/zdjęć (źródło pwDraw)', !/weight|metric|photo|readiness|pain/i.test(src.slice(src.indexOf('function pwDraw'),src.indexOf('function pwBlob'))));
 ok('udostępnianie tylko przez Web Share z plikiem (dobrowolne)', /navigator\.canShare\(\{files:\[file\]\}\)/.test(src));
 ok('Postępy: przycisk w karcie podsumowania', /pwOpenBtnHTML\(c\)/.test(prog));
-ok('skrypt po journey.js', /<script src="journey\.js\?v=1"><\/script>\s*<script src="wrapped\.js\?v=\d+"><\/script>/.test(html));
+ok('skrypt po journey.js', /<script src="journey\.js\?v=\d+"><\/script>\s*<script src="wrapped\.js\?v=\d+"><\/script>/.test(html));
 if(fails){console.log(fails+' failed');process.exit(1);}console.log('Progress Wrapped (logika): OK');

@@ -25,8 +25,9 @@
 // Wersja 111: film techniki od klienta do trenera (prywatny plik, karta w czacie).
 // Wersja 112: czat trenera odświeża się sam, rozgrzewka w oknie treningu, komunikaty „co dalej”.
 // Wersja 113: powiadomienia dla trenera (link ?tchat= otwiera rozmowę z klientem).
+// Wersja 142: Postępy Progress Clean (jedno źródło liczby treningów, sylwetka, kompaktowe sekcje).
 // Wersja 141: Progress Tree — drzewo regularności w Postępach (progress-tree.js / .css).
-const CACHE_NAME='progress-live-shell-v141';
+const CACHE_NAME='progress-live-shell-v142';
 const APP_SHELL=[
   './', './index.html', './globals.css', './styles.css', './research-academy.css',
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'

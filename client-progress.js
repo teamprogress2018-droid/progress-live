@@ -33,6 +33,8 @@ function cpgNum(v,dec){
   const r=dec==null?Math.round(n*10)/10:Number(n.toFixed(dec));
   return r.toLocaleString('pl-PL',{maximumFractionDigits:dec==null?1:dec,minimumFractionDigits:0}).replace(/ /g,' ');
 }
+/** Ciężar w kg z dokładnością do 0,01 (21,25 kg zostaje 21,25 — różnice liczone z tych samych liczb się zgadzają). */
+function cpgKg(v){return cpgNum(Math.round((Number(v)||0)*100)/100,2);}
 /** Zmiana ze znakiem i prawdziwym minusem: „+2,5”, „−1,6”. */
 function cpgSigned(v,dec){return (v>0?'+':v<0?'−':'')+cpgNum(Math.abs(v),dec);}
 
@@ -92,10 +94,11 @@ function cpgMetricSeries(c,groupId,metricId,from){
 function cpgAchievements(c,sessions,records){
   const out=[];const since=csAddDays(csToday(),-13);
   const fresh=records.filter(r=>r.isNew&&r.best.date>=since).sort((a,b)=>b.best.date.localeCompare(a.best.date));
-  if(fresh.length)out.push({ico:'trophy',text:`Nowy rekord: ${fresh[0].name} — ${cpgNum(fresh[0].best.kg)} kg × ${fresh[0].best.reps}`,sub:cpgDate(fresh[0].best.date)+(fresh.length>1?` · i ${fresh.length-1} ${csPlural(fresh.length-1,'inny rekord','inne rekordy','innych rekordów')} w ostatnich 2 tygodniach`:'')});
-  const total=sessions.length;
+  if(fresh.length)out.push({ico:'trophy',text:`Nowy rekord: ${fresh[0].name} — ${cpgKg(fresh[0].best.kg)} kg × ${fresh[0].best.reps}`,sub:cpgDate(fresh[0].best.date)+(fresh.length>1?` · i ${fresh.length-1} ${csPlural(fresh.length-1,'inny rekord','inne rekordy','innych rekordów')} w ostatnich 2 tygodniach`:'')});
+  const days=typeof csDoneDays==='function'?csDoneDays(c):[...new Set(sessions.map(s=>String(s.date).slice(0,10)))];
+  const total=days.length;
   const mile=[10,25,50,75,100,150,200,300].filter(m=>total>=m).pop();
-  if(mile&&sessions[mile-1]&&sessions[mile-1].date>=since)out.push({ico:'star',text:`To już ${mile} ${csPlural(mile,'trening','treningi','treningów')} za Tobą!`,sub:'Regularność robi wynik.'});
+  if(mile&&days[mile-1]&&days[mile-1]>=since)out.push({ico:'star',text:`To już ${mile} ${csPlural(mile,'trening','treningi','treningów')} za Tobą!`,sub:'Regularność robi wynik.'});
   const weeks=csWeeksInRow(c);
   if(weeks>=4)out.push({ico:'calendar',text:`${weeks} ${csPlural(weeks,'tydzień','tygodnie','tygodni')} z rzędu z treningiem`,sub:'Najtrudniejsze już za Tobą — nawyk działa.'});
   const plan=typeof capClientPlan==='function'?capClientPlan(c):null;
@@ -129,7 +132,7 @@ function cpgSummaryHTML(c,sessions){
     const facts=[`${s.days} ${csPlural(s.days,'trening','treningi','treningów')}`,s.sets?`${s.sets} ${csPlural(s.sets,'seria','serie','serii')}`:'',s.vol>=1000?`${cpgNum(s.vol/1000)} t podniesione`:s.vol>0?`${cpgNum(Math.round(s.vol),0)} kg podniesione`:'',s.mins?`${cpgNum(s.mins,0)} min`:''].filter(Boolean);
     return `<div class="cpg-sum-month"><b>${csEsc(s.name.charAt(0).toUpperCase()+s.name.slice(1))}${i===0?'':' (poprzedni)'}</b>
       <p class="cpg-sum-line">${csEsc(facts.join(' · '))}</p>
-      ${s.bestGain?`<p class="cpg-sum-line is-up">Największy postęp: ${csEsc(s.bestGain.n)} ${csEsc(cpgSigned(s.bestGain.g))} kg</p>`:''}</div>`;
+      ${s.bestGain?`<p class="cpg-sum-line is-up">Największy postęp: ${csEsc(s.bestGain.n)} ${csEsc(cpgSigned(Math.round(s.bestGain.g*100)/100,2))} kg</p>`:''}</div>`;
   }).join('');
   return `<section class="cpg-card cpg-summary" data-cpg-summary><h2 class="cpg-h">${csIcon('summary',18)}Podsumowanie miesiąca</h2>${cards}${typeof pwOpenBtnHTML==='function'?pwOpenBtnHTML(c):''}</section>`;
 }
@@ -159,108 +162,229 @@ function cpgCalendarHTML(c,sessions,range){
 }
 
 /* ── Wykres linii (siła, masa ciała) ── */
-function cpgLineSVG(pts,unit,label){
-  const P=pts.slice(-12),W=320,H=140,L=36,R=12,T=12,B=24;
+function cpgLineSVG(pts,unit,label,opts){
+  opts=opts||{};
+  const simple=!!opts.simple;
+  const P=pts.slice(-12),W=320,H=simple?110:140,L=simple?14:36,R=14,T=12,B=24;
   const vals=P.map(p=>p.v);let lo=Math.min(...vals),hi=Math.max(...vals);
   if(hi===lo){lo=lo-2;hi=hi+2;}const pad=(hi-lo)*0.15;lo=Math.max(0,lo-pad);hi=hi+pad;
   const x=i=>L+(P.length===1?(W-L-R)/2:i*(W-L-R)/(P.length-1)),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const line=P.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
-  const ticks=[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="cs-ch-grid"/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="cs-ch-ax">${csEsc(cpgNum(v,hi-lo<6?1:0))}</text>`).join('');
-  const dots=P.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${i===P.length-1?5:3.5}" class="cs-ch-dot${i===P.length-1?' is-last':''}"/>`).join('');
-  const labels=P.map((p,i)=>(i===0||i===P.length-1)?`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':'end'}" class="cs-ch-ax">${csEsc(cpgDateShort(p.date))}</text>`:'').join('');
-  const aria=label+': '+P.map(p=>cpgDate(p.date)+' '+cpgNum(p.v)+' '+unit).join(', ');
-  return `<svg class="cs-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${csEsc(aria)}">${ticks}<path d="${line}" class="cs-ch-line"/>${dots}${labels}</svg>`;
+  const ticks=simple?[hi,lo].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="cs-ch-grid"/>`).join('')
+    :[hi,(hi+lo)/2,lo].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="cs-ch-grid"/><text x="${L-6}" y="${(y(v)+4).toFixed(1)}" text-anchor="end" class="cs-ch-ax">${csEsc(cpgNum(v,hi-lo<6?1:0))}</text>`).join('');
+  const dots=P.map((p,i)=>simple&&i&&i<P.length-1?'':`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${i===P.length-1?5:3.5}" class="cs-ch-dot${i===P.length-1?' is-last':''}"/>`).join('');
+  const lbl=d=>simple?cpgDate(d):cpgDateShort(d);
+  const labels=P.map((p,i)=>(i===0||i===P.length-1)?`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':'end'}" class="cs-ch-ax">${csEsc(lbl(p.date))}</text>`:'').join('');
+  const aria=label+': '+P.map(p=>cpgDate(p.date)+' '+cpgNum(p.v,2)+' '+unit).join(', ');
+  return `<svg class="cs-chart${simple?' cpg-chart-simple':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${csEsc(aria)}">${ticks}<path d="${line}" class="cs-ch-line"/>${dots}${labels}</svg>`;
 }
 
-/* ── Siła: wybór ćwiczenia (4 najczęściej robione w zakresie) ── */
+/* ── Wspólne: rozwijane sekcje i cel klienta ── */
+/** Kompaktowa sekcja: tytuł + jedno zdanie, szczegóły po dotknięciu. Stan otwarcia pamiętany do końca sesji. */
+function cpgFold(key,title,ico,sub,body,attrs){
+  const open=(window._cpgOpen||{})[key];
+  return `<details class="cpg-card cpg-fold" data-cpg-fold="${key}"${attrs||''}${open?' open':''} ontoggle="(window._cpgOpen=window._cpgOpen||{})['${key}']=this.open">
+    <summary><span class="cpg-fold-ico">${csIcon(ico,20)}</span><span class="cpg-fold-txt"><b>${csEsc(title)}</b>${sub?`<em>${csEsc(sub)}</em>`:''}</span><span class="cs-chev">${csIcon('down',18)}</span></summary>
+    <div class="cpg-fold-body">${body}</div></details>`;
+}
+/** Kierunek zmiany „w stronę celu” dla masy ciała / talii: redukcja −1, budowa masy +1, inne cele 0 (neutralnie). */
+function cpgGoalDir(c,kind){
+  const g=String(c&&c.goal||'').toLowerCase();
+  if(/reduk/.test(g))return -1;
+  if(/masa/.test(g))return kind==='waist'?0:1;
+  return 0;
+}
+function cpgDeltaCls(c,kind,d){const dir=cpgGoalDir(c,kind);return dir&&d&&Math.sign(d)===dir?' is-up':'';}
+/** Początkujący: poziom z karty klienta, a bez niego mniej niż 20 treningów. */
+function cpgBeginner(c){
+  const lv=String(c&&c.level||'');
+  if(lv)return /pocz/i.test(lv);
+  return (typeof csDoneDays==='function'?csDoneDays(c).length:0)<20;
+}
+
+/* ── Siła: najważniejszy rzeczywisty postęp + rekordy (szczegóły po dotknięciu) ── */
 function cpgSetEx(name){window._cpgEx=name;setClientLiveScreen('progress');}
-function cpgStrengthHTML(c,from){
+/** Kandydaci: ćwiczenia z ≥ 2 treningami w 90 dniach (bez tego — z całej historii), z wynikiem postępu. */
+function cpgStrengthList(c){
   const series=csStrengthSeries(c);
-  const list=Object.keys(series).map(n=>({name:n,pts:series[n].filter(p=>cpgInRange(p.date,from))})).filter(x=>x.pts.length>=2)
-    .sort((a,b)=>b.pts.length-a.pts.length||((b.pts[b.pts.length-1].kg-b.pts[0].kg)-(a.pts[a.pts.length-1].kg-a.pts[0].kg)));
-  if(!list.length)return `<section class="cpg-card" data-cs-strength><h2 class="cpg-h">${csIcon('progress',18)}Postęp siłowy</h2><p class="cpg-sub">Po 2 treningach z tym samym ćwiczeniem w wybranym okresie zobaczysz tu, jak rośnie Twój ciężar.</p></section>`;
-  const top=list.slice(0,4);
-  const pick=top.find(x=>x.name===window._cpgEx)||top[0];
-  const a=pick.pts[0],z=pick.pts[pick.pts.length-1],d=z.kg-a.kg;
-  const msg=d>0?`${cpgSigned(d)} kg od ${cpgDate(a.date)}`:d===0?(z.reps>a.reps?`+${z.reps-a.reps} powt. przy tym samym ciężarze od ${cpgDate(a.date)}`:z.reps<a.reps?'Ten sam ciężar, mniej powtórzeń — trener dobierze obciążenie':'Ciężar stabilny — dobra baza do kolejnego kroku'):'Lżej niż na początku okresu — trener dobierze ciężar';
-  const chips=top.length>1?`<div class="cpg-chips" role="group" aria-label="Ćwiczenie na wykresie">${top.map(x=>`<button type="button" class="cpg-chip${x===pick?' is-on':''}" aria-pressed="${x===pick?'true':'false'}" data-cpg-ex="${csEsc(x.name)}">${csEsc(x.name)}</button>`).join('')}</div>`:'';
-  return `<section class="cpg-card cs-strength" data-cs-strength><h2 class="cpg-h">${csIcon('progress',18)}Postęp siłowy</h2>
-    ${chips||`<b class="cs-strength-name">${csEsc(pick.name)}</b>`}
-    <span class="cpg-big" data-cpg-strength-big>${d===0&&z.reps!==a.reps?`${a.reps} → ${z.reps} powt. <small>(${csEsc(cpgNum(z.kg))} kg)</small>`:`${csEsc(cpgNum(a.kg))} → ${csEsc(cpgNum(z.kg))} kg`}</span>
-    <span class="cpg-sub${d>0||(d===0&&z.reps>a.reps)?' is-up':''}" data-cs-strength-delta>${csEsc(msg)}</span>
-    ${cpgLineSVG(pick.pts.map(p=>({date:p.date,v:p.kg})),'kg','Najcięższa seria w kolejnych treningach')}
+  // Ostatnie 12 treningów z ćwiczeniem — te same punkty na wykresie i w nagłówku „X → Y kg”.
+  const build=from=>Object.keys(series).map(n=>({name:n,pts:series[n].filter(p=>cpgInRange(p.date,from)).slice(-12)})).filter(x=>x.pts.length>=2).map(x=>{
+    const a=x.pts[0],z=x.pts[x.pts.length-1];
+    const kgPct=a.kg>0?(z.kg-a.kg)/a.kg:0,reps=z.kg===a.kg?z.reps-a.reps:0;
+    return {...x,a,z,d:Math.round((z.kg-a.kg)*100)/100,score:kgPct>0?kgPct:reps>0?reps/100:-1};
+  });
+  let list=build(cpgFrom('90'));if(!list.length)list=build('');
+  return list.sort((x,y)=>y.score-x.score||y.pts.length-x.pts.length);
+}
+function cpgStrengthHTML(c,records){
+  const list=cpgStrengthList(c);
+  const recs=records||cpgRecords(c);
+  if(!list.length)return `<section class="cpg-card cs-strength" data-cs-strength><h2 class="cpg-h">${csIcon('progress',18)}Postęp siłowy</h2><p class="cpg-sub">Po 2 treningach z tym samym ćwiczeniem zobaczysz tu, jak rośnie Twój ciężar.</p>${recs.length?cpgRecordsFold(recs,false):''}</section>`;
+  const pick=list.find(x=>x.name===window._cpgEx)||list[0];
+  const {a,z,d}=pick;
+  const up=d>0||(d===0&&z.reps>a.reps);
+  const msg=d>0?`${cpgSigned(d,2)} kg od ${cpgDate(a.date)}`:d===0?(z.reps>a.reps?`+${z.reps-a.reps} powt. przy tym samym ciężarze od ${cpgDate(a.date)}`:z.reps<a.reps?'Ten sam ciężar, mniej powtórzeń — trener dobierze obciążenie':'Ciężar stabilny — dobra baza do kolejnego kroku'):'Lżej niż na początku okresu — trener dobierze ciężar';
+  const rec=recs.find(r=>r.name===pick.name);
+  const recLine=rec?`<p class="cpg-pr${rec.isNew&&rec.best.date>=csAddDays(csToday(),-13)?' is-new':''}" data-cpg-pr>${csIcon('trophy',16)}<span>${rec.isNew&&rec.best.date>=csAddDays(csToday(),-13)?'Nowy rekord osobisty':'Rekord osobisty'}: <b>${csEsc(cpgKg(rec.best.kg))} kg × ${csEsc(String(rec.best.reps))}</b> · ${csEsc(cpgDate(rec.best.date))}</span></p>`:'';
+  return `<section class="cpg-card cs-strength" data-cs-strength>
+    <h2 class="cpg-h">${csIcon('progress',18)}${up?'Stajesz się silniejszy':'Postęp siłowy'}</h2>
+    <b class="cs-strength-name" data-cpg-strength-name>${csEsc(pick.name)}</b>
+    <span class="cpg-big" data-cpg-strength-big>${d===0&&z.reps!==a.reps?`${a.reps} → ${z.reps} powt. <small>(${csEsc(cpgKg(z.kg))} kg)</small>`:`${csEsc(cpgKg(a.kg))} → ${csEsc(cpgKg(z.kg))} kg`}</span>
+    <span class="cpg-sub${up?' is-up':''}" data-cs-strength-delta>${csEsc(msg)}</span>
+    ${cpgLineSVG(pick.pts.map(p=>({date:p.date,v:p.kg})),'kg','Najcięższa seria w kolejnych treningach',{simple:true})}
+    ${recLine}
+    ${cpgStrengthMore(list,pick,recs)}
   </section>`;
 }
+/** „Zobacz postępy i rekordy”: inne ćwiczenia (przełączniki) i rekordy bez szacowanego 1RM. */
+function cpgStrengthMore(list,pick,recs){
+  const top=list.slice(0,4);
+  const chips=top.length>1?`<div class="cpg-sub-h">Ćwiczenie na wykresie</div><div class="cpg-chips" role="group" aria-label="Ćwiczenie na wykresie">${top.map(x=>`<button type="button" class="cpg-chip${x===pick?' is-on':''}" aria-pressed="${x===pick?'true':'false'}" data-cpg-ex="${csEsc(x.name)}">${csEsc(x.name)}</button>`).join('')}</div>`:'';
+  return `<details class="cpg-inner" data-cpg-strength-more${window._cpgStrMore?' open':''} ontoggle="window._cpgStrMore=this.open">
+    <summary><span>Zobacz postępy i rekordy</span><span class="cs-chev">${csIcon('chevron',18)}</span></summary>
+    ${chips}${cpgRecordsHTML(recs)}</details>`;
+}
+function cpgRecordsFold(recs){return `<details class="cpg-inner" data-cpg-strength-more><summary><span>Twoje rekordy</span><span class="cs-chev">${csIcon('chevron',18)}</span></summary>${cpgRecordsHTML(recs)}</details>`;}
 
-/* ── Rekordy: jedna lista, bez pasków; szac. 1RM tylko do 10 powt. ── */
-function cpgRecordsHTML(records){
-  if(!records.length)return `<section class="cpg-card" data-cpg-records><h2 class="cpg-h">${csIcon('trophy',18)}Rekordy</h2><p class="cpg-sub">Po zapisanych seriach z ciężarem pojawią się tu Twoje najlepsze wyniki.</p></section>`;
-  const all=!!window._cpgAllRecs,shown=all?records:records.slice(0,5);
-  return `<section class="cpg-card cs-records" data-cpg-records data-cs-records><h2 class="cpg-h">${csIcon('trophy',18)}Rekordy</h2>
+/* ── Rekordy: jedna lista. Szacowany 1RM tylko w szczegółowych statystykach (początkujący: po dotknięciu). ── */
+function cpgRecordsHTML(records,opts){
+  opts=opts||{};
+  const full=!!opts.full,orm=full&&!!opts.orm;
+  if(!records.length)return `<div class="cpg-recs-wrap" data-cpg-records><p class="cpg-sub">Po zapisanych seriach z ciężarem pojawią się tu Twoje najlepsze wyniki.</p></div>`;
+  const all=full||!!window._cpgAllRecs,shown=all?records:records.slice(0,5);
+  return `<div class="cpg-recs-wrap${full?' is-full':''}" ${full?'data-cpg-records-full':'data-cpg-records data-cs-records'}>
+    <div class="cpg-sub-h">${full?'Pełna historia rekordów':'Rekordy osobiste'}</div>
     <ul class="cpg-recs">${shown.map(r=>`<li><button type="button" class="cpg-rec" data-cpg-rec="${csEsc(r.name)}">
       <span class="cpg-rec-main"><span class="cpg-rec-name">${csEsc(r.name)}${r.isNew&&r.best.date>=csAddDays(csToday(),-13)?' <em class="cpg-new">nowy</em>':''}</span>
-      <span class="cpg-rec-sub">${csEsc(cpgDate(r.best.date))}${r.est&&r.best.reps>1?' · szac. 1RM ok. '+csEsc(cpgNum(Math.round(r.est*2)/2))+' kg':''}</span></span>
-      <b class="cpg-rec-val">${csEsc(cpgNum(r.best.kg))} kg × ${csEsc(String(r.best.reps))}</b></button></li>`).join('')}</ul>
-    ${records.length>5?`<button type="button" class="cs-link cpg-more" data-cpg-allrecs>${all?'Pokaż mniej':'Pokaż wszystkie ('+records.length+')'}</button>`:''}
-  </section>`;
+      <span class="cpg-rec-sub">${csEsc(cpgDate(r.best.date))}${orm&&r.est&&r.best.reps>1?' · szac. 1RM ok. '+csEsc(cpgNum(Math.round(r.est*2)/2))+' kg':''}</span></span>
+      <b class="cpg-rec-val">${csEsc(cpgKg(r.best.kg))} kg × ${csEsc(String(r.best.reps))}</b></button></li>`).join('')}</ul>
+    ${!full&&records.length>5?`<button type="button" class="cs-link cpg-more" data-cpg-allrecs>${all?'Pokaż mniej':'Pokaż wszystkie ('+records.length+')'}</button>`:''}
+    ${full&&!orm?`<button type="button" class="cs-link cpg-more" data-cpg-orm>Pokaż szacowany ciężar maksymalny (1RM)</button>`:''}
+    ${orm?'<p class="cpg-note">Szacowany 1RM to przybliżenie z serii do 10 powtórzeń — nie testuj go samodzielnie.</p>':''}
+  </div>`;
 }
 
-/* ── Ciało: masa (gdy trener ją pokazuje) i obwody ── */
-function cpgBodyHTML(c,from){
-  if(typeof bmFeatureOn==='function'&&!bmFeatureOn(c))return '';
-  let out='';
-  if(csBodyWeightOn()){
-    let pts=cpgMetricSeries(c,'mg1','m1',from);
-    if(!pts.length){const allPts=cpgMetricSeries(c,'mg1','m1','');if(allPts.length)pts=[allPts[allPts.length-1]];}
-    if(pts.length>=2){
-      const d=Math.round((pts[pts.length-1].v-pts[0].v)*10)/10;
-      out+=`<section class="cpg-card" data-cpg-weight><h2 class="cpg-h">${csIcon('scale',18)}Masa ciała</h2>
-        <span class="cpg-big">${csEsc(cpgNum(pts[pts.length-1].v))} kg</span>
-        <span class="cpg-sub">${d?csEsc(cpgSigned(d))+' kg od '+csEsc(cpgDate(pts[0].date)):'Bez zmian od '+csEsc(cpgDate(pts[0].date))}</span>
-        ${cpgLineSVG(pts,'kg','Masa ciała')}</section>`;
-    }else if(pts.length===1){
-      out+=`<section class="cpg-card" data-cpg-weight><h2 class="cpg-h">${csIcon('scale',18)}Masa ciała</h2><span class="cpg-big">${csEsc(cpgNum(pts[0].v))} kg</span><span class="cpg-sub">${csEsc(cpgDate(pts[0].date))} · trend pojawi się po kolejnym pomiarze</span></section>`;
+/* ── Twoja sylwetka: masa, pomiary i zdjęcia razem; kolory wg celu klienta ── */
+function cpgSetPhotoView(v){window._cpgPhotoView=v;setClientLiveScreen('progress');}
+function cpgCircRows(c,from){
+  const defs=typeof circMetricDefs==='function'?circMetricDefs():[];
+  return (defs.length?defs:[{id:'m1',name:'Klatka'},{id:'m2',name:'Talia'},{id:'m3',name:'Biodra'},{id:'m4',name:'Udo'},{id:'m5',name:'Ramię'}]).map(m=>{
+    const pts=cpgMetricSeries(c,'mg2',m.id,from);if(!pts.length)return null;
+    const nm=String(m.name||m.id);
+    return {id:m.id,name:nm.charAt(0).toUpperCase()+nm.slice(1),pts,last:pts[pts.length-1],d:pts.length>1?Math.round((pts[pts.length-1].v-pts[0].v)*10)/10:null};
+  }).filter(Boolean);
+}
+function cpgBodyHTML(c){
+  const bmOn=!(typeof bmFeatureOn==='function'&&!bmFeatureOn(c));
+  const ppOn=!(typeof ppFeatureOn==='function'&&!ppFeatureOn(c));
+  if(!bmOn&&!ppOn)return '';
+  const healthOk=!(typeof privacyHealthAllowed==='function'&&!privacyHealthAllowed(c));
+  const head=`<h2 class="cpg-h">${csIcon('ruler',18)}Twoja sylwetka</h2>`;
+  if(!healthOk)return `<section class="cpg-card cpg-body" data-cpg-body data-cpg-photos>${head}<p class="cpg-sub">Pomiary i zdjęcia sylwetki wymagają zgody na dane o zdrowiu. Możesz ją włączyć w Profilu (Trener → Profil → Prywatność).</p></section>`;
+  const tiles=[];
+  let weight=[],circ=[];
+  if(bmOn&&csBodyWeightOn()){
+    weight=cpgMetricSeries(c,'mg1','m1','');
+    if(weight.length){
+      const last=weight[weight.length-1],first=weight.length>1?weight[0]:null,d=first?Math.round((last.v-first.v)*10)/10:0;
+      tiles.push(`<div class="cpg-tile" data-cpg-weight><span class="cpg-tile-lbl">Masa ciała</span><b class="cpg-tile-val">${csEsc(cpgNum(last.v))} kg</b>
+        <span class="cpg-tile-sub${cpgDeltaCls(c,'weight',d)}">${first?(d?csEsc(cpgSigned(d))+' kg od '+csEsc(cpgDateShort(first.date)):'bez zmian od '+csEsc(cpgDateShort(first.date))):csEsc(cpgDate(last.date))}</span></div>`);
     }
   }
-  const defs=typeof circMetricDefs==='function'?circMetricDefs():[];
-  const rows=(defs.length?defs:[{id:'m1',name:'Klatka'},{id:'m2',name:'Talia'},{id:'m3',name:'Biodra'},{id:'m4',name:'Udo'},{id:'m5',name:'Ramię'}]).map(m=>{
-    const pts=cpgMetricSeries(c,'mg2',m.id,from);if(!pts.length)return '';
-    const last=pts[pts.length-1],d=pts.length>1?Math.round((last.v-pts[0].v)*10)/10:null;
-    const nm=String(m.name||m.id);
-    return `<li><span>${csEsc(nm.charAt(0).toUpperCase()+nm.slice(1))}</span><b>${csEsc(cpgNum(last.v))} cm</b><span class="cpg-delta">${d==null?'1 pomiar':d===0?'bez zmian':csEsc(cpgSigned(d))+' cm'}</span></li>`;
-  }).filter(Boolean);
-  if(rows.length){
-    const dates=(window.METRIC_ENTRIES||[]).filter(e=>e&&e.clientId===c.id&&e.groupId==='mg2'&&cpgInRange(e.date,from)).map(e=>String(e.date).slice(0,10)).sort();
-    out+=`<section class="cpg-card" data-cpg-circ><h2 class="cpg-h">${csIcon('ruler',18)}Obwody</h2>
-      <p class="cpg-sub">${dates.length>1?'Zmiana od '+csEsc(cpgDate(dates[0]))+' do '+csEsc(cpgDate(dates[dates.length-1])):'Pomiar z '+csEsc(cpgDate(dates[0]))}</p>
-      <ul class="cpg-circ">${rows.join('')}</ul></section>`;
+  if(bmOn){
+    circ=cpgCircRows(c,'');
+    const waist=circ.find(r=>/talia|pas/i.test(r.name))||circ[0];
+    if(waist)tiles.push(`<div class="cpg-tile" data-cpg-waist><span class="cpg-tile-lbl">${csEsc(waist.name)}</span><b class="cpg-tile-val">${csEsc(cpgNum(waist.last.v))} cm</b>
+      <span class="cpg-tile-sub${/talia|pas/i.test(waist.name)?cpgDeltaCls(c,'waist',waist.d):''}">${waist.d==null?csEsc(cpgDate(waist.last.date)):waist.d===0?'bez zmian':csEsc(cpgSigned(waist.d))+' cm od '+csEsc(cpgDateShort(waist.pts[0].date))}</span></div>`);
   }
-  return out;
+  const photos=ppOn&&typeof ppListFor==='function'?ppListFor(c.id):[];
+  const lastPh=photos.slice().reverse().find(p=>p.photos&&(p.photos.front||p.photos.side||p.photos.back));
+  if(ppOn&&lastPh)tiles.push(`<button type="button" class="cpg-tile cpg-tile-photo" data-cpg-photo-open aria-label="Zdjęcia sylwetki — porównanie">${(()=>{const u=lastPh.photos.front||lastPh.photos.side||lastPh.photos.back;return `<img src="${csEsc(u)}" alt="" loading="lazy">`;})()}<span class="cpg-tile-sub">Zdjęcia · ${csEsc(cpgDateShort(lastPh.date))}</span></button>`);
+  const goalNote=cpgGoalDir(c,'weight')===0&&weight.length>1?'<p class="cpg-note">Zmiana masy ciała to tylko jedna z informacji — liczą się też siła, obwody i samopoczucie.</p>':'';
+  const actions=`<div class="cpg-body-act">${bmOn?`<button type="button" class="cs-btn cs-btn-secondary" data-cpg-measure>${csIcon('ruler',18)}Dodaj pomiar</button>`:''}${ppOn?`<button type="button" class="cs-btn cs-btn-secondary cpg-photo-add" onclick="ppOpenDraft()">${csIcon('camera',18)}Dodaj zdjęcia</button>`:''}</div>`;
+  const draft=window._ppDraft&&window._ppDraft.open&&typeof ppBlockHTML==='function'?`<div class="cpg-photo-draft">${ppBlockHTML(c,{live:true})}</div>`:'';
+  const measure=window._cpgMeasure&&window._cpgMeasure.open?cpgMeasureFormHTML(c):'';
+  const empty=!tiles.some(t=>/data-cpg-(weight|waist)|data-cpg-photo-open/.test(t));
+  return `<section class="cpg-card cpg-body" data-cpg-body data-cpg-photos>${head}
+    ${empty?'<p class="cpg-sub">Zrób pierwszy pomiar lub zdjęcia — co 4 tygodnie w tym samym świetle i miejscu.</p>':''}
+    ${tiles.length?`<div class="cpg-tiles cpg-tiles-${Math.min(3,tiles.length)}">${tiles.join('')}</div>`:''}
+    ${goalNote}${actions}${ppOn?'<p class="cpg-note">Zdjęcia i pomiary widzisz tylko Ty i Twój trener.</p>':''}${measure}${draft}
+    ${empty?'':cpgBodyMore(c,weight,circ,photos)}
+  </section>`;
 }
-
-/* ── Zdjęcia: przed i po (pierwsze w okresie vs ostatnie) ── */
-function cpgSetPhotoView(v){window._cpgPhotoView=v;setClientLiveScreen('progress');}
-function cpgPhotosHTML(c,from){
-  if(typeof ppFeatureOn==='function'&&!ppFeatureOn(c))return '';
-  if(typeof privacyHealthAllowed==='function'&&!privacyHealthAllowed(c))return `<section class="cpg-card" data-cpg-photos><h2 class="cpg-h">${csIcon('image',18)}Zdjęcia przed i po</h2><p class="cpg-sub">Zdjęcia sylwetki wymagają zgody na dane o zdrowiu. Możesz ją włączyć w Profilu (Trener → Profil → Prywatność).</p></section>`;
-  const all=typeof ppListFor==='function'?ppListFor(c.id):[];
-  const inR=all.filter(p=>cpgInRange(p.date,from));
+function cpgBodyMore(c,weight,circ,photos){
+  let body='';
+  if(weight.length>=2){
+    const d=Math.round((weight[weight.length-1].v-weight[0].v)*10)/10;
+    body+=`<div class="cpg-sub-h">Masa ciała</div><p class="cpg-sub${cpgDeltaCls(c,'weight',d)}">${d?csEsc(cpgSigned(d))+' kg od '+csEsc(cpgDate(weight[0].date)):'Bez zmian od '+csEsc(cpgDate(weight[0].date))}</p>${cpgLineSVG(weight,'kg','Masa ciała')}`;
+  }
+  if(circ.length){
+    const dates=(window.METRIC_ENTRIES||[]).filter(e=>e&&e.clientId===c.id&&e.groupId==='mg2').map(e=>String(e.date).slice(0,10)).sort();
+    body+=`<div class="cpg-sub-h" data-cpg-circ>Obwody · ${dates.length>1?'od '+csEsc(cpgDate(dates[0]))+' do '+csEsc(cpgDate(dates[dates.length-1])):'pomiar z '+csEsc(cpgDate(dates[0]))}</div>
+      <ul class="cpg-circ">${circ.map(r=>`<li><span>${csEsc(r.name)}</span><b>${csEsc(cpgNum(r.last.v))} cm</b><span class="cpg-delta${/talia|pas/i.test(r.name)?cpgDeltaCls(c,'waist',r.d):''}">${r.d==null?'1 pomiar':r.d===0?'bez zmian':csEsc(cpgSigned(r.d))+' cm'}</span></li>`).join('')}</ul>`;
+  }
   const views=[['front','Przód'],['side','Bok'],['back','Tył']];
   const view=views.some(v=>v[0]===window._cpgPhotoView)?window._cpgPhotoView:'front';
-  const withView=(inR.length>=2?inR:all).filter(p=>p.photos&&p.photos[view]);
+  const withView=photos.filter(p=>p.photos&&p.photos[view]);
   const before=withView[0],after=withView[withView.length-1];
-  const add=`<button type="button" class="cs-btn cs-btn-secondary cpg-photo-add" onclick="ppOpenDraft()">${csIcon('camera',18)}Dodaj zdjęcia</button>`;
-  const draft=window._ppDraft&&window._ppDraft.open&&typeof ppBlockHTML==='function'?`<div class="cpg-photo-draft">${ppBlockHTML(c,{live:true})}</div>`:'';
-  if(!before||!after||before===after){
-    return `<section class="cpg-card" data-cpg-photos><h2 class="cpg-h">${csIcon('image',18)}Zdjęcia przed i po</h2>
-      <p class="cpg-sub">${all.length?'Do porównania potrzebne są co najmniej 2 zestawy zdjęć.':'Zrób zdjęcia teraz i co 4 tygodnie w tym samym świetle i miejscu — zmiana będzie widoczna obok siebie.'} Zdjęcia widzisz tylko Ty i Twój trener.</p>
-      ${add}${draft}</section>`;
+  if(photos.length){
+    const img=(p,lbl)=>`<figure class="cpg-ph"><img src="${csEsc(p.photos[view])}" alt="${csEsc(lbl+', '+cpgDate(p.date))}" loading="lazy"><figcaption><b>${csEsc(lbl)}</b> ${csEsc(cpgDate(p.date))}${p.weight?' · '+csEsc(cpgNum(p.weight))+' kg':''}</figcaption></figure>`;
+    body+=`<div class="cpg-sub-h">Zdjęcia przed i po</div>
+      <div class="cpg-chips" role="group" aria-label="Ujęcie">${views.map(v=>`<button type="button" class="cpg-chip${v[0]===view?' is-on':''}" aria-pressed="${v[0]===view?'true':'false'}" onclick="cpgSetPhotoView('${v[0]}')">${v[1]}</button>`).join('')}</div>
+      ${before&&after&&before!==after?`<div class="cpg-ph-pair">${img(before,'Przed')}${img(after,'Teraz')}</div>`:'<p class="cpg-sub">Do porównania potrzebne są co najmniej 2 zestawy zdjęć z tym ujęciem.</p>'}
+`;
   }
-  const img=(p,lbl)=>`<figure class="cpg-ph"><img src="${csEsc(p.photos[view])}" alt="${csEsc(lbl+', '+cpgDate(p.date))}" loading="lazy"><figcaption><b>${csEsc(lbl)}</b> ${csEsc(cpgDate(p.date))}${p.weight?' · '+csEsc(cpgNum(p.weight))+' kg':''}</figcaption></figure>`;
-  return `<section class="cpg-card" data-cpg-photos><h2 class="cpg-h">${csIcon('image',18)}Zdjęcia przed i po</h2>
-    <div class="cpg-chips" role="group" aria-label="Ujęcie">${views.map(v=>`<button type="button" class="cpg-chip${v[0]===view?' is-on':''}" aria-pressed="${v[0]===view?'true':'false'}" onclick="cpgSetPhotoView('${v[0]}')">${v[1]}</button>`).join('')}</div>
-    <div class="cpg-ph-pair">${img(before,'Przed')}${img(after,'Teraz')}</div>
-    ${add}${draft}</section>`;
+  if(!body)return '';
+  return `<details class="cpg-inner" data-cpg-body-more${window._cpgBodyMore?' open':''} ontoggle="window._cpgBodyMore=this.open"><summary><span>Pomiary i porównania</span><span class="cs-chev">${csIcon('chevron',18)}</span></summary>${body}</details>`;
+}
+
+/* ── Szybki pomiar od klienta (metricEntries, source:'client' — reguły na to pozwalają) ── */
+function cpgMeasureFields(){
+  const out=[];
+  if(csBodyWeightOn())out.push({g:'mg1',id:'m1',name:'Masa ciała',unit:'kg'});
+  const defs=typeof circMetricDefs==='function'?circMetricDefs():[];
+  const pick=(defs.length?defs:[{id:'m2',name:'talia'},{id:'m3',name:'biodra'},{id:'m1',name:'klatka'}]).filter(m=>/talia|biodr|klatk|pas|ramię \(lewe\)|ramię$|udo \(lewe\)|udo$/i.test(String(m.name||''))).slice(0,5);
+  pick.forEach(m=>{const nm=String(m.name||m.id);out.push({g:'mg2',id:m.id,name:nm.charAt(0).toUpperCase()+nm.slice(1),unit:'cm'});});
+  return out;
+}
+function cpgMeasureFormHTML(c){
+  const st=window._cpgMeasure||{};
+  const f=cpgMeasureFields();
+  return `<form class="cpg-measure" data-cpg-measure-form onsubmit="event.preventDefault();cpgMeasureSave()">
+    <p class="cpg-sub">Wpisz to, co zmierzyłeś dziś — puste pola pomijamy. Najlepiej rano, przed jedzeniem.</p>
+    <div class="cpg-measure-grid">${f.map(x=>`<label><span>${csEsc(x.name)} (${x.unit})</span><input type="text" inputmode="decimal" class="form-input" data-cpg-mf="${x.g}:${x.id}" value="${csEsc((st.values||{})[x.g+':'+x.id]||'')}" aria-label="${csEsc(x.name)} w ${x.unit}"></label>`).join('')}</div>
+    ${st.error?`<p class="cpg-err" role="alert">${csEsc(st.error)}</p>`:''}
+    <div class="cpg-measure-act"><button type="button" class="cs-btn cs-btn-secondary" data-cpg-measure-cancel>Anuluj</button><button type="submit" class="cs-btn cs-btn-primary"${st.saving?' disabled':''}>${st.saving?'Zapisuję…':'Zapisz pomiar'}</button></div>
+  </form>`;
+}
+async function cpgMeasureSave(){
+  const st=window._cpgMeasure;if(!st||st.saving)return;
+  const vals={};st.values={};
+  document.querySelectorAll('[data-cpg-mf]').forEach(el=>{const raw=String(el.value||'').trim();st.values[el.dataset.cpgMf]=raw;if(!raw)return;
+    const n=Number.parseFloat(raw.replace(',','.'));const [g,id]=el.dataset.cpgMf.split(':');
+    if(!Number.isFinite(n)||n<=0||n>(g==='mg1'?400:300)){st.error='Sprawdź wartość: '+raw;return;}
+    (vals[g]=vals[g]||{})[id]=Math.round(n*10)/10;});
+  if(st.error&&!Object.keys(vals).length){setClientLiveScreen('progress');return;}
+  if(!Object.keys(vals).length){st.error='Wpisz co najmniej jedną wartość.';setClientLiveScreen('progress');return;}
+  st.error='';st.saving=true;setClientLiveScreen('progress');
+  const today=csToday(),now=new Date().toISOString();
+  const entries=Object.keys(vals).map(g=>{
+    const base={id:'me_c_'+g+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),clientId:window._clientId,groupId:g,date:today,values:vals[g],source:'client',createdAt:now};
+    return typeof withTrainer==='function'?withTrainer(base):base;
+  });
+  let ok=true;
+  try{
+    if(window._clientAppMode&&typeof clientConfirmWrite==='function'&&typeof captureClientTenantSession==='function'){
+      const session=captureClientTenantSession();
+      for(const e of entries){const saved=await clientConfirmWrite('metricEntries',e,session);if(!saved){ok=false;break;}}
+    }else if(!window._clientAppMode){ok=false;st.error='To podgląd trenera — pomiar wpisuje klient w swojej aplikacji.';}
+  }catch(e){ok=false;}
+  st.saving=false;
+  if(!ok){if(!st.error)st.error='Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.';setClientLiveScreen('progress');return;}
+  window.METRIC_ENTRIES=window.METRIC_ENTRIES||[];entries.forEach(e=>{if(!window.METRIC_ENTRIES.some(x=>x.id===e.id))window.METRIC_ENTRIES.push(e);});
+  window._cpgMeasure=null;window._cpgBodyMore=true;
+  if(typeof notify==='function')notify('Zapisano pomiar — trener też go zobaczy');
+  setClientLiveScreen('progress');
 }
 
 /* ── Historia i dodatkowe dane (zwinięte) ── */
@@ -289,59 +413,70 @@ function cpgWeeklyKgHTML(sessions){
     <div class="cpg-bars" role="img" aria-label="${csEsc('Kilogramy w tygodniu: '+weeks.map(w=>'od '+w.l+' '+cpgNum(w.v,0)+' kg').join(', '))}">${weeks.map(w=>`<span class="cpg-bar"><i style="height:${Math.round(w.v/max*100)}%"></i><em>${csEsc(w.l)}</em></span>`).join('')}</div>`;
 }
 
-/* ── Ekran ── */
-function cpgProgressHTML(c){
+/* ── Ekran (Progress Clean): regularność → siła → sylwetka → kompaktowe sekcje ── */
+function cpgStatsHTML(c,sessions,records){
   const range=cpgRange(),from=cpgFrom(range);
-  const sessions=cpgSessions(c);
   const inR=sessions.filter(s=>cpgInRange(s.date,from));
-  const records=cpgRecords(c);
-  const plan=typeof capClientPlan==='function'?capClientPlan(c):null;
-  const target=csWeekTarget(c,plan),weekDone=csWeekDone(c);
-  const weeks=csWeeksInRow(c);
-  const days=new Set(inR.map(s=>String(s.date).slice(0,10))).size;
+  const days=(typeof csDoneDays==='function'?csDoneDays(c):[...new Set(sessions.map(s=>String(s.date).slice(0,10)))]).filter(d=>cpgInRange(d,from)).length;
   const vol=inR.reduce((t,s)=>t+cpgVolume(s),0);
-  const ach=cpgAchievements(c,sessions,records);
-  const seg=target?Array.from({length:target},(_,i)=>`<span class="${i<weekDone?'is-on':''}"></span>`).join(''):'';
+  const weeks=csWeeksInRow(c);
   const rangeLbl=(CPG_RANGES.find(r=>r[0]===range)||CPG_RANGES[1])[1];
-  return `<div class="cs-screen cpg"><h1 class="cs-h1 cs-h1-page">Postępy</h1>
-    ${typeof ptCardHTML==='function'?ptCardHTML(c):`<section class="cpg-goal" data-cpg-goal aria-label="Cel tygodnia">
-      <p class="cs-motivation cpg-goal-txt">${csEsc(csMotivation(c))}</p>
-      ${target?`<div class="cpg-goal-row"><span class="cpg-goal-segs" aria-hidden="true">${seg}</span><b>${Math.min(weekDone,target)} z ${target}</b></div><p class="cpg-goal-src">${plan?'Cel z Twojego planu: '+target+' '+csPlural(target,'trening','treningi','treningów')+' w tygodniu':'Cel z Twojego harmonogramu'}</p>`:''}
-    </section>`}
-    ${ach.length?`<section class="cpg-ach" data-cpg-ach aria-label="Osiągnięcia">${ach.map(a=>`<div class="cpg-ach-item"><span class="cpg-ach-ico">${csIcon(a.ico,18)}</span><span><b>${csEsc(a.text)}</b>${a.sub?`<em>${csEsc(a.sub)}</em>`:''}</span></div>`).join('')}</section>`:''}
-    ${typeof pjJourneyHTML==='function'?pjJourneyHTML(c):''}
-    ${typeof pjBadgesHTML==='function'?pjBadgesHTML(c):''}
-    <div class="cpg-range" role="group" aria-label="Okres">${CPG_RANGES.map(r=>`<button type="button" class="cpg-chip${r[0]===range?' is-on':''}" aria-pressed="${r[0]===range?'true':'false'}" data-cpg-range="${r[0]}">${r[1]}</button>`).join('')}</div>
+  const beg=cpgBeginner(c),showOrm=!beg||window._cpgOrm;
+  return `<div class="cpg-range" role="group" aria-label="Okres">${CPG_RANGES.map(r=>`<button type="button" class="cpg-chip${r[0]===range?' is-on':''}" aria-pressed="${r[0]===range?'true':'false'}" data-cpg-range="${r[0]}">${r[1]}</button>`).join('')}</div>
     <div class="cpg-kpis" data-cpg-kpis>
       <section class="cs-stat cpg-kpi"><span class="cs-stat-label">Treningi · ${csEsc(rangeLbl.toLowerCase())}</span><span class="cs-stat-value">${days}</span></section>
       <section class="cs-stat cpg-kpi"><span class="cs-stat-label">Tygodnie z rzędu</span><span class="cs-stat-value">${weeks}</span></section>
-      <section class="cs-stat cpg-kpi"><span class="cs-stat-label">Podniesione</span><span class="cs-stat-value">${vol>=1000?csEsc(cpgNum(vol/1000))+' t':csEsc(cpgNum(Math.round(vol),0))+' kg'}</span></section>
+      <section class="cs-stat cpg-kpi"><span class="cs-stat-label">Tonaż</span><span class="cs-stat-value">${vol>=1000?csEsc(cpgNum(vol/1000))+' t':csEsc(cpgNum(Math.round(vol),0))+' kg'}</span></section>
       <section class="cs-stat cpg-kpi"><span class="cs-stat-label">Serie robocze</span><span class="cs-stat-value">${inR.reduce((n,s)=>n+cpgSetCount(s),0)}</span></section>
     </div>
-    ${cpgSummaryHTML(c,sessions)}
+    ${records.length?cpgRecordsHTML(records,{full:true,orm:showOrm}):''}
     ${cpgCalendarHTML(c,sessions,range)}
-    ${cpgStrengthHTML(c,from)}
-    ${cpgRecordsHTML(records)}
-    ${cpgBodyHTML(c,from)}
-    ${cpgPhotosHTML(c,from)}
-    <details class="cpg-card cpg-more-data" data-cpg-more${window._cpgMoreOpen||window._csProgressFull?' open':''} ontoggle="window._cpgMoreOpen=this.open">
-      <summary><span>Historia treningów i więcej danych</span><span class="cs-chev">${csIcon('down',18)}</span></summary>
-      ${cpgWeeklyKgHTML(sessions)}
-      <div class="cpg-sub-h">Historia treningów</div>
-      ${cpgHistoryHTML(sessions)}
-      ${cpgHomeworkHTML(c)}
-    </details>
+    ${cpgWeeklyKgHTML(sessions)}
+    <div class="cpg-sub-h">Historia treningów</div>
+    ${cpgHistoryHTML(sessions)}
+    ${cpgHomeworkHTML(c)}`;
+}
+function cpgProgressHTML(c){
+  const sessions=cpgSessions(c);
+  const records=cpgRecords(c);
+  // Podsumowanie miesiąca — w zwiniętej sekcji jedno zdanie.
+  const ms=cpgMonthSummary(c,sessions,csToday().slice(0,7));
+  const monthSub=ms.empty?'W tym miesiącu jeszcze bez treningu':`${ms.days} ${csPlural(ms.days,'trening','treningi','treningów')}${ms.sets?' · '+ms.sets+' '+csPlural(ms.sets,'seria','serie','serii'):''}`;
+  // Osiągnięcia i odznaki — świeże osiągnięcia i nagroda od trenera zostają widoczne w opisie sekcji.
+  const ach=cpgAchievements(c,sessions,records);
+  const badges=typeof pjBadges==='function'?pjBadges(c):[];
+  const earned=badges.filter(b=>b.earned).length,prize=badges.find(b=>b.earned&&b.prize&&!b.givenAt);
+  const achSub=prize?`Nagroda od trenera czeka: ${prize.prize}`:badges.length?`${earned} z ${badges.length} odznak${ach.length?' · '+ach[0].text:''}`:(ach[0]?ach[0].text:'');
+  const achBody=`${ach.length?`<div class="cpg-ach" data-cpg-ach>${ach.map(a=>`<div class="cpg-ach-item"><span class="cpg-ach-ico">${csIcon(a.ico,18)}</span><span><b>${csEsc(a.text)}</b>${a.sub?`<em>${csEsc(a.sub)}</em>`:''}</span></div>`).join('')}</div>`:''}${typeof pjBadgesHTML==='function'?pjBadgesHTML(c):''}`;
+  const statsOpen=!!(window._cpgMoreOpen||window._csProgressFull);
+  return `<div class="cs-screen cpg cpg-clean"><h1 class="cs-h1 cs-h1-page">Postępy</h1>
+    ${typeof ptCardHTML==='function'?ptCardHTML(c):''}
+    ${cpgStrengthHTML(c,records)}
+    ${cpgBodyHTML(c)}
+    <div class="cpg-folds">
+      ${cpgFold('month','Podsumowanie miesiąca','calendar',monthSub,cpgSummaryHTML(c,sessions).replace(/^<section[^>]*>|<\/section>$/g,'').replace(/<h2 class="cpg-h">[\s\S]*?<\/h2>/,''),' data-cpg-summary')}
+      ${(ach.length||badges.length)?cpgFold('ach','Twoje osiągnięcia','trophy',achSub,achBody,prize?' data-cpg-prize':''):''}
+      <details class="cpg-card cpg-fold cpg-more-data" data-cpg-more${statsOpen?' open':''} ontoggle="window._cpgMoreOpen=this.open">
+        <summary><span class="cpg-fold-ico">${csIcon('summary',20)}</span><span class="cpg-fold-txt"><b>Historia i szczegółowe statystyki</b><em>Tonaż, serie, 1RM, kalendarz i wszystkie treningi</em></span><span class="cs-chev">${csIcon('down',18)}</span></summary>
+        <div class="cpg-fold-body">${cpgStatsHTML(c,sessions,records)}</div>
+      </details>
+    </div>
   </div>`;
 }
 window.cpgProgressHTML=cpgProgressHTML;window.cpgSetRange=cpgSetRange;window.cpgSetEx=cpgSetEx;window.cpgSetPhotoView=cpgSetPhotoView;
-window.cpgDate=cpgDate;window.cpgNum=cpgNum;window.cpgRecords=cpgRecords;window.cpgAchievements=cpgAchievements;window.cpgMonthSummary=cpgMonthSummary;
+window.cpgDate=cpgDate;window.cpgNum=cpgNum;window.cpgKg=cpgKg;window.cpgRecords=cpgRecords;window.cpgAchievements=cpgAchievements;window.cpgMonthSummary=cpgMonthSummary;
+window.cpgStrengthList=cpgStrengthList;window.cpgGoalDir=cpgGoalDir;window.cpgBeginner=cpgBeginner;window.cpgMeasureSave=cpgMeasureSave;
 
 /* Kliknięcia przez data-* (nazwy ćwiczeń z bazy nie trafiają do onclick). */
 document.addEventListener('click',e=>{
-  const t=e.target&&e.target.closest?e.target.closest('[data-cpg-range],[data-cpg-ex],[data-cpg-rec],[data-cpg-allrecs]'):null;
+  const t=e.target&&e.target.closest?e.target.closest('[data-cpg-range],[data-cpg-ex],[data-cpg-rec],[data-cpg-allrecs],[data-cpg-orm],[data-cpg-measure],[data-cpg-measure-cancel],[data-cpg-photo-open]'):null;
   if(!t||!t.closest('.cpg'))return;
   if(t.hasAttribute('data-cpg-range'))cpgSetRange(t.getAttribute('data-cpg-range'));
   else if(t.hasAttribute('data-cpg-ex'))cpgSetEx(t.getAttribute('data-cpg-ex'));
   else if(t.hasAttribute('data-cpg-allrecs')){window._cpgAllRecs=!window._cpgAllRecs;setClientLiveScreen('progress');}
+  else if(t.hasAttribute('data-cpg-orm')){window._cpgOrm=true;setClientLiveScreen('progress');}
+  else if(t.hasAttribute('data-cpg-measure')){window._cpgMeasure={open:true,values:{}};setClientLiveScreen('progress');const f=document.querySelector('[data-cpg-mf]');if(f)f.focus();}
+  else if(t.hasAttribute('data-cpg-measure-cancel')){window._cpgMeasure=null;setClientLiveScreen('progress');}
+  else if(t.hasAttribute('data-cpg-photo-open')){window._cpgBodyMore=true;setClientLiveScreen('progress');const m=document.querySelector('[data-cpg-body-more]');if(m&&m.scrollIntoView)m.scrollIntoView({block:'start'});}
   else if(t.hasAttribute('data-cpg-rec')&&typeof clientOpenExercise==='function')clientOpenExercise(t.getAttribute('data-cpg-rec'));
 });

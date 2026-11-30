@@ -63,17 +63,22 @@ async function boot(page, opts = {}) {
     window.CL[0].rewards = { regularity: { prize: 'Koszulka Team Progress' }, elite: { prize: 'Bonus do pakietu' } };
     setClientLiveScreen('progress');
   });
-  await page.waitForSelector('[data-pj-journey]');
-  const r = await page.evaluate(() => ({ j: document.querySelector('[data-pj-journey]').innerText, b: document.querySelector('[data-pj-badges]').innerText,
-    done: document.querySelectorAll('[data-pj-journey] .pj-item.is-done').length, next: document.querySelectorAll('[data-pj-journey] .pj-item.is-next').length,
-    bar: !!document.querySelector('[data-pj-journey] [role="progressbar"]'), on: document.querySelectorAll('[data-pj-badges] .pj-badge.is-on').length,
+  // Progress Clean: „Twoja droga” jest w karcie drzewa (etapy drzewa + kamienie milowe), odznaki w „Twoje osiągnięcia”.
+  await page.waitForSelector('[data-pt-card]');
+  const sum = await page.evaluate(() => document.querySelector('[data-cpg-fold="ach"] summary').innerText);
+  ok('nagroda trenera widoczna bez rozwijania (opis sekcji „Twoje osiągnięcia”)', /Nagroda od trenera czeka: Koszulka Team Progress/.test(sum), sum);
+  await page.tap('[data-pt-more] summary');
+  await page.tap('[data-cpg-fold="ach"] summary');
+  await page.waitForTimeout(150);
+  const r = await page.evaluate(() => ({ j: document.querySelector('[data-pt-more]').innerText, b: document.querySelector('[data-pj-badges]').innerText,
+    done: document.querySelectorAll('[data-pt-more] .pt-road-done').length, next: document.querySelectorAll('[data-pt-more] .pt-road-next').length,
     over: document.documentElement.scrollWidth > window.innerWidth + 1,
-    order: [...document.querySelectorAll('.cpg > section, .cpg > div, .cpg > details')].map((e) => e.dataset.pjJourney !== undefined ? 'journey' : e.dataset.pjBadges !== undefined ? 'badges' : e.className.split(' ')[0]).slice(0, 5) }));
-  ok('„Twoja droga”: zdobyte etapy z datą + następny z paskiem', /Pierwszy trening/.test(r.j) && /10 treningów/.test(r.j) && /Pierwszy rekord osobisty/.test(r.j) && r.done >= 4 && r.next === 1 && r.bar && /12 z 30 treningów/.test(r.j), r.j.slice(0, 300));
-  ok('„Odznaki”: zdobyte i podpowiedzi', /Odznaki\s*\d+ z 8/.test(r.b) && r.on >= 4 && /Regularność/.test(r.b) && /Jeszcze 13 treningów/.test(r.b), r.b.slice(0, 300));
+    order: [...document.querySelectorAll('.cpg > section, .cpg > div, .cpg > details')].map((e) => e.dataset.ptCard !== undefined ? 'tree' : e.dataset.csStrength !== undefined ? 'strength' : e.className.split(' ')[0]).slice(0, 4) }));
+  ok('„Twoja droga” w drzewie: etapy drzewa i kamienie milowe z datami + następny etap', /Kiełek/.test(r.j) && /Młode drzewko/.test(r.j) && /Pierwszy rekord osobisty/.test(r.j) && /Pierwszy tydzień współpracy/.test(r.j) && r.done >= 5 && r.next === 1 && /12 z 25/.test(r.j), r.j.slice(0, 400));
+  ok('„Odznaki”: zdobyte i podpowiedzi', /Odznaki\s*\d+ z 8/.test(r.b) && /Regularność/.test(r.b) && /Jeszcze 13 treningów/.test(r.b), r.b.slice(0, 300));
   ok('nagroda trenera po zdobyciu odznaki, niezdobyta ukryta', /Nagroda od trenera: Koszulka Team Progress/.test(r.b) && !/Bonus do pakietu/.test(r.b));
   ok('bez poziomego przewijania (390 px)', !r.over);
-  ok('kolejność: cel tygodnia → droga → odznaki', r.order.indexOf('journey') > 0 && r.order.indexOf('badges') === r.order.indexOf('journey') + 1, JSON.stringify(r.order));
+  ok('kolejność: regularność (drzewo) → siła', r.order[0] === 'tree' && r.order[1] === 'strength', JSON.stringify(r.order));
 
   const card = await page.evaluate(async () => {
     window.CL[0].rewards = null;

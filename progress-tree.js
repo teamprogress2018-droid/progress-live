@@ -57,26 +57,8 @@
   }
 
   /* ---------- Dane ---------- */
-  /** Szkic treningu zakończonego bez sieci (jeszcze nie w SE). */
-  function ptPendingLocal(c){
-    try{
-      if(!c||c.id!==window._clientId||typeof cwReadLocal!=='function')return null;
-      const st=(cwReadLocal()||{}).state;
-      if(!st||!['completed','partial'].includes(st.status)||!st.sessionId)return null;
-      if((window.SE||[]).some(s=>s&&s.id===st.sessionId))return null;
-      const d=String(st.completedAt||st.saveRecord&&st.saveRecord.date||'').slice(0,10)||today();
-      return {id:st.sessionId,date:d};
-    }catch(e){return null;}
-  }
-  /** Dni z ukończonym treningiem (rosnąco, bez powtórzeń). extra = trening właśnie zakończony (gdy jeszcze go nie ma w danych). */
-  function ptDays(c,extra,excludeId){
-    const list=(typeof csDoneSessions==='function'?csDoneSessions(c):[]).map(s=>({id:s.id,date:String(s.date||'').slice(0,10)}));
-    const p=ptPendingLocal(c);if(p)list.push(p);
-    if(excludeId)for(let i=list.length-1;i>=0;i--)if(list[i].id===excludeId)list.splice(i,1);
-    if(extra&&extra.id&&!list.some(s=>s.id===extra.id))list.push({id:extra.id,date:String(extra.date||today()).slice(0,10)});
-    const t=today();
-    return [...new Set(list.map(s=>s.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=t))].sort();
-  }
+  /** Dni z ukończonym treningiem — wspólne źródło (csDoneDays w client-simple.js) dla drzewa, Postępów, odznak i głosu. */
+  function ptDays(c,extra,excludeId){return typeof csDoneDays==='function'?csDoneDays(c,extra,excludeId):[];}
   /** Przerwy ustawione przez trenera: [{from,to,reason}] (daty YYYY-MM-DD, włącznie). */
   function ptBreaks(c){
     return (Array.isArray(c&&c.breaks)?c.breaks:[]).filter(b=>b&&/^\d{4}-\d{2}-\d{2}$/.test(b.from||'')&&/^\d{4}-\d{2}-\d{2}$/.test(b.to||'')&&b.to>=b.from)
@@ -98,21 +80,24 @@
     return off>=7?0:Math.round(target*(7-off)/7);
   }
   /** Regularność względem planu (%), albo null, gdy za mało danych. */
-  function ptRegularity(c,days){
+  /** Realizacja planu: wykonane / zaplanowane w ostatnich (maks.) 4 pełnych tygodniach + bieżący, jeśli cel już osiągnięty.
+   * Zwraca {pct, weeks, from, to, done, plan} albo null (za mało danych). Wykonane ucięte do celu tygodnia. */
+  function ptRegularityInfo(c,days){
     const target=ptTarget(c);if(!target||!days.length)return null;
     const set=new Set(days),curMon=monday(today()),firstMon=monday(days[0]);
     const week=mon=>{let n=0;for(let i=0;i<7;i++)if(set.has(addDays(mon,i)))n++;return n;};
-    let plan=0,done=0;
+    let plan=0,done=0,weeks=0,from='',to='';
     for(let k=1;k<=4;k++){
       const mon=addDays(curMon,-7*k);if(mon<firstMon)break;
       const t=ptWeekTarget(c,mon,target,days[0]);if(!t)continue;
-      plan+=t;done+=Math.min(t,week(mon));
+      plan+=t;done+=Math.min(t,week(mon));weeks++;from=mon;if(!to)to=addDays(mon,6);
     }
     const tc=ptWeekTarget(c,curMon,target,days[0]);
-    if(tc&&week(curMon)>=tc){plan+=tc;done+=tc;}
+    if(tc&&week(curMon)>=tc){plan+=tc;done+=tc;weeks++;if(!from)from=curMon;to=today();}
     if(!plan)return null;
-    return Math.round(done/plan*100);
+    return {pct:Math.round(done/plan*100),weeks,from,to,done,plan};
   }
+  function ptRegularity(c,days){const r=ptRegularityInfo(c,days);return r?r.pct:null;}
   function ptData(c,extra){
     const days=ptDays(c,extra);
     const total=days.length;
@@ -124,7 +109,7 @@
     const mon=monday(today()),weekTarget=ptWeekTarget(c,mon,target);
     const weekDone=days.filter(d=>d>=mon&&d<=addDays(mon,6)).length;
     return {days,total,n,forest,trees,stageIdx:si,stage,next,toNext:next?next.at-n:0,
-      regularity:ptRegularity(c,days),target,weekTarget,weekDone,breakNow:ptBreakNow(c),growth:ptGrowth(n)};
+      regularity:ptRegularity(c,days),reg:ptRegularityInfo(c,days),target,weekTarget,weekDone,breakNow:ptBreakNow(c),growth:ptGrowth(n)};
   }
 
   /* ---------- Grafika (SVG) ---------- */
@@ -155,14 +140,14 @@
     const ground=`<ellipse cx="120" cy="214" rx="80" ry="10" fill="#000" opacity=".08"/>
       <ellipse cx="120" cy="204" rx="72" ry="16" fill="url(#${u}s)"/>
       <ellipse cx="120" cy="198" rx="68" ry="12" fill="url(#${u}g)"/>`;
-    let body='';
+    let body='',top=170;
     if(n<=0){
       body=`<g class="pt-seed"><ellipse cx="120" cy="197" rx="22" ry="6" fill="url(#${u}s)" opacity=".55"/>
         <ellipse cx="121" cy="190" rx="13" ry="9" fill="url(#${u}t)" transform="rotate(-18 121 190)"/>
         <ellipse cx="116.5" cy="186.5" rx="4.5" ry="2.2" fill="#fff" opacity=".45" transform="rotate(-18 116.5 186.5)"/></g>`;
     }else if(n<10){
       // Kiełek i sadzonka: łodyga rośnie z każdym treningiem, każdy trening = nowy liść.
-      const h=24+(n-1)*7.5,w=2.6+n*0.3,topY=196-h;
+      const h=24+(n-1)*7.5,w=2.6+n*0.3,topY=196-h;top=topY-22;
       const leaves=[];const count=n+1;
       for(let k=0;k<count;k++){
         const top=k>=count-2,side=k%2?1:-1;
@@ -177,7 +162,7 @@
     }else{
       const t=(ptGrowth(n)-.3)/.7; // 0…1 od młodego drzewka do wyjątkowego
       const H=46+44*t,bw=9+15*t,tw=4.5+6*t,R=30+38*t;
-      const cx=120,cy=196-H-R*.42;
+      const cx=120,cy=196-H-R*.42;top=cy-R*1.3;
       const blobs=Math.min(PT_BLOBS.length,Math.round(4+12*t));
       const prevT=prev>=10?(ptGrowth(prev)-.3)/.7:-1;
       const prevBlobs=prevT>=0?Math.min(PT_BLOBS.length,Math.round(4+12*prevT)):0;
@@ -203,60 +188,92 @@
     }
     const flash=opts.levelUp?`<circle class="pt-flash" cx="120" cy="${n>=10?120:170}" r="110" fill="url(#${u}flash)"/>`:'';
     const label=opts.label||'';
-    return `<svg class="pt-svg${opts.animate?' is-anim':''}" viewBox="0 14 240 210" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true"'} focusable="false">${defs}${ground}${flash}<g class="pt-tree" style="--pt-from:${opts.animate?Math.max(.82,Math.min(.98,(ptGrowth(prev)+.3)/(ptGrowth(n)+.3))).toFixed(3):1}">${body}</g></svg>`;
+    // fit: kadr dopasowany do wysokości drzewa (bez pustego nieba nad małym kiełkiem), ziemia zawsze cała.
+    const fs=Math.max(172,Math.min(240,226-top+6));
+    const vb=opts.fit?`${(120-fs/2).toFixed(1)} ${(226-fs).toFixed(1)} ${fs.toFixed(1)} ${fs.toFixed(1)}`:'0 14 240 210';
+    return `<svg class="pt-svg${opts.animate?' is-anim':''}" viewBox="${vb}" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true"'} focusable="false">${defs}${ground}${flash}<g class="pt-tree" style="--pt-from:${opts.animate?Math.max(.82,Math.min(.98,(ptGrowth(prev)+.3)/(ptGrowth(n)+.3))).toFixed(3):1}">${body}</g></svg>`;
   }
 
   /* ---------- Teksty ---------- */
   function ptNextText(d){
     if(!d.next)return d.total?'Drzewo ukończone! Kolejny trening zasadzi nowe drzewo w Twoim lesie.':'';
     if(d.n===0)return 'Pierwszy trening zasadzi Twoje drzewo.';
-    return `Jeszcze ${trainings(d.toNext)} i Twoje drzewo osiągnie kolejny etap!`;
+    return `Jeszcze ${trainings(d.toNext)} do kolejnego etapu!`;
+  }
+  const doneTrainings=n=>n+' '+plural(n,'ukończony trening','ukończone treningi','ukończonych treningów');
+  const shortDate=ymd=>{const m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(ymd||''));return m?(+m[2])+'.'+m[1]:'';};
+  /** Okres realizacji planu słowami: „ostatnie 4 tygodnie · 2.11–29.11”. */
+  function ptRegPeriod(r){
+    if(!r)return 'Pokażemy po pierwszym pełnym tygodniu';
+    return (r.weeks===1?'ostatni tydzień':'ostatnie '+r.weeks+' '+plural(r.weeks,'tydzień','tygodnie','tygodni'))+' · '+shortDate(r.from)+'–'+shortDate(r.to);
   }
   function ptWeekHTML(c,d){
     if(d.breakNow)return `<div class="pt-week is-break" data-pt-week><b>Przerwa w treningach</b><span>Drzewo spokojnie odpoczywa${d.breakNow.to?' do '+esc(fmtDate(d.breakNow.to)):''}. Nic nie tracisz.</span></div>`;
     if(!d.weekTarget)return '';
     const seg=Array.from({length:d.weekTarget},(_,i)=>`<span class="${i<d.weekDone?'is-on':''}"></span>`).join('');
     const met=d.weekDone>=d.weekTarget;
-    const plan=d.target&&d.weekTarget===d.target;
-    return `<div class="pt-week${met?' is-met':''}" data-pt-week data-cpg-goal>
-      <div class="pt-week-row"><span class="pt-week-lbl">${met?(typeof csIcon==='function'?csIcon('check',18):'')+'Cel tygodnia osiągnięty!':'Cel tygodnia'}</span><b>${Math.min(d.weekDone,d.weekTarget)} z ${d.weekTarget}</b></div>
-      <span class="pt-segs" aria-hidden="true">${seg}</span>
-      <p class="pt-week-src">${met?'Plan tygodnia wykonany — teraz czas na regenerację.':(plan&&ptPlan(c)?'Cel z Twojego planu: '+trainings(d.weekTarget)+' w tygodniu':'Cel dopasowany do Twojego planu: '+trainings(d.weekTarget)+' w tym tygodniu')}</p>
+    const plan=d.target&&d.weekTarget===d.target&&ptPlan(c);
+    return `<div class="pt-week${met?' is-met':''}" data-pt-week data-cpg-goal title="${esc(plan?'Cel z Twojego planu: '+trainings(d.weekTarget)+' w tygodniu':'Cel dopasowany do Twojego planu')}">
+      <span class="pt-week-lbl">${met?(typeof csIcon==='function'?csIcon('check',16):''):''}W tym tygodniu</span>
+      <span class="pt-segs" aria-hidden="true">${seg}</span><b>${Math.min(d.weekDone,d.weekTarget)} z ${d.weekTarget}</b>
+      <p class="pt-week-src">${met?'Plan tygodnia wykonany — czas na regenerację.':(plan?'Cel z Twojego planu: '+trainings(d.weekTarget)+' w tygodniu':'Cel dopasowany do planu: '+trainings(d.weekTarget)+' w tym tygodniu')}</p>
     </div>`;
   }
-  function ptHistoryHTML(d){
+  /** Twoja droga = etapy drzewa + kamienie milowe współpracy (journey.js) na jednej osi czasu, bez powtórzeń. */
+  function ptRoad(c,d){
     const off=d.forest*PT_TREE_SIZE;
-    const rows=PT_STAGES.map((s,i)=>{const at=s.at?d.days[off+s.at-1]:(d.days[off]?d.days[off]:'');const on=i<=d.stageIdx&&(s.at>0||d.total>0);
-      return `<li class="${on?'is-on':''}"><span class="pt-hist-dot" aria-hidden="true"></span><span><b>${esc(s.name)}</b> <em>${s.at?trainings(s.at):'start'}</em></span><span class="pt-hist-date">${on&&s.at?esc(fmtDate(at)):on?'':'przed Tobą'}</span></li>`;}).join('');
-    const trees=d.trees.map(t=>`<li class="pt-forest-tree"><span class="pt-forest-ico">${ptTreeSVG(PT_TREE_SIZE)}</span><span><b>Drzewo ${t.no}</b><em>${esc(fmtDate(t.from))} – ${esc(fmtDate(t.to))} · 100 treningów</em></span></li>`).join('');
+    const items=PT_STAGES.filter(s=>s.at>0).map(s=>({key:'tree-'+s.key,title:s.name,sub:trainings(s.at),at:d.days[off+s.at-1]||'',progress:Math.min(d.n,s.at),of:s.at,tree:true}));
+    let ms=[];
+    try{const f=window.pjMilestones||(typeof pjMilestones==='function'?pjMilestones:null);ms=f?f(c):[];}catch(e){ms=[];}
+    // Drzewo już mówi o 1., 10. i 50. treningu — z drogi zostają dni współpracy, rekord, 30 treningów i cel od trenera.
+    ms.filter(m=>!['first','w10','w50'].includes(m.key)).forEach(m=>items.push({key:m.key,title:m.title,sub:m.trainer&&!m.at?'Osiągnięcie potwierdzi trener':'',at:m.at||'',progress:m.progress,of:m.of,unit:m.unit}));
+    const done=items.filter(x=>x.at).sort((a,b)=>a.at.localeCompare(b.at)||(a.tree?-1:1));
+    // Następny = kolejny etap drzewa (z postępem „18 z 25”); potem 2 najbliższe kamienie milowe.
+    const todo=items.filter(x=>!x.at);
+    const next=todo.find(x=>x.tree)||todo[0]||null;
+    const later=todo.filter(x=>x!==next&&!x.tree).sort((a,b)=>(a.of-a.progress)-(b.of-b.progress)).slice(0,2);
+    return {done,next,later};
+  }
+  function ptHistoryHTML(c,d){
+    const r=ptRoad(c,d);
+    const li=(m,st)=>`<li class="pt-road-${st}" data-pt-road="${esc(m.key)}"><span class="pt-hist-dot" aria-hidden="true"></span>
+      <span class="pt-road-body"><b>${esc(m.title)}</b>${m.sub?`<em>${esc(m.sub)}</em>`:''}</span>
+      <span class="pt-hist-date">${st==='done'?esc(fmtDate(m.at)):st==='next'&&m.of>1?esc(m.progress+' z '+m.of):'przed Tobą'}</span></li>`;
+    const trees=d.trees.map(t=>`<li class="pt-forest-tree"><span class="pt-forest-ico">${ptTreeSVG(PT_TREE_SIZE)}</span><span><b>Drzewo ${t.no}</b><em>${esc(fmtDate(t.from))} – ${esc(fmtDate(t.to))}</em></span></li>`).join('');
     return `<details class="pt-more" data-pt-more${window._ptMoreOpen?' open':''} ontoggle="window._ptMoreOpen=this.open">
-      <summary><span>${d.forest?`Twój las (${d.forest}) i historia rozwoju`:'Historia rozwoju drzewa'}</span><span class="cs-chev">${typeof csIcon==='function'?csIcon('down',18):''}</span></summary>
-      ${d.forest?`<div class="pt-sub-h">Progress Forest — Twój las osiągnięć</div><ul class="pt-forest">${trees}</ul>`:''}
-      <div class="pt-sub-h">${d.forest?'Obecne drzewo':'Etapy'}</div><ol class="pt-hist">${rows}</ol>
-      ${d.forest?'':'<p class="pt-note">Po 100 treningach drzewo trafi do Twojego lasu, a Ty zasadzisz kolejne.</p>'}
+      <summary><span>Twoja droga${d.forest?` i las (${d.forest})`:''}</span><span class="pt-more-n">${r.done.length} ${plural(r.done.length,'etap','etapy','etapów')}</span><span class="cs-chev">${typeof csIcon==='function'?csIcon('down',18):''}</span></summary>
+      ${d.forest?`<ul class="pt-forest" aria-label="Twój las osiągnięć">${trees}</ul>`:''}
+      <ol class="pt-hist">${r.done.map(m=>li(m,'done')).join('')}${r.next?li(r.next,'next'):''}${r.later.map(m=>li(m,'later')).join('')}</ol>
     </details>`;
   }
 
-  /* ---------- Karta na ekranie Postępy ---------- */
+  /* ---------- Karta na ekranie Postępy (kompaktowa) ---------- */
   function ptCardHTML(c){
     const d=ptData(c);
     const pct=d.next?Math.round((d.n-d.stage.at)/(d.next.at-d.stage.at)*100):100;
-    const label=`${d.stage.name}: ${trainings(d.total)} ukończonych. ${ptNextText(d)}`;
+    const label=`${d.stage.name}: ${doneTrainings(d.total)}. ${ptNextText(d)}`;
+    const reg=d.reg,good=reg&&reg.pct>=75;
+    const goal=c&&c.journeyGoal&&String(c.journeyGoal.text||'').trim();
     return `<section class="cpg-card pt-card" data-pt-card data-pt-stage="${d.stage.key}" aria-labelledby="pt-h">
       <h2 class="cpg-h" id="pt-h">Twoja regularność</h2>
-      <div class="pt-hero">${ptTreeSVG(d.n,{label})}</div>
-      <p class="pt-stage"><b data-pt-stage-name>${esc(d.stage.name)}</b><span>${esc(d.stage.sub)}${d.forest?` · drzewo ${d.forest+1}`:''}</span></p>
-      <div class="pt-stats">
-        <div><b data-pt-total>${d.total}</b><span>${plural(d.total,'trening','treningi','treningów')}</span></div>
-        <div><b data-pt-reg>${d.regularity==null?'—':d.regularity+'%'}</b><span>${d.regularity==null?'regularność po pierwszym tygodniu':'regularność względem planu'}</span></div>
+      <div class="pt-row">
+        <div class="pt-hero">${ptTreeSVG(d.n,{label,fit:true})}</div>
+        <div class="pt-info">
+          <b class="pt-stage-name" data-pt-stage-name>${esc(d.stage.name)}</b>
+          <span class="pt-stage-sub">${esc(d.stage.sub)}${d.forest?` · drzewo ${d.forest+1}`:''}</span>
+          <span class="pt-count" data-pt-total-line><b data-pt-total>${d.total}</b> ${esc(doneTrainings(d.total).replace(/^\d+ /,''))}</span>
+          <span class="pt-reg${good?' is-good':''}" data-pt-reg>${reg?reg.pct+'% realizacji planu':'Realizacja planu: —'}</span>
+          <span class="pt-reg-period" data-pt-reg-period title="${esc(reg?`Wykonane ${reg.done} z ${reg.plan} zaplanowanych treningów (${fmtDate(reg.from)} – ${fmtDate(reg.to)})`:'')}">${esc(ptRegPeriod(reg))}</span>
+        </div>
       </div>
       <div class="pt-next" data-pt-next>
-        <div class="pt-next-row"><span>${d.next?'Następny etap: '+esc(d.next.name):'Drzewo ukończone'}</span>${d.next?`<b>${d.n}/${d.next.at}</b>`:''}</div>
-        <div class="pt-bar" role="progressbar" aria-label="Postęp do kolejnego etapu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <div class="pt-next-row"><span>${d.next?esc(d.next.name):'Drzewo ukończone'}</span>${d.next?`<b>${d.n}/${d.next.at}</b>`:''}</div>
+        <div class="pt-bar" role="progressbar" aria-label="Postęp do kolejnego etapu drzewa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
         <p class="pt-next-txt" data-pt-next-txt>${esc(ptNextText(d))}</p>
       </div>
       ${ptWeekHTML(c,d)}
-      ${ptHistoryHTML(d)}
+      ${goal?`<p class="pt-goal" data-pt-goal>${typeof csIcon==='function'?csIcon('star',16):''}<span>Twój cel: <b>${esc(goal.slice(0,120))}</b>${c.journeyGoal.reachedAt?' — osiągnięty!':''}</span></p>`:''}
+      ${d.total?ptHistoryHTML(c,d):''}
     </section>`;
   }
 
@@ -373,5 +390,5 @@
   }
 
   Object.assign(window,{PT_STAGES,PT_TREE_SIZE,ptStageIdx,ptGrowth,ptDays,ptData,ptBreaks,ptRegularity,ptTreeSVG,ptCardHTML,ptNextText,
-    ptDoneState,ptDoneHTML,ptDoneAttach,ptDoneMount,ptSpeak,ptTrainerCardHTML});
+    ptDoneState,ptDoneHTML,ptRegularityInfo,ptRoad,ptDoneAttach,ptDoneMount,ptSpeak,ptTrainerCardHTML});
 })();

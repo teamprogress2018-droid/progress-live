@@ -68,9 +68,41 @@ function csDoneSessions(c){
   const done=s=>typeof isLoggedWorkout==='function'?isLoggedWorkout(s):(['client','live','sala'].includes(s.source)&&s.status!=='in_progress');
   return (window.SE||[]).filter(s=>s&&c&&s.clientId===c.id&&s.date&&s.source!=='homework'&&done(s));
 }
+/** Trening zakończony bez sieci: szkic w telefonie (completed/partial), którego jeszcze nie ma w SE. */
+function csPendingDone(c){
+  try{
+    if(!c||c.id!==window._clientId||typeof cwReadLocal!=='function')return null;
+    const st=(cwReadLocal()||{}).state;
+    if(!st||!['completed','partial'].includes(st.status)||!st.sessionId)return null;
+    if((window.SE||[]).some(s=>s&&s.id===st.sessionId))return null;
+    return {id:st.sessionId,date:String(st.completedAt||'').slice(0,10)||csToday()};
+  }catch(e){return null;}
+}
+/** JEDNO źródło liczników „ile treningów”: dni z ukończonym treningiem (rosnąco, bez powtórzeń).
+ * Dwa zapisy tego samego dnia (ponowne wysłanie, Live + aplikacja) = 1. Liczy też trening zakończony offline.
+ * extra = trening właśnie zakończony, gdy jeszcze go nie ma w danych; excludeId = pomiń ten trening (stan „przed”). */
+function csDoneDays(c,extra,excludeId){
+  const list=csDoneSessions(c).map(s=>({id:s.id,date:String(s.date||'').slice(0,10)}));
+  const p=csPendingDone(c);if(p)list.push(p);
+  if(extra&&extra.id&&!list.some(s=>s.id===extra.id))list.push({id:extra.id,date:String(extra.date||csToday()).slice(0,10)});
+  const t=csToday();
+  return [...new Set(list.filter(s=>!excludeId||s.id!==excludeId).map(s=>s.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=t))].sort();
+}
+/** Przerwy ustawione przez trenera (urlop, choroba, regeneracja): [{from,to,reason}]. */
+function csBreaks(c){
+  return (Array.isArray(c&&c.breaks)?c.breaks:[]).filter(b=>b&&/^\d{4}-\d{2}-\d{2}$/.test(b.from||'')&&/^\d{4}-\d{2}-\d{2}$/.test(b.to||'')&&b.to>=b.from)
+    .sort((a,b)=>a.from.localeCompare(b.from));
+}
+/** Cały tydzień (pn–nd) jest przerwą — w seriach „tygodnie z rzędu” nie przerywa serii i się nie liczy. */
+function csBreakWeek(c,mon){
+  const br=csBreaks(c);if(!br.length)return false;
+  for(let i=0;i<7;i++){const d=csAddDays(mon,i);if(!br.some(b=>d>=b.from&&d<=b.to))return false;}
+  return true;
+}
+window.csDoneDays=csDoneDays;window.csPendingDone=csPendingDone;window.csBreaks=csBreaks;window.csBreakWeek=csBreakWeek;
 function csWeekDone(c,ymd){
   const mon=csMonday(ymd||csToday()),sun=csAddDays(mon,6);
-  return new Set(csDoneSessions(c).filter(s=>s.date>=mon&&s.date<=sun).map(s=>s.date)).size;
+  return csDoneDays(c).filter(d=>d>=mon&&d<=sun).length;
 }
 /** Ile treningów w tygodniu: dni z harmonogramu klienta, a bez niego dni treningowe planu. */
 /** Cel tygodnia = liczba dni treningowych w planie klienta (tyle treningów przewiduje trener).
@@ -492,11 +524,12 @@ window.csPlanHTML=csPlanHTML;
 
 /* ---------------- Postępy ---------------- */
 function csWeeksInRow(c){
-  const dates=new Set(csDoneSessions(c).map(s=>s.date));
+  const dates=new Set(csDoneDays(c));
   const has=mon=>{for(let i=0;i<7;i++)if(dates.has(csAddDays(mon,i)))return true;return false;};
-  let mon=csMonday(csToday()),n=0;
+  let mon=csMonday(csToday()),n=0,guard=0;
   if(!has(mon))mon=csAddDays(mon,-7);
-  while(has(mon)&&n<104){n++;mon=csAddDays(mon,-7);}
+  // Tydzień w całości na przerwie (urlop, choroba) nie przerywa serii — po prostu go pomijamy.
+  while(guard++<156&&n<104){if(has(mon))n++;else if(!csBreakWeek(c,mon))break;mon=csAddDays(mon,-7);}
   return n;
 }
 function csMotivation(c,extraToday){
@@ -583,7 +616,7 @@ window.csStrengthSeries=csStrengthSeries;window.csStrengthPick=csStrengthPick;wi
 function csProgressHTML(c){
   if(typeof cpgProgressHTML==='function')return cpgProgressHTML(c); // Postępy 2.0 (client-progress.js)
   const now=new Date(),monthKey=csToday().slice(0,7);
-  const monthN=csDoneSessions(c).filter(s=>String(s.date).slice(0,7)===monthKey).length;
+  const monthN=csDoneDays(c).filter(d=>d.slice(0,7)===monthKey).length;
   const weeks=csWeeksInRow(c);
   let weight='';
   if(csBodyWeightOn()){
@@ -1833,7 +1866,7 @@ function csProgressFacts(cw){
   const c=(window.CL||[]).find(x=>x&&x.id===window._clientId);
   if(c){
     const month=csToday().slice(0,7);
-    const n=csDoneSessions(c).filter(x=>String(x.date||'').slice(0,7)===month&&x.id!==cw.sessionId).length+1;
+    const n=csDoneDays(c,{id:cw.sessionId,date:csToday()}).filter(d=>d.slice(0,7)===month).length;
     lines.push('To Twój '+n+'. trening w tym miesiącu.');
   }
   return lines;

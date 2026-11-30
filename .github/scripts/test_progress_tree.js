@@ -4,6 +4,8 @@
 const fs=require('fs');const vm=require('vm');
 const src=fs.readFileSync('progress-tree.js','utf8');const html=fs.readFileSync('index.html','utf8');
 const prog=fs.readFileSync('client-progress.js','utf8');const simple=fs.readFileSync('client-simple.js','utf8');
+// Wspólne źródło liczników z client-simple.js (csDoneDays i przerwy) — prawdziwy kod, nie kopia.
+const shared=simple.slice(simple.indexOf('function csPendingDone'),simple.indexOf('window.csDoneDays=csDoneDays'));
 let fails=0;const ok=(n,c,x)=>{console.log((c?'OK   ':'FAIL ')+n+(c||x===undefined?'':' — '+JSON.stringify(x)));if(!c)fails++;};
 const TODAY='2026-11-30'; // poniedziałek
 const add=(y,n)=>{const d=new Date(y+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
@@ -22,7 +24,7 @@ function make(sessions,opts){
     cwReadLocal:()=>opts.draft||null,
     pvSettings:()=>({enabled:opts.voice!==false,summary:true}),pvEnqueue:x=>{spoken.push(x.text);return true;}});
   Object.assign(W,ctx);
-  vm.createContext(ctx);vm.runInContext(src,ctx);
+  vm.createContext(ctx);vm.runInContext(shared,ctx);vm.runInContext(src,ctx);
   return {W,spoken};
 }
 const ses=(i,date,extra)=>({id:'s'+i,clientId:'c1',source:'client',status:'completed',date,...(extra||{})});
@@ -46,11 +48,11 @@ ok('jeden dzień = jeden krok; bez treningu w toku i zadania domowego', d.total=
 ({W}=make(daysBack(18)));
 d=W.ptData(c);
 ok('historia się liczy: 18 → Młode drzewko, następny etap 25', d.total===18&&d.stage.name==='Młode drzewko'&&d.next.at===25&&d.toNext===7);
-ok('komunikat: „Jeszcze 7 treningów i Twoje drzewo osiągnie kolejny etap!”', W.ptNextText(d)==='Jeszcze 7 treningów i Twoje drzewo osiągnie kolejny etap!',W.ptNextText(d));
+ok('komunikat: „Jeszcze 7 treningów do kolejnego etapu!”', W.ptNextText(d)==='Jeszcze 7 treningów do kolejnego etapu!',W.ptNextText(d));
 ({W}=make(daysBack(23)));
-ok('odmiana: „Jeszcze 2 treningi”', /Jeszcze 2 treningi i/.test(W.ptNextText(W.ptData(c))));
+ok('odmiana: „Jeszcze 2 treningi”', /Jeszcze 2 treningi do/.test(W.ptNextText(W.ptData(c))));
 ({W}=make(daysBack(24)));
-ok('odmiana: „Jeszcze 1 trening”', /Jeszcze 1 trening i/.test(W.ptNextText(W.ptData(c))));
+ok('odmiana: „Jeszcze 1 trening”', /Jeszcze 1 trening do/.test(W.ptNextText(W.ptData(c))));
 
 // Trening offline: szkic w telefonie (completed, jeszcze nie w SE) liczy się raz; po synchronizacji nadal raz.
 const draft={state:{sessionId:'off1',status:'completed',completedAt:TODAY+'T10:00:00Z'}};
@@ -69,7 +71,7 @@ ok('100 treningów: wyjątkowe drzewo, jeszcze bez lasu', d.n===100&&d.stage.key
 d=W.ptData(c);
 ok('101 treningów: drzewo w lesie, nowe = kiełek', d.forest===1&&d.n===1&&d.stage.key==='sprout'&&d.trees.length===1&&d.trees[0].to===add(TODAY,-2),d.trees);
 const card=W.ptCardHTML(c);
-ok('karta: las i historia rozwoju', /Twój las \(1\)/.test(card)&&/Drzewo 1/.test(card)&&/drzewo 2/.test(card));
+ok('karta: las i droga', /i las \(1\)/.test(card)&&/Drzewo 1/.test(card)&&/drzewo 2/.test(card));
 
 // Regularność: plan 3/tydz., 4 pełne tygodnie po 3 = 100%; nadmiar nie podnosi wyniku ponad 100%.
 const wk=(w,dows)=>dows.map(k=>add(mon(TODAY),-7*w+k));
@@ -100,7 +102,7 @@ ok('powrót po przerwie: regularność bez wyrzutów (liczba, nie błąd)', d.re
 ok('drzewo nie obumiera: brak słów o utracie', !/obumar|stracon|uschł|zwiędł/i.test(W.ptCardHTML(c)));
 // Nowy klient w trakcie pierwszego tygodnia: regularność „—”.
 ({W}=make([ses(1,TODAY)]));
-ok('pierwszy tydzień: regularność „—” zamiast 0%', W.ptData(c).regularity===null&&/regularność po pierwszym tygodniu/.test(W.ptCardHTML(c)));
+ok('pierwszy tydzień: regularność „—” zamiast 0%', W.ptData(c).regularity===null&&/Realizacja planu: —/.test(W.ptCardHTML(c))&&/po pierwszym pełnym tygodniu/.test(W.ptCardHTML(c)));
 
 // Start w niedzielę: tydzień startu nie daje „1 z 3” (33%).
 ({W}=make([ses(1,add(TODAY,-1))]));
@@ -115,7 +117,7 @@ S=[0,1,2].map(i=>ses('w'+i,add(mon(TODAY),i)));
 // TODAY to poniedziałek — „przyszłe” dni tygodnia się nie liczą; sprawdzamy na samym celu tygodnia 1.
 ({W}=make([ses('a',TODAY)],{target:1}));
 const met=W.ptCardHTML(c);
-ok('cel tygodnia osiągnięty: regeneracja, nie „zrób więcej”', /Cel tygodnia osiągnięty/.test(met)&&/czas na regenerację/.test(met)&&!/dodatkow|jeszcze jeden trening/i.test(met));
+ok('cel tygodnia osiągnięty: regeneracja, nie „zrób więcej”', /pt-week is-met/.test(met)&&/czas na regenerację/.test(met)&&!/dodatkow|jeszcze jeden trening/i.test(met));
 
 // Po treningu: stan przed/po, nowy etap, drugi trening tego samego dnia nie rośnie.
 let sp;
@@ -147,6 +149,25 @@ ok('złote akcenty tylko przy 100', /pt-spark/.test(svgs[7])&&!svgs.slice(0,7).s
 ok('kwiaty od 75', /pt-flower/.test(svgs[6])&&!/pt-flower/.test(svgs[5]));
 ok('każdy trening = więcej elementów (1…9 liście)', [1,2,3,4,5,6,7,8,9].every(n=>(W.ptTreeSVG(n).match(/pt-leaf/g)||[]).length===n+1));
 ok('bez emoji', !/[\u{1F300}-\u{1FAFF}]/u.test(svgs.join('')+W.ptCardHTML(c)));
+
+// Okres realizacji planu jest podany wprost (4 tygodnie + daty), procent zielony tylko od 75%.
+S=[];[1,2,3,4].forEach(w=>wk(w,[0,2,4]).forEach((x,i)=>S.push(ses(w*10+i,x))));
+({W}=make(S));
+const regCard=W.ptCardHTML(c);
+ok('okres regularności: „ostatnie 4 tygodnie · 2.11–29.11”', /100% realizacji planu/.test(regCard)&&/ostatnie 4 tygodnie · 2\.11–29\.11/.test(regCard)&&/pt-reg is-good/.test(regCard),(regCard.match(/pt-reg-period[^<]*<|>[^<]*tygod[^<]*</g)||[]).join());
+S=[];[1,2,3,4].forEach(w=>wk(w,[0]).forEach((x,i)=>S.push(ses(w*10+i,x))));
+({W}=make(S));
+ok('niska realizacja (33%) nie jest zielona', /33% realizacji planu/.test(W.ptCardHTML(c))&&!/pt-reg is-good/.test(W.ptCardHTML(c)));
+// Kompaktowa karta: kadr dopasowany do drzewa (mały kiełek bez pustego nieba).
+({W}=make([]));
+const vb=n=>+(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+)/.exec(W.ptTreeSVG(n,{fit:true}))[1]);
+ok('kadr dopasowany: kiełek ciaśniej niż drzewo 100', vb(1)<vb(100)&&vb(1)<=180,[vb(1),vb(100)]);
+// Twoja droga: etapy drzewa + kamienie milowe razem (bez 1./10./50. treningu z drogi — są w drzewie).
+({W}=make(daysBack(12)));
+W.pjMilestones=()=>[{key:'first',title:'Pierwszy trening',at:add(TODAY,-12)},{key:'d7',title:'Pierwszy tydzień współpracy',at:add(TODAY,-5),progress:7,of:7},{key:'w10',title:'10 treningów',at:add(TODAY,-3)},{key:'w30',title:'30 treningów',at:'',progress:12,of:30}];
+const road=W.ptRoad(c,W.ptData(c));
+ok('droga: kiełek, sadzonka, młode drzewko + tydzień współpracy; bez „10 treningów” z drogi', road.done.map(x=>x.title).join()==='Kiełek,Mała sadzonka,Pierwszy tydzień współpracy,Młode drzewko',road.done.map(x=>x.title));
+ok('droga: następny etap = najbliższy (rozwinięte drzewo 12/25 przed 30 treningami)', road.next&&road.next.title==='Rozwinięte drzewo',road.next);
 
 // Trener: karta przerw z powodem (klient powodu nie widzi).
 const tr=W.ptTrainerCardHTML({id:'c1',breaks:[{from:'2026-12-01',to:'2026-12-07',reason:'urlop'}]});
