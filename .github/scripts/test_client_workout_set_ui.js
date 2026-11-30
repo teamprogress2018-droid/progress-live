@@ -38,12 +38,12 @@ let fails=0;let W=0;const ok=(n,c,x)=>{console.log((c?'OK   ':'FAIL ')+W+' px: '
   ok('brak PRIORYTET/tempo/RPE/wariantów na ekranie', !/PRIORYTET|Tempo|RPE|warianty/i.test(t));
   ok('cel: zakres „Plan: 10–12 powt.”, 15 kg w polu + około 2–3', /Plan: 10–12 powt\./.test(t)&&await page.inputValue('[data-cs-field="kg"]')==='15'&&/około 2–3 powtórzeń w zapasie/i.test(t));
   ok('jeden przycisk w stopce', await page.evaluate(()=>document.querySelectorAll('.cs-ex-foot button').length)===1);
-  for(const s of ['.cs-set-grid','[data-cs-primary="save"]','.cs-tech-btn','[data-cs-rir-toggle]']) ok('widoczne bez przewijania: '+s, await vis(s));
+  for(const s of ['.cs-set-grid','[data-cs-primary="save"]','[data-cs-video]','[data-cs-rir-toggle]']) ok('widoczne bez przewijania: '+s, await vis(s));
   // Zapas powtórzeń jest schowany pod jednym przyciskiem (opcjonalny); po rozwinięciu „?” i odpowiedzi.
   await page.click('[data-cs-rir-toggle]');ok('zapas rozwija się z przycisku', await page.isVisible('.cs-rir-opts'));
   await page.click('.cs-q');ok('„?” pokazuje wyjaśnienie', await page.isVisible('#cs-rir-help'));await page.click('.cs-q');
   // Technika
-  await page.click('.cs-tech-btn');const tech=await page.evaluate(()=>document.querySelector('.cs-sheet').innerText);
+  await page.click('[data-cs-help]');await page.click('[data-cs-menu-tech]');const tech=await page.evaluate(()=>document.querySelector('.cs-sheet').innerText);
   ok('Technika: pełna nazwa, tempo, priorytet, bez RPE', /siedząc/.test(tech)&&/opuszczanie 3 s/.test(tech)&&/Priorytet w planie: boczny bark/.test(tech)&&!/RPE/.test(tech), tech.slice(0,200));
   await page.screenshot({path:`${out}/${W}-technika.png`});
   await page.click('.cs-sheet .cs-btn-secondary');
@@ -81,11 +81,11 @@ let fails=0;let W=0;const ok=(n,c,x)=>{console.log((c?'OK   ':'FAIL ')+W+' px: '
   await page.waitForTimeout(750);
   // ostatnia seria: podwójne dotknięcie nie przeskakuje
   await page.dblclick('[data-cs-primary="save"]');await page.waitForTimeout(200);
-  s1=await st();ok('ostatnia seria: zostaje na „Ćwiczenie ukończone”', s1.exIdx===0&&s1.sets[0].every(x=>x[0]==='✓'), s1);
-  const nb=await page.innerText('[data-cs-primary]');ok('jednoznaczne przejście', /^Następne ćwiczenie: Wiosłowanie hantlem w podporze →$/.test(nb), nb);
+  s1=await st();ok('ostatnia seria (wariant A): zapis raz, przerwa przed następnym ćwiczeniem', s1.phase==='rest'&&s1.exIdx===1&&s1.sets[0].every(x=>x[0]==='✓')&&s1.sets[1].every(x=>x[0]==='·'), s1);
+  const nb=await page.evaluate(()=>document.getElementById('clive-player-inner').innerText);ok('przerwa zapowiada następne ćwiczenie', /Wiosłowanie hantlem w podporze/.test(nb), nb.slice(0,200));
   await page.screenshot({path:`${out}/${W}-3-ukonczone.png`});
-  await page.waitForTimeout(750);await page.click('[data-cs-primary="next"]');await page.waitForTimeout(100);
-  s1=await st();ok('przejście do ćwiczenia 2', s1.exIdx===1);
+  await page.waitForTimeout(750);await page.click('.cs-rest-skip');await page.waitForTimeout(100);
+  s1=await st();ok('przejście do ćwiczenia 2', s1.exIdx===1&&s1.phase==='exercise');
   const t2=await page.evaluate(()=>document.querySelector('.cs-ex').innerText);ok('ważna uwaga trenera widoczna', /Uwaga trenera: bez szarpania/.test(t2));
   // powrót do poprzedniego (menu)
   await page.click('[data-cs-help]');const menu=await page.evaluate(()=>document.querySelector('.cs-sheet').innerText);

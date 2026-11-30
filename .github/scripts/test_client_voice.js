@@ -200,7 +200,7 @@ ok('generator: klucz tylko z sekretu, pomija gotowe pliki', /process\.env\.ELEVE
 // --- zaczepienia ---
 ok('start treningu → WORKOUT_START (raz)', /pvEmit\('WORKOUT_START'/.test(js));
 ok('rozgrzewka → WARMUP_START / WARMUP_COMPLETE', /pvEmit\('WARMUP_START'\)/.test(js)&&/pvEmit\('WARMUP_COMPLETE'\)/.test(js));
-ok('ćwiczenie → EXERCISE_START (cwBegin, cwGoEx)', (app.match(/pvEmit\('EXERCISE_START'/g)||[]).length===2);
+ok('ćwiczenie → EXERCISE_START (cwBegin, cwGoEx, po przerwie między ćwiczeniami w cwSkipRest)', (app.match(/pvEmit\('EXERCISE_START'/g)||[]).length===3);
 ok('seria → pvAfterSet z prMsg', /pvAfterSet\(cw,cw\.exIdx,setIdx,prMsg\)/.test(app));
 ok('przerwa → REST_START / REST_TICK / REST_COMPLETE', /pvEmit\('REST_START'/.test(app)&&/pvEmit\('REST_TICK'/.test(app)&&/pvEmit\('REST_COMPLETE',rc\)/.test(app));
 ok('odliczanie przez Progress Voice', /if\(typeof pvCountdown==='function'&&typeof pvSettings==='function'&&pvSettings\(\)\.enabled\)return pvCountdown\(left\);/.test(js));

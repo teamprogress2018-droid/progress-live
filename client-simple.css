@@ -1180,3 +1180,89 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
 .cs-tech-how h4 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--text-primary); }
 .cs-tech-how p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-primary); }
 .cs-tech-none { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.45; color: var(--text-secondary); }
+
+/* ── Ekran ćwiczenia — wariant A „Ultra Prosty” (gałąź ekran-cwiczenia-wariant-a) ──
+ * Od góry: nazwa + głośnik / mikrofon / historia / pomoc · pasek postępu · film na ekranie (⤢ pełny ekran) ·
+ * „Seria k z n” · serie · plan powtórzeń · Ciężar | Powtórzenia z − / + w polu · zapas (opcjonalnie) · „Zapisz i dalej”.
+ * Wszystko na jednym ekranie: wysokość filmu dopasowuje csExFit, przewijanie tylko w ostateczności. */
+.cw-ex-mode .cs-ex-a .cs-ex-top { gap: 2px; padding: calc(4px + var(--cs-sat)) calc(4px + var(--cs-sar)) 2px calc(4px + var(--cs-sal)); border: 0; }
+.cw-ex-mode .cs-ex-a .cs-ex-name { flex: 1 1 auto; min-width: 0; font-size: 1.1875rem; line-height: 1.2; -webkit-line-clamp: 2; text-align: center; }
+.cs-ex-a .cs-icon-btn { flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); margin: 0; }
+.cs-ex-a .cs-icon-btn:active { background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.cs-ex-a .cs-icon-btn .cs-ico { color: var(--text-primary); }
+.cs-ex-a .cs-a-prog { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 0; padding: 0 0 2px; }
+.cw-ex-mode .cs-ex-a .cs-a-prog .cs-ex-segs { flex: 1 1 auto; margin: 0; padding: 0; border: 0; }
+.cs-ex-a .cs-a-prog .cs-ex-pos, .cs-ex-a .cs-a-prog .cs-ex-clock { flex: 0 0 auto; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.cw-ex-mode .cs-ex-a .cs-ex-scroll { padding-top: 4px; padding-bottom: 6px; }
+.cw-ex-mode .cs-ex-a .cs-ex-body { gap: 10px; padding-bottom: 0; }
+/* Film w ramce */
+.cs-a-video { position: relative; flex: 0 0 auto; width: 100%; border-radius: 16px; overflow: hidden; background: #111; }
+.cs-a-video:not([style*="height"]) .cs-video-frame { aspect-ratio: 4 / 3; max-height: 48vh; }
+.cs-a-video .cs-video-frame { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; max-height: none; background: #111; }
+.cs-a-video[style*="height"] .cs-video-frame { aspect-ratio: auto; }
+.cs-a-video .cs-video-frame img, .cs-a-video .cs-video-frame video, .cs-a-video .cs-video-frame iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.cs-a-video.is-playing .cs-video-frame video, .cs-a-video.is-playing .cs-video-frame img { object-fit: contain; background: #000; }
+.cs-a-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.cs-a-play .cs-video-play { position: static; transform: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fff; background: rgba(0, 0, 0, .35); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.cs-a-play .cs-video-play svg { width: 28px; height: 28px; margin-left: 3px; }
+.cs-a-play:focus-visible, .cs-a-full:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.cs-a-full { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
+.cs-a-full .cs-ico { color: #fff; }
+.cs-a-video.no-media { height: 48px !important; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+.cs-a-video.no-media .cs-video-frame, .cs-a-video.no-media .cs-a-full { display: none; }
+.cs-a-video.no-media .cs-a-play { position: static; min-height: 48px; gap: 8px; font-weight: 650; font-size: 1rem; color: var(--text-primary); }
+.cs-a-video.no-media .cs-a-play .cs-video-play { width: 32px; height: 32px; border-width: 0; background: var(--accent); }
+.cs-a-video.no-media .cs-a-play .cs-video-play svg { width: 16px; height: 16px; margin-left: 2px; }
+.cs-a-video.no-media .cs-a-play[data-cs-play]:has(.cs-video-play)::after { content: "Film techniki"; }
+.cs-a-tech { font-weight: 650; font-size: 1rem; color: var(--text-primary); }
+.cs-a-video:fullscreen, .cs-a-video:-webkit-full-screen { border-radius: 0; height: 100% !important; }
+/* Seria */
+.cw-ex-mode .cs-ex-a .cs-set { padding: 0; gap: 8px; border: 0; border-radius: 0; background: transparent; }
+.cs-ex-a .cs-set .cs-set-head { gap: 8px; align-items: stretch; }
+.cs-ex-a .cs-set .cs-set-no { font-size: 2rem; text-align: center; line-height: 1.05; }
+.cs-ex-a .cs-set .cs-dots span { height: 36px; font-size: 1rem; }
+.cs-ex-a .cs-plan-line { margin: 0; text-align: center; font-size: 0.9375rem; color: var(--text-secondary); }
+.cs-ex-a .cs-plan-line [data-cs-prog] { color: var(--text-primary); font-weight: 600; }
+/* Ciężar | Powtórzenia: − liczba + w jednym polu */
+.cs-ex-a .cs-a-boxes { gap: 10px; }
+.cs-ex-a .cs-a-boxes .cs-box { display: block; padding: 8px 4px; min-height: 84px; border: 1.5px solid var(--border-strong, #6b7280); border-radius: 16px; background: var(--bg-card); }
+.cs-ex-a .cs-a-boxes .cs-box:has(input[aria-invalid="true"]) { border-color: var(--danger); }
+.cs-ex-a .cs-a-boxes .cs-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 230,0,0), .18); }
+.cs-ex-a .cs-a-val { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input, .cs-ex-a .cs-a-boxes .cs-box input { width: 100%; min-width: 0; min-height: 48px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; text-align: center; font-size: 2.5rem !important; font-weight: 750; line-height: 1; color: var(--text-primary); }
+.cs-ex-a .cs-a-boxes .cs-box input:focus { outline: none; }
+.cs-ex-a .cs-a-val small { font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); line-height: 1.1; }
+.cs-ex-a .cs-a-boxes .cs-step { height: 44px; width: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 6%, var(--bg-card)); font-size: 1.5rem; font-weight: 700; }
+.cs-ex-a .cs-rir-toggle { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 8px; font-size: 0.9375rem; }
+.cs-ex-a .cs-rir-q { gap: 6px; }
+/* Dół: jeden duży czerwony przycisk */
+.cs-ex-a .cs-ex-foot .cs-btn-primary[data-cs-primary="save"] { min-height: 60px; font-size: 1.1875rem; font-weight: 750; gap: 6px; border-radius: 16px; }
+@media (max-width: 350px) {
+  .cs-ex-a .cs-a-boxes .cs-box input { font-size: 2rem !important; }
+  .cs-ex-a .cs-set .cs-set-no { font-size: 1.75rem; }
+}
+.cs-a-play .cs-video-play { margin: 0; }
+/* Bardzo mało miejsca (duża czcionka / niski ekran): film zwinięty do paska „▶ Film techniki”. */
+.cw-ex-mode.cs-ex-tight .cs-a-video { height: 48px !important; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+.cw-ex-mode.cs-ex-tight .cs-a-video .cs-video-frame, .cw-ex-mode.cs-ex-tight .cs-a-full { display: none; }
+.cw-ex-mode.cs-ex-tight .cs-a-play { gap: 8px; font-weight: 650; font-size: 1rem; color: var(--text-primary); }
+.cw-ex-mode.cs-ex-tight .cs-a-play .cs-video-play { width: 32px; height: 32px; border-width: 0; background: var(--accent); }
+.cw-ex-mode.cs-ex-tight .cs-a-play .cs-video-play svg { width: 16px; height: 16px; margin-left: 2px; }
+.cw-ex-mode.cs-ex-tight .cs-a-play[data-cs-play]::after { content: "Film techniki"; }
+.cs-a-inline, .cs-a-inline > div { width: 100%; height: 100%; margin: 0 !important; }
+.cs-a-inline iframe, .cs-a-inline video, .cs-a-inline img { width: 100% !important; height: 100% !important; max-height: none !important; border: 0; border-radius: 0 !important; object-fit: contain; background: #000; }
+.cs-a-tech { position: absolute; left: 10px; bottom: 10px; padding: 8px 12px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 0.9375rem; }
+/* Wąskie pole (duża czcionka / bardzo mały ekran): liczba na górze, − / + pod nią — liczba nigdy nie jest ucięta. */
+.cs-ex-a .cs-a-boxes .cs-box { container-type: inline-size; }
+/* Siatka wewnątrz pola (kontener = pole). Szerokie: − liczba +; wąskie: liczba, pod nią − | +. */
+.cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 2px; }
+.cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-step:first-child { grid-column: 1; grid-row: 1; }
+.cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-a-val { grid-column: 2; grid-row: 1; }
+.cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-step:last-child { grid-column: 3; grid-row: 1; }
+@container (max-width: 150px) {
+  .cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner { grid-template-columns: 1fr 1fr; row-gap: 6px; column-gap: 6px; }
+  .cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-a-val { grid-column: 1 / -1; grid-row: 1; }
+  .cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-step:first-child { grid-column: 1; grid-row: 2; width: 100%; }
+  .cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-step:last-child { grid-column: 2; grid-row: 2; width: 100%; }
+}
+.cw-ex-mode .cs-ex-a .cs-ex-name { overflow-wrap: normal; word-break: normal; hyphens: auto; }

@@ -94,9 +94,9 @@ const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.
         .filter((e) => e.offsetParent && !e.disabled);
       const lbl = (e) => (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40);
       const idx = (re) => els.findIndex((e) => re.test(lbl(e)));
-      return { first: lbl(els[0] || document.body), reps: idx(/powtórzenia/), save: idx(/^Zapisz serię/), back: idx(/Wróć|Wyjdź|Lista ćwiczeń/), positive: [...r.querySelectorAll('[tabindex]')].filter((e) => +e.getAttribute('tabindex') > 0).length };
+      return { first: lbl(els[0] || document.body), reps: idx(/powtórzenia/), save: idx(/^Zapisz (serię|i dalej)/), back: idx(/Wróć|Wyjdź|Lista ćwiczeń/), positive: [...r.querySelectorAll('[tabindex]')].filter((e) => +e.getAttribute('tabindex') > 0).length };
     });
-    ok('kolejność fokusu: powrót → pola serii → „Zapisz serię”, bez dodatnich tabindex', order.back === 0 && order.reps > order.back && order.save > order.reps && !order.positive, JSON.stringify(order));
+    ok('kolejność fokusu: powrót → pola serii → „Zapisz i dalej”, bez dodatnich tabindex', order.back === 0 && order.reps > order.back && order.save > order.reps && !order.positive, JSON.stringify(order));
 
     await page.fill('input[aria-label="Seria 1: powtórzenia"]', '');
     await page.dispatchEvent('input[aria-label="Seria 1: powtórzenia"]', 'input');

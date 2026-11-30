@@ -1560,7 +1560,7 @@ function cwPatchSet(setIdx,field,val){
 
 function cwStartRest(seconds,kind){
   const cw=window._cw;if(!cw)return;
-  cw.phase='rest';cw.restOnEx=false;
+  cw.phase='rest';cw.restOnEx=false;cw.inlineVid=null;
   cw.restKind=kind||'';
   cw.restLeft=seconds||90;
   cw.restTotal=cw.restLeft;
@@ -1617,7 +1617,7 @@ function cwGoEx(idx){
   if(idx==null||idx<0||idx>=cw.exercises.length){cw.phase='finish';cwRender();return;}
   cw.exIdx=idx;
   cw.phase='exercise';
-  cw.showVideo=false;
+  cw.showVideo=false;cw.inlineVid=null;
   cw.sheet=null;
   cwEnsureEmomClock();
   cwWriteLocal(cw);
@@ -1710,8 +1710,9 @@ function cwCheckSet(setIdx){
     return;
   }
   if(act&&act.kind==='advance'){
-    // Ćwiczenie (lub cała super-seria) ukończone: zostajemy na ekranie z „Ćwiczenie ukończone”,
-    // „Przejdź do następnego ćwiczenia” prowadzi dalej (cwNextEx).
+    // Ćwiczenie (lub cała super-seria) ukończone: przerwa, a po niej od razu następne ćwiczenie (wariant A).
+    // Ostatnie ćwiczenie treningu: zostajemy z „Ćwiczenie ukończone” i „Zakończ trening”.
+    if(cwAutoAdvanceRest(cw,ex,st))return;
     cwWriteLocal(cw);
     cwRender();
     return;
@@ -1722,7 +1723,8 @@ function cwCheckSet(setIdx){
     cwStartRest(sec);
     return;
   }
-  // Ostatnia seria: zostajemy na ćwiczeniu — „Ćwiczenie ukończone” i dopiero wtedy „Przejdź do następnego ćwiczenia”.
+  // Ostatnia seria ćwiczenia: przerwa i od razu następne ćwiczenie; po ostatnim ćwiczeniu — „Zakończ trening”.
+  if(cwAutoAdvanceRest(cw,ex,st))return;
   cwWriteLocal(cw);
   cwRender();
 }
@@ -1731,9 +1733,31 @@ function cwSkipRest(){
   const cw=window._cw;if(!cw)return;
   if(window._cwRestTimer){clearInterval(window._cwRestTimer);window._cwRestTimer=null;}
   cw.phase='exercise';cw.restOnEx=false;cw.restEndsAt=0;
+  const startEx=cw._exStartPending===cw.exIdx;cw._exStartPending=null;
   cwWriteLocal(cw);
   cwRender();
+  // Przerwa między ćwiczeniami: po niej start nowego ćwiczenia (Progress Voice zapowiada je jak przy cwGoEx).
+  if(startEx&&typeof pvEmit==='function'&&typeof pvExStartData==='function')pvEmit('EXERCISE_START',pvExStartData(cw,cw.exIdx,false));
 }
+/** Wariant A: po ostatniej serii ćwiczenia ten sam ekran przerwy, a po niej od razu następne ćwiczenie.
+ *  Zwraca false, gdy nie ma już ćwiczenia z niezrobionymi seriami (koniec treningu = decyzja klienta). */
+function cwAutoAdvanceRest(cw,ex,st){
+  if(!cw||!ex)return false;
+  const grp=typeof ssGroupIdxs==='function'?ssGroupIdxs(cw.exercises,cw.exIdx):[];
+  let next=cw.exIdx+1;
+  if(grp.length>=2&&typeof ssAdvanceIdx==='function'){const a=ssAdvanceIdx(cw.exercises,cw.exIdx);if(a!=null&&a>cw.exIdx)next=a;}
+  const open=e=>e&&!e.skipped&&(e.sets||[]).some(x=>!x.done);
+  while(next<cw.exercises.length&&!open(cw.exercises[next]))next++;
+  if(next>=cw.exercises.length)return false;
+  const nextEx=cw.exercises[next];
+  const nextSt=(nextEx.sets||[]).find(x=>!x.done);
+  const sec=(typeof restSecAfterSet==='function'?restSecAfterSet(nextEx,st,nextSt):0)||ex.restSec||nextEx.restSec||90;
+  cw.exIdx=next;cw.inlineVid=null;cw.showVideo=false;cw._exStartPending=next;
+  cwEnsureEmomClock();
+  cwStartRest(sec);
+  return true;
+}
+window.cwAutoAdvanceRest=cwAutoAdvanceRest;
 
 function cwSkipEx(reasonArg){
   const cw=window._cw;if(!cw)return;

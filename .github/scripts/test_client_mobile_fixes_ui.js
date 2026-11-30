@@ -171,7 +171,7 @@ const noHScroll = (page) => page.evaluate(() => document.scrollingElement.scroll
     await page.click('.cs-sheet [data-cs-sheet-first]');
 
     // 4. Technika: zdjęcie się nie wczytało — czytelny komunikat zamiast zepsutego obrazka
-    await page.evaluate(() => { const b = document.querySelector('#clive-player .cs-tech-btn'); if (b) b.click(); });
+    await page.evaluate(() => { const b = document.querySelector('#clive-player .cs-tech-btn'); if (b) b.click(); else cwOpenSheet('tech'); });
     await page.waitForTimeout(1200);
     const tech = await page.evaluate(() => {
       const imgs = [...document.querySelectorAll('#clive-player img')];
