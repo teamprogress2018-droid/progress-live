@@ -1741,6 +1741,8 @@ function csDoneOpen(cw,noticePromise){
   window._cwDone={dayName:cw.dayName||'Trening',stats:st,sync:cw.syncState,sessionId:cw.sessionId||'',notice:'sending',noticeId:'msg_'+String(cw.sessionId||'').replace(/[^A-Za-z0-9_.:@-]/g,'_').slice(0,190)};
   const wrap=document.getElementById('clive-player');if(wrap)wrap.hidden=false;
   document.body.classList.add('cw-playing');
+  // Progress Tree: stan drzewa przed / po treningu (animacja wzrostu, głos tylko przy włączonym asystencie).
+  if(typeof ptDoneAttach==='function')ptDoneAttach(cw);
   csDoneRender();
   // Progress Voice: podsumowanie; „zapisano” tylko po synchronizacji, „trener otrzymał” tylko po potwierdzeniu wysłania.
   if(typeof pvEmit==='function'){
@@ -1779,14 +1781,17 @@ function csDoneRender(){
       <div class="cs-sum-head"><div class="cs-finish-check" aria-hidden="true">${csIcon('check',40)}</div>
         <h2 class="cs-finish-title">${csEsc(d.dayName)}</h2>
         <p class="cs-finish-msg">${d.stats.setsDone} ${csPlural(d.stats.setsDone,'seria','serie','serii')} · ${typeof cwFmt==='function'?cwFmt(d.stats.elapsed):''}</p></div>
+      ${window._ptDone?'<div data-pt-done-slot></div>':''}
       ${csDoneStatusHTML(d)}
     </div></div>
     <div class="cs-ex-foot"><button type="button" class="cs-btn cs-btn-primary" data-cs-primary="done" onclick="csDoneClose()">Gotowe</button></div>
   </div>`;
+  if(typeof ptDoneMount==='function')ptDoneMount(el);
 }
 function csDoneClose(){
   window._cwDone=null;
   if(typeof pvStop==='function')pvStop();
+  window._ptDone=null;
   const wrap=document.getElementById('clive-player');if(wrap)wrap.hidden=true;
   document.body.classList.remove('cw-playing');
   const el=document.getElementById('clive-player-inner');if(el){el.classList.remove('cw-ex-mode');el.innerHTML='';}

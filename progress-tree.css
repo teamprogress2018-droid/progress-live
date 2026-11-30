@@ -1,0 +1,87 @@
+/* Progress Tree & Forest (progress-tree.js) — Progress Clean: białe karty, naturalna zieleń drzewa,
+ * czerwień marki tylko na pasku postępu, sukces na zielono. Animacje tylko transform/opacity (płynne na starszych telefonach),
+ * wyłączone przy prefers-reduced-motion. Kolory drzewa są w SVG (natura), interfejs korzysta z tokenów motywu. */
+
+/* ── Karta „Twoja regularność” (Postępy) ── */
+.pt-card { gap: 10px; }
+.pt-hero { display: flex; justify-content: center; margin: -4px 0 -6px; }
+.pt-hero .pt-svg { width: min(240px, 72vw); height: auto; }
+.pt-svg { display: block; overflow: visible; }
+.pt-stage { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; text-align: center; }
+.pt-stage b { font-size: 1.25rem; line-height: 1.25; color: var(--text-primary); }
+.pt-stage span { font-size: 0.9375rem; color: var(--text-secondary); }
+.pt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pt-stats > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; border-radius: 14px; background: var(--bg-elevated, var(--bg-card)); border: 1px solid var(--border-subtle); text-align: center; }
+.pt-stats b { font-size: 1.75rem; line-height: 1.1; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pt-stats [data-pt-reg] { color: var(--success); }
+.pt-stats span { font-size: 0.875rem; line-height: 1.3; color: var(--text-secondary); }
+.pt-next { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.pt-next-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 0.9375rem; color: var(--text-secondary); }
+.pt-next-row b { font-size: 1.0625rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pt-bar { height: 8px; border-radius: 99px; background: var(--border-subtle); overflow: hidden; }
+.pt-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.pt-next-txt { margin: 0; font-size: 1rem; line-height: 1.4; font-weight: 650; color: var(--text-primary); text-align: center; }
+
+.pt-week { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--bg-elevated, var(--bg-card)); border: 1px solid var(--border-subtle); }
+.pt-week-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pt-week-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text-primary); }
+.pt-week.is-met .pt-week-lbl { color: var(--success); }
+.pt-week-row b { font-size: 1rem; white-space: nowrap; }
+.pt-week .pt-segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.pt-week .pt-segs span { height: 8px; border-radius: 99px; background: var(--border-subtle); }
+.pt-week .pt-segs span.is-on { background: var(--success); }
+.pt-week .pt-week-src { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--text-secondary); }
+.pt-week.is-break b { color: var(--text-primary); }
+.pt-week.is-break span { font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
+
+.pt-more summary { display: flex; align-items: center; min-height: 44px; list-style: none; font-weight: 650; cursor: pointer; color: var(--text-primary); }
+.pt-more summary::-webkit-details-marker { display: none; }
+.pt-more summary .cs-chev { margin-left: auto; display: inline-flex; transition: transform .15s; }
+.pt-more[open] summary .cs-chev { transform: rotate(180deg); }
+.pt-sub-h { margin: 6px 0 4px; font-size: 0.875rem; font-weight: 650; color: var(--text-secondary); }
+.pt-hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pt-hist li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; font-size: 0.9375rem; color: var(--text-secondary); }
+.pt-hist li b { color: var(--text-primary); font-weight: 650; }
+.pt-hist li em { font-style: normal; font-size: 0.875rem; }
+.pt-hist li:not(.is-on) { opacity: .7; }
+.pt-hist-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-subtle); }
+.pt-hist li.is-on .pt-hist-dot { background: var(--success); border-color: var(--success); }
+.pt-hist-date { font-size: 0.875rem; white-space: nowrap; }
+.pt-note { margin: 8px 0 0; font-size: 0.875rem; line-height: 1.4; color: var(--text-secondary); }
+.pt-forest { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pt-forest-tree { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 14px; border: 1px solid var(--border-subtle); }
+.pt-forest-ico { flex: 0 0 56px; }
+.pt-forest-ico .pt-svg { width: 56px; height: auto; }
+.pt-forest-tree b { display: block; font-size: 0.9375rem; color: var(--text-primary); }
+.pt-forest-tree em { font-style: normal; font-size: 0.8125rem; line-height: 1.3; color: var(--text-secondary); }
+
+/* ── Ekran po treningu ── */
+.pt-done { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 8px; padding: 10px 12px 14px; border-radius: 18px; border: 1px solid var(--border-subtle); background: var(--bg-card); text-align: center; }
+.pt-done-tree .pt-svg { width: min(200px, 56vw); height: auto; }
+.pt-done-msg { margin: 0; font-size: 1.125rem; line-height: 1.35; font-weight: 750; color: var(--text-primary); }
+.pt-done-sub { margin: 0; font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary); }
+
+/* ── Animacje (tylko gdy system nie ogranicza ruchu) ── */
+.pt-tree { transform-box: view-box; transform-origin: 120px 204px; }
+.pt-flash { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .pt-svg.is-anim .pt-tree { animation: pt-grow 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+  .pt-svg.is-anim .pt-new { transform-box: fill-box; transform-origin: center; animation: pt-pop .6s cubic-bezier(.3, 1.5, .5, 1) var(--pt-d, .4s) both; }
+  .pt-svg.is-anim .pt-flash { animation: pt-flash 1.4s ease-out .7s both; }
+  .pt-svg.is-anim .pt-halo { animation: pt-fade .9s ease-out .5s both; }
+  .pt-svg.is-anim .pt-leaf.pt-new { transform-origin: left center; }
+}
+@keyframes pt-grow { from { transform: scale(var(--pt-from, .9)); } to { transform: scale(1); } }
+@keyframes pt-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes pt-flash { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pt-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pt-svg .pt-tree, .pt-svg .pt-new, .pt-svg .pt-flash, .pt-svg .pt-halo { animation: none !important; }
+}
+
+/* ── Trener: profil klienta → Plan ── */
+.pt-tr-breaks { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pt-tr-breaks li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border-subtle); }
+.pt-tr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px 12px; margin-top: 8px; }
+.pt-tr-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; color: var(--text-secondary); }
+.pt-tr-form .wu-actions, .pt-tr-form .wu-err { grid-column: 1 / -1; }
