@@ -15,7 +15,7 @@ function make(sessions,extra){
     csDoneSessions:()=>sessions,
     csStrengthSeries:()=>{const out={};sessions.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>(s.ex||[]).forEach(([n,kg])=>{(out[n]=out[n]||[]).push({date:s.date,kg,reps:8});}));return out;}});
   vm.createContext(ctx);vm.runInContext(src,ctx);
-  return {W,c:{id:'c1',...(extra||{})}};
+  return {W,ctx,c:{id:'c1',...(extra||{})}};
 }
 // 12 treningów, co tydzień 1 (12 tygodni z rzędu), rekordy w przysiadzie: 40 → 45 → 50 → 55
 const S=[];for(let i=0;i<12;i++){const d=add(TODAY,-7*(11-i));S.push({id:'s'+i,date:d,ex:[['Przysiad',i<3?40:i<6?45:i<9?50:55]],planSnapshot:i<10?{readiness:{level:'good'}}:{}});}
@@ -48,7 +48,16 @@ ok('cel ustalony z trenerem na drodze (osiągnięty)', W.pjMilestones(c).find(m=
 ({W,c}=make([]));
 ok('bez treningów: karty ukryte', W.pjJourneyHTML(c)===''&&W.pjBadgesHTML(c)==='');
 // zaczepienia
-ok('Postępy: droga i odznaki', /pjJourneyHTML\(c\)/.test(prog)&&/pjBadgesHTML\(c\)/.test(prog));
+ok('Postępy: droga połączona z drzewem, odznaki w „Twoje osiągnięcia”', /pjMilestones/.test(fs.readFileSync('progress-tree.js','utf8'))&&/pjBadgesHTML\(c\)/.test(prog));
 ok('skrypt po express.js', /<script src="express\.js\?v=1"><\/script>\s*<script src="journey\.js\?v=\d+"><\/script>/.test(html));
 ok('karta trenera po Express (renderCPPlan)', /window\.renderCPPlan=wrapped/.test(src)&&/getElementById\('xp-card'\)/.test(src));
+// Spójność liczników: dwa zapisy tego samego dnia (np. Live + aplikacja) = 1 trening (jak na drzewie i w Postępach).
+{const S2=[{id:'a',date:add(TODAY,-3)},{id:'b',date:add(TODAY,-3)},{id:'c',date:add(TODAY,-1)}];const r=make(S2);
+ ok('ten sam dzień dwa razy = 1 (3 zapisy → 2 treningi)', r.W.pjData(r.c).total===2,r.W.pjData(r.c).total);}
+// Przerwa (cały tydzień urlopu/choroby) nie przerywa serii tygodni z rzędu do odznak „Regularność”.
+{const S3=[0,1,3,4].map(w=>({id:'w'+w,date:add(mon(TODAY),-7*(5-w))}));const r=make(S3);
+ ok('bez przerwy: luka w tygodniu 2 przerywa serię', r.W.pjData(r.c).streakAt(4)==='');
+ const r2=make(S3,{breaks:[{from:add(mon(TODAY),-21),to:add(mon(TODAY),-15)}]});
+ r2.W.pjData;vm.runInContext("csBreakWeek=(c,m)=>(c.breaks||[]).some(b=>m>=b.from&&csAddDays(m,6)<=b.to)",r2.ctx);
+ ok('tydzień przerwy nie przerywa serii — 4 tygodnie treningów = odznaka', r2.W.pjData(r2.c).streakAt(4)===S3[3].date,r2.W.pjData(r2.c).streakAt(4));}
 if(fails){console.log(fails+' failed');process.exit(1);}console.log('Progress Journey + Rewards (logika): OK');

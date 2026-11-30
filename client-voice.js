@@ -606,11 +606,12 @@ function pvRestCompleteData(cw){
 }
 function pvWorkoutStats(cw){
   const c=(window.CL||[]).find(x=>x&&x.id===window._clientId);
-  const done=c&&typeof csDoneSessions==='function'?csDoneSessions(c):[];
-  const ids=new Set(done.map(s=>s.id));
-  const total=done.length+(cw&&cw.sessionId&&!ids.has(cw.sessionId)?1:0);
-  const month=(typeof csToday==='function'?csToday():new Date().toISOString().slice(0,10)).slice(0,7);
-  const monthCount=done.filter(s=>String(s.date||'').slice(0,7)===month).length+(cw&&cw.sessionId&&!ids.has(cw.sessionId)?1:0);
+  // Te same liczby co w Postępach i na drzewie: dni z ukończonym treningiem (csDoneDays), bez podwójnych zapisów.
+  const today=typeof csToday==='function'?csToday():new Date().toISOString().slice(0,10);
+  const days=c&&typeof csDoneDays==='function'?csDoneDays(c,cw&&cw.sessionId?{id:cw.sessionId,date:today}:null):[];
+  const total=days.length;
+  const month=today.slice(0,7);
+  const monthCount=days.filter(d=>d.slice(0,7)===month).length;
   let weekGoal=false,regular=false;
   try{
     const plan=(window.PL||[]).find(p=>p&&p.id===(cw&&cw.planId));

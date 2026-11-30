@@ -66,6 +66,8 @@ async function boot(page, opts = {}) {
     setClientLiveScreen('progress');
     return ref.slice(0, 7);
   });
+  // Progress Clean: podsumowanie okresu jest w zwiniętej sekcji „Podsumowanie miesiąca”.
+  await page.tap('[data-cpg-fold="month"] > summary');
   await page.waitForSelector('[data-pw-open]');
   await page.tap('[data-pw-open]');
   await page.waitForSelector('#pw-sheet');

@@ -32,7 +32,8 @@
   /* ---------- Dane ---------- */
   function pjData(c){
     const sessions=(typeof csDoneSessions==='function'?csDoneSessions(c):[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-    const dates=sessions.map(s=>String(s.date||'').slice(0,10)).filter(Boolean);
+    // Jedno źródło z Postępami i drzewem: dni z ukończonym treningiem (dwa zapisy tego samego dnia = 1).
+    const dates=typeof csDoneDays==='function'?csDoneDays(c):[...new Set(sessions.map(s=>String(s.date||'').slice(0,10)).filter(Boolean))];
     // Rekordy osobiste jako zdarzenia: ciężar wyższy niż wszystko wcześniej w tym ćwiczeniu (pierwszy wpis to nie rekord).
     const prDates=[];
     try{
@@ -43,7 +44,9 @@
     // Tygodnie z rzędu (pn–nd) z co najmniej jednym treningiem: data, w której seria osiągnęła N tygodni.
     const weekSet=new Set(dates.map(monday));
     const weeks=[...weekSet].sort();
-    const streakAt=n=>{let run=0,prev=null;for(const w of weeks){run=prev&&addDays(prev,7)===w?run+1:1;prev=w;if(run>=n){const inWeek=dates.filter(d=>monday(d)===w);return inWeek[0]||w;}}return '';};
+    // Tydzień w całości na przerwie ustawionej przez trenera (urlop, choroba, regeneracja) nie przerywa serii.
+    const gapIsBreak=(a,b)=>{for(let w=addDays(a,7);w<b;w=addDays(w,7))if(!(typeof csBreakWeek==='function'&&csBreakWeek(c,w)))return false;return true;};
+    const streakAt=n=>{let run=0,prev=null;for(const w of weeks){run=prev&&gapIsBreak(prev,w)?run+1:1;prev=w;if(run>=n){const inWeek=dates.filter(d=>monday(d)===w);return inWeek[0]||w;}}return '';};
     const readiness=sessions.filter(s=>s.planSnapshot&&s.planSnapshot.readiness&&s.planSnapshot.readiness.level).map(s=>String(s.date).slice(0,10));
     const start=dates[0]||'';
     return {sessions,dates,prDates,streakAt,readiness,start,total:dates.length};
