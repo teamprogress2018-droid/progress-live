@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-11-23T13:49:26.606Z",
+ "generatedAt": "2026-11-30T14:41:50.044Z",
  "lookbackDays": 14,
  "categories": [
   {
@@ -53,6 +53,1604 @@
   }
  ],
  "items": [
+  {
+   "pmid": "43055249",
+   "doi": "10.1080/15502783.2026.2727204",
+   "title": "Effects of caffeine ingestion on endurance performance in acute hypoxic conditions: a systematic review and meta-analysis.",
+   "abstract": "BACKGROUND: Caffeine is a well-established aid for endurance performance under normoxic conditions. More recently, its ergogenic potential to improve endurance performance in hypoxia has attracted increasing interest, although findings remain inconsistent. This meta-analysis therefore evaluated the effects of caffeine on endurance performance under hypoxic conditions.\nMETHODS: PubMed, Web of Science, Scopus, and the Cochrane Library were searched up to December 2025 for placebo-controlled, randomized crossover studies examining the impact of caffeine on endurance performance (e.g. time-trial and time-to-exhaustion) and physiological and/or metabolic responses (e.g. blood lactate concentration, heart rate, arterial oxygen saturation, and minute ventilation) in hypoxic conditions. Risk of bias was assessed with the Cochrane Risk of Bias tool. Meta-analyses were conducted in R software, comparing caffeine with placebo, with pooled effects calculated as Hedge's g using random-effects models.\nRESULTS: Nine studies were included (n = 117; female: n = 19). Caffeine significantly improved exercise performance in hypoxia, increasing exercise capacity across both time-to-exhaustion and time-trial tests (g = 0.76, 95% CI = 0.34 to 1.18, p < 0.001, low GRADE). Caffeine also increased heart rate, blood lactate concentration, and minute ventilation (g = 0.40 to 0.47, all p = 0.005, low GRADE). No significant effects were observed for ratings of perceived exertion or arterial oxygen saturation (g = -0.25 to 0.17, all p > 0.05, very low to low GRADE) under hypoxic conditions.\nCONCLUSION: This meta-analysis indicates that caffeine enhances endurance performance in hypoxic conditions and is accompanied by changes in key physiological and metabolic responses. Consequently, caffeine supplementation may serve as a practical strategy for attenuating hypoxia-induced performance impairments in athletes training or competing at altitude. Future high-quality, rigorously designed studies are warranted to further validate these effects.",
+   "journal": "Journal of the International Society of Sports Nutrition",
+   "journalAbbr": "J Int Soc Sports Nutr",
+   "year": "2026",
+   "authors": "Peng Y i in.",
+   "authorCount": 9,
+   "authorList": [
+    "Peng Y",
+    "Ding L",
+    "Chen B",
+    "Xu K",
+    "Ma Y",
+    "Guo L"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43055249/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": true,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 6
+  },
+  {
+   "pmid": "43108009",
+   "doi": "10.1186/s12916-026-05161-8",
+   "title": "Myalgic encephalomyelitis/chronic fatigue syndrome and overlapping post-acute infection syndromes: international expert consensus framework for diagnostic standardization.",
+   "abstract": "BACKGROUND: Myalgic encephalomyelitis/chronic fatigue syndrome (ME/CFS) lacks validated objective diagnostic criteria, leading to delayed diagnosis and inconsistent management. We aimed to establish an international expert consensus framework integrating measurable, risk-stratified assessments across seven core symptom domains.\nMETHODS: Using a modified nominal group technique with 19 multidisciplinary experts, consensus was achieved for all domains (participation 89.5-100%; agreement 94.7-100%). The framework defines provisional parameters for post-exertional malaise (PEM), autonomic dysfunction, cognitive impairment, functional decline, sleep disturbances, pain, and hypersensitivities.\nRESULTS: A tiered, color-coded clinical pathway was developed that prioritizes patient safety by escalating testing only when clinically essential. The framework provides provisional cut-offs for subjective and objective tools, emphasizing that thresholds currently lack prospective validation against fatigued disease controls.\nCONCLUSIONS: Because thresholds are provisional, these measures should currently support research standardization and cautious clinical exploration rather than definitive diagnosis. The framework provides a pragmatic, safety-first approach for standardizing functional assessment in ME/CFS and overlapping post-infectious conditions.\nTRIAL REGISTRATION: Not applicable.",
+   "journal": "BMC medicine",
+   "journalAbbr": "BMC Med",
+   "year": "2026",
+   "authors": "Kujawski S i in.",
+   "authorCount": 19,
+   "authorList": [
+    "Kujawski S",
+    "Eaton-Fitch N",
+    "Słomko J",
+    "Nijs J",
+    "Polli A",
+    "Hodges L"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Consensus Statement",
+    "Review"
+   ],
+   "evidence": "guideline",
+   "evidenceLabel": "Stanowisko / wytyczne",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43108009/",
+   "topics": [
+    "stanowiska"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43106617",
+   "doi": "10.1186/s12891-026-10803-2",
+   "title": "Motor control exercises versus general strength training for non-specific chronic low back pain: a systematic review and meta‑analysis of lumbopelvic neuromuscular properties.",
+   "abstract": "BACKGROUND: Motor control exercises (MCE) and general strength training (GST) are commonly prescribed for individuals with non-specific chronic low back pain (NSCLBP). Although both interventions may improve pain and disability, their comparative effects on lumbopelvic neuromuscular properties remain unclear. This systematic review and meta-analysis compared the effects of MCE and GST on morphology, neuromuscular coordination, movement performance, and posture in adults with NSCLBP.\nMETHODS: PubMed, CINAHL, and SPORTDiscus were searched from inception to February 2026. Eligible studies were randomized controlled trials comparing MCE and GST (≥ 4 week duration) in adults with NSCLBP and reporting outcomes related to lumbopelvic morphology, neuromuscular coordination, movement performance, or spinal alignment and posture. Two reviewers independently screened studies, extracted data, assessed risk of bias using the Cochrane Risk of Bias 2 tool, and evaluated certainty of evidence using GRADE. Random-effects meta-analyses were performed when appropriate.\nRESULTS: Of 5603 identified records, 18 reports from 10 randomized controlled trials met the inclusion criteria. Thirty-nine outcome measures were identified, but only eight were assessed in two or more reports and were eligible for meta-analysis. Primary analyses showed statistically significant pooled effects favoring MCE for transversus abdominis activation capacity (MD = 3.41 mmHg) and trunk flexor endurance (MD = 8.83 s), but neither remained statistically significant with Hartung-Knapp-Sidik-Jonkman confidence intervals, and no significant between-group differences were identified for the other meta-analyzed outcomes. Narrative synthesis identified additional between-group differences favoring MCE for selected outcomes related to muscle morphology, movement control, strength, and postural control, although most outcomes were reported in single reports. The certainty of evidence was rated as very low across all outcomes due to risk of bias, inconsistency, indirectness, and imprecision.\nCONCLUSIONS: Although several outcomes showed statistically significant between-group differences favoring MCE, the certainty of evidence was very low, the pooled findings were not robust across sensitivity analyses, and most outcomes were assessed in single reports. Within-group improvements were frequently reported for both MCE and GST across multiple domains. High-quality trials are needed to clarify the consistency and clinical relevance of between-group differences between MCE and GST.\nPRE-REGISTRATION: International Prospective Register of Systematic Reviews (PROSPERO), January 18, 2025 (CRD42025631927).",
+   "journal": "BMC musculoskeletal disorders",
+   "journalAbbr": "BMC Musculoskelet Disord",
+   "year": "2026",
+   "authors": "Öststorm L i in.",
+   "authorCount": 4,
+   "authorList": [
+    "Öststorm L",
+    "Röijezon U",
+    "Jansson D",
+    "Berglund L"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Comparative Study"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43106617/",
+   "topics": [
+    "prehab"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43106376",
+   "doi": "10.1186/s40798-026-01157-z",
+   "title": "Validity and Reliability of Portable VO2max Measurement Systems: A Systematic Review with GRADE.",
+   "abstract": "BACKGROUND: Maximal oxygen uptake (VO2max) is a fundamental marker of cardiorespiratory fitness, vital for clinical diagnosis, exercise prescription, and athlete performance monitoring. Traditional laboratory-based VO2max assessment devices offer high accuracy but are resource-intensive and lack portability. Portable metabolic gas analyzers have emerged as an accessible alternative for field-based testing; however, their validity and reliability vary considerably.\nOBJECTIVE: This systematic review aimed to evaluate the validity and reliability of portable VO2max measurement systems using human exercise-based reference systems and controlled technical reference methods, including metabolic simulation and combustion-based approaches.\nMETHODS: Following PRISMA 2020 guidelines, a systematic search of PubMed, Scopus, Web of Science, and SPORTDiscus was conducted up to June 7, 2025. Cross-sectional and repeated measures studies evaluating healthy, athletic, or clinical populations were included. Studies were included if they quantitatively assessed the validity and/or reliability of portable VO2max devices against laboratory metabolic systems, metabolic simulators, combustion-based methods, or other controlled reference approaches. Methodological quality was appraised using a COSMIN checklist. Certainty of evidence was rated using a GRADE approach.\nRESULTS: 56 studies published between 1992 and 2025 met the inclusion criteria. Devices, such as the COSMED K5, particularly in Mixing Chamber mode, and the MetaMax 3 B, demonstrated high relative validity when compared with criterion systems, with strong correlation and concordance coefficients (r ≥ 0.98, concordance correlation coefficient > 0.95), and high reliability under controlled laboratory conditions (intraclass correlation coefficient ≥ 0.90, coefficient of variation < 6%). Absolute or technical validity, assessed in a smaller subset of studies using metabolic simulators, Douglas bags, or combustion-based approaches, was more variable and showed device- and intensity-dependent measurement error. VO2 Master Pro and PNOĒ generally demonstrated greater measurement variability than other portable systems, particularly during higher-intensity or dynamic exercise conditions. Ventilatory thresholds and respiratory exchange ratio exhibited the greatest variability across devices. According to the GRADE assessment, certainty of evidence was moderate for VO2max/VO2peak and VO2 outcomes and low to moderate for several secondary outcomes because of methodological inconsistencies, device variability, and limited population diversity.\nCONCLUSIONS: The available evidence suggests that some portable metabolic analyzers can provide acceptable relative validity and reliability for VO2-related outcomes under controlled conditions, although performance varies according to the device, outcome, protocol, and validation method. Evidence was less consistent for derived or threshold-based measures and under dynamic or field-based conditions. Given the heterogeneity of protocols, limited simulator-based validation, and variable certainty across outcomes, findings should be interpreted within the specific conditions in which each device has been validated. Registration OSF https://osf.io/3dxqk DOI: 10.17605/OSF.IO/4BVKZ.",
+   "journal": "Sports medicine - open",
+   "journalAbbr": "Sports Med Open",
+   "year": "2026",
+   "authors": "Bruno J i in.",
+   "authorCount": 5,
+   "authorList": [
+    "Bruno J",
+    "Thapa RK",
+    "Santos Â",
+    "Montoro-Bombú R",
+    "Sarmento H"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43106376/",
+   "topics": [
+    "kondycja"
+   ],
+   "topJournal": true,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43101038",
+   "doi": "10.3389/fpubh.2026.1994870",
+   "title": "Effects of football- and volleyball-based programmes on health-related physical fitness in children and adolescents: a systematic review and meta-analysis.",
+   "abstract": "BACKGROUND: Low physical activity and fitness in youth are associated with poorer health. Football and volleyball are widely used in schools and communities, but effects may differ by fitness domain and programme. We estimated domain-specific effects and assessed robustness and certainty.\nMETHODS: We searched five databases from inception to 30 June 2026 for randomised and controlled non-randomised studies of football or volleyball in participants aged 6-18 years. Prospective programmes lasted ≥4 weeks, with ≥1 weekly session of ≥15 min. Outcomes were pooled separately as Hedges' g using REML random-effects models with Hartung-Knapp intervals. Cluster trials were adjusted, and three-level models examined within-study dependence. Certainty was assessed with GRADE.\nRESULTS: Nineteen studies contributing 51 study-outcome effects were included. Cardiorespiratory endurance had a favourable average estimate (10 studies; Hedges' g = 0.49, 95% CI 0.30 to 0.68; low certainty) that remained favourable in randomised studies (g = 0.52, 95% CI 0.31 to 0.73) and in a sensitivity analysis replacing eligible non-randomised estimates with baseline-sensitive estimates (standardised effect estimate = 0.46, 95% CI 0.25 to 0.67). Only two volleyball studies contributed to the cardiorespiratory analysis, precluding reliable comparative-effectiveness conclusions between the sports. Body composition showed a smaller primary estimate whose interval included no effect (16 studies; g = 0.28, 95% CI - 0.01 to 0.57; very low certainty) and remained uncertain in the baseline-sensitive analysis (standardised effect estimate = 0.20, 95% CI - 0.03 to 0.43). Muscular endurance and strength analyses were exploratory. Flexibility was highly heterogeneous (I2 = 95.6%) and influenced by one study. Evidence for power and other outcomes was uncertain.\nCONCLUSION: Low-certainty evidence suggests a favourable average cardiorespiratory association, but low certainty means that statistical significance should not be interpreted as established clinical or public-health effectiveness. Evidence does not establish reliable effects in the other fitness domains or support sport-specific prescriptions based on this review alone. Future studies should report reach, adherence, completed exposure, fidelity, equity, costs, and adverse events.\nSYSTEMATIC REVIEW REGISTRATION: https://www.crd.york.ac.uk/prospero/view/CRD420261374300, PROSPERO Identifier CRD420261374300.",
+   "journal": "Frontiers in public health",
+   "journalAbbr": "Front Public Health",
+   "year": "2026",
+   "authors": "Mao Y i in.",
+   "authorCount": 6,
+   "authorList": [
+    "Mao Y",
+    "Li Q",
+    "Heng X",
+    "Bai Y",
+    "Zhang L",
+    "Soh KG"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43101038/",
+   "topics": [
+    "adherencja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43097533",
+   "doi": "10.1590/1516-3180.2025.3436.09042026",
+   "title": "Long-term effects of physical exercise on cardiorespiratory fitness among adults living with human immunodeficiency virus: a systematic review and meta-analysis.",
+   "abstract": "BACKGROUND: People living with human immunodeficiency virus (HIV) (PLWH) may have lower cardiorespiratory fitness than HIV-negative individuals due to factors such as aging, chronic infection, antiretroviral therapy, and physical inactivity. Exercise can increase maximal oxygen consumption (VO2max). However, the evidence comes from small, heterogeneous studies, making it difficult to determine optimal training parameters.\nOBJECTIVES: To evaluate the chronic effects of different structured exercise interventions on VO2max in PLWH.\nDESIGN AND SETTING: Systematic review and meta-analysis.\nMETHODS: Four databases, PubMed, Web of Science, Embase, and LILACS, were searched through May 2025 for randomized controlled trials (RCTs) in PLWH reporting VO2max. We assessed risk of bias using RoB 2 and the certainty of evidence using Grading of Recommendations Assessment, Development and Evaluation. Random-effects meta-analyses with predefined subgroup comparisons were performed.\nRESULTS: Nineteen trials (n = 1054) met inclusion criteria; nine RCTs (n = 333) were pooled. Aerobic training increased VO 2max by +1.94 mL·kg-1·min-1 (95% CI -1.17 to 5.06; I2 = 0%). Concurrent training improved VO2max by +3.93 mL·kg-1·min-1 (95% CI 3.19 to 4.68; I2 = 0%), with a subgroup difference compared with aerobic training (p = 0.0499). Exercise duration was not associated with changes in VO2max (β = -0.08; p = 0.76). Mean dropout was 15.2%. Funnel plots, Begg, Egger, and trim-and-fill showed no evidence of publication bias. The certainty of the evidence for VO2max was very low.\nCONCLUSION: Exercise interventions lasting ≥ 10 weeks may improve cardiorespiratory fitness in PLWH. Concurrent training may produce greater improvements in VO 2max than aerobic training, although the certainty of the evidence is very low due to the small number of studies and methodological limitations.\nSYSTEMATIC REVIEW REGISTRATION: PROSPERO Registration Number: CRD42022382419. Available at: https://www.crd.york.ac.uk/PROSPERO/view/CRD42022382419.",
+   "journal": "Sao Paulo medical journal = Revista paulista de medicina",
+   "journalAbbr": "Sao Paulo Med J",
+   "year": "2026",
+   "authors": "Magalhães GG i in.",
+   "authorCount": 9,
+   "authorList": [
+    "Magalhães GG",
+    "Nascimento IJBD",
+    "Carvalho RPR",
+    "Santos FC",
+    "Sarmento ACA",
+    "Silvatti AP"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43097533/",
+   "topics": [
+    "kondycja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43092995",
+   "doi": "10.3390/nu18223878",
+   "title": "Structural and Functional Quality of Weight Loss: A Systematic Review and Meta-Analysis of Lean Mass, Strength, Physical Function, and Cardiorespiratory Fitness.",
+   "abstract": "Background/Objectives: Weight loss can reduce fat-free mass (FFM), yet lean-tissue preservation may not correspond to physical capability. We assessed structural and functional outcomes of intentional weight loss in adults with overweight or obesity. Methods: PubMed/MEDLINE, Embase.com, and trial registries were searched through September 2026. The supplementary CENTRAL export from November 2026 was screened independently by two researchers; a 54-record subset received additional priority assessment. Randomized trials reporting paired structural and objective functional outcomes were eligible. Whole-body lean mass/FFM was pooled using random-effects restricted maximum-likelihood estimation with Knapp-Hartung inference; functional outcomes and within-comparison concordance were summarized descriptively. Results: The reported review dataset comprised 26 reports representing 25 study-level records; 11 randomized comparisons contributed to the structural meta-analysis. Exercise-containing interventions favored lean mass/FFM preservation (mean difference 1.115 kg; 95% confidence interval [CI] 0.479-1.751; p = 0.0029; I2 = 60.30%; 95% prediction interval -0.628 to 2.859 kg). A favorable average structural effect was maintained in the duration-restricted (k = 10) and DXA-only (k = 5) sensitivity analyses. Twenty-seven functional estimates from nine paired comparisons were summarized without a pooled functional effect. Exploratory CI-based classifications were favorable for 7/9 strength, 4/14 objective physical-function, and 3/4 cardiorespiratory-fitness estimates. Among the nine paired comparisons, three showed broadly concordant favorable patterns, four showed favorable functional estimates without clearly detectable structural benefit, one showed mixed findings, and one showed no clearly detectable benefit in either domain. The GRADE assessment indicated low certainty for structural evidence. Conclusions: Exercise-containing interventions may improve average lean mass/FFM preservation, but heterogeneity, limited certainty, and exploratory functional classifications constrain generalization. Concurrent assessment of body composition and physical capability is warranted.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Eun HB i in.",
+   "authorCount": 2,
+   "authorList": [
+    "Eun HB",
+    "Yoo SK"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092995/",
+   "topics": [
+    "kondycja",
+    "pomiary"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43092970",
+   "doi": "10.3390/nu18223853",
+   "title": "Effects of Polyphenol Supplementation Combined with Exercise Training Beyond Exercise Alone on Body Composition, Physical Performance, and Inflammatory Biomarkers in Older Adults: A Systematic Review and Meta-Analysis.",
+   "abstract": "Background: Maintaining functional ability and physical independence is a key goal of healthy ageing, yet age-related declines in muscle function and body composition remain common among older adults. Exercise training is an established strategy to counteract these declines. However, whether polyphenol supplementation provides additional benefits beyond exercise remains unclear. This systematic review and meta-analysis evaluated the effects of polyphenol supplementation combined with exercise compared with the same exercise intervention with placebo on body composition, physical performance, and inflammatory biomarkers in older adults. Methods: Randomized controlled trials involving adults aged ≥ 60 years were identified from PubMed, Web of Science, the Cochrane Library, and SPORTDiscus. This review was prospectively registered in PROSPERO (CRD420261434306). A three-level meta-analytic model with cluster-robust variance estimation was applied to account for dependent effect sizes derived from the same parent trial. Results: Fifteen reports representing 12 independent randomized controlled trials were included. Compared with exercise alone, polyphenol supplementation combined with exercise produced a small additional reduction in body fat (Hedges' g = 0.19, 95% CI: 0.03 to 0.35, p = 0.031). However, no additional effects were observed for lean mass, body mass index, physical performance, or inflammatory biomarkers, including interleukin-6, tumor necrosis factor-alpha, and C-reactive protein. Subgroup analyses did not identify intervention duration, exercise modality, or weekly exercise frequency as significant moderators. The certainty of evidence ranged from low to very low. Conclusions: Polyphenol supplementation combined with exercise may provide limited additional benefits for body composition through modest reductions in body fat. Current evidence does not support routine polyphenol supplementation to enhance exercise-induced improvements in physical performance or inflammatory biomarkers among older adults. The Mediterranean dietary pattern is generally considered to offer broader health benefits than isolated polyphenol supplementation, although this comparison was not directly evaluated in the present meta-analysis. Further high-quality trials with standardized interventions and targeted participant stratification are warranted.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Li J i in.",
+   "authorCount": 4,
+   "authorList": [
+    "Li J",
+    "Xiao Y",
+    "Luo P",
+    "Zheng W"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092970/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43092945",
+   "doi": "10.3390/nu18223826",
+   "title": "Resistance Training Combined with Nutritional Supplementation in Older Adults with Sarcopenia: A Systematic Review and Meta-Analysis of Post-Exercise and Daily Supplementation Schedules.",
+   "abstract": "Background: The effects of resistance training combined with nutritional supplementation in older adults with sarcopenia may vary across supplementation schedules, but their relative effectiveness remains uncertain. Methods: PubMed, Web of Science, Embase, and the Cochrane Library were searched through 12 June 2026. Randomized controlled trials involving adults aged ≥ 60 years with sarcopenia were included. Effects on handgrip strength (HGS), gait speed, body mass index (BMI), muscle-mass-related measures, and lean mass (LM) or fat-free mass (FFM) were synthesized separately for post-exercise and daily supplementation using random-effects models. Evidence certainty was assessed using the Grading of Recommendations, Assessment, Development, and Evaluation (GRADE) approach. Results: Seventeen trials involving 905 participants were included. Across 13 trials, the overall HGS estimate favored the combined intervention: mean difference (MD) = 1.97 kg, 95% confidence interval (CI) [1.10, 2.84]; I2 = 58%. Relative to study-specific comparators, the MD in HGS was 1.03 kg (95% CI [-0.19, 2.25]) for post-exercise supplementation and 2.50 kg (95% CI [1.52, 3.47]) for daily supplementation. Neither synthesis provided clear evidence of a gait-speed effect. For daily supplementation, BMI did not differ significantly between intervention and comparator groups (MD = 0.40 kg/m2, 95% CI [-0.10, 0.90]). The daily muscle-mass-related estimate was positive but sensitive to study exclusion, whereas the post-exercise confidence interval included zero; the pooled synthesis of these muscle-mass-related measures should therefore be considered exploratory given the heterogeneity of the underlying constructs. LM/FFM estimates were positive in both schedule categories. Evidence certainty was moderate for HGS and BMI with daily supplementation and low or very low for the remaining comparisons. Conclusions: Resistance training combined with daily nutritional supplementation may improve handgrip strength in older adults with sarcopenia, whereas evidence for post-exercise supplementation remains inconclusive. Further comparative trials are needed to clarify the role of supplementation timing.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Yin Y i in.",
+   "authorCount": 8,
+   "authorList": [
+    "Yin Y",
+    "Wang X",
+    "Liu H",
+    "Xie Y",
+    "Hao H",
+    "Wang X"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092945/",
+   "topics": [
+    "hipertrofia",
+    "populacje"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43092889",
+   "doi": "10.3390/nu18223772",
+   "title": "Adolescent Girls' Obesity and Women's Health: Nutrition and Pharmacotherapy in the GLP-1 Era: A Narrative Review with Metaanalysis.",
+   "abstract": "BACKGROUND/OBJECTIVES: Obesity in adolescent girls is associated with metabolic and reproductive changes that can persist into adult life.\nMETHODS: This review examines nutrition therapy and glucagon-like peptide-1 (GLP-1) receptor agonist pharmacotherapy in girls aged 8-18 years. PubMed/MEDLINE, Scopus and OpenAlex were searched; one author selected the studies and extracted the data. Each outcome is classified as demonstrated in adolescent trials, extrapolated from adults, mechanistic, unknown or an expert proposal.\nRESULTS: In adolescents aged 12 to <18 years, semaglutide and liraglutide increased the proportion achieving a 5% reduction in body weight or body mass index compared with placebo, and semaglutide improved insulin resistance; a Cochrane review rates the anthropometric benefit of paediatric pharmacotherapy as low-certainty. Effects on androgen excess and menstrual function have been shown only in adults and cannot be separated from weight loss; pubertal timing, lean mass and bone accrual have not been studied as outcomes in randomised trials.\nCONCLUSIONS: Small trials in adolescents and young women with polycystic ovary syndrome suggest that dietary or lifestyle treatment with weight loss can improve menstrual regularity, whereas effects on androgens are inconsistent. Nutritional protection of lean mass, bone and micronutrient status during drug-induced weight loss is untested; we present it, with a stepped-care framework, as an expert proposal.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Szili K i in.",
+   "authorCount": 7,
+   "authorList": [
+    "Szili K",
+    "Dézsi C",
+    "Gulyás-Oldal V",
+    "Gál A",
+    "Paschali E",
+    "Busznyák C"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092889/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43086582",
+   "doi": "10.1007/s40279-026-02554-w",
+   "title": "Effects of Ischemic Preconditioning on Post-exercise Injury Biomarkers, DOMS, and Endothelial Function: A Systematic Review and Meta-analysis.",
+   "abstract": "BACKGROUND: Acute exercise, particularly at high intensity, confers physiological benefits but may also cause tissue injury. The protective effects of ischemic preconditioning (IPC) in clinical medicine have been demonstrated in some studies. This systematic review evaluated whether IPC applied before exercise can attenuate exercise-induced injury markers, muscle soreness, and endothelial dysfunction.\nMETHODS: Five databases were searched for peer-reviewed English-language studies published up to 29 June 2025. Three reviewers independently screened records using participants, intervention, control, outcome, study (PICOS) criteria for eligibility and assessed the risk of bias using Cochrane Risk of bias (RoB) 2 and Risk of Bias In Non-randomized Studies of Interventions (ROBINS-I). Multilevel meta-analyses with cluster-robust variance adjustments were used to compare IPC with control conditions, with pooled effects reported as effect sizes (ES). Publication bias was evaluated using Egger's test. Evidence certainty was rated with Grading of Recommendations Assessment, Development, and Evaluation (GRADE).\nRESULTS: A total of 13 studies (3 RCTs randomized controlled trials, 9 crossover, and 1 cross-sectional) with 263 participants (243 male, 20 female) were included. IPC significantly reduced delayed-onset muscle soreness (DOMS) overall (ES = - 0.92, 95% CI - 1.83, - 0.01, p = 0.049), but only when applied locally (LIPC, ES = - 1.16, 95% CI - 1.82, - 0.50, p < 0.01) at 24 h (ES = - 1.04, p = 0.048) and 48 h (ES = - 1.16, p = 0.03) post-exercise. A favorable pooled effect on flow-mediated dilation was observed across heterogeneous protocols involving acute remote ischemic preconditioning (RIPC), an acute comparison of LIPC with RIPC, and repeated LIPC (ES = 0.98, 95% CI 0.11-1.84, p = 0.03). No significant effects were observed for total creatine kinase (total CK, ES = - 0.38, 95% CI - 1.26, 0.50, p = 0.32) or cardiac troponin following RIPC (ES = 0.08, 95% CI - 1.79, 1.96, p = 0.86). No significant improvements in total CK were observed for acute or repeated IPC, LIPC, or RIPC (p > 0.05). Meta-regression identified recovery time as a significant moderator for cardiac troponin T (β = 0.02, p = 0.02).\nCONCLUSIONS: This meta-analysis is the first to systematically find that the protective effects of IPC can extend to certain exercise-induced injuries. Pre-exercise LIPC attenuated DOMS for up to 48 h, especially after high-intensity eccentric exercise, and may provide some protection against exercise-induced endothelial dysfunction. IPC did not significantly attenuate exercise-induced increases in injury biomarkers, although protective effects may emerge at later timepoints. Overall, IPC shows potential as a protective strategy against exercise-induced injury in sports medicine. However, the magnitude of its effects, optimal protocols, and the reliability of chronic application require confirmation in larger, higher-quality studies.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2026",
+   "authors": "Zhang Y i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Zhang Y",
+    "Xu K",
+    "Deng H",
+    "Kong H",
+    "Yin M",
+    "Xie Y"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43086582/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": true,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43080240",
+   "doi": "10.3389/fendo.2026.1961425",
+   "title": "Exercise interventions for glycemic control in adults with type 2 diabetes mellitus: a three-level meta-analysis with exploratory machine-learning analysis.",
+   "abstract": "BACKGROUND: Exercise is established as a non-pharmacological strategy for type 2 diabetes mellitus (T2DM), but heterogeneity across glycemic outcomes, modalities and doses, and the statistical dependence induced by multiple effect sizes per trial, limit the clinical interpretability of conventional pooled estimates.\nOBJECTIVE: To quantify the effect of structured exercise on glycemic control in T2DM while handling dependent effect sizes, and to separate dose-response evidence from exploratory analyses of heterogeneity.\nMETHODS: Fifty randomized controlled trials contributing 123 effect sizes were pooled in a three-level random-effects meta-analysis, with subgroup analyses, univariate meta-regression and 95% prediction intervals. Effects were expressed as post-intervention standardized mean differences (Hedges' g), and absolute mean differences were pooled for each outcome. Exploratory MetaForest with recursive pre-screening, study-grouped cross-validation and KernelSHAP was applied to 89 effect sizes with complete moderator records.\nRESULTS: Exercise significantly improved glycemic control (g = -0.738, 95% CI -1.046 to -0.430, p < 0.001), corresponding to reductions of 0.52% in HbA1c, 1.13 mmol/L in fasting glucose and 1.87 mmol/L in 2-hour postprandial glucose. Heterogeneity was substantial (I2 = 86.0%, tau2 = 1.125; 95% prediction interval -2.98 to 1.50). All three outcomes improved significantly, whereas between-modality differences were not significant (p = 0.544). Intervention duration (beta = -0.152 per month, p = 0.018) and weekly exercise dose (beta = -0.101 per MET-h/week, p < 0.001) were associated with larger effects; intensity was not (p = 0.282). MetaForest ranked diabetes duration, age and BMI highest, but study-grouped cross-validation showed no out-of-sample accuracy (R2 = -0.11).\nCONCLUSION: Structured exercise meaningfully improves glycemic control in T2DM. Duration and total weekly volume, rather than intensity alone, were associated with larger effects, but heterogeneity was high and prediction intervals were wide, so the pooled estimate describes an average effect rather than an individual response. HIIT and combined training showed the largest point estimates without significant between-modality differences. Machine-learning findings are hypothesis-generating only.\nSYSTEMATIC REVIEW REGISTRATION: https://www.crd.york.ac.uk/prospero/, identifier CRD420261416860.",
+   "journal": "Frontiers in endocrinology",
+   "journalAbbr": "Front Endocrinol (Lausanne)",
+   "year": "2026",
+   "authors": "Jiang T i in.",
+   "authorCount": 3,
+   "authorList": [
+    "Jiang T",
+    "Jia Y",
+    "Zhang H"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43080240/",
+   "topics": [
+    "kondycja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43070368",
+   "doi": "10.1111/jch.70386",
+   "title": "Comparative Effects of Isometric and Dynamic Resistance Training on Blood Pressure in Older Adults With Hypertension: A Systematic Review and Meta-Analysis.",
+   "abstract": "This study aimed to compare the effectiveness of isometric resistance training (IT) and dynamic resistance training (DRT) in reducing blood pressure among older adults with hypertension. Five databases were systematically searched to identify controlled trials. Primary outcome measures included resting systolic blood pressure (SBP), diastolic blood pressure (DBP), and mean arterial pressure (MAP). Eighteen studies involving 712 older adults with hypertension published from 2003 to 2025 were analyzed. And results showed that both IT and DRT significantly reduced SBP, while IT produced greater reductions in DBP (MD = -3.91, 95% CI: -6.17 to -1.66) and MAP (MD = -4.37, 95% CI: -6.89 to -1.85) than DRT (MD = -2.43, 95% CI: -5.03 to 0.17; MD = -3.67, 95% CI: -6.07 to -1.26). Among older adults with isolated hypertension, IT evidently reduced SBP (MD = -10.19, 95% CI: -16.06 to -4.32), DBP (MD = -6.09, 95% CI: -10.01 to -2.18), and MAP (MD = -6.70, 95% CI: -11.93 to -1.47), demonstrating markedly greater efficacy than DRT. Conversely, in older adults with hypertension complicated by other chronic conditions, DRT resulted in greater reductions in SBP (MD = -9.80, 95% CI: -12.40 to -7.20) and MAP (MD = -6.19, 95% CI: -8.08 to -4.30) compared to IT. Both IT and DRT can effectively reduce SBP by more than 6 mmHg. IT demonstrated superior blood pressure-lowering effects, particularly among older adults with isolated hypertension, whereas DRT appeared more beneficial for patients with hypertension accompanied by other chronic diseases.",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "journalAbbr": "J Clin Hypertens (Greenwich)",
+   "year": "2026",
+   "authors": "Li Y i in.",
+   "authorCount": 6,
+   "authorList": [
+    "Li Y",
+    "Liu X",
+    "Lin Y",
+    "Niu Y",
+    "Cao Z",
+    "Zhu Z"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Comparative Study",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43070368/",
+   "topics": [
+    "populacje"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43063527",
+   "doi": "10.1016/j.canep.2026.103273",
+   "title": "Cancer risk with glucagon-like peptide-1 receptor agonists: An umbrella review of meta-analyses.",
+   "abstract": "BACKGROUND: Use of glucagon-like peptide-1 receptor agonists (GLP-1RAs) for diabetes and obesity is increasing, but effects on uncommon or long-latency cancers are uncertain. We synthesised meta-analytic evidence for overall and site-specific cancer risk and assessed methodological quality, overlap, outcome-level certainty, and credibility.\nMETHODS: We searched PubMed, Embase, and the Cochrane Library from inception to 30 June 2026 for meta-analyses of GLP-1RAs or the dual GIP/GLP-1 receptor agonist tirzepatide and incident cancer. Randomised and observational evidence was considered separately; review-level estimates were not recombined. We assessed methodological confidence with AMSTAR 2, overlap with corrected covered area (CCA), outcome-level certainty with a GRADE-informed algorithm, and association credibility with Ioannidis criteria.\nFINDINGS: We included 38 meta-analyses from 2012 to 2026. The most comprehensive placebo-controlled randomised evidence (48 trials, 94 245 participants, median follow-up 70 weeks) showed no statistically significant association with thyroid cancer (odds ratio [OR] 1·37, 95% CI 0·82-2·31; 1 fewer to 9 more cases per 10 000 treated), pancreatic cancer (0·84, 0·53-1·35), colorectal cancer (1·11, 0·75-1·65), or breast cancer (0·95, 0·60-1·49), and no overall cancer increase (OR 1·05, 0·98-1·13 across 50 trials). Thyroid and agent-specific haematological signals were inconsistent or based on sparse events; between-review discordance for thyroid and colorectal cancer was largely attributable to comparator restriction, choice of estimator, and handling of zero-event trials rather than to differences in cancer ascertainment. Observational syntheses suggested lower hepatocellular carcinoma risk (hazard ratio 0·60, 95% CI 0·41-0·88), but four reviews had very high overlap (CCA 50·0%). Outcome-level certainty was moderate for five outcomes, low for 11, and very low for five; none was high. No association met class I or II credibility criteria.\nINTERPRETATION: Randomised evidence shows no evidence of a material increase in overall or site-specific cancer risk over currently observed trial durations (median about 70 weeks, maximum about 5 years), and cancer concerns alone do not justify withholding indicated GLP-1RA treatment. Small, rare, long-latency, dose-specific, or agent-specific effects cannot be excluded, and the evidence cannot address exposure beyond approximately five years, well short of the 8-10 years generally required to evaluate cancer incidence. Observational protective associations should not support causal or cancer-prevention claims.\nFUNDING: None.",
+   "journal": "Cancer epidemiology",
+   "journalAbbr": "Cancer Epidemiol",
+   "year": "2026",
+   "authors": "Petrelli F i in.",
+   "authorCount": 12,
+   "authorList": [
+    "Petrelli F",
+    "Meregalli G",
+    "Berzi D",
+    "Nicolì F",
+    "Viglino F",
+    "Della Pepa G"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43063527/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 5
+  },
+  {
+   "pmid": "43108098",
+   "doi": "10.1186/s13102-026-02023-x",
+   "title": "Tendon morphological and mechanical responses to eccentric and heavy-slow resistance training in Achilles and patellar tendinopathy: a scoping review.",
+   "abstract": "BACKGROUND: Tendinopathy is a disabling and painful condition commonly associated with repetitive mechanical loading. Eccentric training (ECC) has been widely used in rehabilitation but can be mechanically demanding and pain-provoking. Heavy-Slow Resistance Training (HSRT) has emerged as an alternative loading strategy for treatment of tendinopathies. This study aims to investigate the changes of chronic eccentric training (ECC) and HSRT on morphological, mechanical, and clinical outcomes in patients with patellar and Achilles tendinopathy.\nMETHODS: An electronic search was conducted in Pubmed, Scopus, and Web of Science in January 2024, with updated in January 2025 and April 2026. In total, 7176 studies were identified. After removing duplicates (n = 2543) the remaining articles were screened by two researchers by title and, if necessary, by abstract or full text to check eligibility. Studies investigating adults with Achilles or patellar tendinopathy who underwent ECC or HSRT were eligible. The outcomes assessed were tendon thickness, stiffness, cross-sectional area, neovascularization and young's modulus, along with pain, muscle strength, and the Victorian Institute of Sports Assessment (VISA) questionnaire.\nRESULTS: After a thorough screening process, 16 studies were included in the review. Both interventions showed beneficial results on clinical and functional outcomes, increasing muscle strength and VISA questionnaire score on both tendons, and decreasing pain. Descriptively, the reduction in neovascularization was larger following HSRT than ECC (-23.2% vs. -11.7%), while the increase in tendon stiffness was larger following ECC (7.1% vs. 0.3%).\nCONCLUSIONS: Our results are in line with the available literature on the improvement in clinical outcomes, including pain and function, alongside adaptations in tendon morphological and mechanical properties. HSRT may represent an alternative loading strategy to ECC in the rehabilitation of Achilles and patellar tendinopathy; however, the limited number of direct comparisons and heterogeneity across intervention protocols preclude conclusions regarding the superiority of either approach.",
+   "journal": "BMC sports science, medicine & rehabilitation",
+   "journalAbbr": "BMC Sports Sci Med Rehabil",
+   "year": "2026",
+   "authors": "Manieu Seguel J i in.",
+   "authorCount": 5,
+   "authorList": [
+    "Manieu Seguel J",
+    "Paternoster FK",
+    "Schappacher-Tilp G",
+    "Konrad A",
+    "Tilp M"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43108098/",
+   "topics": [
+    "hipertrofia",
+    "prehab"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43106401",
+   "doi": "10.1007/s40256-026-00837-1",
+   "title": "Atrial Fibrillation in Patients Treated with Tirzepatide: A Systematic Review and Meta-analysis.",
+   "abstract": "BACKGROUND: Tirzepatide, a dual glucose-dependent insulinotropic polypeptide (GIP) and glucagon-like peptide-1 (GLP-1) receptor agonist, has large metabolic benefits but also raises heart rate slightly, which has prompted questions about atrial arrhythmias. We reviewed the randomized evidence on atrial fibrillation (AF) reported as an adverse event during tirzepatide treatment.\nMETHODS: PubMed, Embase, Scopus, Web of Science and ClinicalTrials.gov were searched from inception to 31 October 2026 for randomized controlled trials (RCTs) comparing tirzepatide with placebo or an active comparator in adults with type 2 diabetes or obesity. The outcome was treatment-emergent AF adverse events. Because events were rare, risk ratios (RRs) were pooled with the Mantel-Haenszel method without continuity correction; Peto odds ratios and Mantel-Haenszel risk differences were used as sensitivity analyses. Placebo-controlled and active-comparator trials were also analysed separately.\nRESULTS: Twenty-one RCTs with 30,252 participants (17,557 tirzepatide; 12,695 control) were included, and 148 participants had at least one AF event. The overall RR was 1.14 (95% confidence interval [CI] 0.83-1.58), corresponding to 0.7 additional events per 1000 treated participants (95% CI -1.0 to 2.4). The Study of Tirzepatide Compared with Dulaglutide on Major Cardiovascular Events in Participants with Type 2 Diabetes (SURPASS-CVOT), which compared tirzepatide with dulaglutide, contributed 85% of the weight (RR 1.02, 95% CI 0.71-1.46). Estimates were much less precise versus placebo (RR 1.58, 95% CI 0.59-4.23) and versus insulin (RR 1.85, 95% CI 0.52-6.55), and the RR was 1.87 (95% CI 0.87-4.04) when SURPASS-CVOT was excluded. The Peto odds ratio was 1.14 (95% CI 0.83-1.58). The certainty of evidence was low overall and very low for the placebo- and insulin-controlled comparisons.\nCONCLUSIONS: In randomized trials, tirzepatide was not associated with a statistically significant difference in reported AF compared with placebo or active comparators. However, most of the information comes from a single trial against dulaglutide, AF was captured only as an adverse event, and the confidence interval does not exclude a clinically relevant increase in risk. Prospective studies with systematic rhythm monitoring are needed.\nREGISTRATION: PROSPERO identifier no. CRD420261472668.",
+   "journal": "American journal of cardiovascular drugs : drugs, devices, and other interventions",
+   "journalAbbr": "Am J Cardiovasc Drugs",
+   "year": "2026",
+   "authors": "Marino G i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Marino G",
+    "Graziano E",
+    "Di Fusco SA",
+    "Magrì D",
+    "Aquilani S",
+    "Concistrè A"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43106401/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43105214",
+   "doi": "10.3389/fmed.2026.1954976",
+   "title": "Non-knee-focused vs. knee-focused exercise for patellofemoral pain: a systematic review and meta-analysis.",
+   "abstract": "BACKGROUND: Exercise therapy is a core treatment for patellofemoral pain (PFP), but whether programs primarily targeting regions outside the knee differ from knee-focused exercise remains uncertain. This systematic review and meta-analysis compared non-knee-focused training (NKT) with knee-focused training (KT) for pain and self-reported physical function.\nMETHODS: Eight databases were searched from inception to 10 September 2026. Randomized controlled trials comparing NKT with KT in individuals with PFP were eligible. Primary syntheses represented outcomes at completion of the randomized treatment contrast. Random-effects models used restricted maximum likelihood estimation with Hartung-Knapp inference. Pain was pooled as a mean difference (MD) on a 0-10 scale and function as Hedges' g. Risk of bias and certainty of evidence were assessed using RoB 2 and GRADE. The review was registered in PROSPERO (CRD420261373541).\nRESULTS: Thirteen trials (877 participants in eligible arms) were included; 11 trials contributed to meta-analysis. For overall pain, the pooled MD was 0.02 (95% CI -0.65 to 0.68; I 2 = 83.0%), with a 95% prediction interval of -1.73 to 1.76. Proximal-only pain yielded a similar estimate (MD = -0.05, 95% CI -0.75 to 0.66; I 2 = 86.0%). Overall function was close to zero (g = 0.04, 95% CI -0.05 to 0.13; I 2 = 0%), as was proximal function (g = 0.03, 95% CI -0.07 to 0.13; I 2 = 0%). Leave-one-out, correlation, outcome-construct, and modified Hartung-Knapp sensitivity analyses did not materially change interpretation. Certainty was very low for pain and low for function.\nCONCLUSIONS: Current evidence shows no consistent average advantage of NKT or KT for pain or self-reported physical function at completion of the randomized treatment contrast. Pain estimates remain uncertain because of substantial heterogeneity, whereas function estimates are consistently close to zero. These findings do not establish equivalence between regional exercise strategies.\nSYSTEMATIC REVIEW REGISTRATION: https://www.crd.york.ac.uk/PROSPERO/view/CRD420261373541, PROSPERO CRD420261373541.",
+   "journal": "Frontiers in medicine",
+   "journalAbbr": "Front Med (Lausanne)",
+   "year": "2026",
+   "authors": "Zhu Y i in.",
+   "authorCount": 5,
+   "authorList": [
+    "Zhu Y",
+    "Xu M",
+    "Tan R",
+    "Miao X",
+    "Huang P"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43105214/",
+   "topics": [
+    "prehab"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43102359",
+   "doi": "10.3791/70776",
+   "title": "Efficacy of Physical Activity Interventions in Athletic Rehabilitation for Musculoskeletal Injuries: A Systematic Review.",
+   "abstract": "Sports injuries involving the musculoskeletal system are highly prevalent and can prolong recovery and increase the likelihood of reinjury. This systematic review evaluated the effectiveness of physical activity-based rehabilitation for athletes with musculoskeletal injuries, synthesizing data from 50 studies published between August 2010 and December 2025 across seven databases, including randomized controlled trials, prospective cohort studies, systematic reviews, and clinical practice guidelines. They covered a range of athletes, from recreational to elite, and various injuries, including anterior cruciate ligament (ACL) reconstruction, ankle sprains, hamstring strains, groin injuries, tendinopathy, shoulder impingement, and patellofemoral pain. Strength training, neuromuscular training, balance training, aerobic training, aquatic training, and sport-specific training were among the interventions; pain, function, strength, neuromuscular control, and return to sport were among the outcome measures. Consistent relationships between interventions and improvements in functional and return-to-sport outcomes were found with consistent, progressive interventions; some individual studies found a 41-63% relative reduction in the risk of injury or reinjury. There was substantial variation between protocols and outcomes, so findings were synthesized narratively rather than pooled. Results demonstrate the need for evidence-based programming, an individualized approach, and standardized reporting in future trials.",
+   "journal": "Journal of visualized experiments : JoVE",
+   "journalAbbr": "J Vis Exp",
+   "year": "2026",
+   "authors": "Haoge S i in.",
+   "authorCount": 2,
+   "authorList": [
+    "Haoge S",
+    "Shaber A"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Video-Audio Media"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43102359/",
+   "topics": [
+    "regeneracja",
+    "prehab"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43101591",
+   "doi": "10.31083/RCM54203",
+   "title": "Atrial Fibrillation in Patients Treated With Semaglutide: A Systematic Review and Meta-Analysis.",
+   "abstract": "BACKGROUND: Obesity and type 2 diabetes mellitus (T2DM) are independent drivers of atrial remodeling and arrhythmogenesis. Semaglutide improves metabolic and inflammatory pathways, potentially mitigating the risk of atrial fibrillation (AF). This meta-analysis aims to evaluate the incidence of AF in patients treated with semaglutide compared with placebo.\nMETHODS: We systematically pooled data from 15 randomized controlled trials (RCTs) evaluating once-weekly subcutaneous or daily oral semaglutide at various doses versus placebo. The study population consisted of patients with T2DM or overweight/obesity, and in specific trials, these cohorts were further associated with comorbidities such as heart failure with preserved ejection fraction (HFpEF) or chronic kidney disease (CKD). The primary outcome was the incidence of AF. Odds ratios (ORs) and 95% confidence intervals (CIs) were calculated using a random-effects model with inverse-variance weighting.\nRESULTS: A pooled cohort of 34,822 patients with 506 new-onset AF cases was analyzed. Overall, semaglutide did not statistically significantly reduce the risk of new-onset AF compared with placebo (OR 0.86; 95% CI: 0.72-1.03; p = 0.10), with no heterogeneity (I2 = 0%). Subgroup analyses revealed no significant differences in AF risk based on administration route. Similarly, no significant interaction was observed when stratifying by patient population, with a neutral effect in T2DM patients and a non-significant protective trend in overweight or obesity cohorts (OR 0.80; 95% CI: 0.63-1.01; p = 0.06). Concomitant sodium-glucose cotransporter 2 inhibitor (SGLT2i) therapy did not modify the treatment effect. Meta-regression revealed no influence of baseline covariates, including treatment duration, publication year, mean participant age, body mass index (BMI), and glycated hemoglobin (HbA1c) levels. Sensitivity analysis showed that the overall effect size was driven by the FLOW trial. When the FLOW trial was omitted from the meta-analysis, the resulting pooled analysis revealed a significant reduction in AF incidence with semaglutide therapy compared to placebo (OR 0.81; 95% CI: 0.67-0.98; p = 0.03).\nCONCLUSIONS: Semaglutide exhibits a robust cardiovascular safety profile, with no significant increase or decrease in the incidence of AF compared to placebo. An exploratory sensitivity analysis excluding populations with advanced chronic kidney disease suggested a potential protective effect. Given its hypothesis-generating nature, this finding requires cautious interpretation and further confirmation.\nTHE PROSPERO REGISTRATION: CRD420261393817 (https://www.crd.york.ac.uk/PROSPERO/view/CRD420261393817).",
+   "journal": "Reviews in cardiovascular medicine",
+   "journalAbbr": "Rev Cardiovasc Med",
+   "year": "2026",
+   "authors": "Marino G i in.",
+   "authorCount": 9,
+   "authorList": [
+    "Marino G",
+    "Graziano E",
+    "Di Fusco SA",
+    "Aquilani S",
+    "Fedele S",
+    "Nardi F"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43101591/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43101109",
+   "doi": "10.3389/fnut.2026.1943680",
+   "title": "Effects of acute caffeine ingestion on sport-specific skills, physical performance, on-field competition performance, and perceived fatigue in team sport athletes: a systematic review and meta-analysis.",
+   "abstract": "BACKGROUND: Caffeine is widely used by team-sport athletes, but its effects across sport-specific skills, physical performance, on-field competition performance, and perceived fatigue remain unclear. This systematic review and meta-analysis assessed acute caffeine effects across these four domains.\nMETHODS: Following PRISMA 2020 and a preregistered protocol (OSF: 10.17605/OSF.IO/2BZ86), PubMed, Web of Science, Cochrane Library, and Embase were searched through April 29, 2026 for randomized crossover trials in team-sport athletes. Outcomes were categorized into 17 outcome categories within four domains. Independent standardized mean differences were pooled using three-level random-effects models; paired standardized mean changes were used for sensitivity analyses. Prespecified three-level mixed-effects meta-regression examined caffeine dose, formulation, sport type, sex, and training level, with CR2 cluster-robust inference, Satterthwaite degrees of freedom, HTZ small-sample correction, and Benjamini-Hochberg adjustment. Formal analyses required at least five studies per moderator level; subgroups supported by fewer than five studies were considered exploratory only.\nRESULTS: Ninety-seven studies (1,516 athletes) were included. Pooled analyses showed significant effects of caffeine on upper-limb technical skills (g = 0.25), match-play physical performance (g = 0.23), sprint time (g = -0.34), repeated sprint ability (g = -0.34), agility (g = -0.34), single jump (g = 0.29), muscle strength (g = 0.20), and power output (g = 0.33; all p < 0.05). No significant pooled effects were found for lower-limb technical skills, match-play technical performance, endurance-related outcomes, or perceived fatigue. After global correction, no omnibus moderator effect remained significant in the primary analysis. Moderator levels supported by fewer than five unique studies were considered exploratory only. No subgroup pattern was interpreted as evidence of effect modification or as supporting definitive moderator conclusions. Sensitivity analyses were generally consistent with the primary results; time to fatigue became significant only under the extreme correlation assumption (r_pair = 0.80).\nCONCLUSION: Acute caffeine ingestion showed significant pooled effects on selected upper-limb technical skills and several physical performance outcomes; however, no significant pooled effects were found for lower-limb technical skills, match-play technical performance, endurance-related outcomes, or perceived fatigue, and the related evidence remains insufficient to draw definitive conclusions. In addition, no omnibus moderator effect remained significant after global correction. Current evidence is therefore insufficient to determine an optimal acute caffeine supplementation protocol or support individualized recommendations for team-sport athletes.\nSYSTEMATIC REVIEW REGISTRATION: https://doi.org/10.17605/OSF.IO/2BZ86.",
+   "journal": "Frontiers in nutrition",
+   "journalAbbr": "Front Nutr",
+   "year": "2026",
+   "authors": "Zhou X i in.",
+   "authorCount": 9,
+   "authorList": [
+    "Zhou X",
+    "Li CG",
+    "Chen J",
+    "Dong Y",
+    "Wang Y",
+    "Wang Y"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43101109/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43101084",
+   "doi": "10.3389/fpubh.2026.1948094",
+   "title": "Effects of aerobic, resistance, and combined exercise on postmenopausal women with osteopenia or osteoporosis: a systematic review and network meta-analysis.",
+   "abstract": "OBJECTIVE: This study aims to evaluate the clinical effects, characteristics, and comparative advantages of aerobic exercise, resistance exercise, and their combination in postmenopausal women with osteopenia or osteoporosis.\nMETHODS: A systematic review was conducted following PRISMA guidelines and registered in PROSPERO (CRD42023404292). We searched PubMed, Embase, Web of Science, Cochrane Library, CNKI, Wanfang, VIP, and SinoMed from inception to 31 August 2026 for parallel or crossover randomized controlled trials enrolling naturally postmenopausal women with osteopenia (T-score -2.5 to -1.0) or osteoporosis (T-score≤ - 2.5) according to WHO criteria, comparing aerobic, resistance, or combined aerobic and resistance exercise with blank control, routine treatment, or routine treatment plus anti-osteoporotic drugs, and reporting at least one outcome of interest (lumbar spine, femoral neck, or total hip BMD; VAS score; or serum calcium, phosphorus, ALP, or P1NP). A random-effects network meta-analysis was performed using Stata 18.0, with mean differences or standardized mean differences (95% CI) as effect measures, I 2 to quantify heterogeneity, SUCRA for treatment ranking, and node-splitting to assess consistency. Certainty of evidence was evaluated using GRADE.\nRESULTS: A total of 30 studies involving 2,149 participants were included. For lumbar spine BMD, all three exercise modalities significantly improved BMD compared with control, with aerobic exercise ranking highest (MD = 0.042 g/cm2, 95% CI: 0.016-0.069, SUCRA = 0.854), followed by resistance (MD = 0.034 g/cm2, 95% CI: 0.019-0.049, SUCRA = 0.692) and combined exercise (MD = 0.024 g/cm2, 95% CI: 0.001-0.046, SUCRA = 0.447). At the femoral neck, aerobic (MD = 0.042 g/cm2, 95% CI: 0.004-0.080, SUCRA = 0.722) and resistance (MD = 0.039 g/cm2, 95% CI: 0.016-0.062, SUCRA = 0.678) exercise were both effective, whereas combined exercise did not reach statistical significance (MD = 0.033 g/cm2, 95% CI: -0.013 to 0.078, p = 0.157). At the total hip, resistance exercise was the only modality that significantly increased BMD (MD = 0.062 g/cm2, 95% CI: 0.029-0.096, SUCRA = 0.959). None of the three modalities significantly improved VAS scores, serum calcium, serum phosphorus, ALP, or P1NP levels. Subgroup analyses revealed that heterogeneity was substantially reduced in high-frequency (>3 sessions/week) subgroups for lumbar spine BMD (I 2 = 8.2%), in blank-control and osteopenia subgroups for femoral neck BMD (both I 2 = 0.0%), and in moderate-to-high intensity subgroups for total hip BMD (I 2 ≤ 21.4%). The routine treatment plus drug subgroup consistently exhibited the highest heterogeneity across all three BMD sites (I 2 = 82.0-94.8%).\nCONCLUSION: Exercise significantly improves BMD at the lumbar spine, femoral neck, and total hip in postmenopausal women with osteopenia or osteoporosis, with the optimal modality being site-specific. Aerobic exercise is preferred for the lumbar spine, resistance exercise for the total hip, and either modality is suitable for the femoral neck. Exercise frequency is a key determinant of lumbar spine BMD consistency, while intensity is critical for total hip BMD gains. None of the exercise modalities significantly improved pain or biochemical markers, suggesting that the current evidence does not support their routine use as primary measures for evaluating short-to-medium term exercise efficacy. A site-directed approach to exercise prescription-selecting the modality that ranks highest for the patient's primary site of BMD decline-may be considered for clinical practice.",
+   "journal": "Frontiers in public health",
+   "journalAbbr": "Front Public Health",
+   "year": "2026",
+   "authors": "Hao X i in.",
+   "authorCount": 11,
+   "authorList": [
+    "Hao X",
+    "Jiang C",
+    "Wu J",
+    "Chen J",
+    "Ma J",
+    "Zhao Y"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Network Meta-Analysis"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43101084/",
+   "topics": [
+    "populacje"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43100090",
+   "doi": "10.5114/fn.2026.165797",
+   "title": "Docosahexaenoic acid and Alzheimer's disease: a systematic review.",
+   "abstract": "Docosahexaenoic acid (DHA), an omega-3 fatty acid found in marine sources, has gained attention for its potential therapeutic role in Alzheimer's disease (AD). This review systematically examines evidence from clinical studies and preclinical models regarding the potential of DHA to enhance cognitive function and protect against neurodegeneration linked to AD. DHA modulates inflammatory pathways, potentially reducing neuroinflammation associated with AD, and its antioxidant properties may help mitigate oxidative stress, a critical factor in neuronal degeneration. DHA has been reported to reduce neuroinflammatory mediators, enhance antioxidant enzyme activity, and stabilize neuronal membrane fluidity. It promotes synaptic plasticity through the upregulation of NMDA receptor subunits (NR2A/NR2B), tropomyosin receptor kinase B (TrkB), brain-derived neurotrophic factor (BDNF), synaptophysin, and postsynaptic density protein-95 (PSD-95), and enhances neurogenesis in the dentate gyrus. DHA has been associated with improvements in learning, memory performance, and various markers of neuronal function. However, variability across studies - including differences in DHA source, dosage, duration, and study design - affects the consistency of observed outcomes. DHA may exert multiple neuroprotective actions relevant to AD, including anti-inflammatory, antioxidant, membrane-modulating, and synaptic-supportive effects. These mechanisms may contribute to improvements in cognitive and neuronal outcomes. Combining DHA with other therapeutic agents - antioxidants and anti-inflammatory drugs - represents a potential approach to AD treatment.",
+   "journal": "Folia neuropathologica",
+   "journalAbbr": "Folia Neuropathol",
+   "year": "2026",
+   "authors": "Rahmat SA i in.",
+   "authorCount": 6,
+   "authorList": [
+    "Rahmat SA",
+    "Mehmood A",
+    "Almakayeel N",
+    "Elhessewi G",
+    "Shutaywi M",
+    "Wang X"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43100090/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43099729",
+   "doi": "10.1186/s13102-026-02007-x",
+   "title": "Effects of high-intensity interval training on cognitive function in children and adolescents: a three-level meta-analysis.",
+   "abstract": "BACKGROUND: Cognitive impairments are prevalent among children and adolescents. Although high-intensity interval training (HIIT) is a time-efficient exercise intervention with substantial potential to improve cognitive function, current empirical findings remain equivocal. This study uses a three-level meta-analysis to comprehensively synthesize existing evidence. We aim to evaluate the overall impact of HIIT on cognitive function in this population and systematically explore potential moderators.\nMETHODS: We systematically searched the Web of Science, PubMed, Embase, and Cochrane databases for eligible randomized controlled trials and quasi-experimental studies. Effect sizes were calculated using Hedges' g with a correction for small-sample bias. Data were analyzed by constructing a three-level hierarchical linear model using the metafor package in R.\nRESULTS: Seventeen studies contributed 59 eligible effect sizes. The primary three-level random-effects meta-analysis including all eligible effect sizes yielded a positive average effect of HIIT on cognitive task performance (Hedges' g = 0.45, 95% CI [0.23, 0.66], p < 0.001). However, the 95% prediction interval was wide and crossed zero ([-0.40, 1.29]), and substantial heterogeneity was observed (Q(58) = 418.73, p < 0.001), with 98.54% of the total variance attributable to between-study heterogeneity. A sensitivity analysis excluding two statistically influential effect sizes included 57 effect sizes from 16 studies and yielded a smaller pooled estimate (g = 0.35, 95% CI [0.20, 0.50], 95% PI [-0.17, 0.87], p < 0.001). None of the examined moderators showed a statistically significant between-subgroup effect. Domain-specific estimates varied descriptively, but the between-domain omnibus test was not statistically significant (F(6, 52) = 2.20, p = 0.058); therefore, these differences were exploratory and did not establish differential effects across cognitive domains.\nCONCLUSION: HIIT was associated with a positive average effect on pooled cognitive task performance in children and adolescents. However, the pooled estimate was partly sensitive to two influential effect sizes, the prediction interval crossed zero, between-study heterogeneity was substantial, and none of the examined moderators showed a statistically significant between-subgroup effect. The findings should therefore be interpreted cautiously and do not support definitive recommendations regarding specific populations, cognitive domains, or HIIT prescriptions.\nPROSPERO REGISTRATION: The protocol for this systematic review is registered with the International Prospective Register of Systematic Reviews (registration number: CRD420261346288; registration date: March 20, 2026).",
+   "journal": "BMC sports science, medicine & rehabilitation",
+   "journalAbbr": "BMC Sports Sci Med Rehabil",
+   "year": "2026",
+   "authors": "Tian Y i in.",
+   "authorCount": 4,
+   "authorList": [
+    "Tian Y",
+    "Wang T",
+    "Wang P",
+    "Li D"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43099729/",
+   "topics": [
+    "kondycja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43099723",
+   "doi": "10.1186/s13102-026-02018-8",
+   "title": "The effectiveness of different training modes on preplanned change-of-direction performance in basketball players: a systematic review and network meta-analysis.",
+   "abstract": "OBJECTIVES: To systematically compare the relative effects of different training modalities on preplanned change-of-direction (COD) performance in basketball players using a Bayesian network meta-analysis.\nMETHODS: Web of Science, PubMed, ProQuest, and EBSCOhost were systematically searched from inception to July 17, 2026, for randomized and non-randomized controlled studies investigating longitudinal training interventions in basketball players. Eligible outcomes were restricted to preplanned, non-ball, single-bout COD performance assessed using timed tests. Risk of bias was evaluated using the Cochrane Risk of Bias 2 tool for randomized controlled trials and ROBINS-I for non-randomized studies. A Bayesian random-effects network meta-analysis was performed using Markov chain Monte Carlo methods. Standardized mean differences (SMDs) with 95% credible intervals (CrIs) were estimated, with negative values indicating effects favoring the active intervention. Global and local inconsistency were assessed using the design-by-treatment interaction test and node-splitting analyses, respectively. Treatment rankings were estimated using the surface under the cumulative ranking curve (SUCRA). Sensitivity analyses, subgroup analyses by sex and age, and exploratory network meta-regressions for mean age and intervention duration were also conducted.\nRESULTS: Forty-three studies involving 1,203 basketball players and nine training modalities were included. Compared with regular basketball training (BT), combined plyometric and change-of-direction training (PT-COD; SMD = - 1.54, 95% CrI: -2.34 to - 0.75), eccentric training (ET; SMD = - 1.10, 95% CrI: -2.03 to - 0.15), plyometric training (PT; SMD = - 0.76, 95% CrI: -1.10 to - 0.44), and change-of-direction training (CODT; SMD = - 0.72, 95% CrI: -1.23 to - 0.20) significantly improved preplanned COD performance. In contrast, complex training (CT; SMD = - 0.74, 95% CrI: -1.56 to 0.09), small-sided games (SSG; SMD = - 0.59, 95% CrI: -1.44 to 0.25), sprint-interval training (SIT; SMD = - 0.43, 95% CrI: -1.01 to 0.15), and resistance training (RT; SMD = - 0.06, 95% CrI: -0.68 to 0.56) showed no clear advantage over BT. PT-COD achieved the highest SUCRA value (94.50%), followed by ET (76.81%), PT (60.61%), CODT (57.09%), and CT (56.85%). No significant global inconsistency was detected (p = 0.19), although local inconsistency was identified for ET versus BT and PT-COD versus BT. Sensitivity analyses consistently supported the benefits of PT-COD, ET, and PT, whereas the effect of CODT showed some sensitivity to restriction by COD test type. Exploratory meta-regression found no clear evidence that mean age or intervention duration modified treatment effects. The comparison-adjusted funnel plot and Egger's regression test (p = 0.011) suggested potential small-study effects.\nCONCLUSION: PT-COD showed the greatest overall potential for improving preplanned COD performance in basketball players, whereas PT was supported by the most consistent evidence across the primary and sensitivity analyses. ET also appeared promising, and CODT produced a beneficial effect in the primary analysis. However, the high rankings of PT-COD and ET should be interpreted cautiously because these interventions were supported by relatively few studies and were affected by local inconsistency. Training programs targeting COD performance should therefore emphasize rapid force production together with braking and directional-change demands, while treatment rankings should be interpreted in conjunction with effect magnitude, uncertainty, and the strength of the underlying evidence.",
+   "journal": "BMC sports science, medicine & rehabilitation",
+   "journalAbbr": "BMC Sports Sci Med Rehabil",
+   "year": "2026",
+   "authors": "Huang W i in.",
+   "authorCount": 4,
+   "authorList": [
+    "Huang W",
+    "Lin H",
+    "Xu Z",
+    "Su S"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43099723/",
+   "topics": [
+    "kondycja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43099581",
+   "doi": "10.1186/s12913-026-16243-x",
+   "title": "Barriers and facilitators to health behavior change: perspectives of individuals with serious mental illness in health-promoting interventions - a systematic review of qualitative evidence.",
+   "abstract": "BACKGROUND: Physical health-promoting interventions for individuals with serious mental illness (SMI) have been shown to be clinically effective in improving health outcomes, yet often fall short in meeting participants' needs, as reflected in high dropout rates. However, studies indicate that individuals with SMI want to improve their physical health. To address this need, a detailed understanding of the barriers to and facilitators of health behavior change for individuals with SMI participating in health-promoting interventions is crucial.\nMETHODS: To identify barriers to and facilitators of health behavior change for individuals with SMI in health promoting interventions, a systematic review of qualitative evidence was conducted. Medline, PsycINFO, CINHAL, and SSCI databases were searched for qualitative studies reporting perspectives on health behavior changes among individuals with SMI (18 +) who participated in health-promoting interventions. Health-promoting interventions were defined as those that included at least two aspects of physical health (such as diet and physical activity). The Critical Appraisal Skills Programme (CASP) tool was utilized to assess the quality of the studies. Data were extracted, thematically analyzed, and mapped to the capability, opportunity and motivation for behavior change (COM-B) model.\nRESULTS: A total of 4242 references were identified and 27 studies, including 547 individuals with SMI, met the eligibility criteria. The synthesis and interpretation of the findings were informed by the COM-B model. Individuals with SMI reported physical and psychological capabilities that led to improvements in physical and mental health as a result of participating in a health-promoting intervention. Physical and social opportunities, such as clear and coherent intervention content or support from trained professionals, were identified as facilitators of behavior change. Additionaly motivation played a crucial role in sustaining health behavior changes among individuals with SMI.\nCONCLUSION: This review identifies key factors shaping health behavior change among individuals with SMI, emphasizing that change often depends more on external opportunities than on individual motivation alone. These findings highlight the importance of accessible, inclusive, and socially supportive interventions, and contribute to the development of integrated, person-centered frameworks for research and practice.",
+   "journal": "BMC health services research",
+   "journalAbbr": "BMC Health Serv Res",
+   "year": "2026",
+   "authors": "Pult G i in.",
+   "authorCount": 2,
+   "authorList": [
+    "Pult G",
+    "Frank F"
+   ],
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43099581/",
+   "topics": [
+    "adherencja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43095819",
+   "doi": "10.1002/jcsm.70445",
+   "title": "Resistance Training to Failure Improves Strength and Performance in Frail Older Adults Regardless of Intensity.",
+   "abstract": "BACKGROUND: The main aim of this study was to determine whether an optimal training intensity can be identified during progressive resistance training when performed to volitional muscular failure in frail community-dwelling older adults. Three sub-questions were examined: (1) What is the overall effect of training to failure across a wide range of intensities on muscle strength and physical performance, (2) can we identify an optimal training intensity and (3) is this optimum influenced by a dietary protein intervention?\nMETHODS: In this 12-week randomized controlled trial, 295 frail older adults (mean age 74.0 ± 6.0 years; 69% female) performed supervised progressive resistance training to failure twice weekly. After randomization participants were assigned to 13 intensity levels between 20% and 80% (in 5% increments) of their one-repetition maximum (1RM). A second randomization assigned participants to receive a dietary protein intervention or not. The primary outcome was leg press 1RM strength; secondary outcomes included leg extension 1RM and physical performance outcomes. Training responses were explored graphically for an optimal intensity; linear mixed models were used for changes in muscle strength and physical performance for the full cohort, across intensity levels and four predefined cluster groups: low (25%-35%), medium-low (40%-50%), medium-high (55%-65%) and high (70%-80% 1RM; reference group). The influence of a dietary protein intervention was also examined.\nRESULTS: For the full cohort, leg press 1RM increased from 101 ± 27 kg at baseline to 126 ± 35 kg postintervention (+25 kg; p < 0.001) and leg extension 1RM from 52 ± 17 to 69 ± 21 kg (+17 kg; p < 0.001). Physical performance significantly improved (SPPB +0.4 points, from 9.7 ± 1.8 to 10.1 ± 1.8; 5-times chair stand -1.0 s, from 15.1 ± 4.9 to 14.1 ± 4.6; 30-s chair stand +1.0 repetitions, from 11.2 ± 3.7 to 12.3 ± 3.3), while 4-m gait speed showed minimal change (from 1.07 ± 0.2 to 1.05 ± 0.23 m/s). Across the intensity levels, no optimal intensity was identified, and the protein intervention had no influence on the intensity-response pattern.\nCONCLUSION: Progressive resistance training performed to volitional muscular failure improved muscle strength and physical performance in frail older adults regardless of intensity. No optimal intensity was identified, and a dietary protein intervention did not influence this pattern. These findings suggest that training effort, rather than intensity, drives adaptation and support flexible resistance-training prescriptions for frail community-dwelling older adults.",
+   "journal": "Journal of cachexia, sarcopenia and muscle",
+   "journalAbbr": "J Cachexia Sarcopenia Muscle",
+   "year": "2026",
+   "authors": "Benali M i in.",
+   "authorCount": 7,
+   "authorList": [
+    "Benali M",
+    "Biersteker EJM",
+    "van den Helder J",
+    "Twisk J",
+    "Tieland M",
+    "Schoufour JD"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43095819/",
+   "topics": [
+    "hipertrofia",
+    "zywienie",
+    "populacje"
+   ],
+   "topJournal": true,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43094873",
+   "doi": "10.3389/frcha.2026.2007533",
+   "title": "The role of basic psychological need satisfaction in the relationship between exercise and well-being in adolescents: a systematic review.",
+   "abstract": "OBJECTIVE: Over recent decades, global adolescent wellbeing has deteriorated, with around 13.4% of adolescents worldwide meeting diagnostic criteria for at least one mental disorder. Although physical activity enhances adolescent wellbeing, the mechanisms driving this effect remain only partially understood. This systematic review examines whether basic psychological need satisfaction (BPNS-autonomy, competence, relatedness) mediates the relationship between exercise and wellbeing among 10-18-year-olds.\nMETHODS: We systematically searched five electronic databases for peer-reviewed studies published between 2000 and 2026. In total, 23 studies met our inclusion criteria; these studies were narratively synthesized, assessed for risk of bias via design-appropriate tools, and collectively encompassed over 10,000 adolescents from 13 countries.\nRESULTS: Elevated BPNS was consistently linked to higher subjective vitality, greater life satisfaction, increased positive affect, and enhanced flourishing (β = 0.19-0.80; r = 0.19-0.68). Competence satisfaction emerged as the most reliable predictor of wellbeing, especially in competitive sports, while autonomy and relatedness impacts varied by context. Psychological need frustration independently associated with negative affect and burnout, supporting the dual-process model. Evidence is most robust in school physical education contexts, with notably scarce research on mindfulness-based and resistance training. The only included cluster-randomized controlled trial reported no significant intervention effect, and reliance on observational designs constrains causal inference.\nCONCLUSION: This review highlights BPNS-especially competence satisfaction-as a credible mechanism linking exercise to better adolescent wellbeing. Thus, physical education curricula, youth sports initiatives, and exercise programs should adopt need-supportive approaches. Future RCTs must pre-specify BPNS as a mediator to confirm causal pathways.\nSYSTEMATIC REVIEW REGISTRATION: https://www.crd.york.ac.uk/PROSPERO/view/CRD420261460142, identifier CRD420261460142.",
+   "journal": "Frontiers in child and adolescent psychiatry",
+   "journalAbbr": "Front Child Adolesc Psychiatry",
+   "year": "2026",
+   "authors": "Chen S i in.",
+   "authorCount": 3,
+   "authorList": [
+    "Chen S",
+    "Chen T",
+    "Chen T"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43094873/",
+   "topics": [
+    "populacje"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43094783",
+   "doi": "10.3389/fmed.2026.1952453",
+   "title": "Application of GLP-1 receptor agonists in kidney disease: a bibliometric analysis.",
+   "abstract": "PURPOSE: The global burden of chronic kidney disease (CKD) continues to grow, posing considerable challenges to healthcare systems worldwide. Glucagon-like peptide-1 receptor agonists (GLP-1 RAs) were originally developed to lower blood glucose in patients with diabetes mellitus. However, growing evidence supports potential kidney and cardiovascular benefits of GLP-1 RAs, prompting increasing interest in their role in kidney disease. Consequently, GLP-1 RAs have become an important research focus in nephrology. This multi-database bibliometric study systematically mapped research on GLP-1 RAs in kidney disease, with particular emphasis on scientific collaboration, knowledge structure, the evolution of research topics, clinical research patterns, and emerging trends.\nMETHODS: We searched the Web of Science Core Collection (WoSCC), Scopus, and PubMed for publications on GLP-1 RAs in relation to kidney disease. The publication period extended from January 1, 2009, to June 27, 2026. After deduplication, document-type screening, and assessment of topical relevance, eligible English-language articles and reviews were included in the bibliometric analysis. VOSviewer, CiteSpace, the R package bibliometrix, and Pajek were used for bibliometric analysis and visualization. The analyses included annual publication trends, collaboration among countries or regions, institutions, and authors, major journals and cited sources, keyword co-occurrence, thematic clusters, temporal changes in research hotspots, and disease-drug-outcome patterns in the clinical literature.\nRESULTS: A total of 6,296 publications involving 36,046 authors were included. Annual publication output showed a sustained increase, with research activity concentrated primarily in North America, Europe, and East Asia. The United States led in both research output and the absolute number of internationally collaborative publications, while China also contributed a substantial number of publications. The University of Copenhagen and the University of Toronto were among the most productive institutions in this field. Peter Rossing, Katherine R. Tuttle, and Hiddo Jan Lambers Heerspink were leading contributors in publication output and scientific collaboration. Relevant studies were published mainly in journals specializing in diabetes and metabolism, endocrinology, cardiovascular medicine, molecular sciences, and related clinical disciplines. Diabetes, Obesity and Metabolism was the most productive journal, while New England Journal of Medicine received the most local citations. Keyword co-occurrence, thematic clustering, and temporal analyses revealed a gradual broadening in research priorities. Research initially centered on glycemic control, pharmacokinetics, drug safety, and established glucose-lowering therapies. More recently, attention has increasingly expanded toward CKD, diabetic kidney disease (DKD), albuminuria, estimated glomerular filtration rate (eGFR), cardiovascular outcomes, obesity, and clinically relevant kidney outcomes. Recent topics included semaglutide, obesity, tirzepatide, sodium-glucose cotransporter 2 (SGLT2) inhibitors, and finerenone, reflecting increasing interest in integrated cardiorenal-metabolic management and newer therapeutic strategies. Clinical co-occurrence analyses further showed that type 2 diabetes mellitus (T2DM) had the strongest overall co-occurrence pattern among the displayed disease categories, while DKD, CKD, obesity, heart failure, and acute kidney injury were also represented. Kidney-related outcome domains included albuminuria, eGFR, kidney function, and kidney failure. Combination-therapy and other cardiorenal treatment-related terms occurred within the same broader keyword network, indicating thematic overlap across therapeutic strategies without establishing incremental benefit or clinical superiority of specific combinations.\nCONCLUSION: Research on GLP-1 RAs in kidney disease is advancing rapidly, with the research focus broadening from glucose-lowering therapy and pharmacologic evaluation toward kidney outcomes and integrated cardiorenal-metabolic management. The current literature is centered largely on T2DM, CKD, and DKD, while research has increasingly incorporated obesity, cardiovascular risk, heart failure, and broader kidney-related clinical contexts. Future research should further clarify long-term kidney outcomes, potential kidney-protective mechanisms, the role of combination-treatment strategies, and patient selection across different CKD etiologies, stages, and clinical phenotypes. Long-term clinical and real-world evidence will be important for defining the role of GLP-1 RAs, alone and alongside other cardiorenal therapies, in individualized kidney care.",
+   "journal": "Frontiers in medicine",
+   "journalAbbr": "Front Med (Lausanne)",
+   "year": "2026",
+   "authors": "Qian M i in.",
+   "authorCount": 6,
+   "authorList": [
+    "Qian M",
+    "Zhao D",
+    "Dai J",
+    "Yu Y",
+    "Zhang R",
+    "Luan Z"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43094783/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43094220",
+   "doi": "10.1080/15502783.2026.2766686",
+   "title": "Effects of a commercially available sugar-free energy drink on hitting exit velocity in experienced baseball and softball players: a randomized crossover trial.",
+   "abstract": "BACKGROUND: Caffeine is commonly used as an ergogenic aid, with effective doses often reported at approximately 3-9 mg/kg; however, lower doses are also frequently included in multi-ingredient pre-workout supplements, and the effects of these supplements on sport-specific hitting performance in baseball and softball players remain largely unexplored. Thus, we investigated the acute effects of a commercially available, multi-ingredient caffeinated energy drink (ED) on hitting exit velocity, countermovement jump (CMJ) height, barbell velocity, reaction time, perceived energy, and post-running metabolic outcomes in experienced baseball and softball players.\nMETHODS: Twenty-two experienced baseball and softball players (14 males, 8 females; mean playing experience: 13 ± 2 years) completed this double-blind, randomized, crossover study. Participants consumed either a sugar-free and caffeinated ED (C4 Performance Energy®; 5 kcal, 200 mg caffeine, β-alanine, betaine anhydrous, and vitamin B12) or a low-calorie, flavor-matched placebo (PLA) during two experimental sessions separated by ≥ 5 days. Testing batteries were performed at three within-session timepoints (T0: pre-consumption; T1: 30 minutes post-consumption; T2: post-exercise) and included CMJs, 30 back squat repetitions at 30% of estimated 1RM, a computerized reaction time test, and subjective perceptual questionnaires. Participants also performed 40 tee hits after T1 and before a high-intensity interval treadmill protocol, followed by 15-minute post-exercise indirect calorimetry.\nRESULTS: Both average (ED: 71.3 ± 14.0 mph vs. PLA: 70.1 ± 13.5 mph; mean difference ± SD: 1.20 ± 1.41 mph, 95% CI: 0.56-1.84, p < 0.001, dz = 0.85) and peak (ED: 76.7 ± 13.9 mph vs. PLA: 75.1 ± 13.6 mph; mean difference ± SD: 1.56 ± 1.70 mph, 95% CI: 0.79-2.33, p < 0.001, dz = 0.92) hitting exit velocity were significantly greater in the ED condition. A significant condition × time interaction was observed for CMJ height (p = 0.003), whereby jump height was maintained with the ED condition but decreased with PLA at T1. Post-exercise recovery energy expenditure was significantly greater with ED (~5%; p = 0.040, d = 0.46). No significant interactions were observed for barbell velocity, reaction time, or subjective perceptual questionnaires.\nCONCLUSIONS: Acute consumption of a caffeinated multi-ingredient energy drink resulted in small increases in average and peak hitting exit velocity and attenuated transient decline in CMJ height observed with placebo. These findings warrant future investigations with live-pitching conditions in prolonged game simulation settings.",
+   "journal": "Journal of the International Society of Sports Nutrition",
+   "journalAbbr": "J Int Soc Sports Nutr",
+   "year": "2026",
+   "authors": "Jump IP i in.",
+   "authorCount": 11,
+   "authorList": [
+    "Jump IP",
+    "Gotla T",
+    "Klubertanz MR",
+    "Anglin DA",
+    "Zappa RM",
+    "Norton SC"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43094220/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": true,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43092893",
+   "doi": "10.3390/nu18223776",
+   "title": "Creatine Supplementation Across Health and Performance Outcomes: An Umbrella Review of Systematic Reviews and Meta-Analyses.",
+   "abstract": "BACKGROUND: Creatine supplementation is widely used to enhance physical performance, but its effects across health and performance outcomes remain uncertain.\nOBJECTIVE: To synthesise evidence from systematic reviews and meta-analyses on creatine supplementation, evaluating methodological quality, certainty of evidence, and primary-study overlap.\nMETHODS: An umbrella review was conducted according to the Preferred Reporting Items for Overviews of Reviews (PRIOR) statement and registered in PROSPERO (CRD420261501087). PubMed, Scopus, and Web of Science were searched for systematic reviews with quantitative meta-analyses published during the preceding 20 years. Methodological quality was assessed using AMSTAR-2, and primary-study overlap using the Corrected Covered Area (CCA).\nRESULTS: Forty-five systematic reviews were included, and the evidence was organised into seven thematic domains. Most reviews examined healthy, physically active, or athletic populations, whereas clinical cohorts (e.g., chronic obstructive pulmonary disease, heart failure, chronic kidney disease, depression, or metabolic disease) were represented in approximately one fifth of the reviews, mainly in mixed samples of healthy and clinical participants. Creatine supplementation showed favourable effects on selected measures of muscular strength, power, lean mass, and physical function, with more consistent findings when combined with resistance training. Cognitive findings suggested improvements in selected measures of memory, attention, and processing speed, whereas evidence for endurance, recovery, inflammation, and mental health outcomes remained mixed or outcome-specific. Serum creatinine increased, but Cr-EDTA-measured GFR and urinary kidney-injury markers showed no significant changes; evidence regarding long-term renal safety remains limited. No review achieved high AMSTAR-2 confidence, and nearly half were rated critically low. Primary-study overlap was slight (global CCA: 3.49%), although 395 unique studies accounted for 1001 study-review inclusions, indicating that concordance across reviews does not necessarily represent independent replication.\nCONCLUSIONS: Creatine supplementation appears to provide outcome-specific benefits, particularly for selected measures of strength, power, lean mass, and physical function. However, these findings are tempered by the absence of high-confidence reviews and substantial reuse of primary studies across syntheses. Interpretation should therefore account for methodological limitations, population and outcome variability, and primary-study overlap.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Almeida NR i in.",
+   "authorCount": 12,
+   "authorList": [
+    "Almeida NR",
+    "Santos MAF",
+    "Fernandes JR",
+    "Brito MA",
+    "Costa KF",
+    "Soto DAS"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092893/",
+   "topics": [
+    "hipertrofia",
+    "regeneracja",
+    "suplementy"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43091434",
+   "doi": "10.3390/medsci14070795",
+   "title": "Cardiovascular Effects of a Broad Range of Interventions for Adults with Prediabetes: A Systematic Review of Randomized Controlled Trials.",
+   "abstract": "BACKGROUND: Prediabetes affects a huge global population and markedly increases subsequent cardiovascular risk. Despite the growing burden, comprehensive evidence on the cardiovascular effects of various interventions remains limited. This systematic review aims to evaluate the cardiovascular benefits of a broad range of interventions conducted in randomized controlled trials in patients with prediabetes.\nMETHODS: We systematically searched MEDLINE, Embase, and Cochrane Library from inception to 13 August 2026 for randomized controlled trials (≥12 weeks follow-up) conducted in patients with prediabetes. Studies involving pregnant women or individuals under 18 years of age were excluded. The primary outcomes were any cardiovascular events, including coronary heart disease, myocardial infarction, stroke, heart failure, peripheral vascular disease, acute coronary syndromes, revascularization, atrial fibrillation, and CVD hospitalization or death. Two investigators independently conducted study selection, data extraction, and risk of bias assessment. Given substantial heterogeneity across studies, narrative synthesis was performed instead of meta-analysis.\nRESULTS: We identified 22 studies (25 publications), with sample sizes ranging from 20 to 11,696 participants (median age 63 years) followed up for a median of 3.3 years. Interventions encompassed glucose-lowering, antihypertensive, lipid-lowering, lifestyle, and nutritional approaches. SGLT-2 inhibitors reduced hospitalization for heart failure compared with placebo, including dapagliflozin (RR 0.75, 95% CI 0.58-0.98, p = 0.036) and empagliflozin (RR 0.75, 95% CI 0.60-0.93, p = 0.010) in patients with prediabetes and heart failure. Semaglutide reduced major adverse cardiovascular events in patients with prediabetes, pre-existing cardiovascular disease, and overweight. Evidence on acarbose treatment remained inconclusive. Antihypertensive drugs showed no significant cardiovascular benefits in patients with prediabetes with comorbid hypertension, CVD, or other risk factors, whereas lipid-lowering therapy with pravastatin significantly reduced cardiovascular events in patients with prediabetes with a history of myocardial infarction or unstable angina (RR 0.81, 95% CI 0.70-0.95, p = 0.008). Lifestyle and nutritional interventions lacked sufficient evidence to reduce CVD risk.\nCONCLUSION: Current evidence suggests that cardiovascular benefits of interventions in adults with prediabetes are modest and dependent on both comorbidity profiles and intervention types, with some benefits observed for SGLT2 inhibitors, semaglutide and pravastatin in reducing cardiovascular events for secondary prevention. These findings highlight substantial evidence gaps and the need for dedicated cardiovascular outcome trials in patients with prediabetes.",
+   "journal": "Medical sciences (Basel, Switzerland)",
+   "journalAbbr": "Med Sci (Basel)",
+   "year": "2026",
+   "authors": "Liu S i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Liu S",
+    "Liu J",
+    "Chai S",
+    "Cai J",
+    "Long Y",
+    "Tian Q"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43091434/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43080012",
+   "doi": "10.1002/jcsm.70428",
+   "title": "Sarcopenia Assessment in Patients Post Metabolic Surgery With Suboptimal Weight Loss and Outcomes of Subsequent Liraglutide 3.0 mg.",
+   "abstract": "INTRODUCTION: Sarcopenia risk in post-metabolic surgery populations and in patients subsequently treated with Glucagon-like peptide-1 (GLP-1) RA raises clinical concern due to potential long-term risks of muscle atrophy, frailty and disability. The aims of secondary data analysis from the BARI-OPTIMISE trial were to determine prevalence of baseline sarcopenia risk and examine the effects of 24 weeks of liraglutide 3.0 mg versus placebo in patients with suboptimal weight loss (WL) post primary metabolic/bariatric surgery (MBS) (sleeve gastrectomy and Roux-en-Y Gastric Bypass) with a poor GLP-1 response.\nMETHODS: Forty-three patients (46.4 ± 9.8 years, BMI: 42.9 ± 7.37 kg/m2) ≥ 12 months post-MBS with suboptimal WL were given liraglutide 3.0 mg (n = 22), or placebo (n = 21) adjunct to lifestyle intervention (500-kcal daily deficit) for 24 weeks. DEXA measures for appendicular lean mass (ALM), arm lean mass (ARMLM) and body fat mass (BFM) and hand grip strength (HGS) were assessed at baseline and 24 weeks. Different sarcopenia risk methodologies/criteria were applied (EWGSOP2, FNIH and SDOC). Physical functioning tests (HGS, five-times sit-to-stand test [STS], STS power and 6 Minute Walk Test [6MWT]) were measured at baseline and 24 weeks.\nRESULTS: At baseline, using EWGSOP2 criteria for ALM, ALM index (ALMI) and HGS, 0%-36.4% of patients were at sarcopenia risk. Using weight/BMI adjusted criteria, such as FNIH and SDOC criteria, for ALM/BMI, HGS/Body mass (BM), HGS/BMI, HGS/ALM, HGS/BFM up to 100% of post-operative patients were at risk at baseline. At 24 weeks, placebo and liraglutide 3.0 mg groups had significant reductions (% change) in ALM (-2.06% vs. -7.31%) and ALMI (-2.50% vs. -5.96%), whereas BFM only significantly reduced in liraglutide 3.0 mg participants (+1.64% vs. -9.51%). HGS measurements were maintained in liraglutide 3.0 mg participants, including absolute HGS, HGS/BM, HGS/BMI, HGS/ALM, HGS/BFM, ARMLM and HGS/ARMLM. A significant reduction in HGS/BFM ratio (0.81 ± 0.21 vs. 0.61 ± 0.28, p < 0.001) was observed in placebo participants at 24 weeks. A significant increase in 6MWT from baseline to 24 weeks occurred in placebo (p = 0.003) and liraglutide 3.0 mg groups (p = 0.03). A significant improvement in the time taken to complete the STS test at 24 weeks was only observed in the liraglutide 3.0 mg group (13.2 s [±5.2] to 11.3 s [±4.2], p = 0.038).\nCONCLUSIONS: Using measures of muscle mass and strength adjusted for BM, BMI and BFM, a high sarcopenic risk profile was observed in post-MBS at baseline. Despite liraglutide 3.0 mg resulting in a reduction of total muscle mass, relative muscle and physical functioning were preserved when using weight-adjusted indexes.",
+   "journal": "Journal of cachexia, sarcopenia and muscle",
+   "journalAbbr": "J Cachexia Sarcopenia Muscle",
+   "year": "2026",
+   "authors": "Stanley C i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Stanley C",
+    "Slee A",
+    "Jassil FC",
+    "Batterham R",
+    "Devalia K",
+    "Elkalaawy M"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43080012/",
+   "topics": [
+    "redukcja",
+    "pomiary"
+   ],
+   "topJournal": true,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43074839",
+   "doi": "10.3389/fmed.2026.1919416",
+   "title": "Sarcopenia in older adults: pharmacological targets, trial evidence, and function-centered translational priorities.",
+   "abstract": "INTRODUCTION: Sarcopenia in older adults is a progressive disorder of skeletal muscle characterized by loss of strength, function, and, variably, muscle quantity and quality. Despite a rapidly expanding mechanistic literature, pharmacological translation remains constrained by heterogeneous definitions, multimorbidity, short trial duration, and a recurrent mismatch between gains in lean mass and patient-centered functional outcomes.\nMETHODS: We synthesized published literature on contemporary diagnostic frameworks, trial-enrichment concepts, and pharmacological and pharmacology-adjacent strategies. The evidence was organized around key biological pathways, including anabolic signaling, myostatin-activin inhibition, inflammation and redox modulation, mitochondrial and metabolic targets, and gut-muscle interactions.\nRESULTS: Across the evidence reviewed, changes in lean mass did not consistently translate into meaningful improvements in strength, mobility, or other patient-centered outcomes. Treatment response was phenotype-dependent and often required co-interventions, including adequate protein and energy intake, resistance training when feasible, and careful medication reconciliation.\nDISCUSSION: Biomarker-informed enrichment, function-centered endpoints, and pragmatic geriatric trial designs are priorities for improving translation. Pharmacological strategies should be evaluated within multimodal care to better connect biological target engagement with outcomes that matter to older adults.",
+   "journal": "Frontiers in medicine",
+   "journalAbbr": "Front Med (Lausanne)",
+   "year": "2026",
+   "authors": "Shao X i in.",
+   "authorCount": 7,
+   "authorList": [
+    "Shao X",
+    "Gao X",
+    "Di Y",
+    "Wang R",
+    "Gu Y",
+    "Jiang Q"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43074839/",
+   "topics": [
+    "zywienie",
+    "populacje"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43074777",
+   "doi": "10.3389/fphys.2026.2004923",
+   "title": "Effects of contrast water therapy on fatigue recovery in athletes: systematic review and three-level meta-analysis.",
+   "abstract": "BACKGROUND: High-intensity training and competition often lead to severe fatigue in athletes, making effective recovery interventions essential. This three-level meta-analyses aimed to systematically evaluate contrast water therapy (CWT) and passive recovery (PAS), and explore which intervention is more effective for fatigue recovery.\nMETHODS: Following PRISMA guidelines, a systematic search was conducted in PubMed, Web of Science, Cochrane Library, Embase, and Scopus on August 23, 2026. Pooled effect sizes were estimated using a three-level random-effects meta-analysis, and a variance-covariance matrix was constructed by specifying the correlation between effect sizes within the same study (ρ = 0.5) to account for the dependence arising from multiple outcomes and multiple time points within a study. Accordingly, three-level models were further fitted separately for the three outcomes: VAS 0-10, CK, and Borg 1-10. Risk of bias was assessed using the Risk of Bias 2.0 tool, and the certainty of evidence was evaluated using the GRADE framework.\nRESULTS: A total of 10 studies involving 199 athletes (age: 15.5 ± 1.0 to 26.2 ± 5.8) were included. Both variance components of the three-level model were supported (between-study σ²3 = 0.553; within-study σ²2 = 0.154; likelihood ratio test P < 0.0001). Contrast water therapy significantly reduced perceived exertion (Borg 1-10: 5 studies, 10 effect sizes; Hedges' g = -1.009, 95% CI: -1.672 to -0.346; P = 0.007; I² = 70.41%; low certainty) but had no statistically significant effect on muscle soreness (VAS 0-10: 5 studies, 12 effect sizes; g = -0.439, 95% CI: -1.619 to 0.741; P = 0.431; I² = 93.85%; very low certainty) or on CK (3 studies, 6 effect sizes; g = -0.257, 95% CI: -0.614 to 0.100; P = 0.123; I² = 0%; low certainty).\nCONCLUSION: Contrast water therapy may improve perceived recovery, specifically perceived exertion. Although the primary analysis suggests a possible benefit of CWT on perceived exertion, the available evidence remains insufficient to draw strong conclusions about the reliability or practical magnitude of this effect. For perceived muscle soreness and circulating CK, no statistically significant effect was detected, but given the limited evidence, these findings do not permit a conclusion of equivalence with passive recovery.\nSYSTEMATIC REVIEW REGISTRATION: https://www.crd.york.ac.uk/PROSPERO/login, identifier CRD420251075430.",
+   "journal": "Frontiers in physiology",
+   "journalAbbr": "Front Physiol",
+   "year": "2026",
+   "authors": "Liang P i in.",
+   "authorCount": 4,
+   "authorList": [
+    "Liang P",
+    "Chen H",
+    "Liu P",
+    "Jiang X"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43074777/",
+   "topics": [
+    "regeneracja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43073667",
+   "doi": "10.1186/s12889-026-29176-1",
+   "title": "Barriers and facilitators to physical activity promotion by healthcare professionals: an umbrella review.",
+   "abstract": "BACKGROUND: Physical inactivity is consistently associated with the incidence of chronic diseases. The clinical environment may be an ideal setting to promote physical activity (PA). To date, substantial efforts have been made by multiple institutions to encourage PA promotion by healthcare professionals. Nevertheless, the implementation of PA promotion in clinical practice remains suboptimal. This review aimed to identify barriers and facilitators influencing healthcare professionals' promotion of PA, and to develop recommendations for its future implementation, guided by the Theoretical Domains Framework (TDF) and the Capability-Opportunity-Motivation-Behavior (COM-B) model of the Behavior Change Wheel (BCW).\nMETHODS: A comprehensive search of five databases (PubMed, Web of Science, Scopus, PsycINFO, CINAHL Full-Text) was conducted to identify relevant articles. Any type of review that reported factors related to healthcare professionals' PA promotion was included. Barriers and facilitators were extracted and mapped to the TDF and the COM-B model of the BCW by one investigator on the basis of established definitions, and were then verified by a second investigator, with disagreements resolved through discussion or consultation. The identified TDF domains were then linked to corresponding BCW intervention functions (e.g., education, persuasion, incentivization) and policy categories (e.g., communication/marketing, guidelines, fiscal) to inform future practice. The quality of each review was appraised using the revised Joanna Briggs Institute Critical Appraisal Checklist for Systematic Reviews and Research Synthesis.\nRESULTS: A total of 18 studies were included for final analysis. The majority were systematic reviews and/or meta-analyses, which analyzed studies using quantitative, qualitative, and mixed-methods designs. In total, 83 themes pertaining to facilitators and 90 themes pertaining to barriers were identified. The most prominent facilitator domains were 'social influences', 'knowledge', and 'social/professional role and identity'. In contrast, the most frequently reported barrier domains were 'knowledge', 'environmental context and resources', and 'social influences'. Intervention functions of 'education', 'training', 'restriction' and 'environmental restructuring', along with policy categories such as 'guidelines', 'regulation', and 'legislation', may support PA promotion among healthcare professionals.\nCONCLUSIONS: This review highlighted several barriers faced by healthcare professionals, and further identified eight intervention functions as well as seven policy categories. Future studies might explore implementation issues from other perspectives.\nREGISTRATION: This review was pre-registered on PROSPERO (CRD420251167125): https://www.crd.york.ac.uk/PROSPERO/view/CRD420251167125 .",
+   "journal": "BMC public health",
+   "journalAbbr": "BMC Public Health",
+   "year": "2026",
+   "authors": "Hu R i in.",
+   "authorCount": 8,
+   "authorList": [
+    "Hu R",
+    "Li K",
+    "Liu J",
+    "Hui SS",
+    "Yun D",
+    "Dai Z"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43073667/",
+   "topics": [
+    "adherencja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 4
+  },
+  {
+   "pmid": "43102371",
+   "doi": "10.20945/2359-4292-2026-0137",
+   "title": "Effects of combined training on hormones, hematological markers, and inflammatory parameters related to intestinal permeability in individuals with obesity.",
+   "abstract": "OBJECTIVE: The present study aimed to evaluate the effects of combined training (CT) on serum concentrations of inflammatory markers related to intestinal permeability, hematological parameters, and anabolic/catabolic hormones in individuals with obesity.\nSUBJECTS AND METHODS: Thirty middle-aged men with grade 1 obesity were randomly assigned to a CT group (n = 17) or a control group (n = 13). The CT protocol consisted of strength training followed by aerobic training, pemed three times per week for 24 weeks. Prior to and following the intervention, circulating levels of lipopolysaccharide, prostaglandin E2, lactate dehydrogenase, testosterone, cortisol, and parameters from a complete blood count were evaluated. Statistical significance was set at p ≤ 0.05.\nRESULTS: The CT group exhibited percentage increases in lymphocytes (10.2%), monocytes (11.6%), testosterone/cortisol (42.8%), and lymphocyte/monocyte ratio (4.7%). In addition, decreases were observed in cortisol (-24.9%), lipopolysaccharide (-8.0%), prostaglandin E2 (-24.1%), neutrophil/lymphocyte ratio (-2.0%), platelet/lymphocyte ratio (-4.5%), and the systemic inflammatory index (-2.2%).\nCONCLUSION: Combined training decreases inflammatory markers associated with intestinal permeability and improves the anabolic/catabolic balance and hematological markers in individuals with obesity.",
+   "journal": "Archives of endocrinology and metabolism",
+   "journalAbbr": "Arch Endocrinol Metab",
+   "year": "2026",
+   "authors": "Bonfante ILP i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Bonfante ILP",
+    "Duft RG",
+    "Morais EC",
+    "Aguiar JPDS",
+    "Gonçalves KR",
+    "Rocha TF"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43102371/",
+   "topics": [
+    "redukcja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 3
+  },
+  {
+   "pmid": "43092902",
+   "doi": "10.3390/nu18223785",
+   "title": "A 12-Week Multi-Ingredient Joint Health Supplement Alleviates Activity-Related Knee Discomfort and Improves Pain-Limited Load Tolerance in Endurance-Trained Adults: A Pilot Randomized, Double-Blind, Placebo-Controlled Trial.",
+   "abstract": "BACKGROUND: Activity-related knee discomfort is common in endurance-trained adults. Multi-ingredient supplements targeting complementary biological pathways may support knee comfort and load tolerance in this population, but controlled evidence is limited.\nMETHODS: In this randomized, double-blind, placebo- and active-comparator-controlled pilot trial, 60 endurance-trained adults (20 per group) with activity-related knee discomfort received for 12 weeks either a multi-ingredient formula (undenatured type II collagen, curcumin phytosome, and enzymatically hydrolyzed bone powder; Group A), glucosamine hydrochloride plus chondroitin sulfate (Group B), or placebo (Group C). Assessments of functional and patient-reported outcomes were conducted at baseline, week 6, week 12, and 24 h after a post-intervention half-marathon challenge. Outcome measures covered functional pain tolerance, patient-reported pain symptoms, exploratory biomarkers of cartilage turnover, inflammation, and oxidative stress.\nRESULTS: Group-by-time interactions were significant for SLSD repetitions to pain levels 2 and 5 and for VAS (all p < 0.0001). At week 12, Group A exceeded placebo for the SLSD repetitions to pain level 5 (mean difference 30.5 repetitions; 95% CI 8.7 to 52.3; p = 0.0201), for SLSD repetitions to pain level 2 (21.4; 8.8 to 34.1; p = 0.0037), and for VAS (-1.6; -2.6 to -0.7; p = 0.0030), whereas Group B differed from placebo for SLSD pain level 2 and VAS but not for the SLSD pain level 5. No direct comparison between Groups A and B was statistically significant (all adjusted p > 0.05). After the half-marathon, only Groups B and C showed significant within-group declines in ROM relative to baseline (p = 0.0262 and p = 0.0147), whereas Group A did not (p > 0.99), although between-group ROM contrasts were not significant. Biomarker changes were exploratory, and no between-group biomarker difference reached significance.\nCONCLUSIONS: In this pilot trial, 12 weeks of multi-ingredient supplementation improved pain-limited knee load tolerance and self-reported knee pain relative to placebo in endurance-trained adults. These results require confirmation in a larger trial.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Gu W i in.",
+   "authorCount": 11,
+   "authorList": [
+    "Gu W",
+    "Niu Z",
+    "Liu Q",
+    "Wang H",
+    "Yu M",
+    "Xu M"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092902/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 3
+  },
+  {
+   "pmid": "43092860",
+   "doi": "10.3390/nu18223743",
+   "title": "Effects of 8-Week High-Dose Vitamin D Supplementation on Physical Performance in Female National League Handball Players During the Competitive Season.",
+   "abstract": "Background: Vitamin D insufficiency is common among indoor athletes, but supplementation effects on performance remain uncertain. This randomized, double-blind, placebo-controlled study examined eight-week vitamin D3 supplementation in 20 female national level (second-division) handball players during the competitive season. Methods: Participants were randomized within pairs matched for baseline serum 25-hydroxyvitamin D [25(OH)D] to receive vitamin D3 (5000 IU/day; n = 10) or placebo (n = 10). Serum 25(OH)D, parathyroid hormone, calcium, phosphorus, 10 m and 30 m sprint times, 20 m shuttle-run distance, Wingate peak power, and total work were assessed before and after supplementation. Exploratory between-group comparisons of change used Holm adjustment across nine outcomes. Results: Serum 25(OH)D increased from 26.70 ± 11.12 to 42.96 ± 16.20 ng/mL with supplementation and from 27.05 ± 8.01 to 29.65 ± 7.67 ng/mL with placebo. The between-group difference in change was 13.66 ng/mL (95% confidence interval: 7.32-20.00; Holm-adjusted p = 0.002). No other outcome showed a significant time-by-group interaction after adjustment. Confidence intervals for all between-group performance contrasts included zero. Conclusions: Vitamin D3 supplementation improved vitamin D status, but a supplementation-specific performance benefit was not established. Given the small sample and imprecise estimates, these findings do not establish equivalence or exclude meaningful performance effects.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2026",
+   "authors": "Dragos PF i in.",
+   "authorCount": 8,
+   "authorList": [
+    "Dragos PF",
+    "Ilies AB",
+    "Jastrzębski Z",
+    "Marinau MA",
+    "Skalska M",
+    "Buhas SD"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43092860/",
+   "topics": [
+    "suplementy"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 3
+  },
+  {
+   "pmid": "43081352",
+   "doi": "10.3390/jfmk11040451",
+   "title": "Acute Effects of Resistance Exercise Volume on Physiological and Psychological Outcomes in Adults Diagnosed with Major Depressive Disorder: A Randomized Crossover Study.",
+   "abstract": "Background and Objectives: The aim of this study was to investigate the acute effects of resistance exercise volume on physiological and psychological outcomes in adults with Major Depressive Disorder (MDD). Methods: This randomized crossover trial included adults aged 18-59 years with MDD. Participants completed two resistance exercise conditions: high-volume resistance exercise (HV-RE; four sets of 10-12 RM) and low-volume resistance exercise (LV-RE; two sets of 10-12 RM). Both protocols consisted of 10 full-body exercises, with 60 s rest between sets and 90 s between exercises. Total training volume was calculated as sets x repetitions x load (kg). Blood lactate concentration was assessed at rest and 3 min post-exercise. Affective responses were measured using the Feeling Scale (FS), training self-efficacy using the Perceived Exercise Self-Efficacy Scale (PESE), and mood states using the Brunel Mood Scale (BRUMS). Results: Twenty-four participants [20 women (83.3%)] were included. Training volume (3944.8 ± 1471.5 vs. 7603.9 ± 2800.2 kg, p < 0.001, d = 1.64) and RPE (6.2 ± 1.3 vs. 8.2 ± 1.3, p < 0.001, d = 1.54) were lower in LV-RE than in HV-RE. Both conditions increased blood lactate concentration (p < 0.001, η2 = 0.77), with no between-condition differences (p = 0.184). Significant main effects of time were observed for total mood state (p < 0.001, η2 = 0.54), depression (p = 0.025, η2 = 0.20), anger (p < 0.001, η2 = 0.47), vigor (p < 0.001, η2 = 0.53), and fatigue (p = 0.037, η2 = 0.18), whereas tension and confusion did not change significantly (p > 0.05). A significant improvement in affective responses was also observed (p < 0.001, η2 = 0.44), with no significant condition × time interactions (p > 0.05). There were no significant changes in self-efficacy. Conclusions: Both resistance exercise protocols were associated with acute changes in mood states and improved affective responses, alongside increased blood lactate concentrations, with no statistically significant differences in these changes detected between conditions. LV-RE elicited lower perceived exertion than HV-RE, suggesting that lower-volume resistance exercise may be a less demanding option for adults with MDD.",
+   "journal": "Journal of functional morphology and kinesiology",
+   "journalAbbr": "J Funct Morphol Kinesiol",
+   "year": "2026",
+   "authors": "Campos JMS i in.",
+   "authorCount": 12,
+   "authorList": [
+    "Campos JMS",
+    "Quizzini GH",
+    "Dos Santos MAA",
+    "Amorim TAM",
+    "Cruz AFOD",
+    "Jokura MS"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43081352/",
+   "topics": [
+    "programowanie"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 3
+  },
+  {
+   "pmid": "43079300",
+   "doi": "10.1186/s12885-026-16840-3",
+   "title": "Exercise intervention in childhood and adolescence hematopoietic stem cell transplantation: the Henkō trial-rationale and design.",
+   "abstract": "BACKGROUND: Hematopoietic stem cell transplantation (HSCT) is associated with toxicities and physical impairments (i.e., muscle atrophy) aggravated by isolation/bedrest. This randomized control trial (Henkō) studies the effects of a physical exercise intervention-lasting from hospital admission for HSCT until 8-9 weeks post-discharge-on muscle strength (primary outcome), and several fitness/function, clinical burden (i.e., cardiac damage, treatment toxicities, health-related quality of life, among others) and biological (omics, blood immune phenotype, microbiome) variables (secondary outcomes) in children/adolescents with cancer undergoing HSCT. We will also assess intervention implementability.\nMETHODS: At least 60 participants (male/female, 4-21 years, receiving HSCT due to any cancer, showing adequate baseline health status, understanding Spanish language and providing written informed consent) are being recruited from 3 hospitals (Madrid, Spain) and randomly allocated to an intervention or control group. The intervention consists of supervised concurrent (aerobic and resistance) exercise sessions (3-5 days/week) performed inside isolation wards from transplantation until neutrophil engraftment, and thereafter in the hospital gymnasium, and/or at home. It also includes specific inspiratory muscle training (5 days/week). On the other hand, implementability is assessed following a prospective uncontrolled design within the Reach, Effectiveness, Adoption, Implementation, and Maintenance (RE-AIM) evaluation framework.\nDISCUSSION: Our hybrid, integrative and multidisciplinary approach enables exploring exercise effects from a holistic perspective. If successful, our findings will support implementation of tailored physical exercise as an integral part of the standard care of children/adolescents with cancer undergoing HSCT.\nCONCLUSION: The findings of this project may provide evidence on the importance of supervised concurrent exercise in the context of childhood/adolescent HSCT.\nTRIAL REGISTRATION: NCT06300515.",
+   "journal": "BMC cancer",
+   "journalAbbr": "BMC Cancer",
+   "year": "2026",
+   "authors": "Rodríguez EG i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Rodríguez EG",
+    "Núñez EH",
+    "Marmol-Perez A",
+    "Vicent MG",
+    "Pato JR",
+    "Yanguas-Casás N"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43079300/",
+   "topics": [
+    "hipertrofia",
+    "populacje"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 3
+  },
+  {
+   "pmid": "43073869",
+   "doi": "10.1186/s12888-026-08552-6",
+   "title": "A pilot randomized controlled trial of a transdiagnostic multidomain lifestyle intervention for psychiatric outpatients: feasibility, acceptability and preliminary effectiveness for improving recovery.",
+   "abstract": "BACKGROUND: People with mental illness often face psychosocial challenges, somatic comorbidities, and limited response to symptom-focused treatment, highlighting the need for effective recovery-oriented strategies. Lifestyle interventions are promising for improving recovery, but evidence on multidomain interventions in transdiagnostic samples is limited. This pilot randomized controlled trial aimed to evaluate the feasibility, acceptability and preliminary effectiveness of a transdiagnostic multidomain lifestyle intervention adapted for psychiatric outpatients.\nMETHODS: Forty-six outpatients were randomized (1:1) to receive the intervention (12 weekly group sessions + 3 follow-up sessions) or treatment-as-usual. The intervention targeted multiple lifestyle domains: physical activity, nutrition, relaxation, sleep, substance use, spirituality, social participation, and nature. Outcomes included feasibility (recruitment, retention, adherence), acceptability (participant evaluations, trainer feedback) and preliminary exploratory effectiveness (self-report questionnaires and physical measurements on several recovery outcomes, including the Recovery Assessment Scale as primary effect measure). Outcomes were administered at baseline, post-intervention and follow-up.\nRESULTS: The intervention and research protocol appeared feasible and acceptable. This is reflected by relatively high intervention attendance (71%) and a low dropout rate (13%). Overall study retention was 83%. Participants rated the intervention 7.4/10 and particularly valued the topic relaxation and spirituality. The intervention content and its difficulty were reported as appropriate. The intervention appears suitable for real-world implementation in clinical practice, with minimal risks reported by trainers and participants. However, organizational factors such as staff capacity, high workload and organizational instability require attention. Exploratory analyses suggested positive trends across various recovery domains; notably on long-term for societal and personal recovery. However, effect estimates were imprecise (95% CI including zeros) and these exploratory findings should be interpreted with caution.\nCONCLUSIONS: Based on this pilot, inclusive multidomain lifestyle interventions in specialist mental healthcare appear feasible and well-received by a heterogeneous sample of mental illness. Results encourage further testing in a fully powered trial.\nTRIAL REGISTRATION: This trial preregistered at 30-05-2023 at Overview of Medical Research in the Netherlands with trial registration number: NL-OMON53239, CCMO register number: NL83935.042.23.",
+   "journal": "BMC psychiatry",
+   "journalAbbr": "BMC Psychiatry",
+   "year": "2026",
+   "authors": "Schillemans C i in.",
+   "authorCount": 5,
+   "authorList": [
+    "Schillemans C",
+    "Castelein S",
+    "Steffek E",
+    "Booij SH",
+    "Hoenders HJR"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43073869/",
+   "topics": [
+    "adherencja"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 3
+  },
+  {
+   "pmid": "43091696",
+   "doi": "10.3390/ijms272210066",
+   "title": "Exercise in Multiple Sclerosis: Mechanisms, Clinical Benefits, Potential Disease-Modifying Effects, and Practical Recommendations.",
+   "abstract": "The role of exercise in the management of multiple sclerosis (MS) has undergone a remarkable shift. Exercise was once discouraged due to concerns over symptom worsening; this view has since been overturned, and exercise is now recognized as an important component of contemporary MS care. It is increasingly recognized as a safe and effective non-pharmacological, symptomatic intervention improving quality of life, and several disabling symptoms including fatigue, pain, muscle weakness, spasticity, poor balance and cognitive complaints. Beyond its established role in symptomatic management, this review examines the potential role of exercise as a disease-modifying intervention in MS. Mechanistic evidence regarding peripheral immunomodulation, blood-brain barrier integrity, microglial activation, neurotrophic signaling and neuroplasticity is examined, alongside data from clinical trials and meta-analyses on clinical, imaging and biochemical outcomes, suggesting potential effects on disease biology and progression. Finally, based on the available literature and existing published frameworks we provide updated practical recommendations for individualized exercise prescription according to disability level, baseline fitness, individual preferences, and available resources. Together, these recommendations aim to contribute to the integration of exercise into routine MS care, while emerging evidence for its disease-modifying potential provides an important direction for future research.",
+   "journal": "International journal of molecular sciences",
+   "journalAbbr": "Int J Mol Sci",
+   "year": "2026",
+   "authors": "Gklinos P i in.",
+   "authorCount": 6,
+   "authorList": [
+    "Gklinos P",
+    "Christodoulou G",
+    "Konstantinidou EM",
+    "Spyropoulos D",
+    "Evangelopoulos ME",
+    "Mitsikostas DD"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ],
+   "evidence": "review",
+   "evidenceLabel": "Przegląd",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43091696/",
+   "topics": [
+    "stanowiska"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 1
+  },
+  {
+   "pmid": "43091445",
+   "doi": "10.3390/medicina62112047",
+   "title": "Polyvascular Atherosclerotic Disease Across Contemporary ESC Guidelines: Key Updates, Clinical Gaps, and Future Perspectives.",
+   "abstract": "Atherosclerosis is a systemic disorder, yet patients with coronary, cerebrovascular, and lower-extremity peripheral artery disease (PAD) are commonly managed through separate territory-specific pathways. Polyvascular atherosclerotic disease, defined as the coexistence of clinically relevant obstructive atherosclerosis in at least two major arterial territories, is associated with a stepwise increase in cardiovascular and limb events. This narrative review critically integrates the 2024 European Society of Cardiology (ESC) guidelines for peripheral arterial and aortic diseases and chronic coronary syndromes with the 2023 ESC guideline for acute coronary syndromes, focusing on cross-territory detection, risk stratification, antithrombotic therapy, lipid lowering, management of residual risk, and follow-up. The guidelines are broadly concordant in recognizing polyvascular involvement as a marker of high ischemic risk and in recommending intensive secondary prevention. Current evidence supports symptom-driven and targeted evaluation of additional arterial territories when findings may alter treatment or procedural planning; routine multisite imaging has not been shown to improve clinical outcomes. Antithrombotic therapy should be determined by clinical phase and bleeding risk rather than territory count alone: single antiplatelet therapy remains the chronic baseline, dual antiplatelet therapy is used after acute coronary syndrome or percutaneous coronary intervention, and aspirin plus vascular-dose rivaroxaban may be considered in selected stable high-risk patients without high bleeding risk. An LDL-cholesterol concentration below 55 mg/dL with a reduction of at least 50% from baseline, together with blood-pressure and diabetes management, smoking cessation, exercise, and rehabilitation, remains central across all phenotypes. Important gaps include inconsistent definitions, limited outcome-based screening evidence, absence of direct comparisons between extended antithrombotic strategies, and underrepresentation of frail, renally impaired, and high-bleeding-risk patients. An integrated approach combining total atherosclerotic burden, clinical activity, ischemic risk, bleeding risk, and the actionability of additional testing may improve care beyond isolated territory-specific algorithms.",
+   "journal": "Medicina (Kaunas, Lithuania)",
+   "journalAbbr": "Medicina (Kaunas)",
+   "year": "2026",
+   "authors": "Burlacu A i in.",
+   "authorCount": 3,
+   "authorList": [
+    "Burlacu A",
+    "Geman O",
+    "Brinza C"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ],
+   "evidence": "review",
+   "evidenceLabel": "Przegląd",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43091445/",
+   "topics": [
+    "stanowiska"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 1
+  },
+  {
+   "pmid": "43091016",
+   "doi": "10.3390/jcm15228983",
+   "title": "Contemporary Management of Heart Failure Across the Ejection Fraction Spectrum Including Improved Ejection Fraction: A Narrative Review Aligned with the 2026 ESC Guidelines.",
+   "abstract": "Heart failure (HF) management has moved beyond a single ejection fraction threshold toward rapid implementation of outcome-modifying therapy, active decongestion, and phenotype-directed care. The 2026 European Society of Cardiology (ESC) guidelines removed HF with mildly reduced ejection fraction as a clinical entity and recognize two phenotypes: HF with reduced ejection fraction (HFrEF; left ventricular ejection fraction [LVEF] < 50%) and HF with preserved ejection fraction (HFpEF; LVEF ≥ 50%). This narrative review integrates the guidelines with pivotal randomized evidence from prevention to advanced HF. In HFrEF, the goal is early exposure to all four foundational classes-renin-angiotensin system or angiotensin receptor-neprilysin inhibition, beta-blockade, mineralocorticoid receptor antagonism, and sodium-glucose cotransporter 2 inhibition-with titration every 1-2 weeks; this framework extends to an LVEF of 41-49%, although evidence for some classes there derives from subgroup and pooled analyses. Patients whose LVEF improves (HFimpEF), a frequently under-recognized trajectory, remain on the HFrEF pathway and require continued foundational therapy and structured surveillance. In HFpEF, sodium-glucose cotransporter 2 inhibitors and mineralocorticoid receptor antagonists form the foundation, while semaglutide and tirzepatide improve health status and exercise capacity in obesity-related HFpEF, with fewer worsening-HF events also demonstrated for tirzepatide. Because most trials used earlier LVEF categories, each is interpreted within its original population. The greatest remaining opportunity is closing the implementation gap through structured titration and multidisciplinary follow-up.",
+   "journal": "Journal of clinical medicine",
+   "journalAbbr": "J Clin Med",
+   "year": "2026",
+   "authors": "Craciun ML i in.",
+   "authorCount": 9,
+   "authorList": [
+    "Craciun ML",
+    "Rada M",
+    "Pah AM",
+    "Crisan S",
+    "Vacarescu C",
+    "Surducan DA"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ],
+   "evidence": "review",
+   "evidenceLabel": "Przegląd",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43091016/",
+   "topics": [
+    "stanowiska"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 1
+  },
+  {
+   "pmid": "43083346",
+   "doi": "10.3390/sports14110478",
+   "title": "Scoping Review of Concussion Guidelines in Wheelchair Rugby, Wheelchair Basketball, Sitting Volleyball and Goalball.",
+   "abstract": "BACKGROUND: Concussion is a recognised risk in sport; however, most existing tools and guidelines have been designed for able-bodied athletes, raising concerns about their effectiveness and applicability in para sport.\nAIM: This scoping review aimed to map and examine the availability, accessibility and characteristics of concussion guidelines in four team Paralympic sports: wheelchair rugby, wheelchair basketball, sitting volleyball and goalball. These sports were selected as they are established Paralympic team sports that represent a range of impairments and injury risk profiles.\nMETHODS: The scoping review was conducted using the Arksey and O'Malley framework with PRISMA-ScR. Forty-four organisation-sport combinations were identified, their websites were searched for concussion guidelines and they were contacted via email three times when guidelines could not be identified from December 2025 to March 2026. Data were charted and summarised descriptively.\nRESULTS: Variation was identified across the four sports in the presence and availability of concussion guidelines: 19/44 organisation-sport combinations were identified with concussion guidance, 1/44 with partial guidance, 4/44 with confirmed absence of guidance and 20/44 had unknown status. Some organisations referenced established tools, such as 6/44 referencing SCAT5 and 10/44 referencing SCAT6, but overall relied on non-impairment-specific guidelines. In addition, inconsistencies in public availability were observed, and twenty organisations failed to respond to requests for information.\nCONCLUSION: In para sport, concussion guidance is inconsistent and largely lacks impairment-specific adaptations. There is potential scope for the development of para sport-specific concussion frameworks that are more readily available for diverse para sport populations.",
+   "journal": "Sports (Basel, Switzerland)",
+   "journalAbbr": "Sports (Basel)",
+   "year": "2026",
+   "authors": "Riddell J i in.",
+   "authorCount": 2,
+   "authorList": [
+    "Riddell J",
+    "Heron N"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ],
+   "evidence": "review",
+   "evidenceLabel": "Przegląd",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43083346/",
+   "topics": [
+    "stanowiska"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 1
+  },
+  {
+   "pmid": "43074614",
+   "doi": "10.1111/obr.70248",
+   "title": "Bending the Curve Early in Life: WHO Guidelines for the Integrated Management of Obesity in Children and Adolescents.",
+   "abstract": "The global rise of childhood and adolescent obesity requires urgent action. To address this need, the World Health Organization (WHO) developed two guidelines on people-centered, integrated management and care for (1) children and (2) adolescents with obesity, delivered through primary health care by trained multiprofessional teams. WHO strongly recommends structured dietary, physical activity, and behavior-change interventions, delivered individually or as part of multimodal interventions, for the management of obesity in children (younger than 10 years of age) and adolescents (10-19 years of age). Digital health interventions may be considered under strict parental supervision. Pharmacological interventions and bariatric surgery are not recommended for children. They may be considered for adolescents only after complete pubertal development, final adult height, and psychological stability have been achieved. Pharmacological interventions and bariatric surgery for adolescents are to be delivered in a specialized multidisciplinary setting, with close monitoring for potential adverse events over the short, medium, and long terms. The new WHO guidelines on obesity management respond to the urgent need to bend the rise of obesity in young people and complement existing public health interventions and prevention-focused guidelines. Obesity management requires action across sectors to address the social, economic, environmental, and commercial determinants of health and improve overall wellbeing. These new WHO guidelines entail coordinated multisectoral action while maintaining a people-centered approach.",
+   "journal": "Obesity reviews : an official journal of the International Association for the Study of Obesity",
+   "journalAbbr": "Obes Rev",
+   "year": "2026",
+   "authors": "Garcia-Casal MN i in.",
+   "authorCount": 6,
+   "authorList": [
+    "Garcia-Casal MN",
+    "Pardo-Hernandez H",
+    "Peña-Rosas JP",
+    "Grummer-Strawn L",
+    "Branca F",
+    "De-Regil LM"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ],
+   "evidence": "review",
+   "evidenceLabel": "Przegląd",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43074614/",
+   "topics": [
+    "stanowiska"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 1
+  },
+  {
+   "pmid": "43086661",
+   "doi": "10.1186/s12877-026-08227-7",
+   "title": "Home-based multicomponent exercise with app-supported remote monitoring versus hospital group sessions in older adults: The GAITCARE quasi-experimental trial. (GAITCARE study).",
+   "abstract": "BACKGROUND: Multicomponent exercise effectively prevents falls in older adults, but access to supervised programmes may be limited. This study compared the effectiveness of an 8-week home-based multicomponent exercise programme delivered through the VIVIFIL App with remote monitoring (intervention group, IG) versus hospital-based supervised exercise (onsite group, OG). The primary outcome was change in the Short Physical Performance Battery (SPPB) from baseline to week 8.\nMETHODS: In this multicentre, non-randomised clinical trial, adults aged ≥ 70 years attending falls assessment clinics were allocated to the IG (n = 64) or OG (n = 63) according to recruiting hospital. The study was approved by a single Research Ethics Committee and retrospectively registered on ClinicalTrials.gov.\nRESULTS: Median age was 83 years (79-86), and 67.3% were women. Unadjusted analyses showed no significant between-group differences in changes in SPPB, gait speed, or Timed Up and Go. Four adjusted analytical approaches consistently found no significant difference in week-8 SPPB (adjusted difference for IG: -0.49 points; 95% CI - 1.15 to 0.16; p = 0.14), although point estimates favoured the OG. Adjusted analyses also favoured the OG for grip strength (- 2.66 kg; 95% CI - 3.84 to - 1.48; p < 0.001) and frailty score (+ 0.43 criteria; 95% CI 0.16 to 0.69; p = 0.002), with the latter observed at one centre only. A sensitivity analysis indicated that the variation in SPPB observed between the two onsite centres was comparable in magnitude to the difference between groups. Thirty-eight falls occurred (IG 12; OG 26; incidence rate ratio 0.45, 95% CI 0.21-0.92). At week 4 the proportion of participants rated as showing at least a medium level of compliance was lower in the IG (43/64; 67.2%) than in the OG (59/63; 93.7%).\nCONCLUSIONS: No statistically significant between-group difference in SPPB change was observed between home-based exercise using the VIVIFIL App and hospital-based exercise, whereas supervised sessions showed advantages in some secondary outcomes. Given the non-randomised design and absence of a prespecified equivalence margin, findings should be considered exploratory and hypothesis-generating.",
+   "journal": "BMC geriatrics",
+   "journalAbbr": "BMC Geriatr",
+   "year": "2026",
+   "authors": "Neira Álvarez M i in.",
+   "authorCount": 10,
+   "authorList": [
+    "Neira Álvarez M",
+    "Huertas-Hoyas E",
+    "Ruiz-Ruiz L",
+    "Curiel-Regueros A",
+    "García de Villa S",
+    "Alonso Bouzon C"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Comparative Study",
+    "Clinical Trial"
+   ],
+   "evidence": "other",
+   "evidenceLabel": "Inne",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43086661/",
+   "topics": [
+    "pomiary"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 0
+  },
+  {
+   "pmid": "43081379",
+   "doi": "10.3390/jfmk11040479",
+   "title": "Systematic Disagreement Between Skinfold-Derived and Dual-Energy X-Ray Absorptiometry (DXA) Body Fat Estimates in Elite Female Trail Runners.",
+   "abstract": "Background: Converting skinfold thicknesses into body fat percentage (%BF) assumes that subcutaneous adipose tissue (SAT) represents a fixed fraction of total fat, an assumption untested at extreme leanness. This study assessed whether skinfold-dual-energy X-ray absorptiometry (DXA) disagreement is random or structured by regional SAT. Methods: Thirty-five elite (Tier 4) female trail runners underwent anthropometry (Withers equation) and DXA in one session. Agreement was evaluated via Bland-Altman analysis and Lin's concordance correlation coefficient (CCC). The inter-method difference (%BF_GAP = %BF_WITHERS - %BF_DXA) was regressed on android SAT, adjusted for total adiposity, and benchmarked against DXA-derived negative controls. Results: The methods correlated closely (r = 0.866) but showed poor concordance (CCC = 0.311). Skinfold estimates were systematically lower than DXA by 5.50 percentage points (pp; 95% limits of agreement -8.75 to -2.25 pp), with a proportional bias that widened with adiposity. Android SAT was associated with %BF_GAP (R2 = 0.489). Residualized on total fat mass, SAT retained an independent association (ΔR2 = 0.106), which no negative control showed. Propagated skinfold imprecision explained ~1.3% of the difference variance. Conclusions: The methods were not interchangeable. Their disagreement was systematic and associated with android SAT, but the design cannot show which method is closer to true body fat. In comparable athletes, converted skinfold %BF should not be reported alone or compared against DXA reference data; raw skinfold sums are preferable, as a variable to be observed rather than a target to be reduced.",
+   "journal": "Journal of functional morphology and kinesiology",
+   "journalAbbr": "J Funct Morphol Kinesiol",
+   "year": "2026",
+   "authors": "Piñol-Granadino N i in.",
+   "authorCount": 7,
+   "authorList": [
+    "Piñol-Granadino N",
+    "Gravina-Cognetti F",
+    "Carrasco-Marginet M",
+    "Rosales J",
+    "Puigarnau S",
+    "Guinovart N"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Comparative Study"
+   ],
+   "evidence": "other",
+   "evidenceLabel": "Inne",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43081379/",
+   "topics": [
+    "pomiary"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 0
+  },
+  {
+   "pmid": "43081351",
+   "doi": "10.3390/jfmk11040452",
+   "title": "Agreement Between Segmental Bioelectrical Impedance Analysis and Dual-Energy X-Ray Absorptiometry (DXA) for the Magnitude and Direction of Between-Limb Lean Mass Asymmetry in Trail Runners.",
+   "abstract": "Background: Between-limb lean-mass asymmetry has been proposed for injury-risk and return-to-sport monitoring. Dual-energy X-ray absorptiometry (DXA), the reference method, requires a fixed installation and ionizing radiation; segmental bioelectrical impedance analysis (BIA) is fast, inexpensive and field-applicable. Agreement for the asymmetry itself, rather than absolute limb values, is unresolved. Methods: In this cross-sectional method-comparison study, 127 trail runners (90 men, 37 women) underwent eight-electrode segmental BIA and DXA in the same session. An asymmetry index, the between-limb difference relative to the limb mean, was computed from raw leg resistance (BIA) and leg lean mass (DXA), and assessed by Bland-Altman analysis, concordance correlation (CCC) and kappa. Results: Mean bias was -0.97 percentage points (pp), but the 95% limits of agreement spanned -6.67 to +4.73 pp, three to four times the observed interquartile range; CCC was 0.414. The same leg was identified in 70.9% of runners (kappa 0.309) against a right-side predominance of 75.6%, and the BIA classification was not significantly better than a constant right-leg rule (p = 0.451). Conclusions: Segmental BIA cannot replace DXA for assessing between-limb lean-mass asymmetry in individual trail runners. The disagreement between methods exceeds the asymmetries observed, and directional agreement must be read against the base rate.",
+   "journal": "Journal of functional morphology and kinesiology",
+   "journalAbbr": "J Funct Morphol Kinesiol",
+   "year": "2026",
+   "authors": "Piñol-Granadino N i in.",
+   "authorCount": 7,
+   "authorList": [
+    "Piñol-Granadino N",
+    "Guinovart N",
+    "Carrasco-Marginet M",
+    "Puigarnau S",
+    "Gravina-Cognetti F",
+    "Rosales Q"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Comparative Study"
+   ],
+   "evidence": "other",
+   "evidenceLabel": "Inne",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43081351/",
+   "topics": [
+    "pomiary"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 0
+  },
+  {
+   "pmid": "43079009",
+   "doi": "10.1007/s00431-026-07669-w",
+   "title": "Changes in rural-urban differences in health-related physical fitness among children and adolescents in Spain: a comparative cross-sectional study, 1996-2000 and 2022-2026.",
+   "abstract": "UNLABELLED: This study aimed to analyse changes in health-related physical fitness between 1996-2000 and 2022-2026 and to examine whether these changes differ between urban and rural children and adolescents in Aragon, Spain. A comparative cross-sectional study was conducted in a representative sample of children and adolescents aged 6 to 16 from rural and urban areas of Aragon (Spain), including 2569 participants in 1996-2000 and 2319 in 2022-2026. Physical fitness was evaluated using EUROFIT tests. Outcomes were examined using general linear models with Bonferroni correction. Urban body mass index z-score decreased by 0.26, with no statistically detectable rural-urban differences in either period. Sit-and-reach scores declined by 2 cm in urban areas, reducing the favourable difference seen in 1996-2000. Urban hand grip strength increased (+ 0.02 kg/kg), attenuating the rural-favourable difference observed in 1996-2000. Standing broad jump performance showed no significant changes or rural-urban differences. The 10 × 5 m shuttle run improved in both rural and urban areas (- 1.15 and - 0.43 s, respectively), reversing the favourable difference from urban to rural areas (SMD = 0.2). The 20 m shuttle run declined in rural and urban areas (- 2.5 and - 1.3 mL/kg/min, respectively), with the previous difference favouring rural areas attenuated.\nCONCLUSION: Most rural-urban differences in health-related physical fitness have narrowed over 26 years.\nWHAT IS KNOWN: • Health-related physical fitness is a strong marker of current and future health. • Earlier studies often reported healthier physical fitness profiles among rural than urban children and adolescents.\nWHAT IS NEW: • Over 26 years, most rural-urban differences in physical fitness converged between areas. • Rural-favourable differences in cardiorespiratory and upper-body muscular fitness were attenuated by 2022-2026.",
+   "journal": "European journal of pediatrics",
+   "journalAbbr": "Eur J Pediatr",
+   "year": "2026",
+   "authors": "Domingo-Del-Val D i in.",
+   "authorCount": 8,
+   "authorList": [
+    "Domingo-Del-Val D",
+    "González-Agüero A",
+    "Lozano-Berges G",
+    "Ara-Gimeno S",
+    "Castillo-Bernad S",
+    "Gómez-Cabello A"
+   ],
+   "pubTypes": [
+    "Journal Article",
+    "Comparative Study"
+   ],
+   "evidence": "other",
+   "evidenceLabel": "Inne",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/43079009/",
+   "topics": [
+    "pomiary"
+   ],
+   "topJournal": false,
+   "firstSeen": "2026-11-30T14:41:49.908Z",
+   "score": 0
+  },
   {
    "pmid": "43059093",
    "doi": "10.1080/15502783.2026.2751378",
