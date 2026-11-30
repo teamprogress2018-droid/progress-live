@@ -53,7 +53,7 @@ const noOverflow = page => page.evaluate(() => {
   await page.waitForSelector('.cs-ex');
 
   // 1. Ćwiczenie bez filmu: mapa w miejscu mediów + „Jak wykonać”.
-  await page.tap('.cs-tech-btn');
+  await page.tap('[data-cs-help]'); await page.tap('[data-cs-menu-tech]'); // wariant A: opis techniki w „⋯”
   await page.waitForSelector('.cs-sheet');
   let s = await page.evaluate(() => {
     const sh = document.querySelector('.cs-sheet');
@@ -81,7 +81,7 @@ const noOverflow = page => page.evaluate(() => {
   // 2. Ćwiczenie z filmem: zwinięty przycisk „Które mięśnie pracują” pod filmem.
   await page.evaluate(() => { window._cw.exIdx = 1; cwRender(); });
   await page.waitForSelector('.cs-ex');
-  await page.tap('.cs-tech-btn');
+  await page.tap('[data-cs-help]'); await page.tap('[data-cs-menu-tech]'); // wariant A: opis techniki w „⋯”
   await page.waitForSelector('.cs-sheet');
   s = await page.evaluate(() => {
     const sh = document.querySelector('.cs-sheet');
