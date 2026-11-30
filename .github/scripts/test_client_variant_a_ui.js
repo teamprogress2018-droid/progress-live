@@ -1,0 +1,209 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Ekran ćwiczenia — wariant A „Ultra Prosty” (Chromium, ATRAPA danych w pamięci strony, bez Firebase).
+ * 10 profili (klienci i specjaliści UX/UI) × rozmiary iOS / Android, w tym duża czcionka. Każdy profil sprawdza:
+ *  1) od razu wiadomo, co zrobić: jedna czerwona akcja „Zapisz i dalej”, seria k z n, plan powtórzeń, pola wpisane,
+ *  2) technika bez wychodzenia: ▶ odtwarza film w ramce (bez arkusza), ⤢ pełny ekran,
+ *  3) zapis serii jednym dotknięciem, podwójne dotknięcie nie zapisuje dwóch serii,
+ *  4) wszystko na jednym ekranie (bez przewijania w pionie i poziomie), przyciski ≥ 44 px, akcja w zasięgu kciuka,
+ *  5) przerwa = dotychczasowy ekran (kółko, ±15 s, „Głos i wibracja”, „Pomiń przerwę”, odliczanie 5…1),
+ *  6) po przerwie: kolejna seria, a po ostatniej serii — następne ćwiczenie,
+ *  7) zapis danych (stan serii + zapis na „serwer” atrapy), historia ćwiczenia, komunikaty głosowe (kolejka Progress Voice).
+ * Zrzuty: VARIANT_A_SHOTS (domyślnie katalog tymczasowy).
+ */
+const { chromium } = require('playwright');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+let failed = 0;
+const results = [];
+function ok(name, cond, extra) {
+  results.push({ name, ok: !!cond, extra: cond ? '' : String(extra || '') });
+  if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
+  else console.log('OK   ' + name);
+}
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=variant-a';
+const SHOTS = process.env.VARIANT_A_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'variant-a-'));
+fs.mkdirSync(SHOTS, { recursive: true });
+const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+
+const PROFILES = [
+  { id: 'P1', who: 'Początkujący, pierwszy raz na siłowni', os: 'iOS', vp: [375, 667], label: 'iPhone SE' },
+  { id: 'P2', who: 'Kobieta 45+, początkująca', os: 'iOS', vp: [390, 844], label: 'iPhone 14' },
+  { id: 'P3', who: 'Senior 65+, duża czcionka', os: 'iOS', vp: [375, 667], zoom: 1.25, label: 'iPhone SE + 125%' },
+  { id: 'P4', who: 'Senior 65+, Android, większy tekst', os: 'Android', vp: [360, 640], zoom: 1.15, label: 'Android 360×640 + 115%' },
+  { id: 'P5', who: 'Średniozaawansowany, progresja', os: 'Android', vp: [412, 915], label: 'Pixel 7', history: true },
+  { id: 'P6', who: 'Zaawansowany, zapas powtórzeń (RIR)', os: 'iOS', vp: [430, 932], label: 'iPhone Pro Max', rir: true, history: true },
+  { id: 'P7', who: 'Zapracowany, obsługa jedną ręką', os: 'Android', vp: [360, 800], label: 'Galaxy S', history: true },
+  { id: 'P8', who: 'Trudności z koncentracją, komendy głosowe', os: 'iOS', vp: [390, 844], label: 'iPhone 14', mic: true },
+  { id: 'P9', who: 'Specjalista UX — dostępność i cele dotykowe', os: 'Android', vp: [360, 740], label: 'Android 360×740' },
+  { id: 'P10', who: 'Specjalista UI — hierarchia i spójność Progress Clean', os: 'iOS', vp: [393, 852], label: 'iPhone 15' },
+];
+
+async function setup(browser, P) {
+  const ctx = await browser.newContext({ viewport: { width: P.vp[0], height: P.vp[1] }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'pl-PL' });
+  const page = await ctx.newPage(); page.setDefaultTimeout(15000);
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
+  // Media spoza aplikacji: deterministyczna atrapa (bez sieci) — obrazek 1×1 i pusty film.
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => {
+    const t = r.request().resourceType();
+    if (t === 'image') return r.fulfill({ body: PNG1, contentType: 'image/png' });
+    if (t === 'media') return r.fulfill({ body: '', contentType: 'video/mp4' });
+    if (t === 'document') return r.fulfill({ body: '<html><body style="background:#000"></body></html>', contentType: 'text/html' });
+    return r.continue();
+  });
+  await page.addInitScript((mic) => {
+    window.__vib = [];
+    try { Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (x) => { window.__vib.push(x); return true; } }); } catch (e) {}
+    window.__spoken = [];
+    try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: (u) => window.__spoken.push(u.text), cancel() {}, getVoices: () => [{ lang: 'pl-PL', name: 'pl' }], speaking: false, pending: false, paused: false, addEventListener() {}, resume() {} } }); } catch (e) {}
+    if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    try { HTMLMediaElement.prototype.play = function () { this.__played = true; return Promise.resolve(); }; } catch (e) {}
+    if (mic) { window.webkitSpeechRecognition = function () { this.start = () => {}; this.stop = () => {}; this.abort = () => {}; }; try { localStorage.setItem('pl_vc_v1:c1', JSON.stringify({ on: true })); } catch (e) {} }
+  }, !!P.mic);
+  return { ctx, page, errors };
+}
+
+async function boot(page, P) {
+  await page.goto(URL, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
+  await page.evaluate((P) => {
+    window._uid = 'va-client'; window._trainerId = 'va-trainer'; window._clientId = 'c1'; window._clientAppMode = true;
+    window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = { fixture: 'variant-a' };
+    window._notes = []; window.notify = (m) => window._notes.push(String(m));
+    const fs = {}; window.__fs = fs;
+    window._doc = (_db, col, id) => ({ col, id });
+    window._getDoc = async (ref) => { const d = fs[ref.col + '/' + ref.id]; return { exists: () => !!d, data: () => d && JSON.parse(JSON.stringify(d)) }; };
+    window.persistById = async (col, obj) => { const c = JSON.parse(JSON.stringify(obj)); delete c._fbId; fs[col + '/' + obj.id] = c; return obj; };
+    const d = (n) => { const x = new Date(todayYmd() + 'T12:00:00'); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
+    window.CL = [{ id: 'c1', trainerId: 'va-trainer', name: 'Klient ' + P.id, status: 'active', preferredWeekdays: [new Date().getDay()] }];
+    const rir = P.rir ? { rir: '2', rirRequired: true } : {};
+    window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'va-trainer', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: d(30),
+      days: [{ day: 'Dzień A', exercises: [
+        Object.assign({ name: 'Ściąganie drążka wyciąg', sets: '2', reps: '10-12', kg: '30', rest: '45s' }, rir),
+        { name: 'Wyciskanie hantli leżąc', sets: '2', reps: '8-12', kg: '12', rest: '45s' },
+        { name: 'Przysiad Goblet', sets: '2', reps: '10', kg: '12', rest: '45s' }] }] }];
+    window.SE = P.history ? [{ id: 'h1', clientId: 'c1', trainerId: 'va-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(3), type: 'Dzień A',
+      exercises: [{ name: 'Ściąganie drążka wyciąg', loadUnit: 'kg', sets: [{ kg: 27.5, reps: 12 }, { kg: 27.5, reps: 12 }] }] }] : [];
+    window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
+    window.SETTINGS = { profile: { name: 'Piotr' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
+    enterClientLiveShell();
+  }, P);
+  await page.waitForSelector('.cs-today');
+  if (P.zoom) await page.evaluate((z) => { document.body.style.zoom = String(z); }, P.zoom);
+  await page.tap('.cs-today .cs-btn-primary');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => { if (window._cw && window._cw.phase === 'warmup') cwBegin(); });
+  await page.waitForSelector('.cs-ex-a [data-cs-field="kg"]');
+  await page.waitForTimeout(300);
+}
+
+const geom = (page) => page.evaluate(() => {
+  const host = document.getElementById('clive-player-inner');
+  const sc = host.querySelector('.cs-ex-scroll'); const foot = host.querySelector('.cs-ex-foot');
+  const r = (s) => { const e = host.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width), h: Math.round(b.height) }; };
+  const btns = [...host.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().width > 0 && !b.closest('.cs-sheet-wrap') && !b.closest('.sr-only'));
+  const small = btns.filter((b) => { const x = b.getBoundingClientRect(); return x.height < 43.5 || x.width < 43.5; }).map((b) => (b.getAttribute('aria-label') || b.innerText || '').trim().slice(0, 30) + ' ' + Math.round(b.getBoundingClientRect().width) + '×' + Math.round(b.getBoundingClientRect().height));
+  const order = ['.cs-ex-name', '.cs-a-prog', '[data-cs-video]', '.cs-set-no', '.cs-dots', '[data-cs-target]', '.cs-set-grid', '.cs-ex-foot [data-cs-primary]'].map((s) => { const e = host.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; });
+  return {
+    vw: innerWidth, vh: innerHeight, overY: sc.scrollHeight - sc.clientHeight, overX: document.documentElement.scrollWidth - innerWidth,
+    fields: r('.cs-set-grid'), foot: r('.cs-ex-foot'), primary: r('.cs-ex-foot [data-cs-primary]'), video: r('[data-cs-video]'),
+    reds: [...host.querySelectorAll('.cs-ex-a button')].filter((b) => b.offsetParent && /rgb\(198, 40, 40\)|rgb\(230, 0, 0\)/.test(getComputedStyle(b).backgroundColor) && !b.closest('.cs-dots')).length,
+    small, order, text: host.innerText, tight: host.classList.contains('cs-ex-tight'),
+    primaryText: (host.querySelector('.cs-ex-foot [data-cs-primary]') || {}).innerText || '',
+  };
+});
+const state = (page) => page.evaluate(() => { const c = window._cw; return { phase: c.phase, exIdx: c.exIdx, sets: c.exercises.map((e) => e.sets.map((s) => (s.done ? 1 : 0)).join('')), sheet: !!document.querySelector('.cs-sheet-wrap') }; });
+const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P.id + '-' + name + '.png') });
+
+(async () => {
+  const browser = await chromium.launch();
+  const summary = [];
+  for (const P of PROFILES) {
+    const tag = P.id + ' ' + P.label;
+    const { ctx, page, errors } = await setup(browser, P);
+    const t0 = Date.now();
+    await boot(page, P);
+    let g = await geom(page);
+    await shot(page, P, '1-cwiczenie');
+    // 1. Od razu wiadomo, co zrobić
+    ok(tag + ': jedna czerwona akcja „Zapisz i dalej” na dole', /Zapisz i dalej/.test(g.primaryText) && g.reds === 1, g.primaryText + ' reds=' + g.reds);
+    ok(tag + ': kolejność: nazwa → postęp → film → seria → serie → plan → pola → przycisk', g.order.every((v, i, a) => v != null && (i === 0 || v >= a[i - 1])), JSON.stringify(g.order));
+    ok(tag + ': „Seria 1 z 2”, plan powtórzeń, pola wpisane (ciężar i powtórzenia)', /Seria 1 z 2/.test(g.text) && /Plan: 10–12 powt\./.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value !== '' && document.querySelector('[data-cs-field="reps"]').value !== ''), g.text.slice(0, 200));
+    // 4. Jeden ekran
+    ok(tag + ': wszystko na jednym ekranie (bez przewijania w pionie i poziomie)', g.overY <= 1 && g.overX <= 0 && g.fields.b <= g.foot.t && g.primary.b <= g.vh, JSON.stringify({ overY: g.overY, overX: g.overX, fields: g.fields, foot: g.foot }));
+    ok(tag + ': cele dotykowe ≥ 44 px', g.small.length === 0, JSON.stringify(g.small));
+    ok(tag + ': „Zapisz i dalej” w zasięgu kciuka (dolne 25% ekranu, ≥ 56 px)', g.primary.t >= g.vh * 0.75 && g.primary.h >= 56, JSON.stringify(g.primary));
+    ok(tag + ': film na całą szerokość', g.video && g.video.w >= g.vw - 48 && (g.tight || g.video.h >= 110), JSON.stringify(g.video));
+    if (P.mic) ok(tag + ': mikrofon (komendy głosowe) w nagłówku obok głośnika i historii', await page.isVisible('.cs-ex-top [data-vc-mic]') && await page.isVisible('.cs-ex-top .pv-mute') && await page.isVisible('.cs-ex-top [data-cs-history]'));
+    // 2. Technika bez wychodzenia z ekranu
+    const tPlay = Date.now();
+    if (!g.tight) {
+      await page.tap('[data-cs-play]'); await page.waitForTimeout(300);
+      const v = await page.evaluate(() => { const f = document.querySelector('[data-cs-vframe]'); const p = f && f.querySelector('[data-cs-inline-player]'); return { playing: !!(f && f.classList.contains('is-playing')), player: p ? p.tagName : '', played: !!(p && p.__played), full: !!document.querySelector('[data-cs-full]') }; });
+      const st = await state(page);
+      ok(tag + ': ▶ odtwarza film w ramce, bez przechodzenia do innego ekranu', v.playing && /VIDEO|IFRAME|DIV|IMG/.test(v.player) && st.phase === 'exercise' && !st.sheet, JSON.stringify(v));
+      ok(tag + ': ⤢ pełny ekran dostępny na filmie', v.full);
+      await shot(page, P, '2-film');
+    } else {
+      await page.tap('[data-cs-play]'); await page.waitForTimeout(250);
+      ok(tag + ': bardzo mało miejsca: ▶ pokazuje film w „Technice” (bez wychodzenia z treningu)', await page.evaluate(() => !!document.querySelector('.cs-sheet-wrap') && window._cw.phase === 'exercise'));
+      await page.evaluate(() => cwSheetClose());
+    }
+    const playMs = Date.now() - tPlay;
+    // 3. Zapis jednym dotknięciem, ochrona przed podwójnym
+    if (P.rir) {
+      await page.tap('.cs-ex-foot [data-cs-primary="save"]'); await page.waitForTimeout(150);
+      ok(tag + ': zapas wymagany przez trenera — bez odpowiedzi seria się nie zapisuje', (await state(page)).sets[0] === '00' && await page.isVisible('.cs-rir-opts'));
+      await page.tap('.cs-rir-opts [data-rir="2"]'); await page.waitForTimeout(100);
+    }
+    await page.evaluate(() => { window.__pvlog0 = (typeof PV !== 'undefined' ? PV.log.length : 0); });
+    const tSave = Date.now();
+    await page.dblclick('.cs-ex-foot [data-cs-primary="save"]'); await page.waitForTimeout(250);
+    let st = await state(page);
+    ok(tag + ': jedno dotknięcie zapisuje serię; podwójne nie zapisuje dwóch', st.sets[0] === '10' && st.phase === 'rest', JSON.stringify(st));
+    // 5. Dotychczasowy ekran przerwy
+    const rest = await page.evaluate(() => ({ ring: !!document.querySelector('.cs-rest-ring [data-cs-rest-arc]'), plus: /\+15 s/.test(document.body.innerText) && /−15 s/.test(document.body.innerText), signal: /Głos i wibracja/.test(document.body.innerText), skip: !!document.querySelector('.cs-rest-skip'), next: /NASTĘPNA SERIA|Następna seria/i.test(document.getElementById('clive-player-inner').innerText), undo: !!document.querySelector('.cs-saved-undo') }));
+    ok(tag + ': przerwa = dotychczasowy ekran (kółko, ±15 s, głos i wibracja, pomiń, następna seria, cofnij)', Object.values(rest).every(Boolean), JSON.stringify(rest));
+    await shot(page, P, '3-przerwa');
+    // Odliczanie: krótka przerwa, koniec sam przechodzi do serii 2
+    await page.evaluate(() => { window.__spoken = []; window.__vib = []; try { PV.log.length = 0; } catch (e) {} if (window._cwRestTimer) { clearInterval(window._cwRestTimer); window._cwRestTimer = null; } cwStartRest(6); });
+    await page.waitForTimeout(7300);
+    const sig = await page.evaluate(() => ({ phase: window._cw.phase, pv: (typeof PV !== 'undefined' ? PV.log.map((x) => x.kind + ':' + (x.t || '')).join(' | ') : ''), spoken: window.__spoken.slice(), vib: window.__vib.length, set: (document.querySelector('.cs-set-no') || {}).textContent }));
+    ok(tag + ': koniec przerwy sam przygotowuje serię 2', sig.phase === 'exercise' && /Seria 2 z 2/.test(sig.set), JSON.stringify(sig));
+    ok(tag + ': odliczanie ostatnich sekund (głos / dźwięk) i wibracja', (sig.pv.length > 0 || sig.spoken.length > 0) && sig.vib > 0, JSON.stringify(sig).slice(0, 300));
+    // 6. Ostatnia seria → przerwa → następne ćwiczenie
+    await page.waitForTimeout(750);
+    if (P.rir) { await page.tap('.cs-rir-opts [data-rir="1"]').catch(() => {}); }
+    await page.tap('.cs-ex-foot [data-cs-primary="save"]'); await page.waitForTimeout(250);
+    st = await state(page);
+    const restTxt = await page.evaluate(() => document.getElementById('clive-player-inner').innerText);
+    ok(tag + ': po ostatniej serii ta sama przerwa, zapowiada następne ćwiczenie', st.phase === 'rest' && st.exIdx === 1 && /Wyciskanie hantli/.test(restTxt), JSON.stringify(st));
+    await page.waitForTimeout(750);
+    await page.tap('.cs-rest-skip'); await page.waitForTimeout(250);
+    st = await state(page);
+    const exTxt = await page.evaluate(() => document.querySelector('.cs-ex-a') ? document.querySelector('.cs-ex-a').innerText : '');
+    ok(tag + ': po przerwie od razu następne ćwiczenie, seria 1', st.phase === 'exercise' && st.exIdx === 1 && /Wyciskanie hantli/.test(exTxt) && /Seria 1 z 2/.test(exTxt), JSON.stringify(st));
+    const ev = await page.evaluate(() => (typeof PV !== 'undefined' ? PV.log.map((x) => x.kind).join(',') : ''));
+    await shot(page, P, '4-nastepne');
+    // 7. Zapis danych, historia
+    const saved = await page.evaluate(() => { const s = Object.values(window.__fs).find((x) => x && x.source === 'client' && Array.isArray(x.exercises)); return s ? { status: s.status, done: (s.exercises[0].sets || []).filter((x) => x.done !== false && (x.reps || x.kg)).length } : null; });
+    ok(tag + ': zapis treningu na serwerze (atrapa): status w toku, 2 serie ćwiczenia 1', saved && saved.status === 'in_progress' && saved.done >= 2, JSON.stringify(saved));
+    await page.evaluate(() => { window._cw.exIdx = 0; window._cw.phase = 'exercise'; cwRender(); });
+    await page.tap('.cs-ex-top [data-cs-history]'); await page.waitForTimeout(200);
+    const hist = await page.evaluate(() => (document.querySelector('.cs-sheet') || {}).innerText || '');
+    ok(tag + ': historia ćwiczenia: dzisiejsze serie' + (P.history ? ' i ostatni trening' : ''), /Dzisiaj/.test(hist) && (!P.history || /27,5/.test(hist)), hist.slice(0, 200));
+    await page.evaluate(() => cwSheetClose());
+    ok(tag + ': bez błędów JS', errors.length === 0, errors.join(' | '));
+    summary.push({ id: P.id, who: P.who, os: P.os, device: P.label, ms: Date.now() - t0, playMs, saveMs: Date.now() - tSave, tight: g.tight, videoH: g.video && g.video.h });
+    await ctx.close();
+  }
+  await browser.close();
+  fs.writeFileSync(path.join(SHOTS, 'results.json'), JSON.stringify({ results, summary }, null, 1));
+  console.log('Zrzuty i wyniki: ' + SHOTS);
+  if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }
+  console.log('Wariant A — wszystkie profile OK');
+})().catch((e) => { console.error(e); process.exit(1); });

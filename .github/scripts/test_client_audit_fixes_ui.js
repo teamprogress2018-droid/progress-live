@@ -110,14 +110,14 @@ const sheetText = (page) => page.evaluate(() => { const s = document.querySelect
   const st = await page.evaluate(() => ({ kg: document.querySelector('[data-cs-field="kg"]').value, line: (document.querySelector('[data-cs-prog]') || {}).textContent || '', label: document.getElementById('cs-result-h').textContent }));
   const num = parseFloat(String(st.kg).replace(',', '.'));
   if (num > 12) {
-    ok('wyższy ciężar niż ostatnio: „Ostatnio 12 kg · dziś …” na ekranie', /Ostatnio 12 kg · dziś/.test(st.line) && /Zmniejsz/.test(st.line), JSON.stringify(st));
+    ok('wyższy ciężar niż ostatnio: „ostatnio 12 kg → dziś …” na ekranie', /ostatnio 12 kg → dziś \d/.test(st.line), JSON.stringify(st));
     ok('podpis nie mówi już „wpisane jak w planie”', !/jak w planie/.test(st.label) && /propozycja na dziś/.test(st.label), st.label);
   } else {
     ok('bez progresji ciężaru linia nie udaje progresji', !/dziś \d/.test(st.line), JSON.stringify(st));
   }
   await page.evaluate(() => { window._cw.exIdx = 1; cwRender(); }); await page.waitForTimeout(100);
   const st2 = await page.evaluate(() => ({ kg: document.querySelector('[data-cs-field="kg"]').value, reps: document.querySelector('[data-cs-field="reps"]').value, line: (document.querySelector('[data-cs-prog]') || {}).textContent || '' }));
-  if (st2.kg === '10' && st2.reps === '10') ok('progresja powtórzeń: „Ostatnio 9 powt. … dziś spróbuj 10 powt.”', /Ostatnio 9 powt\. z 10 kg · dziś spróbuj 10 powt\./.test(st2.line), JSON.stringify(st2));
+  if (st2.kg === '10' && st2.reps === '10') ok('progresja powtórzeń: „ostatnio 9 powt. → dziś 10”', /ostatnio 9 powt\. → dziś 10/.test(st2.line), JSON.stringify(st2));
   else ok('progresja powtórzeń: linia zgodna z polami', !st2.line || st2.line.includes(st2.kg), JSON.stringify(st2));
   await boot(page, { exercises: [ex('Przysiad Goblet', 12)] });
   ok('bez historii: brak linii „Ostatnio”, podpis „jak w planie”', await page.evaluate(() => !document.querySelector('[data-cs-prog]') && /jak w planie/.test(document.getElementById('cs-result-h').textContent)));

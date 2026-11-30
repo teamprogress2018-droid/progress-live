@@ -268,7 +268,9 @@
           const s=cgSettings();
           if(s.adv)cw.showRirQ=true;
           let html=origEx.apply(this,arguments);
-          if(!s.video)html=html.replace(/<button type="button" class="cs-tech-btn cs-video[\s\S]*?<\/button>/,`<button type="button" class="cs-tech-btn cs-video no-media" data-cs-video onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie?</button>`);
+          // Wariant A: bez dużego podglądu — pasek „▶ Film techniki” (film gra po dotknięciu), bez miniatury.
+          if(!s.video&&html.includes('data-cs-vframe'))html=html.replace(/(<div class="cs-a-video)([^"]*)"/,'$1 no-media cg-novid"').replace(/(<div class="cs-video-frame" data-cs-media>)<img [^>]*>/,'$1');
+          else if(!s.video)html=html.replace(/<button type="button" class="cs-tech-btn cs-video[\s\S]*?<\/button>/,`<button type="button" class="cs-tech-btn cs-video no-media" data-cs-video onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie?</button>`);
           const note=cw.cgNote?`<p class="cg-note" role="status">${esc(cw.cgNote)}</p>`:'';
           if(cw.cgNote)cw.cgNote='';
           const mark='<section class="cs-set" aria-label="Bieżąca seria">';

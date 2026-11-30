@@ -33,6 +33,7 @@ const CS_ICONS={
   globe:'<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>',
   checkin:'<path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path>',
   homework:'<path d="M4 11l8-7 8 7"></path><path d="M6 10v10h12V10"></path>',
+  expand:'<path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path>',
   play:'<rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M10 9v6l5-3z"></path>',
   food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"></path><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V14H17"></path>',
   book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19V5"></path>',
@@ -922,7 +923,7 @@ function cwUndoLastSet(){
   const ls=cw.lastSaved;
   const st=((cw.exercises[ls.exIdx]||{}).sets||[])[ls.setIdx];
   cw.lastSaved=null;
-  cw._tapLockUntil=0;
+  cw._tapLockUntil=0;cw._exStartPending=null;
   if(!st||!st.done)return;
   // Cofnięta seria: jej komunikat motywujący może pojawić się ponownie przy właściwym zapisie.
   if(ls.cheerKey&&cw.cheers)delete cw.cheers[ls.cheerKey];
@@ -977,8 +978,9 @@ function csSheetHTML(cw){
     title=cw.phase==='exercise'?'Pomoc i opcje':'Trening';
     const inEx=cw.phase==='exercise';
     const exDone=!ex.skipped&&(ex.sets||[]).length&&(ex.sets||[]).every(x=>x.done);
-    body=`${inEx&&cw.exIdx>0?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first onclick="cwNavGo(-1)">← Poprzednie ćwiczenie</button>`:''}
-      ${inEx&&csSwapOptions(cw,ex).list.length?`<button type="button" class="cs-btn cs-btn-ghost"${cw.exIdx>0?'':' data-cs-sheet-first'} onclick="cwOpenSheet('swap')">Zamień ćwiczenie (np. sprzęt zajęty)</button>`:''}
+    body=`${inEx?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first data-cs-menu-tech onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie — opis i film</button>`:''}
+      ${inEx&&cw.exIdx>0?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwNavGo(-1)">← Poprzednie ćwiczenie</button>`:''}
+      ${inEx&&csSwapOptions(cw,ex).list.length?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwOpenSheet('swap')">Zamień ćwiczenie (np. sprzęt zajęty)</button>`:''}
       ${inEx&&!exDone&&!ex.skipped?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-skip onclick="cwSkipAsk()">Pomiń ćwiczenie…</button>`:''}
       ${typeof cvOpen==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-cv-open onclick="cvOpen()">🎥 Wyślij film trenerowi</button>`:''}
       <button type="button" class="cs-btn cs-btn-ghost" onclick="cwSheetClose();cwToOverview()">Lista ćwiczeń</button>
@@ -1299,15 +1301,34 @@ function csExFit(){
   if(!el||!el.classList.contains('cw-ex-mode'))return;
   const scroll=el.querySelector('.cs-ex-scroll'),foot=el.querySelector('.cs-ex-foot');
   const box=el.querySelector('[data-cs-box="kg"]')||el.querySelector('[data-cs-box="reps"]');
-  if(!scroll||!foot||!box){el.classList.remove('cs-ex-tight');return;}
-  const hidden=()=>{const b=box.getBoundingClientRect(),f=foot.getBoundingClientRect();return b.height>0&&b.bottom>f.top-4;};
+  const vf=el.querySelector('[data-cs-vframe]');
   el.classList.remove('cs-ex-tight');
+  if(vf)vf.style.height='';
+  if(!scroll||!foot||!box)return;
+  const hidden=()=>{const b=box.getBoundingClientRect(),f=foot.getBoundingClientRect();return b.height>0&&b.bottom>f.top-4;};
+  const over=()=>scroll.scrollHeight-scroll.clientHeight;
+  // Wariant A: najpierw film robi się niższy (nie mniej niż CS_VF_MIN), żeby całość zmieściła się bez przewijania.
+  if(vf&&over()>0){
+    const nh=Math.max(CS_VF_MIN,Math.floor(vf.offsetHeight-over()-1));
+    if(nh<vf.offsetHeight)vf.style.height=nh+'px';
+  }
+  // Wolne miejsce pod polami (wysoki telefon): film rośnie do kwadratu, zamiast zostawiać pustą przestrzeń.
+  else if(vf&&!vf.classList.contains('no-media')){
+    const body=scroll.querySelector('.cs-ex-body')||scroll;
+    const kids=[...body.children].filter(k=>k.offsetParent!==null);
+    const last=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):0;
+    const z=vf.offsetHeight?vf.getBoundingClientRect().height/vf.offsetHeight:1;
+    const free=Math.floor((scroll.getBoundingClientRect().bottom-last)/(z||1))-8;
+    if(free>16){const nh=Math.min(Math.round(vf.offsetWidth),Math.floor(vf.offsetHeight+free-8));if(nh>vf.offsetHeight)vf.style.height=nh+'px';}
+  }
   if(!hidden())return;
   el.classList.add('cs-ex-tight');
+  if(vf)vf.style.height='';
   if(!hidden())return;
-  const over=box.getBoundingClientRect().bottom-(foot.getBoundingClientRect().top-8);
-  if(over>0)scroll.scrollTop+=over;
+  const o=box.getBoundingClientRect().bottom-(foot.getBoundingClientRect().top-8);
+  if(o>0)scroll.scrollTop+=o;
 }
+const CS_VF_MIN=110;
 window.csExFit=csExFit;
 if(typeof window!=='undefined'&&window.addEventListener){
   let t=null;const again=()=>{clearTimeout(t);t=setTimeout(()=>{if(window._cw&&window._cw.phase==='exercise')csExFit();},120);};
@@ -1362,75 +1383,77 @@ function cwSimpleExerciseHTML(cw,ex){
   const planLine=range&&repsTxt===range?range+' '+unitWord:(s&&s.kind==='amrap'?'max powtórzeń':'');
   const kgStep=weightUnit?csKgStep(ex,s&&s.kg):1;
   // Propozycja ciężaru wyższa niż ostatnio (progresja) — mówimy to wprost, zamiast „wpisane jak w planie”.
+  // Wariant A: progresja jednym krótkim dopiskiem w linii planu (bez akapitów).
   const progLine=(()=>{
     if(allDone||!s||s.done||!weightUnit)return '';
     const num=v=>Number.parseFloat(String(v==null?'':v).replace(',','.'));
     const lk=num(ex.lastKg),pk=num(plan.kg),lr=num(ex.lastReps),pr=num(plan.reps);
     if(!(lk>0)||!Number.isFinite(pk))return '';
-    if(pk>lk)return 'Ostatnio '+csNum(lk)+' kg · dziś '+csNum(pk)+' kg (+'+csNum(Math.round((pk-lk)*100)/100)+' kg). Za ciężko? Zmniejsz ciężar przyciskiem −.';
-    if(pk===lk&&lr>0&&pr>lr)return 'Ostatnio '+csNum(lr)+' powt. z '+csNum(lk)+' kg · dziś spróbuj '+csNum(pr)+' powt.';
+    if(pk>lk)return 'ostatnio '+csNum(lk)+' kg → dziś '+csNum(pk)+' kg';
+    if(pk===lk&&lr>0&&pr>lr)return 'ostatnio '+csNum(lr)+' powt. → dziś '+csNum(pr);
     return '';
   })();
   const repStep=timed?5:1;
   const media=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
   const rirOpen=!!(ex.rirRequired||rirPicked||cw.showRirQ);
-  // Pola wypełnione celem (jeden dotyk zapisu) — podpis mówi wprost, że to cel, nie wynik.
-  const prefilled=!!(s&&!s.done&&s._dirty!==true&&String(s.reps==null?'':s.reps)===String(plan.reps==null?'':plan.reps)&&String(s.kg==null?'':s.kg)===String(plan.kg==null?'':plan.kg)&&(String(s.reps||'')!==''||String(s.kg||'')!==''));
+  // Plan powtórzeń zawsze widoczny (zakres z planu albo liczba), seria „max” słowem.
+  const planReps=timed?(repsTxt?repsTxt+' s':''):(s&&s.kind==='amrap'?'max powtórzeń':(repsTxt?repsTxt+' powt.':''));
   const card=allDone?`<div class="cs-set-done" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+csIcon('check',20)}</div>
       ${ex.skipped?'':`<p class="cs-done-sum">${sets.filter(x=>x.done).map(x=>csEsc(csNum(x.reps||'—'))+' × '+csEsc(csNum(x.kg||'—'))+' '+csEsc(weightUnit?'kg':loadLbl)).join(' · ')}</p>`}`:`
-      ${planLine?`<p class="cs-plan-line" data-cs-target>Plan: ${csEsc(planLine)}</p>`:''}
-      ${hasRir&&rirOpen?`<div class="cs-rir-goal"><span>${csEsc(csRirFriendly(ex.rir).replace(/^./,c=>c.toUpperCase()))}</span><button type="button" class="cs-q" aria-label="Co to jest zapas powtórzeń?" aria-expanded="${cw.showRirHelp?'true':'false'}" aria-controls="cs-rir-help" onclick="cwToggleRirHelp()">?</button></div>
-      ${cw.showRirHelp?`<p class="cs-rir-help" id="cs-rir-help">Zapas to liczba powtórzeń, które dałbyś radę zrobić jeszcze z dobrą techniką. Skończ serię, zanim ruch zacznie się psuć.</p>`:''}`:''}
+      ${planReps||progLine?`<p class="cs-plan-line" data-cs-target>${planReps?'Plan: '+csEsc(planReps):''}${planReps&&progLine?' · ':''}${progLine?`<span data-cs-prog>${csEsc(progLine)}</span>`:''}</p>`:''}
+      ${hasRir&&rirOpen&&cw.showRirHelp?`<p class="cs-rir-help" id="cs-rir-help">Zapas to liczba powtórzeń, które dałbyś radę zrobić jeszcze z dobrą techniką.</p>`:''}
       ${tempoKey?`<p class="cs-key-line">Tempo: ${csEsc(csTempoText(ex.tempo))}</p>`:''}
       ${workTxt&&!target?`<p class="cs-key-line">Czas pracy: ${csEsc(workTxt)}</p>`:''}
-      ${progLine?`<p class="cs-plan-line cs-prog-line" data-cs-prog>${csEsc(progLine)}</p>`:''}
-      <p class="cs-result-h${prefilled?' sr-only':''}" id="cs-result-h">Twój wynik${prefilled?(progLine?' — wpisana propozycja na dziś, popraw, jeśli było inaczej':' — wpisane jak w planie, popraw, jeśli było inaczej'):''}</p>
-      <div class="cs-set-grid cs-set-boxes" role="group" aria-labelledby="cs-result-h">
-        <div class="cs-num cs-box" data-cs-box="reps"><span class="cs-num-lbl">${timed?'Sekundy':s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia'}</span><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${errAttr('reps')} value="${csEsc(s.reps)}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${cur},'reps',this.value)" onkeydown="cwFieldKey(event,0)">
-          <div class="cs-box-steps"><button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${cur},-${repStep})">−</button><button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} więcej o ${repStep}" onclick="cwStepReps(${cur},${repStep})">+</button></div></div>
-        <div class="cs-num cs-box cs-box-kg" data-cs-box="kg"><span class="cs-num-lbl" id="cs-kg-lbl">${weightUnit?'Ciężar (kg)':csEsc(loadLbl)}</span><div class="cs-kg-row">
-          <input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-cs-field="kg" aria-labelledby="cs-kg-lbl" aria-label="Seria ${csEsc(setNo)}: ciężar" value="${csEsc(csNum(s.kg))}" placeholder="${weightUnit?'0':'—'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${cur},'kg',this.value)" onkeydown="cwFieldKey(event,1)"></div>
-          <div class="cs-box-steps"><button type="button" class="cs-step" aria-label="Ciężar mniej o ${csNum(kgStep)}" onclick="cwStepKg(${cur},-${kgStep})">−</button><button type="button" class="cs-step" aria-label="Ciężar więcej o ${csNum(kgStep)}" onclick="cwStepKg(${cur},${kgStep})">+</button></div></div>
+      <p class="cs-result-h sr-only" id="cs-result-h">Twój wynik${progLine?' — wpisana propozycja na dziś, popraw, jeśli było inaczej':' — wpisane jak w planie, popraw, jeśli było inaczej'}</p>
+      <div class="cs-set-grid cs-set-boxes cs-a-boxes" role="group" aria-labelledby="cs-result-h">
+        <div class="cs-num cs-box" data-cs-box="reps"><span class="cs-num-lbl sr-only">${timed?'Sekundy':s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia'}</span><div class="cs-a-inner">
+          <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${cur},-${repStep})">−</button>
+          <span class="cs-a-val"><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${errAttr('reps')} value="${csEsc(s.reps)}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${cur},'reps',this.value)" onkeydown="cwFieldKey(event,0)"><small aria-hidden="true">${timed?'s':'powt.'}</small></span>
+          <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} więcej o ${repStep}" onclick="cwStepReps(${cur},${repStep})">+</button></div></div>
+        <div class="cs-num cs-box cs-box-kg" data-cs-box="kg"><span class="cs-num-lbl sr-only" id="cs-kg-lbl">${weightUnit?'Ciężar (kg)':csEsc(loadLbl)}</span><div class="cs-a-inner">
+          <button type="button" class="cs-step" aria-label="Ciężar mniej o ${csNum(kgStep)}" onclick="cwStepKg(${cur},-${kgStep})">−</button>
+          <span class="cs-a-val cs-kg-row"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-cs-field="kg" aria-labelledby="cs-kg-lbl" aria-label="Seria ${csEsc(setNo)}: ciężar" value="${csEsc(csNum(s.kg))}" placeholder="${weightUnit?'0':'—'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${cur},'kg',this.value)" onkeydown="cwFieldKey(event,1)"><small aria-hidden="true">${csEsc(weightUnit?'kg':loadLbl)}</small></span>
+          <button type="button" class="cs-step" aria-label="Ciężar więcej o ${csNum(kgStep)}" onclick="cwStepKg(${cur},${kgStep})">+</button></div></div>
       </div>
       ${err?`<p class="cs-field-err" id="cs-set-err" role="alert">${csEsc(err.msg)}</p>`:''}
-      ${showRir&&!rirOpen?`<button type="button" class="cs-link cs-rir-toggle" data-cs-rir-toggle aria-expanded="false" onclick="cwToggleRirQ()">Ile zostało w zapasie? <em>opcjonalnie</em>${hasRir?`<span class="cs-rir-cel">Cel: ${csEsc(csRirFriendly(ex.rir))}</span>`:''}</button>`:''}
-      ${showRir&&rirOpen?`<div class="cs-rir-q" role="group" aria-label="Ile powtórzeń zostało w zapasie?${ex.rirRequired?' (wymagane)':' (opcjonalnie)'}"><span>Ile powtórzeń dałbyś radę jeszcze zrobić? <em>${ex.rirRequired?'wymagane':'opcjonalnie'}</em></span><div class="cs-rir-opts">${CS_RIR_OPTS.map(([v,l])=>`<button type="button" data-rir="${v}" class="${rirPicked===v?'is-on':''}" aria-pressed="${rirPicked===v?'true':'false'}" aria-label="Zapas: ${csEsc(l)}" onclick="cwSetRir(${cur},'${v}')">${csEsc(l)}</button>`).join('')}</div></div>`:''}
+      ${showRir&&!rirOpen?`<button type="button" class="cs-link cs-rir-toggle" data-cs-rir-toggle aria-expanded="false" onclick="cwToggleRirQ()">Zapas powtórzeń <em>opcjonalnie</em>${hasRir?`<span class="cs-rir-cel">cel: ${csEsc(csRirFriendly(ex.rir))}</span>`:''} ${csIcon('down',16)}</button>`:''}
+      ${showRir&&rirOpen?`<div class="cs-rir-q" role="group" aria-label="Ile powtórzeń zostało w zapasie?${ex.rirRequired?' (wymagane)':' (opcjonalnie)'}"><span>Zapas powtórzeń${hasRir?' · cel: '+csEsc(csRirFriendly(ex.rir)):''} <em>${ex.rirRequired?'wymagane':'opcjonalnie'}</em>${hasRir?`<button type="button" class="cs-q" aria-label="Co to jest zapas powtórzeń?" aria-expanded="${cw.showRirHelp?'true':'false'}" aria-controls="cs-rir-help" onclick="cwToggleRirHelp()">?</button>`:''}</span><div class="cs-rir-opts">${CS_RIR_OPTS.map(([v,l])=>`<button type="button" data-rir="${v}" class="${rirPicked===v?'is-on':''}" aria-pressed="${rirPicked===v?'true':'false'}" aria-label="Zapas: ${csEsc(l)}" onclick="cwSetRir(${cur},'${v}')">${csEsc(l)}</button>`).join('')}</div></div>`:''}
 `;
   const nextEx=cw.exercises[idx+1];
   const primary=allDone
     ?`<button type="button" class="cs-btn cs-btn-primary" data-cs-primary="next" onclick="cwPrimaryNext()">${isLast?'Zakończ trening':'Następne ćwiczenie: '+csEsc(csShortName(nextEx&&nextEx.name))+' →'}</button>`
-    :`<button type="button" class="cs-btn cs-btn-primary" data-cs-primary="save" onclick="cwSaveSet(${cur})">${csIcon('check',22)}<span>Zapisz serię</span></button>`;
-  // Duży, poziomy podgląd filmu: bez autoodtwarzania (film gra dopiero w „Technice” po dotknięciu).
-  const hasVid=!!(ex.video||ex.videoEmbed||ex.gif);
-  const vidMeta=hasVid?(['Film',ex.videoDur||ex.videoDuration?csVideoDur(ex.videoDur||ex.videoDuration):''].filter(Boolean).join(' · ')):'';
-  const video=media
-    ?`<button type="button" class="cs-tech-btn cs-video" data-cs-video onclick="cwOpenSheet('tech')" aria-label="Jak wykonać ćwiczenie?${vidMeta?' '+csEsc(vidMeta):''}">
-        <span class="cs-video-frame" data-cs-media><img src="${csEsc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-video').classList.add('no-media');this.remove()">${hasVid?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:''}</span>
-        <span class="cs-video-cap"><b>Jak wykonać ćwiczenie?</b>${vidMeta?`<span>${csEsc(vidMeta)}</span>`:''}</span>
-      </button>`
+    :`<button type="button" class="cs-btn cs-btn-primary" data-cs-primary="save" onclick="cwSaveSet(${cur})"><span>Zapisz i dalej</span>${csIcon('chevron',22)}</button>`;
+  // Film na tym ekranie: podgląd → ▶ gra w ramce (bez wychodzenia), ⤢ = pełny ekran.
+  const vidKind=csInlineVideoKind(ex);
+  const playing=vidKind&&cw.inlineVid===idx;
+  const frameInner=playing?csInlineVideoHTML(ex):(media?`<img src="${csEsc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:'');
+  const video=(media||vidKind)?`<div class="cs-a-video${media||playing?'':' no-media'}${playing?' is-playing':''}" data-cs-vframe data-cs-video>
+        <div class="cs-video-frame" data-cs-media>${frameInner}</div>
+        ${playing?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:`<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>`}</button>`}
+        ${vidKind?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${csIcon('expand',20)}</button>`:''}
+      </div>`
     :`<button type="button" class="cs-tech-btn cs-video no-media" data-cs-video onclick="cwOpenSheet('tech')"><span class="cs-tech-play">${CS_PLAY_ICON}</span>Jak wykonać ćwiczenie?</button>`;
   const doneTxt=doneN?', zrobione: '+doneN:'';
-  return `<div class="cs-ex">
+  return `<div class="cs-ex cs-ex-a">
     <div class="cs-ex-top">
       <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${csIcon('back',24)}</button>
       <h2 class="cs-ex-name" title="${csEsc(ex.name)}">${ex.ssLabel?`<span class="cw-ss-badge">${csEsc(ex.ssLabel)}</span> `:''}${csEsc(shortName)}</h2>
       ${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}
-      <button type="button" class="cs-hist-btn" data-cs-history aria-label="Historia tego ćwiczenia" onclick="cwOpenSheet('history')">${csIcon('chart',20)}<span>Historia</span></button>
+      <button type="button" class="cs-hist-btn cs-icon-btn" data-cs-history aria-label="Historia tego ćwiczenia" onclick="cwOpenSheet('history')">${csIcon('chart',22)}</button>
+      <button type="button" class="cs-icon-btn cs-help-btn" data-cs-help aria-label="Pomoc i opcje" aria-haspopup="dialog" onclick="cwMenu()">${csIcon('more',22)}</button>
     </div>
-    <div class="cs-ex-segs" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-hidden="true">${segs}</div>
     <div class="cs-ex-scroll" data-cs-swipe>
       <div class="cs-ex-body">
-        <p class="cs-ex-sub"><span class="cs-ex-pos">Ćwiczenie ${idx+1} z ${n}</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span></p>
+        <div class="cs-a-prog cs-ex-sub"><div class="cs-ex-segs" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-hidden="true">${segs}</div><span class="cs-ex-pos" aria-hidden="true">${idx+1}/${n}</span><span class="sr-only">Ćwiczenie ${idx+1} z ${n}</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span></div>
         ${video}
         ${note.key&&note.full?`<p class="cs-key-note" role="note"><b>Uwaga trenera:</b> ${csEsc(note.full)}</p>`:''}
         ${others.length?`<p class="cs-ex-ss">Bez przerwy z: ${others.map(o=>csEsc((o.ssLabel?o.ssLabel+' ':'')+csShortName(o.name))).join(', ')}</p>`:''}
-        ${methods.length?`<p class="cs-ex-ss">⚡ ${csEsc(methods.map(m=>((window.INTENSIFICATION_METHODS||{})[m.type]||{}).label||m.type).join(', '))} · opis w „Technice”</p>`:''}
         <section class="cs-set" aria-label="Bieżąca seria">
-          <div class="cs-set-head"><div class="cs-set-title"><b class="cs-set-no">${allDone?(ex.skipped?'Pominięte':'Wszystkie serie zrobione'):'Seria '+csEsc(setNo)+' z '+sets.length}${kindTag&&!allDone?` · ${csEsc(kindTag)}`:''}</b>${allDone?'':`<span class="cs-set-left${csSetsLeft(ex)===1?' is-last':' sr-only'}" data-cs-sets-left>${csEsc(csSetsLeftLabel(csSetsLeft(ex)))}</span>`}</div><span class="cs-dots" role="img" aria-label="Serie: ${sets.length}${csEsc(doneTxt)}">${dots}</span></div>
+          <div class="cs-set-head"><b class="cs-set-no">${allDone?(ex.skipped?'Pominięte':'Wszystkie serie zrobione'):'Seria '+csEsc(setNo)+' z '+sets.length}${kindTag&&!allDone?` · ${csEsc(kindTag)}`:''}</b>${allDone?'':`<span class="cs-set-left sr-only" data-cs-sets-left>${csEsc(csSetsLeftLabel(csSetsLeft(ex)))}</span>`}
+            <span class="cs-dots" role="img" aria-label="Serie: ${sets.length}${csEsc(doneTxt)}">${dots}</span></div>
           ${card}
         </section>
         ${cw.syncState==='error'||(cw.syncState==='local'&&csAnySetDone(cw))?`<div class="cw-sync-state${cw.syncState==='error'?' is-error':' is-local'}" role="status" aria-live="polite" data-cw-sync-visible>${csEsc(typeof cwSyncStateText==='function'?cwSyncStateText(cw):'')}</div>`:''}
-        <button type="button" class="cs-help-btn" data-cs-help aria-haspopup="dialog" onclick="cwMenu()">${csIcon('help',20)}<span>Pomoc i opcje</span></button>
       </div>
     </div>
     <div class="cs-swipe-hint" aria-hidden="true"></div>
@@ -1444,6 +1467,59 @@ function cwSimpleExerciseHTML(cw,ex){
     </div>
   </div>`;
 }
+/** Jaki film da się odtworzyć na ekranie ćwiczenia: embed (YouTube itp.), plik wideo albo animacja GIF/MP4. */
+function csInlineVideoKind(ex){
+  if(!ex)return '';
+  if(ex.videoEmbed)return 'embed';
+  const v=String(ex.video||'');
+  if(v&&((typeof coachVideoIsFile==='function'&&coachVideoIsFile(v))||ex.isFile||/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(v)))return 'file';
+  if(ex.gif)return 'gif';
+  return '';
+}
+function csInlineVideoHTML(ex){
+  const k=csInlineVideoKind(ex);
+  if(k==='embed'){const u=String(ex.videoEmbed);const src=u+(u.includes('?')?'&':'?')+'autoplay=1&playsinline=1&rel=0';
+    return `<iframe src="${csEsc(src)}" title="Film techniki: ${csEsc(ex.name)}" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen data-cs-inline-player></iframe>`;}
+  if(k==='file')return `<video src="${csEsc(ex.video)}" controls autoplay playsinline preload="metadata" data-cs-inline-player></video>`;
+  if(k==='gif'){const g=String(ex.gif);
+    if(/\.(mp4|webm|m4v)(\?|#|$)/i.test(g))return `<video src="${csEsc(g)}" autoplay loop muted playsinline data-cs-inline-player></video>`;
+    // Animacje z Dysku Google i inne źródła: ten sam odtwarzacz co w „Technice”.
+    if(typeof exTechniqueMediaHtml==='function')return `<div class="cs-a-inline" data-cs-inline-player>${exTechniqueMediaHtml({gif:g,name:ex.name},{})}</div>`;
+    return `<img src="${csEsc(g)}" alt="Technika: ${csEsc(ex.name)}" data-cs-inline-player>`;}
+  return '';
+}
+/** ▶ na podglądzie: film gra w tej samej ramce, bez wychodzenia z ekranu ćwiczenia. */
+function csPlayInline(){
+  const cw=window._cw;if(!cw)return;
+  const host=document.getElementById('clive-player-inner');
+  // Bardzo mało miejsca (duża czcionka): film w pełnym widoku „Technika” zamiast w zwiniętej ramce.
+  if(host&&host.classList.contains('cs-ex-tight')){cwOpenSheet('tech');return;}
+  cw.inlineVid=cw.exIdx;
+  const fr=document.querySelector('#clive-player-inner [data-cs-vframe]');
+  const ex=cw.exercises[cw.exIdx];
+  if(!fr||!ex){if(typeof cwRender==='function')cwRender();return;}
+  fr.classList.add('is-playing');fr.classList.remove('no-media');
+  const media=fr.querySelector('[data-cs-media]');if(media)media.innerHTML=csInlineVideoHTML(ex);
+  const pb=fr.querySelector('[data-cs-play]');if(pb)pb.remove();
+  const v=fr.querySelector('video[data-cs-inline-player]');
+  if(v){try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+}
+/** ⤢ pełny ekran: film (iPhone — systemowy odtwarzacz), inaczej cała ramka; bez wsparcia — arkusz „Technika”. */
+function csVideoFull(){
+  const cw=window._cw;if(!cw)return;
+  if(cw.inlineVid!==cw.exIdx)csPlayInline();
+  const fr=document.querySelector('#clive-player-inner [data-cs-vframe]');
+  const v=fr&&fr.querySelector('video[data-cs-inline-player]');
+  try{
+    if(v&&typeof v.webkitEnterFullscreen==='function'&&!v.requestFullscreen){v.webkitEnterFullscreen();return;}
+    const t=v||fr;
+    if(t&&t.requestFullscreen){const p=t.requestFullscreen();if(p&&p.catch)p.catch(()=>cwOpenSheet('tech'));return;}
+    if(t&&t.webkitRequestFullscreen){t.webkitRequestFullscreen();return;}
+    if(v&&typeof v.webkitEnterFullscreen==='function'){v.webkitEnterFullscreen();return;}
+  }catch(e){}
+  cwOpenSheet('tech');
+}
+window.csInlineVideoKind=csInlineVideoKind;window.csInlineVideoHTML=csInlineVideoHTML;window.csPlayInline=csPlayInline;window.csVideoFull=csVideoFull;
 window.cwSimpleExerciseHTML=cwSimpleExerciseHTML;
 /** Przerwa: dłużej / krócej o 15 s (bez wychodzenia z ekranu). */
 function cwRestAdd(d){

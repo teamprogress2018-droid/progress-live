@@ -133,8 +133,8 @@ async function saveSet(page) {
   await saveSet(page);
   t = await page.evaluate(() => (document.querySelector('[data-cs-cheer]') || {}).textContent || '');
   ok('po ćwiczeniu bez kamienia milowego: „Zrobione — przejdź do kolejnego ćwiczenia”', /Zrobione — przejdź do kolejnego ćwiczenia/.test(t), t);
-  // Drugie ćwiczenie (2 serie): po nim zostają 2 ćwiczenia
-  await page.evaluate(() => cwNextEx());
+  // Drugie ćwiczenie (2 serie): po nim zostają 2 ćwiczenia. Wariant A: po ostatniej serii przerwa już prowadzi do ćwiczenia 2.
+  ok('wariant A: po ostatniej serii (i przerwie) od razu ćwiczenie 2', await page.evaluate(() => window._cw.phase === 'exercise' && window._cw.exIdx === 1));
   await saveSet(page); await saveSet(page);
   t = await page.evaluate(() => (document.querySelector('[data-cs-cheer]') || {}).textContent || '');
   ok('„Jeszcze 2 ćwiczenia do końca”', /Jeszcze 2 ćwiczenia do końca/.test(t), t);
