@@ -151,7 +151,7 @@ function cpgCalendarHTML(c,sessions,range){
     if(wk)activeWeeks++;
   }
   const label=`Kalendarz regularności: ${count} ${csPlural(count,'dzień','dni','dni')} z treningiem w ${weeksN} ${csPlural(weeksN,'tygodniu','tygodniach','tygodniach')}, ${activeWeeks} ${csPlural(activeWeeks,'tydzień','tygodnie','tygodni')} z co najmniej jednym treningiem.`;
-  return `<section class="cpg-card" data-cpg-calendar><h2 class="cpg-h">${csIcon('calendar',18)}Regularność</h2>
+  return `<section class="cpg-card" data-cpg-calendar><h2 class="cpg-h">${csIcon('calendar',18)}Kalendarz treningów</h2>
     <p class="cpg-sub">${activeWeeks} z ${weeksN} ${csPlural(weeksN,'tygodnia','tygodni','tygodni')} z treningiem · ${count} ${csPlural(count,'trening','treningi','treningów')}</p>
     <div class="cpg-cal" role="img" aria-label="${csEsc(label)}" style="grid-template-columns:repeat(${weeksN},minmax(0,1fr))">${cells}</div>
     <div class="cpg-cal-foot" aria-hidden="true"><span>${csEsc(cpgDate(firstMon))}</span><span class="cpg-cal-key"><i class="cpg-cal-d"></i>bez treningu <i class="cpg-cal-d is-on"></i>trening</span></div>
@@ -304,10 +304,10 @@ function cpgProgressHTML(c){
   const seg=target?Array.from({length:target},(_,i)=>`<span class="${i<weekDone?'is-on':''}"></span>`).join(''):'';
   const rangeLbl=(CPG_RANGES.find(r=>r[0]===range)||CPG_RANGES[1])[1];
   return `<div class="cs-screen cpg"><h1 class="cs-h1 cs-h1-page">Postępy</h1>
-    <section class="cpg-goal" data-cpg-goal aria-label="Cel tygodnia">
+    ${typeof ptCardHTML==='function'?ptCardHTML(c):`<section class="cpg-goal" data-cpg-goal aria-label="Cel tygodnia">
       <p class="cs-motivation cpg-goal-txt">${csEsc(csMotivation(c))}</p>
       ${target?`<div class="cpg-goal-row"><span class="cpg-goal-segs" aria-hidden="true">${seg}</span><b>${Math.min(weekDone,target)} z ${target}</b></div><p class="cpg-goal-src">${plan?'Cel z Twojego planu: '+target+' '+csPlural(target,'trening','treningi','treningów')+' w tygodniu':'Cel z Twojego harmonogramu'}</p>`:''}
-    </section>
+    </section>`}
     ${ach.length?`<section class="cpg-ach" data-cpg-ach aria-label="Osiągnięcia">${ach.map(a=>`<div class="cpg-ach-item"><span class="cpg-ach-ico">${csIcon(a.ico,18)}</span><span><b>${csEsc(a.text)}</b>${a.sub?`<em>${csEsc(a.sub)}</em>`:''}</span></div>`).join('')}</section>`:''}
     ${typeof pjJourneyHTML==='function'?pjJourneyHTML(c):''}
     ${typeof pjBadgesHTML==='function'?pjBadgesHTML(c):''}

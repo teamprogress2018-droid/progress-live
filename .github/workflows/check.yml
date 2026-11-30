@@ -97,6 +97,7 @@ jobs:
           node .github/scripts/test_coach_cues.js
           node .github/scripts/test_express.js
           node .github/scripts/test_journey.js
+          node .github/scripts/test_progress_tree.js
           node .github/scripts/test_wrapped.js
           node .github/scripts/test_coach.js
           node .github/scripts/test_academy_client.js
@@ -973,6 +974,10 @@ jobs:
       - name: 6d3j5. Progress Journey + Rewards — droga klienta, odznaki, nagrody trenera
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_journey_ui.js
+
+      - name: 6d3j5b. Progress Tree & Forest — drzewo regularności, animacja po treningu, 4 profile klientów
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_tree_ui.js
 
       - name: 6d3j6. Progress Wrapped — podsumowanie okresu, grafika, wiadomość trenera
         if: ${{ !cancelled() }}
