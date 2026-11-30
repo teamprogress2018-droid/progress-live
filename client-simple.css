@@ -1167,3 +1167,16 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
 .cpg-fold-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 14px; }
 .cpg-fold-body .cpg-card { border: 0; padding: 0; background: transparent; }
 .cpg-fold-body .pj-badges .cpg-h { font-size: 0.9375rem; }
+/* ── Poprawki po audycie 30.11 (gałąź poprawki-audyt-trening) ── */
+/* Duża czcionka / niski ekran: podgląd filmu zwinięty do przycisku, żeby pola wyniku były nad „Zapisz serię” (csExFit). */
+.cw-ex-mode.cs-ex-tight .cs-video { flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; font-weight: 650; }
+.cw-ex-mode.cs-ex-tight .cs-video .cs-video-frame { display: none; }
+.cw-ex-mode.cs-ex-tight .cs-video .cs-video-cap { padding: 0; min-height: 0; }
+.cw-ex-mode.cs-ex-tight .cs-video .cs-video-cap span { display: none; }
+/* Propozycja ciężaru wyższa niż ostatnio — jedno zdanie nad polami. */
+.cs-prog-line { margin: 0 0 8px; color: var(--text-primary); font-size: 0.9375rem; line-height: 1.4; }
+/* Technika: „Jak wykonać” na wierzchu, mapa mięśni zwinięta niżej. */
+.cs-tech-how { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-card); }
+.cs-tech-how h4 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+.cs-tech-how p { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--text-primary); }
+.cs-tech-none { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.45; color: var(--text-secondary); }

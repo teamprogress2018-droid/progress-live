@@ -978,7 +978,7 @@ function csSheetHTML(cw){
     const inEx=cw.phase==='exercise';
     const exDone=!ex.skipped&&(ex.sets||[]).length&&(ex.sets||[]).every(x=>x.done);
     body=`${inEx&&cw.exIdx>0?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first onclick="cwNavGo(-1)">← Poprzednie ćwiczenie</button>`:''}
-      ${inEx&&(ex.alts||[]).length?`<button type="button" class="cs-btn cs-btn-ghost"${cw.exIdx>0?'':' data-cs-sheet-first'} onclick="cwOpenSheet('swap')">Zamień ćwiczenie</button>`:''}
+      ${inEx&&csSwapOptions(cw,ex).list.length?`<button type="button" class="cs-btn cs-btn-ghost"${cw.exIdx>0?'':' data-cs-sheet-first'} onclick="cwOpenSheet('swap')">Zamień ćwiczenie (np. sprzęt zajęty)</button>`:''}
       ${inEx&&!exDone&&!ex.skipped?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-skip onclick="cwSkipAsk()">Pomiń ćwiczenie…</button>`:''}
       ${typeof cvOpen==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-cv-open onclick="cvOpen()">🎥 Wyślij film trenerowi</button>`:''}
       <button type="button" class="cs-btn cs-btn-ghost" onclick="cwSheetClose();cwToOverview()">Lista ćwiczeń</button>
@@ -986,14 +986,19 @@ function csSheetHTML(cw){
       <button type="button" class="cs-btn cs-btn-ghost cs-warn" onclick="cwEndWorkout()">Zakończ trening</button>`;
   }else if(sh.kind==='swap'){
     title='Zamień ćwiczenie';
-    body=`<p class="cs-sheet-text">Warianty, które trener zatwierdził dla tego ćwiczenia. Serie i ciężar dopasujemy do wybranego.</p>
-      ${(ex.alts||[]).slice(0,3).map((a,i)=>`<button type="button" class="cs-btn cs-btn-ghost cs-swap-opt"${i===0?' data-cs-sheet-first':''} onclick='cwSheetClose();cwSwapEx(${JSON.stringify(a).replace(/'/g,'&#39;')})'>↻ ${csEsc(a)}</button>`).join('')}`;
+    const so=csSwapOptions(cw,ex);
+    body=`<p class="cs-sheet-text">${so.source==='base'?'Trener nie wpisał zamienników, więc proponujemy ćwiczenia z Bazy Progress z tym samym ruchem. Trener zobaczy zamianę w podsumowaniu. Ciężar zacznij lżej i popraw po pierwszej serii.':'Warianty, które trener zatwierdził dla tego ćwiczenia. Serie i ciężar dopasujemy do wybranego.'}</p>
+      ${so.list.map((a,i)=>`<button type="button" class="cs-btn cs-btn-ghost cs-swap-opt"${i===0?' data-cs-sheet-first':''} onclick='cwSheetClose();cwSwapEx(${JSON.stringify(a).replace(/'/g,'&#39;')})'>↻ ${csEsc(a)}</button>`).join('')}`;
   }else if(sh.kind==='tech'){
     title='Technika';
     const note=csNoteInfo(ex);
     const decoImg=ex.img&&typeof isDecorativeExAsset==='function'&&isDecorativeExAsset(ex.img);
     const hasMedia=!!(ex.video||ex.videoEmbed||ex.gif||(ex.img&&!decoImg));
-    const mm=typeof csMuscleMapBlock==='function'?csMuscleMapBlock(ex,hasMedia,note):'';
+    const mm=typeof csMuscleMapBlock==='function'?csMuscleMapBlock(ex,hasMedia,note,{noTip:true}):'';
+    // Opis wykonania zawsze na wierzchu: zatwierdzone wskazówki trenera (coach-guide.js) albo opis z biblioteki.
+    const approvedCue=typeof ccFind==='function'?ccFind(ex.name,{approvedOnly:true}):null;
+    const howTip=csTechHowTip(ex);
+    const ownNote=note.body&&String(note.body).trim()!==howTip&&!(typeof csMmTipSame==='function'&&csMmTipSame(ex,note.body))?note.body:'';
     const h=typeof exerciseCoachHints==='function'?exerciseCoachHints(ex):{};
     const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';
     const hasRir=ex.rir!=null&&String(ex.rir)!=='';
@@ -1007,8 +1012,10 @@ function csSheetHTML(cw){
     body=`<div class="cs-tech">
       ${csShortName(ex.name)!==ex.name?`<p class="cs-tech-full">${csEsc(ex.name)}</p>`:''}
       ${hasMedia&&typeof coachMediaHtml==='function'?`<div class="cs-media">${coachMediaHtml(ex,{showVideo:true,caption:false,showNote:false})}</div>`:''}
+      ${howTip&&!approvedCue?`<div class="cs-tech-how" data-cs-tech-how><h4>Jak wykonać</h4><p>${csEsc(howTip)}</p></div>`:''}
+      ${ownNote?`<p class="cs-tech-note">${csEsc(ownNote.replace(/^./,c=>c.toUpperCase()))}</p>`:''}
+      ${!howTip&&!approvedCue&&!ownNote&&(hasMedia||mm)?`<p class="cs-tech-none" data-cs-tech-none role="note">Trener nie dodał jeszcze opisu tego ćwiczenia${hasMedia?' — obejrzyj film lub zdjęcie powyżej':''}. Jeśli nie wiesz, jak je wykonać, zapytaj trenera przed serią.</p>`:''}
       ${mm}
-      ${note.body&&!(mm&&/class="mm-how"/.test(mm)&&csMmTipSame(ex,note.body))?`<p class="cs-tech-note">${csEsc(note.body.replace(/^./,c=>c.toUpperCase()))}</p>`:''}
       ${!hasMedia&&!mm&&!note.full?'<p class="cw-media-missing" role="note">Brak materiału instruktażowego. Jeśli nie znasz tego ćwiczenia, poproś trenera o wskazówkę przed rozpoczęciem.</p>':''}
       ${facts.length?`<dl class="cs-tech-facts">${facts.map(([k,v])=>`<dt>${csEsc(k)}</dt><dd>${csEsc(v)}</dd>`).join('')}</dl>`:''}
       ${methods.map(m=>{const def=(window.INTENSIFICATION_METHODS||{})[m.type]||{};const info=typeof intensificationInstruction==='function'?intensificationInstruction(m,ex):m.protocol;return `<div class="cs-method"><b>${csEsc(def.label||m.type)} · ${csEsc(def.when||'Wykonanie')}</b><span>${csEsc(info)}</span></div>`;}).join('')}
@@ -1229,17 +1236,84 @@ function csTempoKey(ex){return !!(ex&&(ex.tempoKey||/!\s*$/.test(String(ex.tempo
 
 /** Mapa mięśni w „Technice”: bez filmu/obrazu w miejscu mediów, z filmem zwinięta pod nim.
     „Jak wykonać” = pole tip z biblioteki (notatka trenera o tej samej treści nie powtarza się pod spodem). */
-function csMuscleMapBlock(ex,hasMedia,note){
+function csMuscleMapBlock(ex,hasMedia,note,opts){
   if(typeof muscleMapData!=='function'||typeof muscleMapHTML!=='function')return '';
   const lib=typeof libExerciseByName==='function'?libExerciseByName(ex&&ex.name):null;
   const d=muscleMapData(lib&&lib.muscle?lib:{name:ex&&ex.name,muscle:ex&&ex.muscle,tip:ex&&(ex.libTip||ex.tip)});
   if(!d)return '';
-  const tip=d.tip?`<div class="mm-how"><h4 class="mm-how-h">Jak wykonać</h4><p>${csEsc(d.tip)}</p></div>`:'';
+  // „Jak wykonać” w Technice jest osobno, na wierzchu (opts.noTip) — mapa mięśni zostaje zwinięta.
+  const tip=d.tip&&!(opts&&opts.noTip)?`<div class="mm-how"><h4 class="mm-how-h">Jak wykonać</h4><p>${csEsc(d.tip)}</p></div>`:'';
   const map=muscleMapHTML(d.primary,d.secondary);
   if(!hasMedia)return `<div class="cs-mm" data-cs-mm>${map}${tip}</div>`;
   return `<details class="cs-mm-more" data-cs-mm-more><summary>Które mięśnie pracują<span class="cs-chev">${csIcon('down',18)}</span></summary>${map}${tip}</details>`;
 }
 window.csMuscleMapBlock=csMuscleMapBlock;
+/** Krótki opis wykonania z biblioteki ćwiczeń (bez wpisów-zaślepek z importu). */
+function csTechHowTip(ex){
+  const lib=typeof libExerciseByName==='function'?libExerciseByName(ex&&ex.name):null;
+  const t=String((lib&&(lib.tip||lib.desc))||(ex&&(ex.libTip||ex.tip))||'').trim();
+  if(!t||(typeof isPlaceholderExTip==='function'&&isPlaceholderExTip(t)))return '';
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+window.csTechHowTip=csTechHowTip;
+/** Zamienniki z Bazy Progress, gdy trener nie wpisał żadnych: najpierw „alt” z biblioteki, potem ćwiczenia z Bazy
+ *  z tym samym wzorcem ruchu, a gdy ćwiczenia nie ma w Bazie — z tej samej partii. Bez ćwiczeń z dzisiejszego treningu. */
+function csBaseSwapAlts(cw,ex){
+  if(!ex||!ex.name)return [];
+  const base=window.PROGRESS_BASE||[];
+  const orig=ex.plannedName||ex.name;
+  const inWorkout=new Set(((cw&&cw.exercises)||[]).flatMap(e=>[e.name,e.plannedName]).filter(Boolean).map(n=>String(n).toLowerCase()));
+  const libOf=n=>typeof libExerciseByName==='function'?libExerciseByName(n):null;
+  const part=n=>{const l=libOf(n);try{return typeof exBodyPart==='function'?exBodyPart(l||{name:n}):'';}catch(e){return '';}};
+  const lower=String(orig).toLowerCase();
+  const me=base.find(b=>b.name.toLowerCase()===lower)||base.find(b=>{const l=libOf(orig);return l&&l.name===b.name;});
+  const out=[];
+  const add=n=>{n=String(n||'').trim();if(n&&!inWorkout.has(n.toLowerCase())&&!out.includes(n)&&(libOf(n)||base.some(b=>b.name===n)))out.push(n);};
+  const lib=libOf(orig);
+  String((lib&&lib.alt)||'').split(/[,;/|]/).forEach(add);
+  const patKey=p=>String(p||'').split(/[·(/]/)[0].trim().toLowerCase();
+  if(me){
+    base.filter(b=>b!==me&&b.g===me.g&&patKey(b.pat)===patKey(me.pat)).forEach(b=>add(b.name));
+    base.filter(b=>b!==me&&b.g===me.g).forEach(b=>add(b.name));
+  }else{
+    const p=part(orig);
+    if(p&&p!=='inne')base.filter(b=>part(b.name)===p).forEach(b=>add(b.name));
+  }
+  return out.slice(0,3);
+}
+window.csBaseSwapAlts=csBaseSwapAlts;
+/** Lista do „Zamień ćwiczenie”: zatwierdzone przez trenera albo propozycje z Bazy Progress. */
+function csSwapOptions(cw,ex){
+  if(!ex)return {list:[],source:'trainer'};
+  if((ex.approvedAlts||[]).length)return {list:(ex.alts||[]).slice(0,3),source:'trainer'};
+  const swapped=ex.plannedName&&ex.plannedName!==ex.name;
+  const list=(swapped?[ex.plannedName]:[]).concat(csBaseSwapAlts(cw,{...ex,name:ex.plannedName||ex.name})).filter((n,i,a)=>n&&n!==ex.name&&a.indexOf(n)===i).slice(0,3);
+  return {list,source:'base'};
+}
+window.csSwapOptions=csSwapOptions;
+/** Pola wyniku zawsze nad „Zapisz serię” — także przy dużej czcionce / powiększeniu i niskim ekranie.
+ *  1) gdy pola chowają się pod dolnym przyciskiem, duży podgląd filmu zwija się do przycisku „Jak wykonać ćwiczenie?”,
+ *  2) gdy to nie wystarczy, środek przewija się tak, by pola były widoczne (nagłówek i przycisk zostają). */
+function csExFit(){
+  const el=document.getElementById('clive-player-inner');
+  if(!el||!el.classList.contains('cw-ex-mode'))return;
+  const scroll=el.querySelector('.cs-ex-scroll'),foot=el.querySelector('.cs-ex-foot');
+  const box=el.querySelector('[data-cs-box="kg"]')||el.querySelector('[data-cs-box="reps"]');
+  if(!scroll||!foot||!box){el.classList.remove('cs-ex-tight');return;}
+  const hidden=()=>{const b=box.getBoundingClientRect(),f=foot.getBoundingClientRect();return b.height>0&&b.bottom>f.top-4;};
+  el.classList.remove('cs-ex-tight');
+  if(!hidden())return;
+  el.classList.add('cs-ex-tight');
+  if(!hidden())return;
+  const over=box.getBoundingClientRect().bottom-(foot.getBoundingClientRect().top-8);
+  if(over>0)scroll.scrollTop+=over;
+}
+window.csExFit=csExFit;
+if(typeof window!=='undefined'&&window.addEventListener){
+  let t=null;const again=()=>{clearTimeout(t);t=setTimeout(()=>{if(window._cw&&window._cw.phase==='exercise')csExFit();},120);};
+  window.addEventListener('resize',again);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',again);
+}
 function csMmTipSame(ex,body){
   const lib=typeof libExerciseByName==='function'?libExerciseByName(ex&&ex.name):null;
   const tip=String((lib&&lib.tip)||(ex&&(ex.libTip||ex.tip))||'').trim();
@@ -1286,7 +1360,17 @@ function cwSimpleExerciseHTML(cw,ex){
   // Wariant C: cel z planu jest już wpisany w pola Ciężar | Powtórzenia, a ostatni trening jest pod „Historia”.
   // Linia planu tylko wtedy, gdy mówi coś, czego nie widać w polach: zakres powtórzeń albo seria „max”.
   const planLine=range&&repsTxt===range?range+' '+unitWord:(s&&s.kind==='amrap'?'max powtórzeń':'');
-  const kgStep=weightUnit?2.5:1;
+  const kgStep=weightUnit?csKgStep(ex,s&&s.kg):1;
+  // Propozycja ciężaru wyższa niż ostatnio (progresja) — mówimy to wprost, zamiast „wpisane jak w planie”.
+  const progLine=(()=>{
+    if(allDone||!s||s.done||!weightUnit)return '';
+    const num=v=>Number.parseFloat(String(v==null?'':v).replace(',','.'));
+    const lk=num(ex.lastKg),pk=num(plan.kg),lr=num(ex.lastReps),pr=num(plan.reps);
+    if(!(lk>0)||!Number.isFinite(pk))return '';
+    if(pk>lk)return 'Ostatnio '+csNum(lk)+' kg · dziś '+csNum(pk)+' kg (+'+csNum(Math.round((pk-lk)*100)/100)+' kg). Za ciężko? Zmniejsz ciężar przyciskiem −.';
+    if(pk===lk&&lr>0&&pr>lr)return 'Ostatnio '+csNum(lr)+' powt. z '+csNum(lk)+' kg · dziś spróbuj '+csNum(pr)+' powt.';
+    return '';
+  })();
   const repStep=timed?5:1;
   const media=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
   const rirOpen=!!(ex.rirRequired||rirPicked||cw.showRirQ);
@@ -1299,7 +1383,8 @@ function cwSimpleExerciseHTML(cw,ex){
       ${cw.showRirHelp?`<p class="cs-rir-help" id="cs-rir-help">Zapas to liczba powtórzeń, które dałbyś radę zrobić jeszcze z dobrą techniką. Skończ serię, zanim ruch zacznie się psuć.</p>`:''}`:''}
       ${tempoKey?`<p class="cs-key-line">Tempo: ${csEsc(csTempoText(ex.tempo))}</p>`:''}
       ${workTxt&&!target?`<p class="cs-key-line">Czas pracy: ${csEsc(workTxt)}</p>`:''}
-      <p class="cs-result-h${prefilled?' sr-only':''}" id="cs-result-h">Twój wynik${prefilled?' — wpisane jak w planie, popraw, jeśli było inaczej':''}</p>
+      ${progLine?`<p class="cs-plan-line cs-prog-line" data-cs-prog>${csEsc(progLine)}</p>`:''}
+      <p class="cs-result-h${prefilled?' sr-only':''}" id="cs-result-h">Twój wynik${prefilled?(progLine?' — wpisana propozycja na dziś, popraw, jeśli było inaczej':' — wpisane jak w planie, popraw, jeśli było inaczej'):''}</p>
       <div class="cs-set-grid cs-set-boxes" role="group" aria-labelledby="cs-result-h">
         <div class="cs-num cs-box" data-cs-box="reps"><span class="cs-num-lbl">${timed?'Sekundy':s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia'}</span><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${errAttr('reps')} value="${csEsc(s.reps)}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${cur},'reps',this.value)" onkeydown="cwFieldKey(event,0)">
           <div class="cs-box-steps"><button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${cur},-${repStep})">−</button><button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} więcej o ${repStep}" onclick="cwStepReps(${cur},${repStep})">+</button></div></div>
@@ -1477,11 +1562,34 @@ function cwUndoSet(setIdx){
 }
 function cwPrimaryNext(){if(cwTapLocked())return;cwLockTaps();cwNextEx();}
 function cwSkipRestTap(){if(cwTapLocked())return;cwLockTaps();if(typeof cwSkipRest==='function')cwSkipRest();}
+/** Krok ciężaru wg sprzętu (te same skoki co w generatorze — aplLoadStep): hantle 1 kg do 10 kg, potem 2 kg;
+ *  kettlebell 4 kg; sztanga 2,5 kg; maszyny i wyciągi 2,5 kg (5 kg od 80 kg). Goblet bez „kettlebell” w nazwie = hantla. */
+function csKgStep(ex,kg,down){
+  const lib=typeof libExerciseByName==='function'?libExerciseByName(ex&&ex.name):null;
+  const eq=String((ex&&(ex.equipment||ex.eq))||(lib&&lib.eq)||'');
+  let n=String((ex&&ex.name)||'');
+  if(/goblet/i.test(n)&&!/kettl|odważnik/i.test(n+' '+eq))n+=' hantle';
+  const k=Math.max(0,(Number.parseFloat(String(kg==null?0:kg).replace(',','.'))||0)-(down?0.01:0));
+  const st=typeof aplLoadStep==='function'?aplLoadStep({name:n,equipment:eq},k):2.5;
+  return st>0?st:2.5;
+}
+window.csKgStep=csKgStep;
+/** Następny ciężar w górę / w dół po siatce sprzętu (11 kg hantle → 12, 12 → 14, 10 w dół → 9). */
+function csKgNext(ex,cur,dir){
+  const step=csKgStep(ex,cur,dir<0);
+  const q=cur/step;
+  const next=dir>0?(Math.floor(q+1e-9)+1)*step:(Math.ceil(q-1e-9)-1)*step;
+  return Math.max(0,Math.round(next*100)/100);
+}
+window.csKgNext=csKgNext;
 function cwStepKg(setIdx,delta){
   const cw=window._cw;if(!cw)return;
-  const st=((cw.exercises[cw.exIdx]||{}).sets||[])[setIdx];if(!st)return;
+  const ex=cw.exercises[cw.exIdx]||{};
+  const st=(ex.sets||[])[setIdx];if(!st)return;
   const cur=Number.parseFloat(String(st.kg||'0').replace(',','.'))||0;
-  const next=Math.max(0,Math.round((cur+delta)*100)/100);
+  const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';
+  const weight=typeof isWeightLoadUnit==='function'?isWeightLoadUnit(unit):unit==='kg';
+  const next=weight?csKgNext(ex,cur,delta<0?-1:1):Math.max(0,Math.round((cur+delta)*100)/100);
   if(typeof cwPatchSet==='function')cwPatchSet(setIdx,'kg',String(next));
   const inp=document.querySelector('#clive-player-inner [data-cs-field="kg"]');
   if(inp)inp.value=csNum(next);
@@ -1725,6 +1833,7 @@ function csTrainerNoticeText(cw){
     wu?'Rozgrzewka: '+wu:'',
     cw.readiness&&typeof readySummary==='function'?'Przed treningiem: '+readySummary(cw.readiness):'',
     cw.variant&&typeof xpSummary==='function'&&xpSummary(cw.variant)?'Wariant: '+xpSummary(cw.variant):'',
+    ...(cw.exercises||[]).filter(e=>e.plannedName&&e.plannedName!==e.name).map(e=>'Zamiana: '+e.plannedName+' → '+e.name+(e.swapSource==='base'?' (propozycja z Bazy Progress)':'')),
     ...csProgressFacts(cw).filter(x=>!/trening w tym miesiącu/.test(x)).map(x=>'Postęp: '+x),
     cw.feel&&R[cw.feel]?'Samopoczucie: '+R[cw.feel].emoji+' '+R[cw.feel].label:'',
     cw.rating?'Trudność: '+cw.rating+'/10':'',

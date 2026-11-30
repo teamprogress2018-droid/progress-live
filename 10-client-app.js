@@ -1781,11 +1781,16 @@ function cwSwapEx(name){
   const cw=window._cw;if(!cw)return;
   const cur=cw.exercises[cw.exIdx];if(!cur)return;
   name=String(name||'').trim();
-  if(!name||name===cur.name||!(cur.approvedAlts||[]).includes(name))return;
+  if(!name||name===cur.name)return;
+  // Dozwolone: zamienniki trenera, powrót do ćwiczenia z planu, a bez zamienników trenera — propozycje z Bazy Progress.
+  const baseAlts=!(cur.approvedAlts||[]).length&&typeof csBaseSwapAlts==='function'?csBaseSwapAlts(cw,{...cur,name:cur.plannedName||cur.name}):[];
+  const backToPlan=!!cur.plannedName&&name===cur.plannedName;
+  if(!(cur.approvedAlts||[]).includes(name)&&!backToPlan&&!baseAlts.includes(name))return;
   const orig=cur.plannedName||cur.name;
+  cur.swapSource=backToPlan?'':((cur.approvedAlts||[]).includes(name)?'trainer':'base');
   cur.plannedName=orig;
   cur.name=name;
-  cur.alts=[orig].concat(cur.approvedAlts||[]).filter((n,i,a)=>n&&n!==cur.name&&a.indexOf(n)===i).slice(0,3);
+  cur.alts=[orig].concat((cur.approvedAlts||[]).length?cur.approvedAlts:baseAlts).filter((n,i,a)=>n&&n!==cur.name&&a.indexOf(n)===i).slice(0,3);
   const last=typeof lastLoadForExercise==='function'?lastLoadForExercise(window._clientId,name):null;
   if(last){
     cur.lastKg=last.kg||'';
@@ -1853,6 +1858,7 @@ function cwRender(){
   const el=document.getElementById('clive-player-inner');const cw=window._cw;
   if(!el||!cw)return;
   if(cw.sheet&&!el.querySelector('.cs-sheet-wrap')&&typeof csSheetHTML==='function')el.insertAdjacentHTML('beforeend',csSheetHTML(cw));
+  if(cw.phase==='exercise'&&typeof csExFit==='function'){try{csExFit();}catch(e){}requestAnimationFrame(()=>{try{csExFit();}catch(e){}});}
 }
 function cwRenderBase(){
   const el=document.getElementById('clive-player-inner');
