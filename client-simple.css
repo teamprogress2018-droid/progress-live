@@ -1266,3 +1266,68 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
   .cs-ex-a .cs-a-boxes .cs-box > .cs-a-inner > .cs-step:last-child { grid-column: 2; grid-row: 2; width: 100%; }
 }
 .cw-ex-mode .cs-ex-a .cs-ex-name { overflow-wrap: normal; word-break: normal; hyphens: auto; }
+
+/* ── Dzisiaj — wariant B „Personalny” (client-today.js) ─────────────────────
+   Mniejsze powitanie i odstępy, karta treningu nadal pierwsza i jedyna czerwona akcja. */
+.cs-today-b { gap: 14px; padding-top: 14px; }
+.cs-hello-b { gap: 2px; }
+.cs-hello-b .cs-h1 { font-size: 1.5rem; letter-spacing: -.01em; }
+.cs-today-date { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.4; }
+.cs-today-date::first-letter { text-transform: uppercase; }
+.cs-today-b .cs-card-title { font-size: clamp(1.5rem, 6.4vw, 1.75rem); }
+
+/* Wiadomość od trenera */
+.cs-coach { gap: 10px; }
+.cs-coach-head { display: flex; align-items: center; gap: 12px; }
+.cs-coach-av { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft, #fce8e8); color: var(--text-primary); font-weight: 750; }
+.cs-coach[data-kind="auto"] .cs-coach-av, .cs-coach[data-kind="group"] .cs-coach-av { background: var(--bg-main); }
+.cs-coach-meta { flex: 1; min-width: 0; }
+.cs-coach-h { margin: 0; color: var(--text-primary); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.cs-coach-new { display: inline-block; margin-right: 4px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft, #fce8e8); color: var(--text-primary); font-size: 0.75rem; font-weight: 700; letter-spacing: .02em; vertical-align: 1px; }
+.cs-coach[data-kind="auto"] .cs-coach-new { background: var(--bg-main); }
+.cs-coach-from { margin: 2px 0 0; color: var(--text-secondary); font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-coach-x { flex: 0 0 44px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); border-radius: 50%; background: transparent; color: var(--text-primary); cursor: pointer; }
+.cs-coach-text { margin: 0; color: var(--text-primary); font-size: 1rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cs-coach-att { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.875rem; }
+.cs-coach-acts { display: flex; gap: 10px; }
+.cs-coach-acts .cs-btn { min-height: 48px; font-size: 0.9375rem; box-shadow: none; }
+.cs-coach-reply, .cs-task-answer { display: flex; flex-direction: column; gap: 10px; }
+.cs-coach-reply textarea, .cs-task-answer textarea { width: 100%; box-sizing: border-box; min-height: 72px; padding: 12px 14px; border: 1.5px solid var(--border-strong, #6b7280); border-radius: 14px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; line-height: 1.45; resize: vertical; }
+.cs-coach-sent { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--success); font-weight: 600; line-height: 1.4; }
+
+/* Zadania na dziś */
+.cs-tasks { gap: 10px; }
+.cs-tasks-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.cs-tasks-h { margin: 0; color: var(--text-primary); font-size: 1.125rem; font-weight: 750; }
+.cs-tasks-count { color: var(--text-secondary); font-size: 0.875rem; font-weight: 600; }
+.cs-tasks-bar { height: 6px; border-radius: 999px; background: var(--bg-main); overflow: hidden; }
+.cs-tasks-bar span { display: block; height: 100%; border-radius: inherit; background: var(--success); transition: width .25s ease; }
+.cs-task-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cs-task { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-subtle); }
+.cs-task:first-child { border-top: 0; }
+.cs-task-check { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--border-strong, #6b7280); border-radius: 50%; background: var(--bg-card); color: #fff; cursor: pointer; }
+.cs-task-check.is-done { border-color: var(--success); background: var(--success); }
+.cs-task-ico { flex: 0 0 44px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--bg-main); color: var(--text-primary); }
+.cs-task-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-task-t { color: var(--text-primary); font-size: 1rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.cs-task.is-done .cs-task-t { color: var(--text-secondary); text-decoration: line-through; }
+.cs-task-sub { color: var(--text-secondary); font-size: 0.875rem; line-height: 1.35; }
+.cs-task-act { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--text-primary); border-radius: 14px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.9375rem; font-weight: 650; cursor: pointer; }
+.cs-task-answer { flex: 1 1 100%; }
+.cs-tasks-more > summary { min-height: 44px; display: flex; align-items: center; color: var(--text-primary); font-weight: 650; cursor: pointer; list-style: none; }
+.cs-tasks-more > summary::-webkit-details-marker { display: none; }
+.cs-tasks-more > summary::after { content: '›'; margin-left: 6px; transform: rotate(90deg); }
+.cs-tasks-more[open] > summary::after { transform: rotate(-90deg); }
+.cs-tasks-more[open] > summary { color: var(--text-secondary); }
+
+/* Regularność w jednej linii */
+.cs-today-b .cs-reg { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cs-reg-dots { display: inline-flex; gap: 4px; flex: 0 0 auto; }
+.cs-reg-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--border-subtle); }
+.cs-reg-dots span.is-on { background: var(--success); }
+.cs-reg-t { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.35; color: var(--text-secondary); }
+.cs-reg-t b { color: var(--text-primary); }
+.cs-reg.is-goal .cs-reg-tail { color: var(--success); font-weight: 650; }
+.cs-steps { gap: 12px; }
+.cs-steps-h { margin: 0; font-size: 1.125rem; font-weight: 750; color: var(--text-primary); }
+.cs-steps .cs-rows { margin: 0; }

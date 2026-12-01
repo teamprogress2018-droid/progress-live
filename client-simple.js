@@ -247,6 +247,8 @@ function csCancelledMeeting(c){
 window.csMeetingCardHTML=csMeetingCardHTML;
 
 function csTodayHTML(c){
+  // Wariant B „Personalny” (client-today.js). Porównanie ze starym układem: ?today=a
+  if(typeof csTodayHTMLB==='function'&&!/[?&]today=a\b/.test(location.search))return csTodayHTMLB(c);
   const st=csTodayState(c);
   const {slot,inProgress}=st;
   const first=String(c.name||'').trim().split(/\s+/)[0]||'';

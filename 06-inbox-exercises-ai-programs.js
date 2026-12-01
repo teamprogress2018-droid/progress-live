@@ -5100,9 +5100,12 @@ async function saveUserProgram(){
 }
 window.TASKS=[];var taskFilter='all';
 
+/** Zadanie, które wymaga od klienta czegoś więcej niż odhaczenia (aplikacja klienta: client-today.js). */
+const TASK_NEEDS={measure:'Pomiar (waga, obwody)',photo:'Zdjęcie sylwetki',video:'Film z techniką',answer:'Odpowiedź tekstem'};
+window.TASK_NEEDS=TASK_NEEDS;
 const TASK_TEMPLATES=[
   {id:'tt1',name:'Start programu — tydzień 1',cat:'trening',icon:'💪',desc:'Pakiet zadań na pierwsze 7 dni po starcie programu',tasks:[{title:'Wykonaj 3 treningi zgodnie z planem',cat:'trening',priority:'high',days:7},{title:'Zrób zdjęcia startowe (przód, bok, tył)',cat:'pomiary',priority:'high',days:2},{title:'Zmierz masę ciała rano na czczo',cat:'pomiary',priority:'medium',days:1},{title:'Wypełnij ankietę wstępną',cat:'lifestyle',priority:'medium',days:3},{title:'Zainstaluj aplikację do śledzenia kalorii',cat:'dieta',priority:'low',days:5}]},
-  {id:'tt2',name:'Kontrola miesięczna',cat:'pomiary',icon:'📏',desc:'Ocena postępów po 4 tygodniach programu',tasks:[{title:'Zmierz masę ciała (3 dni z rzędu, średnia)',cat:'pomiary',priority:'high',days:3},{title:'Zrób zdjęcia postępu',cat:'pomiary',priority:'high',days:3},{title:'Wypełnij formularz oceny postępów',cat:'pomiary',priority:'medium',days:5},{title:'Oceń samopoczucie i energię (skala 1-10)',cat:'lifestyle',priority:'medium',days:2},{title:'Zgłoś ból lub dyskomfort do trenera',cat:'lifestyle',priority:'high',days:1}]},
+  {id:'tt2',name:'Kontrola miesięczna',cat:'pomiary',icon:'📏',desc:'Ocena postępów po 4 tygodniach programu',tasks:[{title:'Zmierz masę ciała (3 dni z rzędu, średnia)',cat:'pomiary',priority:'high',days:3,need:'measure'},{title:'Zrób zdjęcia postępu',cat:'pomiary',priority:'high',days:3,need:'photo'},{title:'Wypełnij formularz oceny postępów',cat:'pomiary',priority:'medium',days:5},{title:'Oceń samopoczucie i energię (skala 1-10)',cat:'lifestyle',priority:'medium',days:2,need:'answer'},{title:'Zgłoś ból lub dyskomfort do trenera',cat:'lifestyle',priority:'high',days:1}]},
   {id:'tt3',name:'Tydzień nawyków żywieniowych',cat:'dieta',icon:'🥗',desc:'Praca nad podstawami diety przez 7 dni',tasks:[{title:'Jedz 1.8-2.2g białka na kg masy ciała każdego dnia',cat:'dieta',priority:'high',days:7},{title:'Wypij min. 35ml wody na kg masy ciała',cat:'dieta',priority:'high',days:7},{title:'Meal prep — przygotuj posiłki wieczorem',cat:'dieta',priority:'medium',days:7},{title:'Unikaj alkoholu przez cały tydzień',cat:'lifestyle',priority:'medium',days:7},{title:'Zapisuj wszystkie posiłki w aplikacji',cat:'dieta',priority:'low',days:7}]},
   {id:'tt4',name:'Tydzień regeneracji',cat:'lifestyle',icon:'😴',desc:'Zadania wspierające regenerację i sen',tasks:[{title:'Śpij minimum 7-8 godzin każdej nocy',cat:'lifestyle',priority:'high',days:7},{title:'Wykonaj 10 min stretching wieczorem',cat:'trening',priority:'medium',days:7},{title:'Wyjdź na spacer 30 min 3× w tygodniu',cat:'lifestyle',priority:'medium',days:7},{title:'Ogranicz ekrany 1h przed snem',cat:'lifestyle',priority:'low',days:7},{title:'Foam rolling po każdym treningu',cat:'trening',priority:'low',days:3}]},
   {id:'tt5',name:'Tydzień deloadu',cat:'trening',icon:'⚡',desc:'Zadania na tydzień deloadu i regeneracji CNS',tasks:[{title:'Trenuj z 50% normalnej objętości i -10% ciężaru',cat:'trening',priority:'high',days:7},{title:'Skup się na technice — lekkie ciężary, pełny ROM',cat:'trening',priority:'high',days:7},{title:'Oceń postępy i przygotuj plan na kolejny blok',cat:'pomiary',priority:'medium',days:5},{title:'Zaplanuj cele na kolejne 4 tygodnie',cat:'lifestyle',priority:'medium',days:4}]},
@@ -5291,6 +5294,7 @@ function editTask(id){
   taskSetClientField(t.clientId||'',tCl?tCl.name:'');
   document.getElementById('task-title').value=t.title||'';
   const catEl=document.getElementById('task-cat');if(catEl)catEl.value=t.cat||'trening';
+  const needEl=document.getElementById('task-need');if(needEl)needEl.value=t.need||'';
   document.getElementById('task-priority').value=t.priority||'medium';
   const habit=isHabit(t);
   const ch=typeof isChallenge==='function'&&isChallenge(t);
@@ -5330,6 +5334,9 @@ async function saveTask(){
   const isC=!!document.getElementById('task-challenge')?.checked;
   const dueVal=(isH||isC)?'':(document.getElementById('task-due').value||'');
   const editingId=window._editingTaskId;
+  // Co klient ma dołączyć przy odhaczeniu (Progress Daily Tasks): pomiar, zdjęcie, film albo odpowiedź.
+  const needVal=(document.getElementById('task-need')||{}).value||'';
+  const need=TASK_NEEDS[needVal]?needVal:'';
   const chFields=()=>{
     const start=(document.getElementById('task-ch-start')||{}).value||(typeof todayYmd==='function'?todayYmd():'');
     const days=typeof parseChallengeDays==='function'?parseChallengeDays((document.getElementById('task-ch-days')||{}).value):21;
@@ -5364,6 +5371,7 @@ async function saveTask(){
         delete next.doneDates;
         stripCh(next);
       }
+      if(need)next.need=need;else delete next.need;
       TASKS[idx]=next;
       window._editingTaskId=null;
       closeM('m-task');renderTasks();
@@ -5378,6 +5386,7 @@ async function saveTask(){
     const f=chFields();
     t.start=f.start;t.days=f.days;t.target=f.target;t.due=f.due;t.doneDates=[];
   }else if(isH){t.repeat='daily';t.doneDates=[];}
+  if(need)t.need=need;
   TASKS.push(t);closeM('m-task');renderTasks();
   if(cpClientId&&cpClientId===t.clientId){try{setCPTab(cpTab);}catch(e){}}
   notify(isC?'Wyzwanie dodane — klient odhacza w terminie 🏆':isH?'Nawyk dodany — klient odhacza codziennie 🔥':'Zadanie dodane!');
@@ -5410,6 +5419,7 @@ async function applyTemplate(tmplId){
       task.target=typeof parseChallengeTarget==='function'?parseChallengeTarget({days:chDays,target:t.target}):chDays;
       task.doneDates=[];
     }else if(isH){task.repeat='daily';task.doneDates=[];}
+    if(TASK_NEEDS[t.need])task.need=t.need;
     await persistById('tasks',task);
     TASKS.push(task);added++;
   }

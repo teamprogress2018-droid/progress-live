@@ -911,6 +911,7 @@ function openM(id){
     taskSetClientField('','');
     const hb=document.getElementById('task-habit');
     if(hb)hb.checked=false;
+    const tn=document.getElementById('task-need');if(tn)tn.value='';
     const chb=document.getElementById('task-challenge');
     if(chb)chb.checked=false;
     const chDays=document.getElementById('task-ch-days');
