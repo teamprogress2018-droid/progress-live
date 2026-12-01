@@ -247,7 +247,8 @@ function csCancelledMeeting(c){
 window.csMeetingCardHTML=csMeetingCardHTML;
 
 function csTodayHTML(c){
-  // Wariant B „Personalny” (client-today.js). Porównanie ze starym układem: ?today=a
+  // Wariant C (makieta Piotra, client-today.js) jest domyślny. Porównanie: ?today=b (wariant B „Personalny”), ?today=a (stary układ).
+  if(typeof csTodayHTMLC==='function'&&!/[?&]today=[ab]\b/.test(location.search))return csTodayHTMLC(c);
   if(typeof csTodayHTMLB==='function'&&!/[?&]today=a\b/.test(location.search))return csTodayHTMLB(c);
   const st=csTodayState(c);
   const {slot,inProgress}=st;
@@ -685,29 +686,62 @@ function csTrainerHubHTML(c){
       <button type="button" class="cs-btn cs-btn-primary" onclick="setClientLiveScreen('messages')">${csIcon('chat',20)}${last?'Otwórz czat':'Napisz do trenera'}</button>
     </section>`
     :`<section class="cs-card"><p class="cs-card-text">Kontakt z trenerem znajdziesz poniżej.</p></section>`;
-  // Konto (Profil, Powiadomienia, Wyloguj) jest w menu ikony profilu w nagłówku — tu tylko współpraca z trenerem, każda pozycja raz.
-  const more=(typeof capLiveMoreScreens==='function'?capLiveMoreScreens():[]).filter(x=>!CS_ACCOUNT_SCREENS.includes(x.id));
-  const order=[...new Set(['contact'].concat(more.map(x=>x.id)))];
+  // Zakładka „Profil” (makieta Piotra): współpraca z trenerem + konto (dane, powiadomienia, wyloguj). Wiedza ma własną zakładkę.
+  const know=window.CAP_KNOWLEDGE_SCREENS||['resources','ondemand','forum'];
+  const more=(typeof capLiveMoreScreens==='function'?capLiveMoreScreens():[]).filter(x=>!know.includes(x.id));
   const byId={};more.forEach(x=>{byId[x.id]=x;});
   if(!byId.contact)byId.contact={id:'contact',label:'Kontakt'};
-  const sub={contact:'Telefon, adres, umówienie treningu',plan:'Wszystkie dni planu',notify:'Przypomnienia na telefon',checkin:'Krótko o samopoczuciu w tym tygodniu',profile:'Dane, pakiet i płatności'};
-  const icon={contact:'contact',plan:'plan',notify:'bell',checkin:'checkin',homework:'homework',ondemand:'play',resources:'book',forum:'users',profile:'user',food:'book',shopping:'list'};
-  const rows=order.map(id=>{const x=byId[id];return `<li><button type="button" class="cs-row" data-cs-hub-row="${csEsc(id)}" onclick="setClientLiveScreen('${csEsc(id)}')">
-      <span class="cs-hub-ico">${csIcon(icon[id]||'list',20)}</span><span class="cs-row-main"><span class="cs-row-title">${csEsc(x.label)}</span>${sub[id]?`<span class="cs-row-sub">${csEsc(sub[id])}</span>`:''}</span><span class="cs-row-chev">${csIcon('chevron',18)}</span></button></li>`;}).join('');
+  const acct=CS_ACCOUNT_SCREENS.filter(id=>byId[id]);
+  const coop=[...new Set(['contact'].concat(more.map(x=>x.id)))].filter(id=>!acct.includes(id));
+  const sub={contact:'Telefon, adres, umówienie treningu',plan:'Wszystkie dni planu',notify:'Przypomnienia na telefon',checkin:'Krótko o samopoczuciu w tym tygodniu',profile:'Dane, pakiet i płatności',food:'Twój jadłospis od trenera'};
+  const icon={contact:'contact',plan:'plan',notify:'bell',checkin:'checkin',homework:'homework',ondemand:'play',resources:'book',forum:'users',profile:'user',food:'food',shopping:'list'};
+  const label={profile:'Moje dane'};
+  const row=id=>{const x=byId[id];return `<li><button type="button" class="cs-row" data-cs-hub-row="${csEsc(id)}" onclick="setClientLiveScreen('${csEsc(id)}')">
+      <span class="cs-hub-ico">${csIcon(icon[id]||'list',20)}</span><span class="cs-row-main"><span class="cs-row-title">${csEsc(label[id]||x.label)}</span>${sub[id]?`<span class="cs-row-sub">${csEsc(sub[id])}</span>`:''}</span><span class="cs-row-chev">${csIcon('chevron',18)}</span></button></li>`;};
+  const cname=String(c&&c.name||'').trim();
   return `<div class="cs-screen cs-hub">
-    <header class="cs-hello"><h1 class="cs-h1 cs-h1-page">Twój trener</h1><p class="cs-lead">${csEsc(name)}</p></header>
+    <header class="cs-hello"><h1 class="cs-h1 cs-h1-page">Profil</h1><p class="cs-lead">${cname?csEsc(cname)+' · ':''}Twój trener: ${csEsc(name)}</p></header>
     ${chatCard}
     ${typeof acHubHTML==='function'?acHubHTML(c):''}
-    <ul class="cs-rows cs-hub-rows" aria-label="Więcej od trenera">${rows}</ul>
+    <h2 class="cs-hub-h">Współpraca z trenerem</h2>
+    <ul class="cs-rows cs-hub-rows" aria-label="Współpraca z trenerem">${coop.map(row).join('')}</ul>
+    <h2 class="cs-hub-h">Konto</h2>
+    <ul class="cs-rows cs-hub-rows" aria-label="Konto">${acct.map(row).join('')}
+      <li><button type="button" class="cs-row cs-row-out" data-cs-logout onclick="csSignOut()"><span class="cs-hub-ico">${csIcon('logout',20)}</span><span class="cs-row-main"><span class="cs-row-title">Wyloguj się</span></span></button></li></ul>
   </div>`;
 }
+/** Zakładka „Wiedza”: materiały od trenera, treningi nagrane i forum (tylko te, których trener nie ukrył). */
+function csKnowledgeHubHTML(c){
+  const items={resources:['Materiały','Artykuły, filmy i porady od trenera','book'],ondemand:['Treningi nagrane','Programy wideo do zrobienia w domu','play'],forum:['Forum','Pytania i rozmowy z innymi klientami','users']};
+  const ids=typeof capKnowledgeScreens==='function'?capKnowledgeScreens():Object.keys(items);
+  return `<div class="cs-screen cs-hub cs-know">
+    <header class="cs-hello"><h1 class="cs-h1 cs-h1-page">Wiedza</h1><p class="cs-lead">Wszystko, co pomaga trenować mądrzej — w jednym miejscu.</p></header>
+    <ul class="cs-rows cs-hub-rows" aria-label="Wiedza">${ids.map(id=>{const x=items[id];return `<li><button type="button" class="cs-row" data-cs-know-row="${csEsc(id)}" onclick="setClientLiveScreen('${csEsc(id)}')">
+      <span class="cs-hub-ico">${csIcon(x[2],20)}</span><span class="cs-row-main"><span class="cs-row-title">${csEsc(x[0])}</span><span class="cs-row-sub">${csEsc(x[1])}</span></span><span class="cs-row-chev">${csIcon('chevron',18)}</span></button></li>`;}).join('')}</ul>
+  </div>`;
+}
+window.csKnowledgeHubHTML=csKnowledgeHubHTML;
 window.csTrainerHubHTML=csTrainerHubHTML;
 
 /* ---------- Konto w nagłówku: ikona profilu → Profil, Powiadomienia, Wyloguj się ---------- */
 const CS_ACCOUNT_SCREENS=['profile','notify'];
 window.CS_ACCOUNT_SCREENS=CS_ACCOUNT_SCREENS;
+/** Dzwonek w nagłówku (makieta Piotra): czerwona kropka przy nowej wiadomości od trenera, dotknięcie otwiera czat. */
+function csBellSync(){
+  const btn=document.getElementById('clive-bell');if(!btn)return;
+  const cid=window._clientId;
+  const c=(window.CL||[]).find(x=>x&&x.id===cid);
+  const unread=!!(c&&typeof csCoachUnread==='function'?csCoachUnread(c).length:(cid&&typeof clientHasUnreadFromTrainer==='function'&&clientHasUnreadFromTrainer(cid)));
+  btn.classList.toggle('has-new',unread);
+  btn.setAttribute('aria-label',unread?'Powiadomienia — nowa wiadomość od trenera':'Powiadomienia — wiadomości od trenera');
+}
+window.csBellSync=csBellSync;
 function csAccountMenuEnsure(){
   const box=document.getElementById('clive-top-actions');
+  if(box&&!document.getElementById('clive-bell')&&csChatVisible()){
+    box.insertAdjacentHTML('beforeend',`<button type="button" class="cs-bell-btn" id="clive-bell" aria-label="Powiadomienia" onclick="setClientLiveScreen('messages')">${csIcon('bell',22)}<span class="cs-bell-dot" aria-hidden="true"></span></button>`);
+  }
+  csBellSync();
   if(!box||document.getElementById('clive-account-btn'))return;
   box.insertAdjacentHTML('beforeend',`<div class="cs-acct">
     <button type="button" class="cs-acct-btn" id="clive-account-btn" aria-label="Twoje konto" aria-haspopup="true" aria-expanded="false" aria-controls="clive-account-menu" onclick="csAccountToggle()">${csIcon('user',22)}</button>

@@ -76,7 +76,7 @@ async function clientPage(browser, rulesOk) {
     // ---------- klient: reguły opublikowane ----------
     let { ctx, page, errors } = await clientPage(browser, true);
     let v = await page.evaluate(() => {
-      const meet = document.querySelector('.cs-meet'), pay = document.querySelector('.cs-pay');
+      const meet = document.querySelector('.cs-meet'), pay = document.querySelector('.cs-pay, [data-cs-pay-row]');
       const btns = [...document.querySelectorAll('.cs-meet-acts button')];
       return { meet: !!meet, above: !!(meet && pay && (meet.compareDocumentPosition(pay) & Node.DOCUMENT_POSITION_FOLLOWING)),
         text: meet ? meet.innerText : '', btns: btns.map(b => b.innerText.trim()), h: btns.map(b => b.getBoundingClientRect().height),

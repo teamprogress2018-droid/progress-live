@@ -99,25 +99,26 @@ function capClientSectionVisible(id){
   return true;
 }
 
-/** Dolny pasek aplikacji klienta: Dzisiaj · Trening · Postępy · Trener (Progress Clean, 4 pozycje, bez „Więcej”).
- *  „Trener” (ekran `trainer`, zawsze) zbiera czat, spotkanie, kontakt i pozostałe obszary z capLiveMoreScreens.
+/** Dolny pasek aplikacji klienta (makieta Piotra, 5 pozycji): Dzisiaj · Trening · Postępy · Wiedza · Profil.
+ *  „Profil” (ekran `trainer`, zawsze) zbiera współpracę z trenerem (czat, kontakt, plan, dieta, ankiety) i konto.
+ *  „Wiedza” (ekran `knowledge`) zbiera materiały, treningi nagrane i forum — znika, gdy trener wszystkie ukrył.
  *  Ukryte przez trenera sekcje są pomijane. */
+const CAP_KNOWLEDGE_SCREENS=['resources','ondemand','forum'];
+function capKnowledgeScreens(){return CAP_KNOWLEDGE_SCREENS.filter(id=>capClientSectionVisible(id));}
+window.capKnowledgeScreens=capKnowledgeScreens;window.CAP_KNOWLEDGE_SCREENS=CAP_KNOWLEDGE_SCREENS;
 function capLiveNavScreens(){
   const ic=(n,e)=>typeof csIcon==='function'?csIcon(n):e;
   return [
     {id:'home',label:'Dzisiaj',icon:ic('home','🏠')},
     {id:'train',label:'Trening',icon:ic('train','🏋️'),section:'plan'},
     {id:'progress',label:'Postępy',icon:ic('progress','📈')},
-    // Dieta: własna zakładka, gdy trener wysłał klientowi zatwierdzony jadłospis (plan-client-client.js).
-    {id:'food',label:'Dieta',icon:ic('food','🍽'),diet:true},
-    {id:'trainer',label:'Trener',icon:ic('user','👤'),always:true}
-  ].filter(s=>s.diet?(typeof pkcHasDiet==='function'&&pkcHasDiet()):(s.always||capClientSectionVisible(s.section||s.id)));
+    {id:'knowledge',label:'Wiedza',icon:ic('book','📚'),knowledge:true},
+    {id:'trainer',label:'Profil',icon:ic('user','👤'),always:true}
+  ].filter(s=>s.knowledge?capKnowledgeScreens().length>0:(s.always||capClientSectionVisible(s.section||s.id)));
 }
-/** Ekrany, które na dolnym pasku podświetlają „Trener” (czat, kontakt i lista z capLiveMoreScreens). */
+/** Ekrany, które na dolnym pasku podświetlają „Profil” (czat, kontakt, konto i lista z capLiveMoreScreens bez Wiedzy). */
 function capTrainerGroupScreens(){
-  // Profil i Powiadomienia są w menu konta (ikona w nagłówku), nie w zakładce Trener.
-  const acct=window.CS_ACCOUNT_SCREENS||[];
-  return ['trainer','messages','contact'].concat((typeof capLiveMoreScreens==='function'?capLiveMoreScreens():[]).map(s=>s.id).filter(id=>!acct.includes(id)));
+  return ['trainer','messages','contact'].concat((typeof capLiveMoreScreens==='function'?capLiveMoreScreens():[]).map(s=>s.id).filter(id=>!CAP_KNOWLEDGE_SCREENS.includes(id)));
 }
 window.capTrainerGroupScreens=capTrainerGroupScreens;
 /** Ekrany w arkuszu „Więcej” (kalendarz jest dostępny z Postępów). Kontakt jest zawsze. */
@@ -134,8 +135,10 @@ function capLiveMoreScreens(){
     {id:'ondemand',label:'Treningi nagrane',icon:ic('play','▶️')},
     {id:'resources',label:'Materiały',icon:ic('book','📚')},
     {id:'forum',label:'Forum',icon:ic('users','👥')},
-    {id:'profile',label:'Profil',icon:ic('user','👤')}
-  ].filter(s=>s.pk?(typeof pkcHasFood==='function'&&pkcHasFood()):(s.id==='profile'||s.id==='contact'||s.id==='notify'||capClientSectionVisible(s.id)));
+    {id:'profile',label:'Profil',icon:ic('user','👤')},
+    // Dieta: przy zatwierdzonym jadłospisie (plan-client-client.js) — w „Profilu” i z karty na „Dzisiaj”.
+    {id:'food',label:'Dieta',icon:ic('food','🍽'),diet:1}
+  ].filter(s=>s.diet?(typeof pkcHasDiet==='function'&&pkcHasDiet()):s.pk?(typeof pkcHasFood==='function'&&pkcHasFood()):(s.id==='profile'||s.id==='contact'||s.id==='notify'||capClientSectionVisible(s.id)));
 }
 window.capLiveMoreScreens=capLiveMoreScreens;
 
@@ -719,6 +722,7 @@ function capScreenHTML(scr,c){
   const h=(html)=>html; // passthrough
 
   if(scr==='trainer'&&typeof csTrainerHubHTML==='function')return csTrainerHubHTML(c);
+  if(scr==='knowledge'&&typeof csKnowledgeHubHTML==='function')return csKnowledgeHubHTML(c);
   if(scr==='home'){
     if(capIsLiveClient())return capClientTodaySimple(c);
     const slot=capTodaySlot(c);

@@ -1331,3 +1331,87 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
 .cs-steps { gap: 12px; }
 .cs-steps-h { margin: 0; font-size: 1.125rem; font-weight: 750; color: var(--text-primary); }
 .cs-steps .cs-rows { margin: 0; }
+
+/* ── Dzisiaj — wariant C „makieta Piotra” (client-today.js: csTodayHTMLC) ── */
+.cs-bell-btn { position: relative; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--text-primary); cursor: pointer; }
+.cs-bell-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cs-bell-dot { display: none; position: absolute; top: 8px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-card); }
+.cs-bell-btn.has-new .cs-bell-dot { display: block; }
+.cs-today-c { gap: 12px; }
+.cs-hello-c { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; text-align: left; }
+.cs-hello-c .cs-h1 { margin: 0; }
+.cs-hello-c .cs-today-date { margin: 2px 0 0; }
+.cs-hello-av, .cs-coach-av { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; overflow: hidden; background: var(--accent-soft, #fce8e8); color: var(--text-primary); font-weight: 800; }
+.cs-hello-av { width: 56px; height: 56px; font-size: 1.25rem; }
+.cs-hello-av img, .cs-coach-av img { width: 100%; height: 100%; object-fit: cover; }
+
+.cs-train-c { position: relative; overflow: hidden; gap: 6px; padding: 18px 18px 18px; border: 0; background: linear-gradient(115deg, #121418 0%, #1d2026 55%, #2b2e35 100%); color: #fff; box-shadow: 0 12px 28px rgba(16, 18, 22, .22); }
+.cs-train-c > * { position: relative; z-index: 1; }
+.cs-train-c .cs-train-plates { position: absolute; z-index: 0; right: -38px; top: -6px; width: 170px; height: 170px; fill: none; stroke: rgba(255, 255, 255, .13); stroke-width: 6; }
+.cs-train-c .cs-train-sub { color: rgba(255, 255, 255, .84); margin: 0; }
+.cs-train-kicker { display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .86); font-size: 0.9375rem; font-weight: 600; }
+.cs-train-c .cs-train-title { color: #fff; font-size: 1.5rem; line-height: 1.2; margin: 0; max-width: 92%; }
+.cs-train-c .cs-meta, .cs-train-c .cs-meta *, .cs-train-c .cs-card-meta { color: rgba(255, 255, 255, .84) !important; }
+.cs-train-c .cs-btn-primary { margin-top: 8px; }
+
+.cs-coach-c { display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.cs-coach-av { width: 52px; height: 52px; font-size: 1.0625rem; }
+.cs-coach-c-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-coach-c-main b { font-size: 1.0625rem; color: var(--text-primary); }
+.cs-coach-c-txt { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cs-coach-c-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-secondary); }
+.cs-coach-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+
+.cs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cs-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cs-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 104px; padding: 10px 4px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: center; cursor: pointer; box-shadow: 0 1px 2px rgba(16, 18, 22, .05); min-width: 0; }
+.cs-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cs-tile-ico { color: var(--accent); display: inline-flex; }
+.cs-tile-lbl { font-size: 0.9375rem; font-weight: 750; line-height: 1.2; }
+.cs-tile-sub { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.2; white-space: nowrap; }
+.cs-tile-sub.is-up { color: var(--success); font-weight: 750; }
+.cs-tile-val { display: inline-flex; align-items: center; gap: 4px; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cs-tile-ring { width: 22px; height: 22px; }
+.cs-tile-ring circle { fill: none; stroke-width: 5; }
+.cs-tile-ring .bg { stroke: var(--border-subtle); }
+.cs-tile-ring .fg { stroke: var(--accent); stroke-linecap: round; }
+@media (max-width: 359px) { .cs-tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-tile { min-height: 88px; } }
+
+.cs-tasks-c { border-left: 4px solid var(--accent); }
+.cs-tasks-c .cs-tasks-count { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.cs-tasks-c .cs-tasks-count.is-all { color: var(--success); }
+.cs-tasks-c .cs-task-check { position: relative; flex-basis: 44px; width: 44px; height: 44px; border: 0; background: none; color: #fff; }
+.cs-tasks-c .cs-task-check::before { content: ''; position: absolute; inset: 7px; border-radius: 50%; border: 2px solid var(--border-strong, #6b7280); background: var(--bg-card); }
+.cs-tasks-c .cs-task-check.is-done::before { border-color: var(--success); background: var(--success); }
+.cs-tasks-c .cs-task-check > .cs-ico { position: relative; }
+.cs-tasks-c .cs-task:has(> .cs-task-check) { padding-left: 0; }
+.cs-task-auto { padding: 0; }
+.cs-task-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cs-task-row > .cs-ico { color: var(--text-secondary); flex: 0 0 auto; }
+.cs-task-row .cs-task-check { display: inline-flex; }
+
+.cs-week-c { display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; font: inherit; color: inherit; text-align: left; cursor: pointer; flex-wrap: wrap; }
+.cs-week-ico { color: var(--accent); display: inline-flex; }
+.cs-week-txt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 120px; min-width: 0; }
+.cs-week-txt > b { font-size: 1.0625rem; color: var(--text-primary); }
+.cs-week-txt > span { font-size: 0.875rem; color: var(--text-secondary); }
+.cs-week-txt > span b { color: var(--text-primary); }
+.cs-week-c.is-goal .cs-week-txt > span b { color: var(--success); }
+.cs-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; flex: 1 1 200px; }
+.cs-wd { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cs-wd-n { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; }
+.cs-wd-c { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border-subtle); display: inline-flex; align-items: center; justify-content: center; color: #fff; box-sizing: border-box; }
+.cs-wd.is-on .cs-wd-c { background: var(--success); border-color: var(--success); }
+.cs-wd.is-today .cs-wd-n { color: var(--text-primary); font-weight: 800; }
+.cs-wd.is-today:not(.is-on) .cs-wd-c { border-color: var(--text-primary); }
+
+.cs-pay-row { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+.cs-pay-row-ico { color: var(--accent); display: inline-flex; }
+.cs-pay-row-t { flex: 1 1 auto; font-weight: 700; color: var(--text-primary); }
+.cs-pay-row-t b { color: var(--accent); }
+.cs-pay-row-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--accent); border-radius: 14px; background: var(--bg-card); color: var(--accent); font: inherit; font-weight: 750; cursor: pointer; }
+.cs-pay-open { display: flex; flex-direction: column; gap: 4px; }
+.cs-pay-hide { align-self: center; min-height: 44px; }
+.cs-hub-h { margin: 8px 0 0; font-size: 0.875rem; font-weight: 700; letter-spacing: .02em; color: var(--text-secondary); text-transform: uppercase; }
+.cs-row-out .cs-row-title { color: var(--danger, #b42318); }

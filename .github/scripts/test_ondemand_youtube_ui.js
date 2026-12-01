@@ -145,11 +145,11 @@ function ok(name, cond, extra) {
   await page.waitForFunction(() => capLiveMoreScreens().some((s) => s.id === 'ondemand') && capLiveMoreScreens().some((s) => s.id === 'homework'));
   const liveNav = await page.evaluate(() => ({
     ondemandBtn: capLiveMoreScreens().some((s) => s.id === 'ondemand'),
-    homeToday: /DZISIEJSZY PLAN/.test((document.getElementById('clive-screen-content') || {}).innerText || '')
+    homeToday: /DZISIEJSZY PLAN|Twój trening/.test((document.getElementById('clive-screen-content') || {}).innerText || '')
   }));
   await page.screenshot({ path: path.join(shotDir, 'client_live_home_ondemand.png') });
   ok('live nav ondemand', liveNav.ondemandBtn);
-  // Ekran startowy klienta w aplikacji to jedna decyzja (Dzisiaj); on-demand jest na ekranie Trener.
+  // Ekran startowy klienta w aplikacji to jedna decyzja (Dzisiaj); on-demand jest w zakładce Wiedza.
   ok('live home is simple today view', liveNav.homeToday);
 
   await page.evaluate(() => {
@@ -169,11 +169,12 @@ function ok(name, cond, extra) {
     html: (document.getElementById('clive-screen-content') || {}).innerHTML || ''
   }));
   await page.screenshot({ path: path.join(shotDir, 'client_live_home_continue_program.png') });
-  ok('live home keeps one decision', /DZISIEJSZY PLAN/.test(liveContinue.text) && !/KONTYNUUJ PROGRAM/i.test(liveContinue.text));
+  ok('live home keeps one decision', /DZISIEJSZY PLAN|Twój trening/.test(liveContinue.text) && !/KONTYNUUJ PROGRAM/i.test(liveContinue.text));
 
-  await page.click('#clive-bn-trainer');
-  await page.waitForSelector('[data-cs-hub-row="ondemand"]');
-  await page.click('[data-cs-hub-row="ondemand"]');
+  // Makieta: treningi nagrane są w zakładce „Wiedza”.
+  await page.click('#clive-bn-knowledge');
+  await page.waitForSelector('[data-cs-know-row="ondemand"]');
+  await page.click('[data-cs-know-row="ondemand"]');
   await page.waitForTimeout(300);
   const liveOd = await page.evaluate(() => {
     const html = (document.getElementById('clive-screen-content') || {}).innerHTML || '';
@@ -239,7 +240,7 @@ function ok(name, cond, extra) {
   });
   await page.waitForTimeout(250);
   const liveRes = await page.evaluate(() => ({
-    nav: capLiveMoreScreens().some((s) => s.id === 'resources') && !!document.querySelector('[data-cs-back-trainer]'),
+    nav: capLiveMoreScreens().some((s) => s.id === 'resources') && !!document.querySelector('[data-cs-back-knowledge]'),
     text: (document.getElementById('clive-screen-content') || {}).innerText || '',
     hrefs: [...document.querySelectorAll('#clive-screen-content a[href]')].map((a) => a.getAttribute('href') || '')
   }));

@@ -403,7 +403,7 @@ function renderClientLive(){
   const moreScreens=typeof capLiveMoreScreens==='function'?capLiveMoreScreens():[];
   const navIds=navScreens.map(s=>s.id), moreIds=moreScreens.map(s=>s.id);
   // Podekrany otwierane z innych ekranów (np. program on-demand z „Treningi nagrane”).
-  const subScreens=['session','exercise','odprogram','contact','train','messages'];
+  const subScreens=['session','exercise','odprogram','contact','train','messages','knowledge'];
   if(scr==='calendar'&&!(typeof capClientSectionVisible==='function'&&capClientSectionVisible('calendar')))scr='progress';
   const allowed=scr==='calendar'||navIds.includes(scr)||moreIds.includes(scr)||subScreens.includes(scr);
   if(!allowed)scr='home';
@@ -414,11 +414,16 @@ function renderClientLive(){
   updateClientLiveNavBadges(c);
   if(typeof capScreenHTML==='function'&&c){
     // Podekrany „Trenera” (czat, kontakt, plan, powiadomienia…) mają drogę powrotu, bo nie ma już „Więcej”.
-    const trainerTab=navIds.includes('trainer');
-    const back=acctScr
-      ?`<button type="button" class="cs-back-link" data-cs-back-account onclick="setClientLiveScreen(window._clientPrevScreen||'home')">${typeof csIcon==='function'?csIcon('back',18):'‹'}Wróć</button>`
+    // Podekrany „Profilu” mają „‹ Profil”, podekrany „Wiedzy” — „‹ Wiedza”; konto otwarte z ikony w nagłówku spoza Profilu — „‹ Wróć”.
+    const trainerTab=navIds.includes('trainer'),knowTab=navIds.includes('knowledge');
+    const bi=typeof csIcon==='function'?csIcon('back',18):'‹';
+    const fromHub=window._clientPrevScreen==='trainer'||(typeof capTrainerGroupScreens==='function'&&capTrainerGroupScreens().includes(window._clientPrevScreen));
+    const back=knowTab&&scr!=='knowledge'&&(window.CAP_KNOWLEDGE_SCREENS||['resources','ondemand','forum']).includes(scr)
+      ?`<button type="button" class="cs-back-link" data-cs-back-knowledge onclick="setClientLiveScreen('knowledge')">${bi}Wiedza</button>`
+      :acctScr&&!fromHub
+      ?`<button type="button" class="cs-back-link" data-cs-back-account onclick="setClientLiveScreen(window._clientPrevScreen||'home')">${bi}Wróć</button>`
       :trainerTab&&scr!=='trainer'&&typeof capTrainerGroupScreens==='function'&&capTrainerGroupScreens().includes(scr)
-      ?`<button type="button" class="cs-back-link" data-cs-back-trainer onclick="setClientLiveScreen('trainer')">${typeof csIcon==='function'?csIcon('back',18):'‹'}Trener</button>`:'';
+      ?`<button type="button" class="cs-back-link" data-cs-back-trainer onclick="setClientLiveScreen('trainer')">${bi}Profil</button>`:'';
     content.innerHTML=back+capScreenHTML(scr,c);
     if(typeof capBindTodaySwipe==='function')capBindTodaySwipe(content);
   }
@@ -438,8 +443,10 @@ function renderClientLiveNav(navScreens,moreScreens,scr){
   // Z zakładką „Trener” nie ma arkusza „Więcej”: jego ekrany są na ekranie Trener.
   if(navScreens.some(s=>s.id==='trainer')){
     const group=typeof capTrainerGroupScreens==='function'?capTrainerGroupScreens():['trainer'];
+    const know=window.CAP_KNOWLEDGE_SCREENS||['resources','ondemand','forum'];
     nav.innerHTML=navScreens.map(s=>{
-      if(s.id!=='trainer'||scr==='trainer'||!group.includes(scr))return btn(s);
+      const sub=s.id==='trainer'?group.includes(scr):s.id==='knowledge'?know.includes(scr):false;
+      if(s.id===scr||!sub)return btn(s);
       return btn(s).replace('class="clive-nav-btn"','class="clive-nav-btn active"').replace('aria-current="false"','aria-current="page"');
     }).join('');
     if(sheet){sheet.innerHTML='';sheet.hidden=true;}
