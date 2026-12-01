@@ -64,7 +64,7 @@ async function openWorkout(browser, w, h) {
       text: document.querySelector('.cs-ex').innerText,
       vid: r('[data-cs-video]'), vidLandscape: vid ? vid.querySelector('.cs-video-frame') && vid.querySelector('.cs-video-frame').getBoundingClientRect().width > vid.querySelector('.cs-video-frame').getBoundingClientRect().height : false,
       videos: document.querySelectorAll('.cs-ex video').length, autoplay: document.querySelectorAll('.cs-ex video[autoplay], .cs-ex iframe').length,
-      dots: [...document.querySelectorAll('.cs-set .cs-dots span')].map(s => s.className + ':' + s.textContent),
+      dots: [...document.querySelectorAll('.cs-set .cs-dots button')].map(s => s.className + ':' + s.textContent),
       kg: r('[data-cs-box="kg"]'), reps: r('[data-cs-box="reps"]'),
       kgVal: document.querySelector('[data-cs-field="kg"]').value, repsVal: document.querySelector('[data-cs-field="reps"]').value,
       save: r('[data-cs-primary="save"]'), saveText: document.querySelector('[data-cs-primary="save"]').innerText.trim(),
@@ -74,17 +74,17 @@ async function openWorkout(browser, w, h) {
     };
   });
   await page.screenshot({ path: path.join(shotDir, 'variant_c_390.png') });
-  ok('nagłówek (wariant A): ‹ · nazwa · głośnik · Historia · Pomoc', JSON.stringify(lay.order.slice(0, 4)) === JSON.stringify(['back', 'name', 'voice', 'history']) && /help/.test(String(lay.order[4] || '')), JSON.stringify(lay.order));
+  ok('nagłówek (Minimal): ‹ · pełna nazwa · Pomoc; pod nim głośnik i „Historia”', JSON.stringify(lay.order.slice(0, 2)) === JSON.stringify(['back', 'name']) && /help/.test(String(lay.order[2] || '')) && !!lay.voice && !!lay.hist && /Historia/.test(lay.text), JSON.stringify(lay.order));
   ok('nazwa ćwiczenia w nagłówku', /Wyciskanie sztangi na ławce płaskiej/.test(lay.name), lay.name);
   ok('bez „…” na ekranie ćwiczenia', !lay.more);
   ok('bez małej miniatury ćwiczenia', !lay.thumb);
   ok('bez kafelków „Ostatni trening” i „Dzisiaj”', !lay.tiles && !/Ostatni trening/.test(lay.text) && !/Dzisiaj:/.test(lay.text), lay.text.slice(0, 200));
-  ok('duży film na całą szerokość (wariant A: wysokość dopasowana do ekranu)', lay.vid && lay.vid.w >= 340 && lay.vid.h >= 110, JSON.stringify(lay.vid));
+  ok('film na całą szerokość, ok. 40% niższy niż 16:9', lay.vid && lay.vid.w >= 340 && lay.vid.h >= 90 && lay.vid.h <= Math.ceil(lay.vid.w * 9 / 16 * 0.62), JSON.stringify(lay.vid));
   ok('film nie gra sam (bez <video> i iframe na ekranie)', lay.videos === 0 && lay.autoplay === 0);
   ok('numery serii 1–4: bieżąca + do zrobienia', lay.dots.length === 4 && /is-now:1/.test(lay.dots[0]) && lay.dots.slice(1).every(d => /^:\d/.test(d)), JSON.stringify(lay.dots));
   ok('Ciężar po lewej, Powtórzenia po prawej, równe kafelki', lay.kg && lay.reps && lay.kg.r <= lay.reps.l && Math.abs(lay.kg.w - lay.reps.w) <= 2 && Math.abs(lay.kg.t - lay.reps.t) <= 2, JSON.stringify([lay.kg, lay.reps]));
   ok('wartości z planu trenera wpisane (57,5 kg × 11)', lay.kgVal === '57,5' && lay.repsVal === '11', lay.kgVal + ' × ' + lay.repsVal);
-  ok('„Zapisz i dalej ›” z ikoną', /^Zapisz i dalej$/.test(lay.saveText) && lay.saveIcon, lay.saveText);
+  ok('„Zapisz serię ✓” z ikoną', /^Zapisz serię$/.test(lay.saveText) && lay.saveIcon, lay.saveText);
   ok('kluczowe elementy bez przewijania (do −/+ i zapisu)', lay.kg.b <= lay.save.t && lay.save.b <= lay.vh, JSON.stringify({ kg: lay.kg, save: lay.save, vh: lay.vh }));
   ok('cele dotykowe nagłówka ≥ 44 px', [lay.back, lay.voice, lay.hist].every(b => b && b.w >= 44 && b.h >= 44), JSON.stringify([lay.back, lay.voice, lay.hist]));
   ok('„Pomoc i opcje” zamiast „…”', lay.help);
@@ -119,7 +119,7 @@ async function openWorkout(browser, w, h) {
   ok('przerwa startuje sama po zapisie', saved.rest);
   await page.evaluate(() => { if (typeof cwSkipRest === 'function') cwSkipRest(); });
   await page.waitForSelector('[data-cs-primary="save"]');
-  const after = await page.evaluate(() => ({ dots: [...document.querySelectorAll('.cs-set .cs-dots span')].map(s => s.className + ':' + s.textContent), label: document.querySelector('.cs-set .cs-dots').getAttribute('aria-label') }));
+  const after = await page.evaluate(() => ({ dots: [...document.querySelectorAll('.cs-set .cs-dots button')].map(s => s.className + ':' + s.textContent), label: document.querySelector('.cs-set .cs-dots').getAttribute('aria-label') }));
   ok('zrobiona seria = ✓ (nie tylko kolor), następna bieżąca', /is-done:✓/.test(after.dots[0]) && /is-now:2/.test(after.dots[1]), JSON.stringify(after.dots));
   ok('numery serii opisane dla czytnika', /zrobione: 1/.test(after.label || ''), after.label);
   await page.click('[data-cs-history]');
@@ -152,7 +152,8 @@ async function openWorkout(browser, w, h) {
   await page.evaluate(() => cwGoEx(1));
   await page.waitForSelector('[data-cs-target]');
   const pl = await page.evaluate(() => document.querySelector('[data-cs-target]').innerText);
-  ok('zakres z planu pokazany raz („Plan: 10–12 powt.”)', /^Plan: 10–12 powt\.$/.test(pl), pl);
+  const rg = await page.evaluate(() => [...document.querySelectorAll('[data-cs-range]')].map((e) => e.innerText));
+  ok('zakres z planu pokazany raz (przy powtórzeniach: „plan 10–12”), wiersz „Sugestia” bez powtórzeń zakresu', rg.length === 1 && /^plan 10–12$/.test(rg[0]) && /^Sugestia: /.test(pl) && !/10–12/.test(pl), JSON.stringify({ rg, pl }));
   await page.close();
 
   // ---------- Małe ekrany i duża czcionka ----------
@@ -178,11 +179,12 @@ async function openWorkout(browser, w, h) {
     const sc = document.querySelector('#clive-player .cs-ex-scroll');
     const name = document.querySelector('.cs-ex-top .cs-ex-name');
     const save = document.querySelector('[data-cs-primary="save"]').getBoundingClientRect();
-    return { canScroll: sc.scrollHeight > sc.clientHeight && getComputedStyle(sc).overflowY !== 'hidden', saveVisible: save.bottom <= innerHeight, hOverflow: document.documentElement.scrollWidth > innerWidth + 1, nameTitle: name.getAttribute('title') };
+    const kg = document.querySelector('[data-cs-box="kg"]').getBoundingClientRect();
+    return { canScroll: (sc.scrollHeight > sc.clientHeight && getComputedStyle(sc).overflowY !== 'hidden') || kg.bottom <= save.top, saveVisible: save.bottom <= innerHeight, hOverflow: document.documentElement.scrollWidth > innerWidth + 1, nameText: name.innerText, nameCut: name.scrollHeight > name.clientHeight + 1 };
   });
   await page.screenshot({ path: path.join(shotDir, 'variant_c_bigfont.png') });
   ok('duża czcionka: treść przewija się zamiast ucinać, zapis widoczny', big.canScroll && big.saveVisible && !big.hOverflow, JSON.stringify(big));
-  ok('pełna nazwa ćwiczenia dostępna mimo skrócenia w nagłówku', /Wyciskanie sztangi na ławce płaskiej/.test(big.nameTitle || ''));
+  ok('pełna nazwa ćwiczenia w nagłówku, bez ucinania (także przy dużej czcionce)', /Wyciskanie sztangi na ławce płaskiej/.test(big.nameText || '') && !big.nameCut, JSON.stringify(big));
   await page.close();
 
   await browser.close();

@@ -69,15 +69,15 @@ const geom = (page, ph) => page.evaluate(ph => {
     ok(ph.name + ': wszystkie przyciski min. 44 × 44', g.small.length === 0, JSON.stringify(g.small));
     ok(ph.name + ': bez przewijania w poziomie', !g.overflowX);
     ok(ph.name + ': wariant A: film na całą szerokość (gra dopiero po dotknięciu ▶)', g.tech && g.tech.w >= g.vw - 48 && (await page.$$('.cs-ex video, .cs-ex iframe')).length === 0, JSON.stringify(g.tech));
-    ok(ph.name + ': domyślnie: ćwiczenie X z Y, krótka nazwa, cel serii, zapas, zapis', /Ćwiczenie 1 z 6/.test(g.text) && /Wiosłowanie na maszynie Hammer\n/.test(g.text) && !/siedząc/.test(g.text) && /Seria 1 z 4/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="reps"]').value === '8' && document.querySelector('[data-cs-field="kg"]').value === '70') && /2–3 powtórzenia w zapasie/.test(g.text) && !/RIR|RPE|Tempo/.test(g.text) && /Zapisz i dalej/.test(g.text), g.text.slice(0, 300));
-    ok(ph.name + ': zwykła notatka trenera w „Technice”, serie pod „Historia”', !/Kontroluj zakres|Pomiń ćwiczenie|warianty/i.test(g.text) && !/Zapisane serie/.test(g.text) && await page.isVisible('.cs-ex-top [data-cs-history]'));
+    ok(ph.name + ': domyślnie: ćwiczenie X z Y, pełna nazwa, cel serii, zapas, zapis', /Ćwiczenie 1 z 6/.test(g.text) && /Wiosłowanie na maszynie Hammer \(siedząc\)/.test(g.text) && /Seria 1 z 4/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="reps"]').value === '8' && document.querySelector('[data-cs-field="kg"]').value === '70') && /2–3 powtórzenia w zapasie/.test(g.text) && !/RIR|RPE|Tempo/.test(g.text) && /Zapisz serię/.test(g.text), g.text.slice(0, 300));
+    ok(ph.name + ': zwykła notatka trenera w „Technice”, serie pod „Historia”', !/Kontroluj zakres|Pomiń ćwiczenie|warianty/i.test(g.text) && !/Zapisane serie/.test(g.text) && await page.isVisible('[data-cs-history]'));
     ok(ph.name + ': jeden przycisk na dole, bez „Następne →”', !/Następne →|← Poprzednie/.test(g.text) && await page.evaluate(() => document.querySelectorAll('.cs-ex-foot button').length === 1));
     if (ph.w === 375) {
       let t0 = '';
       // RIR prostym językiem
-      ok('zapas: schowany pod przyciskiem „Zapas powtórzeń opcjonalnie”', /Zapas powtórzeń\s*opcjonalnie/.test(g.text));
+      ok('zapas: jeden zwinięty wiersz „Zostaw … w zapasie” (opcjonalny)', /Zostaw 2–3 powtórzenia w zapasie/.test(g.text) && await page.evaluate(() => /opcjonalnie/.test(document.querySelector("[data-cs-rir-toggle]").textContent)) && !(await page.isVisible('.cs-rir-opts')));
       await page.tap('[data-cs-rir-toggle]');
-      ok('zapas: pytanie opcjonalne i odpowiedzi 0 / 1 / 2 / 3 / 4+', /Zapas powtórzeń[^\n]*opcjonalnie/.test(await page.evaluate(() => document.querySelector('.cs-ex').innerText)) && await page.locator('.cs-rir-opts button').allInnerTexts().then(t => t.join('|') === '0|1|2|3|4+'));
+      ok('zapas: pytanie opcjonalne i odpowiedzi 0 / 1 / 2 / 3 / 4+', /Ile powtórzeń dałbyś radę jeszcze zrobić\?[\s\S]*opcjonalnie/.test(await page.evaluate(() => document.querySelector('.cs-ex').innerText)) && await page.locator('.cs-rir-opts button').allInnerTexts().then(t => t.join('|') === '0|1|2|3|4+'));
       await page.tap('.cs-rir-opts [data-rir="2"]');
       ok('zapas zapisany jako 2 (zgłoszony)', await page.evaluate(() => window._cw.exercises[0].sets[0].rir === '2' && window._cw.exercises[0].sets[0].rirReported === true));
       await page.tap('[data-cs-help]'); await page.tap('[data-cs-menu-tech]');
@@ -92,7 +92,7 @@ const geom = (page, ph) => page.evaluate(ph => {
       ok('po zapisie: „Seria 1 z 4 zapisana” z „Cofnij” na dole', /Seria 1 z 4 zapisana/.test(t) && /Cofnij/.test(t) && await page.evaluate(() => !!document.querySelector('.cs-ex-foot .cs-saved-undo')), t.slice(0, 160));
       await page.tap('.cs-saved-undo');
       t = await page.evaluate(() => ({ text: document.querySelector('.cs-ex').innerText, done: window._cw.exercises[0].sets[0].done, rest: !!document.querySelector('.cw-rest') }));
-      ok('„Cofnij”: seria znowu do zrobienia, bez przerwy', !t.done && !t.rest && /Seria 1 z 4/.test(t.text) && /Zapisz i dalej/.test(t.text), JSON.stringify(t).slice(0, 200));
+      ok('„Cofnij”: seria znowu do zrobienia, bez przerwy', !t.done && !t.rest && /Seria 1 z 4/.test(t.text) && /Zapisz serię/.test(t.text), JSON.stringify(t).slice(0, 200));
 
       // Przejście dalej przy niedokończonych seriach (skrót swipe) — z pytaniem
       await page.evaluate(() => cwNav(1));
