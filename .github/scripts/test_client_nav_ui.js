@@ -41,7 +41,7 @@ async function open(browser, opts) {
     window.PACKAGES = o.active ? [{ id: 'pk2', clientId: 'c1', trainerId: 'cn-trainer', title: '8 treningów', price: 960, payStatus: 'paid', status: 'active', sessions: 8, sessionsUsed: 3, expiresDate: '2099-12-31' }] : o.ended ? [{ id: 'pk0', clientId: 'c1', trainerId: 'cn-trainer', title: '8 treningów', price: 960, payStatus: 'paid', status: 'active', sessions: 8, sessionsUsed: 8 }] : o.unpaid ? [{ id: 'pk1', clientId: 'c1', trainerId: 'cn-trainer', title: '8 treningów', price: 960, sessions: 8, sessionsUsed: 0, payStatus: 'pending', status: 'active', paymentRequestedAt: new Date().toISOString() }] : [];
     window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, payments: { bankAccount: '12 3456 7890 1234 5678 9012 3456', currency: 'zł' } };
     if (o.unread) window.clientHasUnreadFromTrainer = () => true;
-    enterClientLiveShell();
+    window._ctPayOpen = true; window._ctMeetOpen = true; enterClientLiveShell();
   }, opts || {});
   await page.waitForSelector('.cs-today');
   return { ctx, page };

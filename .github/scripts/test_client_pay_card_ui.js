@@ -25,7 +25,7 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
     window.PL = []; window.SE = []; window.TASKS = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
     window.PACKAGES = pk;
     window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
-    enterClientLiveShell(); setClientLiveScreen('home');
+    window._ctPayOpen = true; window._ctMeetOpen = true; enterClientLiveShell(); setClientLiveScreen('home');
   }, pk);
   const P = (id, o) => Object.assign({ id, clientId: 'c1', title: 'Pakiet ' + id, sessions: 12, sessionsUsed: 0, price: 500, status: 'active' }, o);
 

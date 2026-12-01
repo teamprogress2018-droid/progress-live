@@ -45,7 +45,7 @@ async function boot(page, opts = {}) {
       days: [{ day: 'Dzień 1', muscles: 'Full Body', exercises: [ex('Wyciskanie hantli', 3, 10, 20), ex('Wiosłowanie', 2, 12, 18), ex('Przysiad goblet', 2, 10, 16), ex('Plank', 1, 30, 0)] }] }];
     window.SE = []; window.TASKS = []; window.PACKAGES = o.packages || []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
     window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
-    enterClientLiveShell();
+    window._ctPayOpen = true; window._ctMeetOpen = true; enterClientLiveShell();
   }, opts);
   await page.waitForSelector('.cs-today');
 }

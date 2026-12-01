@@ -55,7 +55,7 @@ function ok(name, cond, extra) {
   await page.screenshot({ path: path.join(shotDir, 'client_simple_today.png') });
   ok('greeting', /Cześć, Piotr!/.test(home.text), home.text.slice(0, 80));
   ok('one main action', home.primary === 1 && /Rozpocznij trening/.test(home.text));
-  ok('title, time and count', /Full Body/.test(home.text) && /ok\. \d+ min/.test(home.text) && /6 ćwiczeń/.test(home.text), home.text);
+  ok('title, time and count', /Full Body/.test(home.text) && /(ok\.|~) \d+ min/.test(home.text) && /6 ćwiczeń/.test(home.text), home.text);
   ok('no exercise list on home', !/Przysiad goblet/.test(home.text));
   ok('week progress', /W tym tygodniu/.test(home.text) && /0 z 1/.test(home.text), home.text);
   ok('bottom nav', JSON.stringify(home.nav) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Trener']), JSON.stringify(home.nav));

@@ -38,7 +38,7 @@ async function clientPage(browser, rulesOk) {
     window.TASKS = []; window.MSGS = { c1: [] };
     window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
     window.COMMS.cases = []; window.COMMS.prefs = {};
-    enterClientLiveShell();
+    window._ctPayOpen = true; window._ctMeetOpen = true; enterClientLiveShell();
   }, rulesOk);
   await page.waitForSelector('.cs-today');
   return { ctx, page, errors };

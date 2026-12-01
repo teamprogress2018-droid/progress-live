@@ -497,6 +497,7 @@ function updateClientLiveNavBadges(c){
   setBadge('clive-bn-home',false);
   setBadge('clive-bn-messages',unread);
   setBadge('clive-bn-trainer',unread||pendPay);
+  setBadge('clive-bell',unread||pendPay);
 }
 window.updateClientLiveNavBadges=updateClientLiveNavBadges;
 
