@@ -33,7 +33,7 @@ async function open(browser, o) {
     window.TASKS = []; window.MSGS = { c1: [] };
     window.PACKAGES = o.unpaid ? [{ id: 'pk1', clientId: 'c1', trainerId: 'mc-trainer', title: '8 treningów', price: 960, payStatus: 'pending', status: 'active', paymentRequestedAt: new Date().toISOString() }] : [];
     window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, payments: { bankAccount: '12 3456 7890 1234 5678 9012 3456', currency: 'zł' } };
-    enterClientLiveShell();
+    window._ctPayOpen = true; window._ctMeetOpen = true; enterClientLiveShell();
   }, o);
   await page.waitForSelector('.cs-today');
   return { ctx, page };
@@ -59,7 +59,8 @@ const info = (page) => page.evaluate(() => {
     ok('today meeting reads „Dzisiaj · HH:MM”', /Dzisiaj · \d{1,2}:\d{2}$/.test(r.text.replace('Spotkanie z trenerem ', '')), r.text);
     ok('meeting card without day name / muscles', !/Push|Legs|barki|klatka|ćwicze/i.test(r.full), r.full);
     ok('meeting status and actions', r.status === 'Czeka na potwierdzenie' && r.btns.join('|') === 'Potwierdzam|Poproś o zmianę|Napisz do trenera', r.status + ' / ' + r.btns.join('|'));
-    ok('order (wariant B): training → readiness → meeting → week → pay → feel', JSON.stringify(r.order.filter((x) => x !== 'header')) === JSON.stringify(['train', 'ready', 'meet', 'week', 'pay', 'button']), JSON.stringify(r.order));
+    const ord = await page.evaluate(() => { const k = [...document.querySelector('.cs-today').children]; const i = (sel) => k.findIndex((e) => e.matches(sel)); return { hero: i('[data-ct-hero]'), reg: i('[data-ct-reg]'), meet: i('[data-ct-meet]'), pay: i('[data-ct-pay]') }; });
+    ok('order (wzór A): trening → regularność → wiersz spotkania → płatności', ord.hero === 1 && ord.reg < ord.meet && ord.meet < ord.pay, JSON.stringify(ord));
     ok('old meeting line under payment removed', r.notes === 0 && (r.todayText.match(/Spotkanie z trenerem/g) || []).length === 1);
     const box = await page.$eval('.cs-meet', (e) => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, bg: s.backgroundColor, rad: parseFloat(s.borderTopLeftRadius), sh: s.boxShadow }; });
     ok('meeting card compact (<230 px), white, rounded, shadow', box.h < 230 && box.rad >= 16 && box.sh !== 'none', JSON.stringify(box));
@@ -84,7 +85,7 @@ const info = (page) => page.evaluate(() => {
     // Dalszy termin: nazwa dnia i data; najbliższy wybrany
     ({ ctx, page } = await open(browser, { meetings: [{ day: 5, time: '18:00' }, { day: 3, time: '9:15' }] }));
     r = await info(page);
-    ok('later meeting shows weekday + date, nearest first', /^Spotkanie z trenerem \S+, \d{1,2} \S+ · 9:15$/.test(r.text), r.text);
+    ok('wzór A: spotkanie za więcej niż 48 h nie zajmuje miejsca na „Dzisiaj”', !r.has && !(await page.$('[data-ct-meet]')), r.text);
     await ctx.close();
 
     // Odwołane: kafelek zostaje ze statusem „Odwołane”, bez potwierdzania i prośby o zmianę

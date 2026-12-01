@@ -899,6 +899,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_today_b_ui.js
 
+      - name: 6d2f. Dzisiaj — wzór A (zaakceptowana wizualizacja: jeden ekran, kafelki, Na dziś, płatności)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_today_wzor_ui.js
+
       - name: 6d3. Ekran serii klienta (Zapisz serię raz, Cofnij, przerwa, zapas opcjonalny, 360/390/430 px)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_workout_set_ui.js

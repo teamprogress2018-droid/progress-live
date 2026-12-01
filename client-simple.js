@@ -247,8 +247,10 @@ function csCancelledMeeting(c){
 window.csMeetingCardHTML=csMeetingCardHTML;
 
 function csTodayHTML(c){
-  // Wariant B „Personalny” (client-today.js). Porównanie ze starym układem: ?today=a
-  if(typeof csTodayHTMLB==='function'&&!/[?&]today=a\b/.test(location.search))return csTodayHTMLB(c);
+  // Wzór A (client-today.js, zaakceptowana wizualizacja). Porównanie: ?today=b (wariant B), ?today=old (stary układ).
+  const tv=(/[?&]today=(b|old)\b/.exec(location.search)||[])[1]||'';
+  if(!tv&&typeof csTodayHTMLW==='function')return csTodayHTMLW(c);
+  if(tv==='b'&&typeof csTodayHTMLB==='function')return csTodayHTMLB(c);
   const st=csTodayState(c);
   const {slot,inProgress}=st;
   const first=String(c.name||'').trim().split(/\s+/)[0]||'';
@@ -709,7 +711,7 @@ window.CS_ACCOUNT_SCREENS=CS_ACCOUNT_SCREENS;
 function csAccountMenuEnsure(){
   const box=document.getElementById('clive-top-actions');
   if(!box||document.getElementById('clive-account-btn'))return;
-  box.insertAdjacentHTML('beforeend',`<div class="cs-acct">
+  box.insertAdjacentHTML('beforeend',`<button type="button" class="cs-acct-btn cs-bell-btn" id="clive-bell" aria-label="Wiadomości i sprawy od trenera" onclick="setClientLiveScreen('trainer')">${csIcon('bell',24)}</button><div class="cs-acct">
     <button type="button" class="cs-acct-btn" id="clive-account-btn" aria-label="Twoje konto" aria-haspopup="true" aria-expanded="false" aria-controls="clive-account-menu" onclick="csAccountToggle()">${csIcon('user',22)}</button>
     <div class="cs-acct-menu" id="clive-account-menu" role="menu" aria-label="Twoje konto" hidden>
       <button type="button" role="menuitem" data-cs-acct="profile">${csIcon('user',20)}<span>Profil</span></button>
