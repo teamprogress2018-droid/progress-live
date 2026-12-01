@@ -60,7 +60,7 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
       bell: document.getElementById('clive-bell') && document.getElementById('clive-bell').classList.contains('has-new'),
       train: getComputedStyle(document.querySelector('.cs-train-c')).backgroundImage, primaries: root.querySelectorAll('.cs-btn-primary').length,
       tiles: [...document.querySelectorAll('[data-cs-tile]')].map((t) => t.dataset.csTile + ':' + t.innerText.replace(/\s+/g, ' ').trim()),
-      items: [...document.querySelectorAll('[data-cs-tasks] .cs-task')].map((li) => li.innerText.split('\n')[0]), count: (document.querySelector('[data-cs-tasks-count]') || {}).innerText,
+      items: [...document.querySelectorAll('[data-cs-tasks] .cs-tc')].map((li) => li.innerText.split('\n')[0].trim()), count: (document.querySelector('[data-cs-tasks-count]') || {}).innerText,
       days: [...document.querySelectorAll('.cs-wd')].map((x) => x.innerText.trim() + (x.classList.contains('is-on') ? '✓' : '')),
       over: document.documentElement.scrollWidth > innerWidth + 1 };
   });
@@ -74,13 +74,20 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
   ok('regularność: 7 dni Pn–Nd, zielone dni z treningiem', v.days.length === 7 && v.days[0].startsWith('Pn') && /W tym tygodniu:/.test(v.txt), JSON.stringify(v.days));
   ok('pakiety: „Pakiety do opłacenia: 2” + „Opłać”', /Pakiety do opłacenia:\s*2/.test(v.txt) && /Opłać/.test(v.txt));
   ok('390 px: bez przewijania w poziomie', !v.over);
+  const geo = await page.evaluate(() => { const h = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().height); const b = (sel) => document.querySelector(sel).getBoundingClientRect().bottom;
+    return { top: h('.clive-top'), hello: h('.cs-hello-c'), train: h('.cs-train-c'), coach: h('[data-cs-coach]'), tiles: h('.cs-tiles'), tasks: h('[data-cs-tasks]'), week: h('[data-cs-reg]'), pay: h('[data-cs-pay-row]'),
+      payBottom: b('[data-cs-pay-row]'), navTop: document.getElementById('clive-nav').getBoundingClientRect().top,
+      payOneLine: (() => { const t = document.querySelector('.cs-pay-row-t'); return t.getBoundingClientRect().height < 24; })() }; });
+  ok('wymiary jak na makiecie (390 px): nagłówek ≤ 52, powitanie ≤ 56, trening 130–145, wiadomość ≤ 68, kafelki ≤ 76, Na dziś ≤ 120, regularność ≤ 50, pakiety ≤ 48',
+    geo.top <= 52 && geo.hello <= 56 && geo.train >= 130 && geo.train <= 145 && geo.coach <= 68 && geo.tiles <= 76 && geo.tasks <= 120 && geo.week <= 50 && geo.pay <= 48, JSON.stringify(geo));
+  ok('wszystkie sekcje widoczne bez przewijania (390 × 844), pakiety w jednej linii', geo.payBottom <= geo.navTop && geo.payOneLine, JSON.stringify(geo));
 
   // Odhaczenie nawyku zmienia licznik.
   await page.click('[data-cs-task-check="h1"]');
   await page.waitForTimeout(250);
   ok('odhaczenie nawyku: 1 z 3', (await page.textContent('[data-cs-tasks-count]')).trim() === '1 z 3');
   // Opłać → karta z „Zapłaciłem”.
-  await page.click('[data-cs-pay-row] [data-cs-pay-toggle]');
+  await page.click('[data-cs-pay-row]');
   await page.waitForTimeout(150);
   ok('„Opłać” rozwija karty pakietów z „Zapłaciłem”', await page.evaluate(() => document.querySelectorAll('[data-cs-pay-open] [data-cs-paid]').length === 2));
   // Pomiary → Postępy z otwartym formularzem pomiaru.
@@ -92,6 +99,31 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
   await page.click('[data-cs-coach]');
   await page.waitForTimeout(200);
   ok('wiadomość od trenera otwiera czat', await page.evaluate(() => window._clientLiveScreen === 'messages'));
+  // Więcej zadań: maks. 3 wiersze bez opisów, „k z n · wszystkie” w nagłówku, szczegóły po dotknięciu tytułu.
+  await page.click('#clive-bn-home');
+  await page.evaluate(() => { const d = (k) => { const x = new Date(todayYmd() + 'T12:00:00'); x.setDate(x.getDate() - k); return x.toISOString().slice(0, 10); };
+    window.TASKS.push({ id: 't2', clientId: 'c1', trainerId: 't', title: 'Wykonaj trening startowy', type: 'task', status: 'open', due: d(3) }, { id: 't3', clientId: 'c1', trainerId: 't', title: 'Skontaktuj się z trenerem', type: 'task', status: 'open', due: d(2) });
+    setClientLiveScreen('home'); });
+  const many = await page.evaluate(() => ({ rows: document.querySelectorAll('[data-cs-tasks] .cs-tc').length, head: document.querySelector('[data-cs-tasks-count]').innerText, txt: document.querySelector('[data-cs-tasks]').innerText, h: Math.round(document.querySelector('[data-cs-tasks]').getBoundingClientRect().height) }));
+  ok('5 pozycji: widać 3 wiersze, nagłówek „1 z 5 · wszystkie”, bez opisów, wysokość ≤ 120 px', many.rows === 3 && /1 z 5 · wszystkie/.test(many.head) && !/Termin minął|4 pytania/.test(many.txt) && many.h <= 120, JSON.stringify(many));
+  await page.click('[data-cs-tasks] [data-cs-tc-all]');
+  ok('„wszystkie” pokazuje 5 pozycji', await page.evaluate(() => document.querySelectorAll('[data-cs-tasks] .cs-tc').length === 5));
+  await page.click('[data-cs-tc-toggle="t2"]');
+  ok('dotknięcie tytułu zadania pokazuje szczegóły (termin)', await page.evaluate(() => /Termin minął/.test(document.querySelector('[data-cs-tc-open="t2"]').innerText)));
+  await page.evaluate(() => { window.TASKS = window.TASKS.filter((t) => t.id === 'h1'); window._csTasksMore = false; window._csTaskOpen = null; setClientLiveScreen('home'); });
+
+  // Trening w toku (+ wcześniejszy zakończony trening z dzisiaj, np. Live): ciemna karta „Wznów”, „Dokończ trening” NIE jest odhaczone.
+  await page.click('#clive-bn-home');
+  const ip = await page.evaluate(() => {
+    const c = window.CL[0]; const st = csTodayState(c); const t = todayYmd();
+    window.SE.push({ id: 'live-today', clientId: 'c1', source: 'live', status: 'completed', date: t, exercises: [{ name: 'X', sets: [{ kg: 10, reps: 10 }] }] });
+    window.SE.push({ id: 'ip1', clientId: 'c1', source: 'client', status: 'in_progress', date: t, planId: st.slot.plan.id, dayIdx: st.slot.dayIdx, type: 'Pull + Legs (B)', confirmedSets: 2 });
+    setClientLiveScreen('home');
+    const w = document.querySelector('[data-cs-today-item="workout"]');
+    return { card: document.querySelector('.cs-train-c') ? document.querySelector('.cs-train-c').innerText : '', item: w ? w.innerText : '', done: w ? w.classList.contains('is-done') : null };
+  });
+  ok('trening w toku: ciemna karta „Trening w toku” + „Wznów trening”', /Trening w toku/.test(ip.card) && /Wznów trening/.test(ip.card) && /Zapisano 2 serie/.test(ip.card), ip.card);
+  ok('trening w toku: „Dokończ trening” nie jest odhaczone (mimo innego treningu z dziś)', /Dokończ trening/.test(ip.item) && ip.done === false, JSON.stringify(ip));
   await ctx.close();
 
   // Bez wiadomości i bez nieopłaconych: tych sekcji nie ma; 320 px i 430 px mieszczą się, cele ≥ 44 px.
@@ -99,9 +131,10 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
     ({ ctx, page } = await open({ width: w, height: 800 }, { noMsg: true }));
     const r = await page.evaluate(() => ({ coach: !!document.querySelector('[data-cs-coach]'), payRow: !!document.querySelector('[data-cs-pay-row]'), bell: document.getElementById('clive-bell').classList.contains('has-new'),
       over: document.documentElement.scrollWidth > innerWidth + 1,
-      small: [...document.querySelectorAll('.cs-today-c button, #clive-nav button, #clive-bell')].filter((b) => { const x = b.getBoundingClientRect(); return x.width && (x.height < 44 || x.width < 44); }).map((b) => b.innerText.trim().slice(0, 20) || b.id) }));
+      // Wiersze listy „Na dziś” są niskie jak na makiecie (≥ 28 px, na całą szerokość); pozostałe przyciski ≥ 44 px.
+      small: [...document.querySelectorAll('.cs-today-c button, #clive-nav button, #clive-bell')].filter((b) => { const x = b.getBoundingClientRect(); const row = !!b.closest('.cs-tc-list'); return x.width && (row ? x.height < 28 : (x.height < 44 || x.width < 40)); }).map((b) => b.innerText.trim().slice(0, 20) || b.id) }));
     ok(w + ' px: bez pustych sekcji (wiadomość, pakiety), dzwonek bez kropki', !r.coach && !r.payRow && !r.bell, JSON.stringify(r));
-    ok(w + ' px: bez przewijania w poziomie, cele ≥ 44 px', !r.over && !r.small.length, JSON.stringify(r.small));
+    ok(w + ' px: bez przewijania w poziomie, cele ≥ 44 px (wiersze listy ≥ 28 px)', !r.over && !r.small.length, JSON.stringify(r.small));
     await ctx.close();
   }
 

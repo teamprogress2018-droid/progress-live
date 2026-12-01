@@ -705,6 +705,7 @@ function csTrainerHubHTML(c){
     ${typeof acHubHTML==='function'?acHubHTML(c):''}
     <h2 class="cs-hub-h">Współpraca z trenerem</h2>
     <ul class="cs-rows cs-hub-rows" aria-label="Współpraca z trenerem">${coop.map(row).join('')}</ul>
+    ${window._clientViewerIsTrainer?`<h2 class="cs-hub-h">Trener</h2><ul class="cs-rows cs-hub-rows" aria-label="Panel trenera"><li><button type="button" class="cs-row" id="clive-trainer-switch" onclick="switchClientAppToTrainer()"><span class="cs-hub-ico">${csIcon('expand',20)}</span><span class="cs-row-main"><span class="cs-row-title">Panel trenera</span><span class="cs-row-sub">Przejdź do zarządzania klientami</span></span><span class="cs-row-chev">${csIcon('chevron',18)}</span></button></li></ul>`:''}
     <h2 class="cs-hub-h">Konto</h2>
     <ul class="cs-rows cs-hub-rows" aria-label="Konto">${acct.map(row).join('')}
       <li><button type="button" class="cs-row cs-row-out" data-cs-logout onclick="csSignOut()"><span class="cs-hub-ico">${csIcon('logout',20)}</span><span class="cs-row-main"><span class="cs-row-title">Wyloguj się</span></span></button></li></ul>

@@ -71,7 +71,10 @@ const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.
       const name = (e) => (e.getAttribute('aria-label') || (e.labels && e.labels[0] && e.labels[0].innerText) || e.innerText || e.value || e.title || '').trim();
       const els = [...r.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role="button"]')].filter(vis);
       return { n: els.length,
-        small: els.filter((e) => { const b = e.getBoundingClientRect(); return (e.matches('button, [role="button"], a.cs-btn') && (b.height < 44 || b.width < 44)); })
+        small: els.filter((e) => { const b = e.getBoundingClientRect();
+          // Lista „Na dziś” (makieta zaakceptowana przez Piotra): niskie wiersze na całą szerokość karty, min. 28 pt.
+          if (e.closest('.cs-tasks-c')) return b.height < 22 || (e.closest('.cs-tc-list') && b.height < 28);
+          return (e.matches('button, [role="button"], a.cs-btn') && (b.height < 44 || b.width < 44)); })
           .map((e) => (name(e) || e.className).slice(0, 30) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)),
         unnamed: els.filter((e) => !name(e)).map((e) => e.outerHTML.slice(0, 80)) };
     }, root);

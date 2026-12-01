@@ -110,17 +110,23 @@ const noHScroll = (page) => page.evaluate(() => document.scrollingElement.scroll
       window._doc = (_db, col, id) => ({ col, id });
       window._getDoc = async (ref) => ({ exists: () => ref.col === 'trainerRoles' && ref.id === window._uid, data: () => ({ uid: window._uid, role: 'trainer', enabled: true }) });
       const res = await clientLiveSyncTrainerSwitch();
+      // Makieta: „Panel trenera” nie jest w nagłówku, tylko w zakładce Profil.
+      const inTop = !!document.querySelector('.clive-top #clive-trainer-switch');
+      setClientLiveScreen('trainer');
       const btn = document.getElementById('clive-trainer-switch');
       const out = (btn || document.querySelector('.clive-top')).getBoundingClientRect();
-      return { res, btn: !!btn, right: out.right, vw: innerWidth, sw: document.scrollingElement.scrollWidth };
+      const r = { res, inTop, btn: !!btn, right: out.right, vw: innerWidth, sw: document.scrollingElement.scrollWidth }; setClientLiveScreen('home'); return r;
     });
     await page.screenshot({ path: path.join(shotDir, 'header_trainer_' + w + '.png') });
-    ok(w + ': trener widzi „Panel trenera” w całości w oknie', trainer.res === true && trainer.btn && trainer.right <= trainer.vw && trainer.sw <= trainer.vw + 1, JSON.stringify(trainer));
+    ok(w + ': trener widzi „Panel trenera” w Profilu (nie w nagłówku), w całości w oknie', trainer.res === true && trainer.btn && !trainer.inTop && trainer.right <= trainer.vw && trainer.sw <= trainer.vw + 1, JSON.stringify(trainer));
     // Konto bez roli: przycisk znika.
     const plain = await page.evaluate(async () => {
       window._getDoc = async () => ({ exists: () => false, data: () => null });
       await clientLiveSyncTrainerSwitch();
-      return !!document.getElementById('clive-trainer-switch');
+      setClientLiveScreen('trainer');
+      const has = !!document.getElementById('clive-trainer-switch');
+      setClientLiveScreen('home');
+      return has;
     });
     ok(w + ': konto bez roli trenera — przycisku nie ma', !plain);
     await page.evaluate(() => { delete window._getDoc; delete window._doc; });
