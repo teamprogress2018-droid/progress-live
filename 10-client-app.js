@@ -32,12 +32,8 @@ window.switchClientAppToTrainer=switchClientAppToTrainer;
 /** „Panel trenera” w aplikacji klienta: tylko gdy to samo konto ma rolę trenera (trainerRoles/{uid}).
  *  Zwykły klient nie ma tego przycisku w DOM. Brak odpowiedzi bazy = brak przycisku. */
 function clientLiveRenderTrainerSwitch(){
-  const box=document.getElementById('clive-top-actions');
-  if(!box||document.getElementById('clive-trainer-switch'))return;
-  const b=document.createElement('button');
-  b.type='button';b.id='clive-trainer-switch';b.className='btn btn-ghost btn-sm';b.textContent='Panel trenera';
-  b.addEventListener('click',switchClientAppToTrainer);
-  box.insertBefore(b,box.firstChild);
+  // Makieta: „Panel trenera” nie zajmuje nagłówka — jest wierszem w zakładce Profil (csTrainerHubHTML).
+  if(window._clientLiveScreen==='trainer'&&typeof renderClientLive==='function')renderClientLive();
 }
 async function clientLiveSyncTrainerSwitch(session){
   const old=document.getElementById('clive-trainer-switch');if(old&&typeof old.remove==='function')old.remove();

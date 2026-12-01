@@ -90,7 +90,7 @@ async function open(browser, opts) {
     // Makieta: na „Dzisiaj” krótki wiersz „Pakiet do opłacenia: 1” + „Opłać”, który rozwija kartę pakietu.
     const row = await page.evaluate(() => { const r = document.querySelector('[data-cs-pay-row]'); return r ? r.innerText : ''; });
     ok('Dzisiaj: wiersz „Pakiet do opłacenia: 1” z „Opłać”', /Pakiet do opłacenia:\s*1/.test(row) && /Opłać/.test(row), row);
-    await page.click('[data-cs-pay-row] [data-cs-pay-toggle]');
+    await page.click('[data-cs-pay-row]');
     const pay = await page.evaluate(() => {
       const card = document.querySelector('.cs-today .cs-pay');
       return card ? { text: card.innerText, primary: card.querySelectorAll('.cs-btn-primary').length, btns: [...card.querySelectorAll('button')].map((b) => b.innerText.trim()),

@@ -251,22 +251,24 @@
     const u=c&&(c.avatarUrl||c.photoUrl);
     return u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span>${esc(initials(c&&c.name))}</span>`;
   }
-  /** Ciemna karta treningu „Twój trening” (tylko dzień treningowy; inne stany = karta z csTodayCardHTML). */
+  /** Ciemna karta treningu ze zdjęciem (dzień treningowy i trening w toku; inne stany = karta z csTodayCardHTML). */
   function csTrainCardC(c,st){
     const slot=st.slot||{};
-    if(st.inProgress||slot.kind!=='workout'||!slot.plan||typeof csDayTitle!=='function')return `<div class="cs-train-wrap">${csTodayCardHTML(c,st)}</div>`;
+    const ip=st.inProgress&&!st.inProgress.completeLocal?st.inProgress:null;
+    if(!(ip||slot.kind==='workout')||!slot.plan||typeof csDayTitle!=='function')return `<div class="cs-train-wrap">${csTodayCardHTML(c,st)}</div>`;
     const t=csDayTitle(slot.day,slot.dayIdx);
     const raw=String(slot.day&&(slot.day.day||slot.day.name)||'');
     const dayNo=Number(slot.dayIdx)+1;
     // „Dzień 2 – Pull + Legs (B)”: numer dnia + nazwa (bez powtórzeń, gdy nazwa w planie ma już numer).
-    const title=/^dzie[ńn]\s*\d+\s*[–—-]\s*\S/i.test(raw)?raw:(t.title&&!/^dzie[ńn]\s*\d+$/i.test(t.title)?`Dzień ${dayNo} – ${t.title}`:(raw||`Dzień ${dayNo}`));
+    const title=/^dzie[ńn]\s*\d+\s*[–—-]\s*\S/i.test(raw)?raw.replace(/\s*[—-]\s*/,' – '):(t.title&&!/^dzie[ńn]\s*\d+$/i.test(t.title)?`Dzień ${dayNo} – ${t.title}`:(raw||`Dzień ${dayNo}`));
     const start=`csStart('${esc(slot.plan.id)}',${Number(slot.dayIdx)||0})`;
-    return `<section class="cs-card cs-train-c" data-cap-swipe-plan data-cs-train-card>
-      <svg class="cs-train-plates" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="70" cy="60" r="52"/><circle cx="70" cy="60" r="40"/><circle cx="70" cy="60" r="14"/><circle cx="92" cy="60" r="48"/><circle cx="92" cy="60" r="36"/><circle cx="92" cy="60" r="12"/></svg>
-      <div class="cs-train-kicker">${ico('calendar',18)}Twój trening</div>
-      <h2 class="cs-card-title cs-train-title">${esc(title)}</h2>${t.sub&&!title.includes(t.sub)?`<p class="cs-card-sub cs-train-sub">${esc(t.sub)}</p>`:''}
-      ${typeof csMetaLine==='function'?csMetaLine(slot.day):''}
-      <button type="button" class="cs-btn cs-btn-primary" onclick="${start}">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:''}Rozpocznij trening</button>
+    const sets=ip?Number(ip.confirmedSets||0):0;
+    const meta=ip?`<p class="cs-train-meta">Zapisano ${sets} ${typeof csPlural==='function'?csPlural(sets,'serię','serie','serii'):'serie'}${ip.syncState==='local'?' · na telefonie':''}</p>`:(typeof csMetaLine==='function'?csMetaLine(slot.day):'');
+    return `<section class="cs-card cs-train-c${ip?' is-progress':''}" data-cap-swipe-plan data-cs-train-card>
+      <div class="cs-train-kicker">${ico('calendar',16)}${ip?'Trening w toku':'Twój trening'}</div>
+      <h2 class="cs-card-title cs-train-title">${esc(title)}</h2>
+      ${meta}
+      <button type="button" class="cs-btn cs-btn-primary cs-train-go" onclick="${start}">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:''}${ip?'Wznów trening':'Rozpocznij trening'}</button>
     </section>`;
   }
   /** Wiadomość od trenera w jednym wierszu: dotknięcie otwiera czat (tam odpowiedź i „przeczytane”). */
@@ -312,32 +314,45 @@
   function csTodayListC(c,st){
     const slot=st.slot||{};
     const today=ymd();
-    const trainedToday=(typeof csDoneDays==='function'?csDoneDays(c):[]).includes(today);
+    const ip=st.inProgress&&!st.inProgress.completeLocal?st.inProgress:null;
+    // „Wykonaj trening” jest zrobione tylko po ZAKOŃCZONYM treningu z dzisiaj (aplikacja, Trening Live, sala).
+    // Trening w toku (także zapisany w telefonie) i zaplanowane spotkania z kalendarza tego nie odhaczają.
+    const finished=(typeof csDoneSessions==='function'?csDoneSessions(c):[]).some(s=>String(s.date||'').slice(0,10)===today&&['client','live','sala'].includes(s.source)&&(!ip||s.id!==ip.sessionId))
+      ||!!(st.inProgress&&st.inProgress.completeLocal);
     const auto=[];
-    if(slot.kind==='workout'||slot.kind==='done'||st.inProgress||trainedToday){
+    if(slot.kind==='workout'||slot.kind==='done'||ip||finished){
       const start=slot.plan?`csStart('${esc(slot.plan.id)}',${Number(slot.dayIdx)||0})`:`setClientLiveScreen('train')`;
-      const done=trainedToday||slot.kind==='done';
-      auto.push({key:'workout',done,title:'Wykonaj trening',sub:done?'Zrobione — dobra robota':st.inProgress?'W toku — dokończ':'',act:done?"setClientLiveScreen('progress')":start});
+      const done=!ip&&finished;
+      auto.push({key:'workout',done,title:ip?'Dokończ trening':'Wykonaj trening',act:done?"setClientLiveScreen('progress')":start});
     }
-    if(typeof readyEnabled==='function'&&readyEnabled()&&(slot.kind==='workout'||st.inProgress)){
+    if(typeof readyEnabled==='function'&&readyEnabled()&&(slot.kind==='workout'||ip)){
       const r=typeof readyGet==='function'?readyGet():null;
-      const lvl=r&&typeof READY_LEVELS!=='undefined'&&READY_LEVELS[r.level]?READY_LEVELS[r.level].short:'';
-      auto.push({key:'ready',done:!!r,title:'Samopoczucie (krótka ankieta)',sub:r?'Dziś: '+lvl+' · zmień':'4 pytania · ok. 20 s',act:'csReadyOpen()'});
+      auto.push({key:'ready',done:!!r,title:'Samopoczucie (krótka ankieta)',act:'csReadyOpen()'});
     }
     const tasks=csDayTasks(c,today);
     const n=auto.length+tasks.length;
     if(!n)return '';
     const done=auto.filter(x=>x.done).length+tasks.filter(x=>x.done).length;
-    const autoRow=x=>`<li class="cs-task cs-task-auto${x.done?' is-done':''}" data-cs-today-item="${x.key}"><button type="button" class="cs-task-row" onclick="${x.act}">
-      <span class="cs-task-check${x.done?' is-done':''}" aria-hidden="true">${x.done?ico('check',18):''}</span>
-      <span class="cs-task-main"><span class="cs-task-t">${esc(x.title)}</span>${x.sub?`<span class="cs-task-sub">${esc(x.sub)}</span>`:''}</span>${ico('chevron',18)}
-      <span class="sr-only">${x.done?', zrobione':', do zrobienia'}</span></button></li>`;
-    const rows=auto.map(autoRow).concat(tasks.map(taskRowHTML));
-    const vis=rows.slice(0,4),rest=rows.slice(4);
+    const check=d=>`<span class="cs-tc-dot${d?' is-done':''}" aria-hidden="true">${d?ico('check',14):''}</span>`;
+    const autoRow=x=>`<li class="cs-tc${x.done?' is-done':''}" data-cs-today-item="${x.key}"><button type="button" class="cs-tc-row" onclick="${x.act}">
+      ${check(x.done)}<span class="cs-tc-t">${esc(x.title)}</span>${ico('chevron',16)}<span class="sr-only">${x.done?', zrobione':', do zrobienia'}</span></button></li>`;
+    // Zadanie od trenera: kółko odhacza (zwykłe zadanie / nawyk), tytuł otwiera szczegóły (opis, termin, załącznik).
+    const taskRow=x=>{
+      const t=x.t,open=window._csTaskOpen===t.id||(window._csTaskUi&&window._csTaskUi.answer===t.id);
+      if(open)return `<li class="cs-tc cs-tc-open" data-cs-tc-open="${esc(t.id)}"><ul class="cs-task-list">${taskRowHTML(x)}</ul><button type="button" class="cs-link cs-tc-close" data-cs-tc-toggle="${esc(t.id)}">Zwiń</button></li>`;
+      const toggle=!(t.need&&!x.done)&&x.kind!=='homework';
+      return `<li class="cs-tc${x.done?' is-done':''}" data-cs-task="${esc(t.id)}">
+        ${toggle?`<button type="button" class="cs-tc-check" data-cs-task-check="${esc(t.id)}" aria-pressed="${x.done?'true':'false'}" aria-label="${x.done?'Zrobione: ':'Odhacz: '}${esc(t.title)}">${check(x.done)}</button>`:`<span class="cs-tc-check">${check(x.done)}</span>`}
+        <button type="button" class="cs-tc-row cs-tc-more" data-cs-tc-toggle="${esc(t.id)}" aria-expanded="false"><span class="cs-tc-t">${esc(t.title)}</span>${ico('chevron',16)}<span class="sr-only">, szczegóły</span></button></li>`;
+    };
+    const rows=auto.map(autoRow).concat(tasks.map(taskRow));
+    const vis=rows.slice(0,3),rest=rows.slice(3);
     return `<section class="cs-card cs-tasks cs-tasks-c" data-cs-tasks aria-labelledby="cs-tasks-h">
-      <div class="cs-tasks-head"><h2 class="cs-tasks-h" id="cs-tasks-h">Na dziś</h2><span class="cs-tasks-count${done===n?' is-all':''}" data-cs-tasks-count aria-label="${done} z ${n} zrobione">${done} z ${n}</span></div>
-      <ul class="cs-task-list">${vis.join('')}</ul>
-      ${rest.length?`<details class="cs-tasks-more" data-cs-tasks-more${window._csTasksMore?' open':''}><summary>Pokaż wszystkie (${n})</summary><ul class="cs-task-list">${rest.join('')}</ul></details>`:''}
+      <div class="cs-tasks-head"><h2 class="cs-tasks-h" id="cs-tasks-h">Na dziś</h2>${rest.length
+        // Więcej niż 3 pozycje: licznik w nagłówku jest przyciskiem „Wszystkie” (bez dodatkowej linii pod listą).
+        ?`<button type="button" class="cs-tasks-count cs-tc-all${done===n?' is-all':''}" data-cs-tasks-count data-cs-tc-all aria-expanded="${window._csTasksMore?'true':'false'}" aria-label="${done} z ${n} zrobione. ${window._csTasksMore?'Pokaż mniej':'Pokaż wszystkie'}">${done} z ${n} · ${window._csTasksMore?'mniej':'wszystkie'}${ico(window._csTasksMore?'down':'chevron',14)}</button>`
+        :`<span class="cs-tasks-count${done===n?' is-all':''}" data-cs-tasks-count aria-label="${done} z ${n} zrobione">${done} z ${n}</span>`}</div>
+      <ul class="cs-tc-list">${vis.join('')}${window._csTasksMore?rest.join(''):''}</ul>
     </section>`;
   }
   /** Regularność: „W tym tygodniu: k z n” i 7 kółek Pn–Nd (zielone = dzień z treningiem, obramowane = dziś). */
@@ -365,9 +380,11 @@
     const card=typeof csPayCardHTML==='function'?csPayCardHTML(c):'';
     if(!unpaid.length)return card;
     if(window._csPayOpen)return `<div class="cs-pay-open" data-cs-pay-open>${card}<button type="button" class="cs-link cs-pay-hide" data-cs-pay-toggle>Zwiń</button></div>`;
-    return `<section class="cs-card cs-pay-row" data-cs-pay-row><span class="cs-pay-row-ico" aria-hidden="true">${ico('card',24)}</span>
+    // Cały wiersz jest przyciskiem (duży cel dotykowy), „Opłać ›” to tylko etykieta po prawej.
+    return `<button type="button" class="cs-card cs-pay-row" data-cs-pay-row data-cs-pay-toggle aria-expanded="false" aria-label="${unpaid.length===1?'Pakiet do opłacenia':'Pakiety do opłacenia'}: ${unpaid.length}. Opłać">
+      <span class="cs-pay-row-ico" aria-hidden="true">${ico('card',22)}</span>
       <span class="cs-pay-row-t">${unpaid.length===1?'Pakiet do opłacenia':'Pakiety do opłacenia'}: <b>${unpaid.length}</b></span>
-      <button type="button" class="cs-pay-row-btn" data-cs-pay-toggle aria-expanded="false">Opłać${ico('chevron',16)}</button></section>`;
+      <span class="cs-pay-row-btn" aria-hidden="true">Opłać${ico('chevron',14)}</span></button>`;
   }
   function csTodayHTMLC(c){
     const st=csTodayState(c);
@@ -393,8 +410,10 @@
     </div>`;
   }
   document.addEventListener('click',e=>{
-    const el=e.target&&e.target.closest&&e.target.closest('[data-cs-pay-toggle],[data-cs-tile-measure]');
+    const el=e.target&&e.target.closest&&e.target.closest('[data-cs-pay-toggle],[data-cs-tile-measure],[data-cs-tc-toggle],[data-cs-tc-all]');
     if(!el)return;
+    if(el.hasAttribute('data-cs-tc-toggle')){const id=el.getAttribute('data-cs-tc-toggle');window._csTaskOpen=window._csTaskOpen===id?null:id;if(window._csTaskUi&&window._csTaskUi.answer===id&&!window._csTaskOpen)window._csTaskUi=null;rerender();return;}
+    if(el.hasAttribute('data-cs-tc-all')){window._csTasksMore=!window._csTasksMore;rerender();return;}
     if(el.hasAttribute('data-cs-pay-toggle')){window._csPayOpen=!window._csPayOpen;rerender();if(window._csPayOpen){const b=document.querySelector('[data-cs-pay-open] [data-cs-paid]');if(b)b.focus();}}
     else if(el.hasAttribute('data-cs-tile-measure')){window._cpgMeasure={open:true,values:{}};setClientLiveScreen('progress');setTimeout(()=>{const f=document.querySelector('[data-cpg-mf]');if(f){f.scrollIntoView&&f.scrollIntoView({block:'center'});f.focus();}},60);}
   });

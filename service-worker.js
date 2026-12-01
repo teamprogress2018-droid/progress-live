@@ -30,7 +30,8 @@
 // Wersja 142: Postępy Progress Clean (jedno źródło liczby treningów, sylwetka, kompaktowe sekcje).
 // Wersja 145: ekran Dzisiaj — wariant B „Personalny” (client-today.js).
 // Wersja 141: Progress Tree — drzewo regularności w Postępach (progress-tree.js / .css).
-const CACHE_NAME='progress-live-shell-v146';
+// Wersja 147: Dzisiaj pixel-perfect (kompaktowy układ, zdjęcie treningu, Panel trenera w Profilu).
+const CACHE_NAME='progress-live-shell-v147';
 const APP_SHELL=[
   './', './index.html', './globals.css', './styles.css', './research-academy.css',
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'
