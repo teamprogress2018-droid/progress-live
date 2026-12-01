@@ -58,7 +58,7 @@ function ok(name, cond, extra) {
   ok('title, time and count', /Full Body/.test(home.text) && /ok\. \d+ min/.test(home.text) && /6 ćwiczeń/.test(home.text), home.text);
   ok('no exercise list on home', !/Przysiad goblet/.test(home.text));
   ok('week progress', /W tym tygodniu/.test(home.text) && /0 z 1/.test(home.text), home.text);
-  ok('bottom nav', JSON.stringify(home.nav) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Trener']), JSON.stringify(home.nav));
+  ok('bottom nav (makieta: 5 pozycji)', JSON.stringify(home.nav) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Wiedza', 'Profil']), JSON.stringify(home.nav));
 
   await page.click('.cs-today .cs-btn-primary');
   await page.waitForSelector('.cs-ex');

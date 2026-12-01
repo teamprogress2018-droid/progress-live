@@ -233,6 +233,172 @@
       </ul></section>`;
   }
 
+  /* ══ Wariant C „Makieta Piotra” (Progress Clean, domyślny): powitanie z awatarem → ciemna karta treningu
+   *   → wiadomość od trenera (jeden wiersz) → 4 kafelki (Cel · Plan · Postępy · Pomiary) → „Na dziś” (trening, samopoczucie,
+   *   zadania) → regularność z dniami tygodnia → pakiety do opłacenia. Starsze układy: ?today=b, ?today=a. ══ */
+  if(typeof CS_ICONS==='object')Object.assign(CS_ICONS,{
+    target:'<circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5"></circle>',
+    flame:'<path d="M12 2c1.2 3.6 5 5.4 5 10a5 5 0 0 1-10 0c0-2.2 1.1-3.8 2.2-4.8.1 2.1 1 3.3 2.3 3.6-.4-3.1.1-5.9.5-8.8Z"></path>',
+    tape:'<rect x="3" y="7" width="15" height="10" rx="5"></rect><circle cx="10.5" cy="12" r="2"></circle><path d="M18 12h3v5h-7"></path>',
+    bars:'<path d="M6 20V12"></path><path d="M12 20V6"></path><path d="M18 20v-9"></path>'
+  });
+  const initials=n=>String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join('')||'?';
+  function trainerAvatar(){
+    const p=(window.SETTINGS||{}).profile||{};
+    return p.avatarUrl?`<img src="${esc(p.avatarUrl)}" alt="" loading="lazy">`:`<span>${esc(initials(trainerName()))}</span>`;
+  }
+  function clientAvatar(c){
+    const u=c&&(c.avatarUrl||c.photoUrl);
+    return u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span>${esc(initials(c&&c.name))}</span>`;
+  }
+  /** Ciemna karta treningu „Twój trening” (tylko dzień treningowy; inne stany = karta z csTodayCardHTML). */
+  function csTrainCardC(c,st){
+    const slot=st.slot||{};
+    if(st.inProgress||slot.kind!=='workout'||!slot.plan||typeof csDayTitle!=='function')return `<div class="cs-train-wrap">${csTodayCardHTML(c,st)}</div>`;
+    const t=csDayTitle(slot.day,slot.dayIdx);
+    const raw=String(slot.day&&(slot.day.day||slot.day.name)||'');
+    const dayNo=Number(slot.dayIdx)+1;
+    // „Dzień 2 – Pull + Legs (B)”: numer dnia + nazwa (bez powtórzeń, gdy nazwa w planie ma już numer).
+    const title=/^dzie[ńn]\s*\d+\s*[–—-]\s*\S/i.test(raw)?raw:(t.title&&!/^dzie[ńn]\s*\d+$/i.test(t.title)?`Dzień ${dayNo} – ${t.title}`:(raw||`Dzień ${dayNo}`));
+    const start=`csStart('${esc(slot.plan.id)}',${Number(slot.dayIdx)||0})`;
+    return `<section class="cs-card cs-train-c" data-cap-swipe-plan data-cs-train-card>
+      <svg class="cs-train-plates" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle cx="70" cy="60" r="52"/><circle cx="70" cy="60" r="40"/><circle cx="70" cy="60" r="14"/><circle cx="92" cy="60" r="48"/><circle cx="92" cy="60" r="36"/><circle cx="92" cy="60" r="12"/></svg>
+      <div class="cs-train-kicker">${ico('calendar',18)}Twój trening</div>
+      <h2 class="cs-card-title cs-train-title">${esc(title)}</h2>${t.sub&&!title.includes(t.sub)?`<p class="cs-card-sub cs-train-sub">${esc(t.sub)}</p>`:''}
+      ${typeof csMetaLine==='function'?csMetaLine(slot.day):''}
+      <button type="button" class="cs-btn cs-btn-primary" onclick="${start}">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:''}Rozpocznij trening</button>
+    </section>`;
+  }
+  /** Wiadomość od trenera w jednym wierszu: dotknięcie otwiera czat (tam odpowiedź i „przeczytane”). */
+  function csCoachRowC(c){
+    if(typeof csChatVisible==='function'&&!csChatVisible())return '';
+    const unread=csCoachUnread(c);
+    if(!unread.length)return '';
+    const pick=['personal','group','auto'].map(k=>unread.filter(m=>coachKind(m)===k).pop()).find(Boolean)||unread[unread.length-1];
+    if(pick.praiseFor&&typeof praiseTodayCardHTML==='function'&&praiseTodayCardHTML(c))return '';
+    const kind=coachKind(pick);
+    const txt=typeof msgDisplayText==='function'?msgDisplayText(pick):String(pick.text||'');
+    const title=kind==='personal'?'Wiadomość od trenera':kind==='group'?'Wiadomość do Twojej grupy':'Wiadomość automatyczna';
+    return `<button type="button" class="cs-card cs-coach-c" data-cs-coach data-cs-coach-chat data-cs-coach-kind="${kind}" aria-label="${esc(title)}: ${esc(txt.slice(0,140))}. Otwórz czat">
+      <span class="cs-coach-av" aria-hidden="true">${trainerAvatar()}</span>
+      <span class="cs-coach-c-main"><b>${esc(title)}</b><span class="cs-coach-c-txt">${esc(txt)}</span></span>
+      <span class="cs-coach-c-side" aria-hidden="true"><span class="cs-coach-dot"></span>${ico('chevron',18)}</span>
+      <span class="sr-only">${unread.length>1?unread.length+' nowe wiadomości':'Nowa wiadomość'}</span>
+    </button>`;
+  }
+  /** 4 kafelki: Cel (realizacja planu z 4 tygodni — to samo co w Postępach), Plan (długość), Postępy (siła), Pomiary. */
+  function csTilesC(c,st){
+    const days=typeof csDoneDays==='function'?csDoneDays(c):[];
+    const reg=typeof ptRegularityInfo==='function'?ptRegularityInfo(c,days):null;
+    const pct=reg?reg.pct:null;
+    const R=15,L=2*Math.PI*R,off=pct==null?L:L*(1-Math.min(100,pct)/100);
+    const ring=`<svg class="cs-tile-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${R}" class="bg"/><circle cx="18" cy="18" r="${R}" class="fg" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`;
+    const plan=st&&st.slot&&st.slot.plan||(typeof capClientPlan==='function'?capClientPlan(c):null);
+    const weeks=plan&&Array.isArray(plan.weekKeys)?plan.weekKeys.length:0;
+    const str=typeof cpgStrengthList==='function'?(cpgStrengthList(c)[0]||null):null;
+    const gain=str&&str.d>0?str.d:0;
+    const kg=v=>typeof cpgKg==='function'?cpgKg(v):String(v).replace('.',',');
+    const bmOn=!(typeof bmFeatureOn==='function'&&!bmFeatureOn(c))&&!(typeof privacyHealthAllowed==='function'&&!privacyHealthAllowed(c));
+    const planOk=typeof capClientSectionVisible!=='function'||capClientSectionVisible('plan');
+    const tiles=[
+      `<button type="button" class="cs-tile" data-cs-tile="goal" onclick="setClientLiveScreen('progress')" aria-label="Cel: realizacja planu ${pct==null?'jeszcze bez wyniku':pct+' procent'}${reg?', ostatnie '+reg.weeks+' tyg.':''}. Zobacz postępy"><span class="cs-tile-ico">${ico('target',24)}</span><b class="cs-tile-lbl">Cel</b><span class="cs-tile-val">${ring}${pct==null?'—':pct+'%'}</span></button>`,
+      planOk?`<button type="button" class="cs-tile" data-cs-tile="plan" onclick="setClientLiveScreen('plan')" aria-label="Plan${weeks?': '+weeks+' tygodnie':''}. Otwórz plan"><span class="cs-tile-ico">${ico('calendar',24)}</span><b class="cs-tile-lbl">Plan</b><span class="cs-tile-sub">${weeks?weeks+' tyg.':plan?'Twój plan':'—'}</span></button>`:'',
+      `<button type="button" class="cs-tile" data-cs-tile="progress" onclick="setClientLiveScreen('progress')" aria-label="Postępy${gain?': plus '+kg(gain)+' kilograma w ćwiczeniu '+esc(str.name):''}"><span class="cs-tile-ico">${ico('bars',24)}</span><b class="cs-tile-lbl">Postępy</b><span class="cs-tile-sub${gain?' is-up':''}">${gain?'↑ +'+esc(kg(gain))+' kg':'Zobacz'}</span></button>`,
+      bmOn?`<button type="button" class="cs-tile" data-cs-tile="measure" data-cs-tile-measure aria-label="Pomiary: dodaj pomiar"><span class="cs-tile-ico">${ico('tape',24)}</span><b class="cs-tile-lbl">Pomiary</b><span class="cs-tile-sub">Dodaj</span></button>`:''
+    ].filter(Boolean);
+    return `<nav class="cs-tiles cs-tiles-${tiles.length}" aria-label="Skróty">${tiles.join('')}</nav>`;
+  }
+  /** „Na dziś”: trening (gdy dzień treningowy), krótka ankieta samopoczucia, potem zadania i nawyki od trenera. */
+  function csTodayListC(c,st){
+    const slot=st.slot||{};
+    const today=ymd();
+    const trainedToday=(typeof csDoneDays==='function'?csDoneDays(c):[]).includes(today);
+    const auto=[];
+    if(slot.kind==='workout'||slot.kind==='done'||st.inProgress||trainedToday){
+      const start=slot.plan?`csStart('${esc(slot.plan.id)}',${Number(slot.dayIdx)||0})`:`setClientLiveScreen('train')`;
+      const done=trainedToday||slot.kind==='done';
+      auto.push({key:'workout',done,title:'Wykonaj trening',sub:done?'Zrobione — dobra robota':st.inProgress?'W toku — dokończ':'',act:done?"setClientLiveScreen('progress')":start});
+    }
+    if(typeof readyEnabled==='function'&&readyEnabled()&&(slot.kind==='workout'||st.inProgress)){
+      const r=typeof readyGet==='function'?readyGet():null;
+      const lvl=r&&typeof READY_LEVELS!=='undefined'&&READY_LEVELS[r.level]?READY_LEVELS[r.level].short:'';
+      auto.push({key:'ready',done:!!r,title:'Samopoczucie (krótka ankieta)',sub:r?'Dziś: '+lvl+' · zmień':'4 pytania · ok. 20 s',act:'csReadyOpen()'});
+    }
+    const tasks=csDayTasks(c,today);
+    const n=auto.length+tasks.length;
+    if(!n)return '';
+    const done=auto.filter(x=>x.done).length+tasks.filter(x=>x.done).length;
+    const autoRow=x=>`<li class="cs-task cs-task-auto${x.done?' is-done':''}" data-cs-today-item="${x.key}"><button type="button" class="cs-task-row" onclick="${x.act}">
+      <span class="cs-task-check${x.done?' is-done':''}" aria-hidden="true">${x.done?ico('check',18):''}</span>
+      <span class="cs-task-main"><span class="cs-task-t">${esc(x.title)}</span>${x.sub?`<span class="cs-task-sub">${esc(x.sub)}</span>`:''}</span>${ico('chevron',18)}
+      <span class="sr-only">${x.done?', zrobione':', do zrobienia'}</span></button></li>`;
+    const rows=auto.map(autoRow).concat(tasks.map(taskRowHTML));
+    const vis=rows.slice(0,4),rest=rows.slice(4);
+    return `<section class="cs-card cs-tasks cs-tasks-c" data-cs-tasks aria-labelledby="cs-tasks-h">
+      <div class="cs-tasks-head"><h2 class="cs-tasks-h" id="cs-tasks-h">Na dziś</h2><span class="cs-tasks-count${done===n?' is-all':''}" data-cs-tasks-count aria-label="${done} z ${n} zrobione">${done} z ${n}</span></div>
+      <ul class="cs-task-list">${vis.join('')}</ul>
+      ${rest.length?`<details class="cs-tasks-more" data-cs-tasks-more${window._csTasksMore?' open':''}><summary>Pokaż wszystkie (${n})</summary><ul class="cs-task-list">${rest.join('')}</ul></details>`:''}
+    </section>`;
+  }
+  /** Regularność: „W tym tygodniu: k z n” i 7 kółek Pn–Nd (zielone = dzień z treningiem, obramowane = dziś). */
+  function csWeekRowC(c,st){
+    const plan=st&&st.slot&&st.slot.plan;
+    const target=typeof csWeekTarget==='function'?csWeekTarget(c,plan):0;
+    const today=ymd();
+    const mon=typeof csMonday==='function'?csMonday(today):today;
+    const set=new Set(typeof csDoneDays==='function'?csDoneDays(c):[]);
+    const names=['Pn','Wt','Śr','Cz','Pt','So','Nd'];
+    const add=(d,k)=>typeof csAddDays==='function'?csAddDays(d,k):d;
+    const done=names.filter((_,i)=>set.has(add(mon,i))).length;
+    const days=names.map((nm,i)=>{const d=add(mon,i),on=set.has(d),isT=d===today;
+      return `<span class="cs-wd${on?' is-on':''}${isT?' is-today':''}"><span class="cs-wd-n">${nm}</span><span class="cs-wd-c">${on?ico('check',14):''}</span></span>`;}).join('');
+    const met=target&&done>=target;
+    return `<button type="button" class="cs-card cs-week-c${met?' is-goal':''}" data-cs-reg onclick="setClientLiveScreen('progress')" aria-label="Regularność: w tym tygodniu ${Math.min(done,target||done)} z ${target||done} treningów. Zobacz postępy">
+      <span class="cs-week-ico" aria-hidden="true">${ico('flame',24)}</span>
+      <span class="cs-week-txt"><b>Regularność</b><span>${target?`W tym tygodniu: <b>${Math.min(done,target)} z ${target}</b>`:`W tym tygodniu: <b>${done}</b>`}</span></span>
+      <span class="cs-week-days" aria-hidden="true">${days}</span>
+    </button>`;
+  }
+  /** Pakiety: przy nieopłaconych krótki wiersz „Pakiety do opłacenia: N” + „Opłać” (rozwija kartę z „Zapłaciłem”). */
+  function csPayRowC(c){
+    const unpaid=c&&typeof clientUnpaidPackages==='function'?clientUnpaidPackages(c.id):[];
+    const card=typeof csPayCardHTML==='function'?csPayCardHTML(c):'';
+    if(!unpaid.length)return card;
+    if(window._csPayOpen)return `<div class="cs-pay-open" data-cs-pay-open>${card}<button type="button" class="cs-link cs-pay-hide" data-cs-pay-toggle>Zwiń</button></div>`;
+    return `<section class="cs-card cs-pay-row" data-cs-pay-row><span class="cs-pay-row-ico" aria-hidden="true">${ico('card',24)}</span>
+      <span class="cs-pay-row-t">${unpaid.length===1?'Pakiet do opłacenia':'Pakiety do opłacenia'}: <b>${unpaid.length}</b></span>
+      <button type="button" class="cs-pay-row-btn" data-cs-pay-toggle aria-expanded="false">Opłać${ico('chevron',16)}</button></section>`;
+  }
+  function csTodayHTMLC(c){
+    const st=csTodayState(c);
+    const first=String(c.name||'').trim().split(/\s+/)[0]||'';
+    const coach=csCoachRowC(c);
+    const praise=(!coach||!csCoachUnread(c).some(m=>!m.praiseFor))&&typeof praiseTodayCardHTML==='function'?praiseTodayCardHTML(c):'';
+    const date=csTodayDateLabel();
+    return `<div class="cs-screen cs-today cs-today-c">
+      <header class="cs-hello cs-hello-c"><span class="cs-hello-av" aria-hidden="true">${clientAvatar(c)}</span><span><h1 class="cs-h1">Cześć${first?', '+esc(first):''}!</h1><p class="cs-today-date">${esc(date.charAt(0).toUpperCase()+date.slice(1))}${st.slot&&st.slot.kind==='rest'&&!st.slot.weekComplete&&typeof csMissedRecent==='function'&&csMissedRecent(c)?' · możesz nadrobić trening, jeśli masz ochotę':''}</p></span></header>
+      ${csTrainCardC(c,st)}
+      ${typeof xpTodayHTML==='function'?xpTodayHTML(c,st):''}
+      ${coach}
+      ${csTilesC(c,st)}
+      ${csTodayListC(c,st)}
+      ${typeof csMeetingCardHTML==='function'?csMeetingCardHTML(c):''}
+      ${praise}
+      ${csWeekRowC(c,st)}
+      ${typeof acTodayHTML==='function'?acTodayHTML(c):''}
+      ${csFirstStepsHTML(c)}
+      ${typeof pkcTodayCardHTML==='function'?pkcTodayCardHTML(c):''}
+      ${csPayRowC(c)}
+      ${typeof commsFeelLinkHTML==='function'?commsFeelLinkHTML():''}
+    </div>`;
+  }
+  document.addEventListener('click',e=>{
+    const el=e.target&&e.target.closest&&e.target.closest('[data-cs-pay-toggle],[data-cs-tile-measure]');
+    if(!el)return;
+    if(el.hasAttribute('data-cs-pay-toggle')){window._csPayOpen=!window._csPayOpen;rerender();if(window._csPayOpen){const b=document.querySelector('[data-cs-pay-open] [data-cs-paid]');if(b)b.focus();}}
+    else if(el.hasAttribute('data-cs-tile-measure')){window._cpgMeasure={open:true,values:{}};setClientLiveScreen('progress');setTimeout(()=>{const f=document.querySelector('[data-cpg-mf]');if(f){f.scrollIntoView&&f.scrollIntoView({block:'center'});f.focus();}},60);}
+  });
+
   /* ── Ekran ── */
   function csTodayHTMLB(c){
     const st=csTodayState(c);
@@ -285,5 +451,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installHooks);else installHooks();
   setTimeout(installHooks,0);
 
-  Object.assign(window,{csTodayHTMLB,csCoachMsgHTML,csCoachUnread,csCoachSend,csDayTasks,csDailyTasksHTML,csTaskNeed,csTaskAnswerSend,csTaskResolvePending,csRegLineHTML,csFirstStepsHTML,csTodayDateLabel,csTodayInstallHooks:installHooks});
+  Object.assign(window,{csTodayHTMLB,csTodayHTMLC,csTilesC,csTodayListC,csWeekRowC,csCoachRowC,csPayRowC,csCoachMsgHTML,csCoachUnread,csCoachSend,csDayTasks,csDailyTasksHTML,csTaskNeed,csTaskAnswerSend,csTaskResolvePending,csRegLineHTML,csFirstStepsHTML,csTodayDateLabel,csTodayInstallHooks:installHooks});
 })();

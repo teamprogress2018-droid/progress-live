@@ -41,7 +41,7 @@ async function open(browser, withPlan) {
     ok('Dzisiaj: karta jedzenia na dziś', await page.locator('[data-pkc-today]').count() === 1 && /kcal/.test(await page.textContent('[data-pkc-today]')));
     const more = await page.evaluate(() => capLiveMoreScreens().map(s => s.label));
     const navL = await page.evaluate(() => capLiveNavScreens().map(s => s.label));
-    ok('Dieta na dolnym pasku, Lista zakupów w „Trener”', navL.includes('Dieta') && !more.includes('Moje jedzenie') && more.includes('Lista zakupów'), navL.join(',') + ' | ' + more.join(','));
+    ok('Dieta i Lista zakupów w „Profilu” (pasek z makiety bez Diety)', !navL.includes('Dieta') && more.includes('Dieta') && !more.includes('Moje jedzenie') && more.includes('Lista zakupów'), navL.join(',') + ' | ' + more.join(','));
     await page.click('[data-pkc-today] >> text=Moje jedzenie');
     await page.waitForSelector('[data-pkc-food="week"]');
     ok('Moje jedzenie: nagłówek z imieniem, celem i makro', await page.evaluate(() => { const h = document.querySelector('[data-dpv-head]'); return !!h && /Anna/.test(h.textContent) && /Łagodna redukcja/.test(h.textContent) && /białko/.test(h.textContent) && /korzystaj z zamienników/.test(h.textContent); }));

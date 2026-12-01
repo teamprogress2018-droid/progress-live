@@ -60,23 +60,24 @@ async function boot(page, opts = {}) {
 
   // Bez diety: 4 zakładki
   await boot(page);
-  ok('bez diety: 4 zakładki, bez „Dieta”', await page.evaluate(() => document.querySelectorAll('#clive-nav .clive-nav-btn').length === 4 && !document.getElementById('clive-bn-food')));
+  ok('bez diety: 5 zakładek (makieta), bez „Dieta” w Profilu', await page.evaluate(() => { setClientLiveScreen('trainer'); return document.querySelectorAll('#clive-nav .clive-nav-btn').length === 5 && !document.getElementById('clive-bn-food') && !document.querySelector('[data-cs-hub-row="food"]'); }));
 
   // Dieta z kalkulatora
   await boot(page, { diet: { status: 'zatwierdzony', kcal: 2500, protein: 180, fat: 70, carbs: 280, text: DIET_TEXT, updatedAt: '2026-11-17T10:00:00Z' } });
   const nav = await page.evaluate(() => { const n = document.getElementById('clive-nav'); const b = [...n.querySelectorAll('.clive-nav-btn')];
     return { labels: b.map((x) => x.innerText.trim()), fits: n.scrollWidth <= n.clientWidth + 1, small: b.filter((x) => x.getBoundingClientRect().width < 44 || x.getBoundingClientRect().height < 44).length }; });
-  ok('320 px: 5 zakładek z „Dieta” przed „Trener”, mieszczą się, ≥ 44 px', JSON.stringify(nav.labels) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Dieta', 'Trener']) && nav.fits && !nav.small, JSON.stringify(nav));
-  await page.tap('#clive-bn-food');
+  ok('320 px: 5 zakładek (makieta), mieszczą się, ≥ 44 px; Dieta w Profilu', JSON.stringify(nav.labels) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Wiedza', 'Profil']) && nav.fits && !nav.small, JSON.stringify(nav));
+  await page.tap('#clive-bn-trainer');
+  await page.tap('[data-cs-hub-row="food"]');
   await page.waitForSelector('[data-pkc-food="text"]');
   const d = await page.evaluate(() => { const s = document.querySelector('[data-pkc-food="text"]');
     return { t: s.innerText, days: [...s.querySelectorAll('[data-pkc-tday]')].map((x) => [x.querySelector('summary').innerText, x.open]),
       meals: [...s.querySelectorAll('.pkc-tmeal h2')].map((h) => h.innerText), shop: !!s.querySelector('[data-pkc-tshop]'),
-      active: document.getElementById('clive-bn-food').classList.contains('active'), back: !!document.querySelector('[data-cs-back-trainer]') }; });
+      active: document.getElementById('clive-bn-trainer').classList.contains('active'), back: !!document.querySelector('[data-cs-back-trainer]') }; });
   ok('Dieta: kcal i makro w nagłówku', /2500 kcal · białko 180 g · tłuszcz 70 g · węglowodany 280 g/.test(d.t), d.t.slice(0, 200));
   ok('Dieta: dni jako rozwijane sekcje (pierwszy otwarty)', JSON.stringify(d.days) === JSON.stringify([['Poniedziałek', true], ['Wtorek', false]]), JSON.stringify(d.days));
   ok('Dieta: posiłki jako karty + lista zakupów', d.meals.length === 4 && /^Śniadanie: Owsianka/.test(d.meals[0]) && d.shop, JSON.stringify(d.meals));
-  ok('Dieta: zakładka podświetlona, bez „‹ Trener”', d.active && !d.back, JSON.stringify(d));
+  ok('Dieta: w Profilu (podświetlony Profil, „‹ Profil”)', d.active && d.back, JSON.stringify(d));
   ok('Dieta: uwagi i „Zapytaj trenera o dietę”', /waży się przed gotowaniem/.test(d.t) && /Zapytaj trenera o dietę/.test(d.t));
   ok('„Moje jedzenie” zniknęło z listy w „Trener”', await page.evaluate(() => { setClientLiveScreen('trainer'); return !/Moje jedzenie/.test(document.getElementById('clive-screen-content').innerText); }));
 

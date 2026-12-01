@@ -52,7 +52,7 @@ async function open(browser, opts) {
   try {
     let { ctx, page } = await open(browser, { unread: true });
     const nav = await page.evaluate(() => [...document.querySelectorAll('#clive-nav .clive-nav-btn')].map((b) => b.children[1].textContent.trim()));
-    ok('bottom nav: Dzisiaj, Trening, Postępy, Trener', JSON.stringify(nav) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Trener']), JSON.stringify(nav));
+    ok('bottom nav: Dzisiaj, Trening, Postępy, Wiedza, Profil', JSON.stringify(nav) === JSON.stringify(['Dzisiaj', 'Trening', 'Postępy', 'Wiedza', 'Profil']), JSON.stringify(nav));
     const badge = await page.evaluate(() => {
       const chat = document.querySelector('#clive-bn-trainer .clive-nav-badge');
       return { chat: !!chat && getComputedStyle(chat).display !== 'none', sr: chat ? chat.textContent.trim() : '', more: !!document.getElementById('clive-bn-more') };
@@ -87,6 +87,10 @@ async function open(browser, opts) {
     await ctx.close();
 
     ({ ctx, page } = await open(browser, { unpaid: true }));
+    // Makieta: na „Dzisiaj” krótki wiersz „Pakiet do opłacenia: 1” + „Opłać”, który rozwija kartę pakietu.
+    const row = await page.evaluate(() => { const r = document.querySelector('[data-cs-pay-row]'); return r ? r.innerText : ''; });
+    ok('Dzisiaj: wiersz „Pakiet do opłacenia: 1” z „Opłać”', /Pakiet do opłacenia:\s*1/.test(row) && /Opłać/.test(row), row);
+    await page.click('[data-cs-pay-row] [data-cs-pay-toggle]');
     const pay = await page.evaluate(() => {
       const card = document.querySelector('.cs-today .cs-pay');
       return card ? { text: card.innerText, primary: card.querySelectorAll('.cs-btn-primary').length, btns: [...card.querySelectorAll('button')].map((b) => b.innerText.trim()),
