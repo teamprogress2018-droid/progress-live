@@ -1570,5 +1570,5 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 .cpg-ba-range { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 .cpg-ba-range:focus-visible + * , .cpg-ba:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* Długie liczby w polach (32,5 / 102,5 kg) — mniejsza czcionka zamiast ucinania. */
-#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="4"] { font-size: 1.875rem !important; }
-#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="5"], #clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="6"] { font-size: 1.5rem !important; }
+#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="4"] { font-size: 1.625rem !important; letter-spacing: -0.02em; }
+#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="5"], #clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="6"] { font-size: 1.3125rem !important; letter-spacing: -0.02em; }
