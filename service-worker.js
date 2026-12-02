@@ -34,7 +34,23 @@
 // Wersja 148: ekran ćwiczenia Minimal (pełna nazwa, niższy film, Ostatnio/Sugestia, poprawka serii).
 // Wersja 149: Swipe (swipe.js / swipe.css) — ćwiczenia, kalendarz, historia, Progress Body, profile klientów.
 // Wersja 150: Mobile Experience 3.0 krok 1 — haptyka, „Nie wygaszaj ekranu”, „ile zostało przerwy?”, skróty z ikony.
-const CACHE_NAME='progress-live-shell-v150';
+// Wersja 151: start bez internetu — SDK Firebase w osobnej pamięci, aplikacja klienta otwiera się z kopii danych (client-offline.js).
+const CACHE_NAME='progress-live-shell-v151';
+/* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
+   Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
+   nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
+const SDK_CACHE='progress-live-sdk-v1';
+const SDK_PREFIX='https://www.gstatic.com/firebasejs/12.13.0/';
+const SDK_FILES=['firebase-app.js','firebase-firestore.js','firebase-auth.js','firebase-storage.js','firebase-functions.js'].map(f=>SDK_PREFIX+f);
+async function cacheSdk(){
+  try{const cache=await caches.open(SDK_CACHE);
+    await Promise.all(SDK_FILES.map(u=>cache.match(u).then(hit=>hit||fetch(u,{mode:'cors'}).then(r=>r.ok?cache.put(u,r):null)).catch(()=>null)));
+  }catch(e){}
+}
+function sdkResponse(request){
+  return caches.open(SDK_CACHE).then(cache=>cache.match(request).then(hit=>hit||fetch(request).then(r=>{
+    if(r.ok)cache.put(request,r.clone());return r;})));
+}
 const APP_SHELL=[
   './', './index.html', './globals.css', './styles.css', './research-academy.css',
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'
@@ -61,12 +77,12 @@ function uniqueShellUrls(refs,scope){
 }
 
 self.addEventListener('install',event=>{
-  event.waitUntil(cacheAppShell().then(()=>self.skipWaiting()));
+  event.waitUntil(Promise.all([cacheAppShell(),cacheSdk()]).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys
-    .filter(key=>key.startsWith('progress-live-shell-')&&key!==CACHE_NAME)
+    .filter(key=>(key.startsWith('progress-live-shell-')&&key!==CACHE_NAME)||(key.startsWith('progress-live-sdk-')&&key!==SDK_CACHE))
     .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 
@@ -74,6 +90,7 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
+  if(request.url.startsWith(SDK_PREFIX)){event.respondWith(sdkResponse(request));return;}
   if(url.origin!==self.location.origin)return;
 
   if(request.mode==='navigate'){
