@@ -4536,9 +4536,30 @@ function calNav(dir){
 }
 
 function calNavToday(){calCurrentDate=new Date();renderCal();}
+/** Swipe w kalendarzu (telefon/tablet): w lewo = następny tydzień (miesiąc / 2 tygodnie w liście), w prawo = poprzedni.
+ *  Na telefonie tydzień przewija się w poziomie — gest zmienia tydzień dopiero, gdy pasek dojedzie do krawędzi.
+ *  Przyciski „← Wstecz / Dalej →” zostają; gest woła tę samą funkcję calNav (bez przeładowania strony). */
+function calBindSwipe(){
+  if(typeof plSwipe!=='function')return;
+  const host=document.querySelector('#screen-calendar .cal-layout');if(!host)return;
+  plSwipe(host,{
+    ignore:'.cal-mini,.cal-sidebar,[draggable="true"],.modal,input,select,textarea',
+    scrollEl:()=>calView==='week'?document.getElementById('cal-week-track'):null,
+    onSwipe:dir=>{
+      const d=dir==='next'?1:-1;
+      calNav(d);
+      const v=document.getElementById(calView==='week'?'cal-week-view':calView==='month'?'cal-month-view':'cal-list-view');
+      if(v&&typeof plSwipeAnimate==='function')plSwipeAnimate(v,dir);
+      const tr=document.getElementById('cal-week-track');
+      if(calView==='week'&&tr)tr.scrollLeft=d>0?0:tr.scrollWidth;
+    }
+  });
+}
+window.calBindSwipe=calBindSwipe;
 function calMiniNav(dir){calMiniDate=new Date(calMiniDate.getFullYear(),calMiniDate.getMonth()+dir,1);renderCalMini();}
 
 function renderCal(){
+  calBindSwipe();
   updateCalTitle();
   renderCalMini();
   renderCalSidebar();

@@ -1458,3 +1458,117 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 .cs-hub-h { margin: 8px 0 0; font-size: 0.875rem; font-weight: 700; letter-spacing: .02em; color: var(--text-secondary); text-transform: uppercase; }
 .cs-row-out .cs-row-title { color: var(--danger, #b42318); }
 @media (max-width: 359px) { .cs-tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs-week-days { grid-template-columns: repeat(7, 18px); } }
+
+/* ===== Ekran ćwiczenia — Minimal (wariant 1, gałąź feature/trening-minimal) =====
+   Cel: nazwa w całości, film ok. 40% niższy, „Seria k z n” + pasek serii, Ciężar | Powtórzenia,
+   jeden wiersz „Ostatnio | Sugestia”, zwijany zapas sił, jedna czerwona akcja — bez przewijania przy zapisie serii. */
+.cw-ex-mode .cs-ex-min .cs-ex-top { align-items: center; gap: 4px; min-height: 52px; padding: calc(2px + var(--cs-sat)) calc(2px + var(--cs-sar)) 0 calc(2px + var(--cs-sal)); }
+.cw-ex-mode .cs-ex-min .cs-ex-name { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.1875rem; font-weight: 800; line-height: 1.2; text-align: left; display: block; -webkit-line-clamp: unset; overflow: visible; white-space: normal; overflow-wrap: break-word; hyphens: manual; }
+.cw-ex-mode .cs-ex-min .cs-ex-scroll { padding-top: 0; padding-bottom: 6px; }
+.cw-ex-mode .cs-ex-min .cs-ex-body { gap: 8px; }
+/* Pasek: „Ćwiczenie 1/8 · 12:34” · głos · mikrofon · Historia, pod spodem postęp całego treningu */
+.cs-ex-min .cs-a-prog { flex-wrap: wrap; align-items: center; gap: 0 6px; padding: 0; }
+.cs-ex-min .cs-a-prog .cs-ex-pos, .cs-ex-min .cs-a-prog .cs-ex-clock { font-size: 0.875rem; font-weight: 700; color: var(--text-primary); }
+.cs-ex-min .cs-a-prog .cs-ex-clock { color: var(--text-secondary); font-weight: 600; }
+.cs-ex-min .cs-a-dot { color: var(--text-secondary); }
+.cs-ex-min .cs-a-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.cs-ex-min .cs-a-tools .pv-mute, .cs-ex-min .cs-a-tools .vc-mic { width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); }
+.cs-ex-min .cs-a-hist { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 4px 0 4px 2px; padding: 0 12px; border: 1.5px solid var(--border-strong, #6b7280); border-radius: 999px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; position: relative; }
+.cs-ex-min .cs-a-hist::after { content: ""; position: absolute; inset: -4px 0; } /* cel dotykowy 44 px */
+.cs-ex-min .cs-a-hist .cs-ico { color: var(--accent); }
+.cw-ex-mode .cs-ex-min .cs-a-prog .cs-ex-segs { flex: 1 0 100%; order: 9; display: grid; gap: 4px; margin: 0; }
+.cs-ex-min .cs-a-prog .cs-ex-segs span { height: 5px; border-radius: 3px; }
+/* Film: ok. 60% dawnej ramki (16:9 → 16:5,4); w trakcie odtwarzania pełne 16:9 */
+.cs-ex-min .cs-a-video:not([style*="height"]) .cs-video-frame { aspect-ratio: 16 / 5.4; max-height: 26vh; }
+.cs-ex-min .cs-a-video.is-playing:not([style*="height"]) .cs-video-frame { aspect-ratio: 16 / 9; max-height: 40vh; }
+.cs-ex-min .cs-a-video .cs-video-frame img { object-position: center 35%; }
+.cs-ex-min .cs-a-play .cs-video-play { width: 52px; height: 52px; }
+.cs-ex-min .cs-a-video.no-media { height: auto !important; min-height: 48px; display: flex; flex-direction: column; }
+.cs-ex-min .cs-a-video.no-media .cs-a-play { display: none; }
+.cs-ex-min .cs-a-video.no-media .cs-a-play:not(.cs-tech-btn) { display: flex; min-height: 44px; }
+.cs-ex-min .cs-a-how { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 48px; margin: 0; padding: 8px 12px; border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.cs-ex-min .cs-a-how-t { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cs-ex-min .cs-a-how-more { display: inline-flex; align-items: center; gap: 2px; font-size: 0.8125rem; font-weight: 700; color: var(--accent); }
+/* Seria */
+.cs-ex-min .cs-set .cs-set-head { gap: 6px; }
+.cs-ex-min .cs-set .cs-set-no { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.01em; }
+.cs-ex-min .cs-set .cs-dots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.cs-ex-min .cs-set .cs-dots button { height: 44px; min-width: 0; margin: 0; padding: 0; border: 1.5px solid transparent; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 6%, var(--bg-card)); color: var(--text-secondary); font: inherit; font-size: 1.0625rem; font-weight: 750; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.cs-ex-min .cs-set .cs-dots button.is-done { border-color: var(--success, #15803d); background: var(--success-bg, #f0fdf4); color: var(--success, #15803d); font-weight: 800; }
+.cs-ex-min .cs-set .cs-dots button.is-now { border-color: var(--accent); background: var(--accent); color: var(--on-accent, #fff); }
+.cs-ex-min .cs-set .cs-dots button.is-edit { border-color: var(--success, #15803d); background: var(--success, #15803d); color: #fff; }
+.cs-ex-min .cs-set .cs-dots button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* „Ostatnio | Sugestia” w jednym wierszu */
+.cs-ex-min .cs-a-info { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 0.9375rem; color: var(--text-secondary); text-align: center; }
+.cs-ex-min .cs-a-info b { color: var(--text-primary); font-weight: 750; white-space: nowrap; }
+.cs-ex-min .cs-a-info i { font-style: normal; color: var(--border-strong, #6b7280); }
+.cs-ex-min .cs-a-range { font-weight: 600; white-space: nowrap; }
+.cs-ex-min .cs-a-boxes .cs-box { min-height: 80px; padding: 6px 4px; }
+/* Zapas sił: jeden niski wiersz, rozwijany */
+.cs-ex-min .cs-a-rir, .cs-ex-min .cs-a-rir-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer; }
+.cs-ex-min .cs-a-rir-t, .cs-ex-min .cs-a-rir-head > span { flex: 1 1 auto; min-width: 0; }
+.cs-ex-min .cs-a-rir b, .cs-ex-min .cs-a-rir-head b { font-weight: 700; }
+.cs-ex-min .cs-a-rir em, .cs-ex-min .cs-a-rir-head em { flex: 0 0 auto; font-style: normal; font-size: 0.8125rem; color: var(--text-secondary); }
+.cs-ex-min .cs-a-rir-head:disabled { cursor: default; opacity: 1; }
+.cs-ex-min .cs-a-rir-open { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: transparent; }
+.cs-ex-min .cs-a-rir-head { min-height: 44px; padding: 6px 12px; line-height: 1.3; }
+.cs-ex-min .cs-a-rir-head b { display: block; font-size: 0.875rem; color: var(--text-secondary); }
+/* Dół: jedna czerwona akcja, krótki pasek „zapisano” */
+.cs-ex-min .cs-ex-foot .cs-btn-primary { min-height: 60px; font-size: 1.1875rem; font-weight: 750; gap: 8px; border-radius: 16px; }
+.cs-ex-min .cs-ex-foot .cs-saved { min-height: 44px; padding: 2px 4px 2px 12px; font-size: 0.9375rem; }
+.cs-ex-min .cs-saved-cheer { display: block; font-style: normal; font-weight: 500; font-size: 0.8125rem; color: var(--text-primary); }
+.cs-ex-min .cw-sync-state { margin: 0; padding: 4px 10px; font-size: 0.8125rem; line-height: 1.3; }
+@media (max-height: 700px) {
+  .cs-ex-min .cs-a-video:not([style*="height"]) .cs-video-frame { max-height: 20vh; }
+  .cs-ex-min .cs-set .cs-set-no { font-size: 1.625rem; }
+}
+.cs-ex-min .cs-a-hist { flex-direction: row; white-space: nowrap; min-height: 44px; margin: 0 0 0 2px; }
+.cs-ex-min .cs-a-val small { display: block; text-align: center; white-space: nowrap; }
+.cs-ex-min .cs-a-range { display: block; font-size: 0.8125rem; line-height: 1.15; }
+.cs-ex-min .cs-a-video:not(.no-media) > .cs-a-how { display: none; }
+.cs-ex-min .cs-a-video.no-media > .cs-a-play:not(.cs-tech-btn) { border-bottom: 1px solid var(--border-subtle); }
+.cs-ex-min .cs-a-rir-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== Swipe (gałąź feature/progress-swipe): jednorazowa podpowiedź na ekranie ćwiczenia ===== */
+.cs-swipe-tip { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; margin: 4px calc(12px + var(--cs-sar, 0px)) 4px calc(12px + var(--cs-sal, 0px)); padding: 8px 8px 8px 12px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-card); box-shadow: 0 4px 14px rgba(15, 23, 42, .08); }
+.cs-swipe-tip-t { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--text-primary); }
+.cs-swipe-tip-ok { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 7%, var(--bg-card)); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 700; cursor: pointer; }
+.cs-swipe-hand { flex: 0 0 auto; position: relative; display: inline-flex; align-items: center; gap: 2px; color: var(--text-secondary); }
+.cs-swipe-hand i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); animation: cs-swipe-dot 1.6s ease-in-out infinite; }
+.cs-swipe-hand .cs-ico:last-child { transform: none; }
+@keyframes cs-swipe-dot { 0%, 100% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { .cs-swipe-hand i { animation: none; } }
+/* Historia ćwiczenia: jeden trening na raz, ‹ › i swipe */
+.cs-hs-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-hs-arrow { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.cs-hs-arrow:disabled { opacity: .35; cursor: default; }
+.cs-hs-pos { font-size: 0.875rem; font-weight: 700; color: var(--text-secondary); }
+.cs-hs-vol, .cs-hs-swipe-note { margin: 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.cs-hs-view { touch-action: pan-y; }
+.cs-hs-list li { border-bottom: 0; min-height: 0; }
+.cs-hs-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--text-primary); font: inherit; font-size: 1rem; cursor: pointer; text-align: left; }
+.cs-hs-list li.is-on .cs-hs-row { background: color-mix(in srgb, var(--text-primary) 6%, var(--bg-card)); font-weight: 700; }
+/* Progress Body: pasek zdjęć (swipe = natywne przewijanie z przyciąganiem) + suwak PRZED / PO */
+.cpg-ph-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding-bottom: 2px; scrollbar-width: none; }
+.cpg-ph-strip::-webkit-scrollbar { display: none; }
+.cpg-ph-slide { flex: 0 0 86%; margin: 0; scroll-snap-align: center; }
+.cpg-ph-slide img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 14px; display: block; background: color-mix(in srgb, var(--text-primary) 6%, var(--bg-card)); }
+.cpg-ph-slide figcaption { margin-top: 4px; font-size: 0.875rem; color: var(--text-primary); }
+.cpg-ph-count { margin: 4px 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .cpg-ph-strip { scroll-behavior: auto; } }
+.cpg-ba-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.cpg-ba-pick label { display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
+.cpg-ba-pick select { min-height: 44px; padding: 0 10px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.9375rem; }
+.cpg-ba { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--text-primary) 6%, var(--bg-card)); user-select: none; -webkit-user-select: none; }
+.cpg-ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.cpg-ba-after { clip-path: inset(0 0 0 var(--pos)); }
+.cpg-ba-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
+.cpg-ba-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.cpg-ba-tag { position: absolute; top: 8px; padding: 3px 8px; border-radius: 8px; background: rgba(15, 23, 42, .72); color: #fff; font-size: 0.75rem; font-weight: 700; pointer-events: none; }
+.cpg-ba-tag.is-a { left: 8px; } .cpg-ba-tag.is-b { right: 8px; }
+.cpg-ba { touch-action: pan-y; cursor: ew-resize; }
+.cpg-ba-range { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.cpg-ba-range:focus-visible + * , .cpg-ba:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Długie liczby w polach (32,5 / 102,5 kg) — mniejsza czcionka zamiast ucinania. */
+#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="4"] { font-size: 1.625rem !important; letter-spacing: -0.02em; }
+#clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="5"], #clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="6"] { font-size: 1.3125rem !important; letter-spacing: -0.02em; }

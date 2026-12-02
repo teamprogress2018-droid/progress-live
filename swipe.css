@@ -1,0 +1,16 @@
+/* Progress Live — wspólne style gestów Swipe (swipe.js). Bez nowych kolorów: tokeny motywu. */
+@keyframes pl-sw-in-next { from { opacity: .35; transform: translate3d(36px,0,0); } to { opacity: 1; transform: none; } }
+@keyframes pl-sw-in-prev { from { opacity: .35; transform: translate3d(-36px,0,0); } to { opacity: 1; transform: none; } }
+.pl-sw-next { animation: pl-sw-in-next .22s ease-out both; }
+.pl-sw-prev { animation: pl-sw-in-prev .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .pl-sw-next, .pl-sw-prev { animation: none !important; }
+}
+/* Panel trenera: ‹ › między klientami (obok akcji profilu) — ten sam ruch co swipe */
+.cp-swnav { display: inline-flex; gap: 2px; }
+.cp-swnav-btn { min-width: 36px; font-size: 18px; line-height: 1; }
+.cp-swnav-btn:disabled { opacity: .35; cursor: default; }
+@media (pointer: coarse) { .cp-swnav-btn { min-width: 44px; min-height: 44px; } }
+/* Poziomy ruch palcem nie może wywołać „wstecz” przeglądarki (wyjście z aplikacji w trakcie treningu).
+   Systemowy gest od krawędzi (iOS / Android) działa jak zawsze — swipe.js go nie przechwytuje. */
+html, body { overscroll-behavior-x: none; }

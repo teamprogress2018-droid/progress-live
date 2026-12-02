@@ -60,7 +60,7 @@ async function run(browser, W) {
   await page.waitForTimeout(400);
   let sp = await page.evaluate(() => window.__spoken.slice());
   ok(W + ' px: po starcie — pierwsze ćwiczenie słownie', sp.some((x) => /^Pierwsze ćwiczenie: Wyciskanie hantli\. Trzy serie\. Zaplanowano dziesięć powtórzeń\. Zaplanowane obciążenie: dwadzieścia kilogramów\.$/.test(x)), JSON.stringify(sp));
-  const hdr = await page.evaluate(() => { const b = document.querySelector('.cs-ex-top [data-pv-mute]'); const top = document.querySelector('.cs-ex-top'); const r = b && b.getBoundingClientRect();
+  const hdr = await page.evaluate(() => { const b = document.querySelector('.cs-a-tools [data-pv-mute]'); const top = document.querySelector('.cs-a-prog'); const r = b && b.getBoundingClientRect();
     return { has: !!b, h: r && r.height, w: r && r.width, fits: top.scrollWidth <= top.clientWidth + 1, label: b && b.getAttribute('aria-label') }; });
   ok(W + ' px: ikona głośnika w nagłówku, ≥ 44 px, nagłówek się mieści', hdr.has && hdr.h >= 44 && hdr.w >= 44 && hdr.fits && /Wycisz asystenta/.test(hdr.label), JSON.stringify(hdr));
 
@@ -80,12 +80,12 @@ async function run(browser, W) {
   ok(W + ' px: nic dwa razy', new Set(sp).size === sp.length, JSON.stringify(sp));
 
   // Wyciszenie
-  await page.click('.cs-ex-top [data-pv-mute]');
+  await page.click('.cs-a-tools [data-pv-mute]');
   const muted = await page.evaluate(() => ({ p: document.querySelector('[data-pv-mute]').getAttribute('aria-pressed'), s: JSON.parse(localStorage.getItem('pl_pv_v1:c1')).enabled }));
   ok(W + ' px: wyciszenie zapamiętane', muted.p === 'true' && muted.s === false, JSON.stringify(muted));
   await page.evaluate(() => { window.__spoken.length = 0; pvEmit('PAIN_REPORTED'); pvEnqueue({ text: 'test' }); });
   ok(W + ' px: wyciszony — cisza', await page.evaluate(() => window.__spoken.length === 0));
-  await page.click('.cs-ex-top [data-pv-mute]');
+  await page.click('.cs-a-tools [data-pv-mute]');
 
   // Wyjście z treningu → cisza
   await page.evaluate(() => { cwClose(true); window.__spoken.length = 0; pvEnqueue({ text: 'po wyjściu' }); pvEmit('EXERCISE_START', { exIdx: 1, name: 'X', sets: 2 }); });

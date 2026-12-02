@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Ekran ćwiczenia — wariant A „Ultra Prosty” (Chromium, ATRAPA danych w pamięci strony, bez Firebase).
+ * Ekran ćwiczenia — Minimal (wariant 1; Chromium, ATRAPA danych w pamięci strony, bez Firebase).
  * 10 profili (klienci i specjaliści UX/UI) × rozmiary iOS / Android, w tym duża czcionka. Każdy profil sprawdza:
- *  1) od razu wiadomo, co zrobić: jedna czerwona akcja „Zapisz i dalej”, seria k z n, plan powtórzeń, pola wpisane,
+ *  1) od razu wiadomo, co zrobić: jedna czerwona akcja „Zapisz serię”, seria k z n, zakres z planu, pola wpisane,
+ *     pełna nazwa, „Ćwiczenie k/n”, czas, „Historia”, wiersz „Ostatnio | Sugestia” (z historii), niższy film,
+ *  8) poprawka zapisanej serii (dotknięcie zielonej serii → pola → „Zapisz poprawkę”), liczba dotknięć na serię,
+ *  9) bez internetu seria zostaje w telefonie i komunikat to mówi, na końcu „Zakończ trening”.
  *  2) technika bez wychodzenia: ▶ odtwarza film w ramce (bez arkusza), ⤢ pełny ekran,
  *  3) zapis serii jednym dotknięciem, podwójne dotknięcie nie zapisuje dwóch serii,
  *  4) wszystko na jednym ekranie (bez przewijania w pionie i poziomie), przyciski ≥ 44 px, akcja w zasięgu kciuka,
@@ -24,8 +27,8 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=variant-a';
-const SHOTS = process.env.VARIANT_A_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'variant-a-'));
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=minimal';
+const SHOTS = process.env.MINIMAL_SHOTS || process.env.VARIANT_A_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'minimal-'));
 fs.mkdirSync(SHOTS, { recursive: true });
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -63,6 +66,7 @@ async function setup(browser, P) {
     try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: (u) => window.__spoken.push(u.text), cancel() {}, getVoices: () => [{ lang: 'pl-PL', name: 'pl' }], speaking: false, pending: false, paused: false, addEventListener() {}, resume() {} } }); } catch (e) {}
     if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     try { HTMLMediaElement.prototype.play = function () { this.__played = true; return Promise.resolve(); }; } catch (e) {}
+    try { localStorage.setItem('pl_swipe_hint_v1', '1'); } catch (e) {} // podpowiedź gestu sprawdza test_swipe_ui.js
     if (mic) { window.webkitSpeechRecognition = function () { this.start = () => {}; this.stop = () => {}; this.abort = () => {}; }; try { localStorage.setItem('pl_vc_v1:c1', JSON.stringify({ on: true })); } catch (e) {} }
   }, !!P.mic);
   return { ctx, page, errors };
@@ -114,6 +118,8 @@ const geom = (page) => page.evaluate(() => {
     reds: [...host.querySelectorAll('.cs-ex-a button')].filter((b) => b.offsetParent && /rgb\(198, 40, 40\)|rgb\(230, 0, 0\)/.test(getComputedStyle(b).backgroundColor) && !b.closest('.cs-dots')).length,
     small, order, text: host.innerText, tight: host.classList.contains('cs-ex-tight'),
     primaryText: (host.querySelector('.cs-ex-foot [data-cs-primary]') || {}).innerText || '',
+    nameFull: (() => { const n = host.querySelector('.cs-ex-name'); return !!n && n.scrollHeight <= n.clientHeight + 1 && /Ściąganie drążka wyciąg/.test(n.textContent); })(),
+    info: (host.querySelector('[data-cs-target]') || {}).innerText || '',
   };
 });
 const state = (page) => page.evaluate(() => { const c = window._cw; return { phase: c.phase, exIdx: c.exIdx, sets: c.exercises.map((e) => e.sets.map((s) => (s.done ? 1 : 0)).join('')), sheet: !!document.querySelector('.cs-sheet-wrap') }; });
@@ -130,15 +136,17 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
     let g = await geom(page);
     await shot(page, P, '1-cwiczenie');
     // 1. Od razu wiadomo, co zrobić
-    ok(tag + ': jedna czerwona akcja „Zapisz i dalej” na dole', /Zapisz i dalej/.test(g.primaryText) && g.reds === 1, g.primaryText + ' reds=' + g.reds);
+    ok(tag + ': jedna czerwona akcja „Zapisz serię” na dole', /^Zapisz serię$/.test(g.primaryText.trim()) && g.reds === 1, g.primaryText + ' reds=' + g.reds);
+    ok(tag + ': pełna nazwa ćwiczenia (bez ucinania), „Ćwiczenie 1/3”, czas, „Historia”', g.nameFull && /Ćwiczenie 1\/3/.test(g.text) && /Historia/.test(g.text) && /\d\d:\d\d/.test(g.text), JSON.stringify({ nameFull: g.nameFull }));
+    ok(tag + ': „Ostatnio | Sugestia” z historii klienta i progresji' + (P.history ? '' : ' (bez historii — sama sugestia)'), P.history ? /Ostatnio: 27,5 kg × 12/.test(g.info) && /Sugestia: 30 kg × 10/.test(g.info) : (!/Ostatnio/.test(g.info) && /Sugestia: 30 kg × 10/.test(g.info)), g.info);
     ok(tag + ': kolejność: nazwa → postęp → film → seria → serie → plan → pola → przycisk', g.order.every((v, i, a) => v != null && (i === 0 || v >= a[i - 1])), JSON.stringify(g.order));
-    ok(tag + ': „Seria 1 z 2”, plan powtórzeń, pola wpisane (ciężar i powtórzenia)', /Seria 1 z 2/.test(g.text) && /Plan: 10–12 powt\./.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value !== '' && document.querySelector('[data-cs-field="reps"]').value !== ''), g.text.slice(0, 200));
+    ok(tag + ': „Seria 1 z 2”, plan powtórzeń, pola wpisane (ciężar i powtórzenia)', /Seria 1 z 2/.test(g.text) && /plan 10–12/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value !== '' && document.querySelector('[data-cs-field="reps"]').value !== ''), g.text.slice(0, 200));
     // 4. Jeden ekran
     ok(tag + ': wszystko na jednym ekranie (bez przewijania w pionie i poziomie)', g.overY <= 1 && g.overX <= 0 && g.fields.b <= g.foot.t && g.primary.b <= g.vh, JSON.stringify({ overY: g.overY, overX: g.overX, fields: g.fields, foot: g.foot }));
     ok(tag + ': cele dotykowe ≥ 44 px', g.small.length === 0, JSON.stringify(g.small));
-    ok(tag + ': „Zapisz i dalej” w zasięgu kciuka (dolne 25% ekranu, ≥ 56 px)', g.primary.t >= g.vh * 0.75 && g.primary.h >= 56, JSON.stringify(g.primary));
-    ok(tag + ': film na całą szerokość', g.video && g.video.w >= g.vw - 48 && (g.tight || g.video.h >= 110), JSON.stringify(g.video));
-    if (P.mic) ok(tag + ': mikrofon (komendy głosowe) w nagłówku obok głośnika i historii', await page.isVisible('.cs-ex-top [data-vc-mic]') && await page.isVisible('.cs-ex-top .pv-mute') && await page.isVisible('.cs-ex-top [data-cs-history]'));
+    ok(tag + ': „Zapisz serię” w zasięgu kciuka (dolne 25% ekranu, ≥ 56 px)', g.primary.t >= g.vh * 0.75 && g.primary.h >= 56, JSON.stringify(g.primary));
+    ok(tag + ': film na całą szerokość, ok. 40% niższy niż dawne 16:9', g.video && g.video.w >= g.vw - 48 && (g.tight || (g.video.h >= 90 && g.video.h <= Math.ceil(g.video.w * 9 / 16 * 0.62))), JSON.stringify(g.video));
+    if (P.mic) ok(tag + ': mikrofon (komendy głosowe) w nagłówku obok głośnika i historii', await page.isVisible('.cs-a-tools [data-vc-mic]') && await page.isVisible('.cs-a-tools .pv-mute') && await page.isVisible('[data-cs-history]'));
     // 2. Technika bez wychodzenia z ekranu
     const tPlay = Date.now();
     if (!g.tight) {
@@ -175,6 +183,13 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
     const sig = await page.evaluate(() => ({ phase: window._cw.phase, pv: (typeof PV !== 'undefined' ? PV.log.map((x) => x.kind + ':' + (x.t || '')).join(' | ') : ''), spoken: window.__spoken.slice(), vib: window.__vib.length, set: (document.querySelector('.cs-set-no') || {}).textContent }));
     ok(tag + ': koniec przerwy sam przygotowuje serię 2', sig.phase === 'exercise' && /Seria 2 z 2/.test(sig.set), JSON.stringify(sig));
     ok(tag + ': odliczanie ostatnich sekund (głos / dźwięk) i wibracja', (sig.pv.length > 0 || sig.spoken.length > 0) && sig.vib > 0, JSON.stringify(sig).slice(0, 300));
+    // 8. Poprawka zapisanej serii: zielona seria na pasku → te same pola → „Zapisz poprawkę”
+    await page.tap('[data-cs-set-pick="0"]'); await page.waitForTimeout(150);
+    const ed = await page.evaluate(() => ({ head: (document.querySelector('.cs-set-no') || {}).textContent, btn: (document.querySelector('[data-cs-primary]') || {}).innerText || '', reps: (document.querySelector('[data-cs-field="reps"]') || {}).value }));
+    ok(tag + ': dotknięcie zrobionej serii otwiera ją do poprawki', /Poprawiasz serię 1 z 2/.test(ed.head) && /Zapisz poprawkę/.test(ed.btn), JSON.stringify(ed));
+    await page.fill('[data-cs-field="reps"]', '9'); await page.tap('[data-cs-primary="edit"]'); await page.waitForTimeout(200);
+    const ed2 = await page.evaluate(() => ({ reps: String(window._cw.exercises[0].sets[0].reps), done: !!window._cw.exercises[0].sets[0].done, head: (document.querySelector('.cs-set-no') || {}).textContent, btn: (document.querySelector('[data-cs-primary]') || {}).innerText || '' }));
+    ok(tag + ': poprawka zapisana, wracamy do bieżącej serii', ed2.reps === '9' && ed2.done && /Seria 2 z 2/.test(ed2.head) && /Zapisz serię/.test(ed2.btn), JSON.stringify(ed2));
     // 6. Ostatnia seria → przerwa → następne ćwiczenie
     await page.waitForTimeout(750);
     if (P.rir) { await page.tap('.cs-rir-opts [data-rir="1"]').catch(() => {}); }
@@ -193,10 +208,13 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
     const saved = await page.evaluate(() => { const s = Object.values(window.__fs).find((x) => x && x.source === 'client' && Array.isArray(x.exercises)); return s ? { status: s.status, done: (s.exercises[0].sets || []).filter((x) => x.done !== false && (x.reps || x.kg)).length } : null; });
     ok(tag + ': zapis treningu na serwerze (atrapa): status w toku, 2 serie ćwiczenia 1', saved && saved.status === 'in_progress' && saved.done >= 2, JSON.stringify(saved));
     await page.evaluate(() => { window._cw.exIdx = 0; window._cw.phase = 'exercise'; cwRender(); });
-    await page.tap('.cs-ex-top [data-cs-history]'); await page.waitForTimeout(200);
+    await page.tap('[data-cs-history]'); await page.waitForTimeout(200);
     const hist = await page.evaluate(() => (document.querySelector('.cs-sheet') || {}).innerText || '');
     ok(tag + ': historia ćwiczenia: dzisiejsze serie' + (P.history ? ' i ostatni trening' : ''), /Dzisiaj/.test(hist) && (!P.history || /27,5/.test(hist)), hist.slice(0, 200));
     await page.evaluate(() => cwSheetClose());
+    // Przycisk zależny od etapu: ukończone ćwiczenie (nie ostatnie) → „Następne ćwiczenie”, ostatnie → „Zakończ trening”
+    const cta = await page.evaluate(() => { const c = window._cw; c.exercises.forEach((e) => e.sets.forEach((x) => { x.done = true; if (!x.reps) x.reps = '10'; })); c.exIdx = 0; c.phase = 'exercise'; cwRender(); const a = (document.querySelector('[data-cs-primary]') || {}).innerText || ''; c.exIdx = c.exercises.length - 1; cwRender(); const b = (document.querySelector('[data-cs-primary]') || {}).innerText || ''; return { a, b }; });
+    ok(tag + ': przycisk wg etapu: „Następne ćwiczenie” / „Zakończ trening”', /^Następne ćwiczenie$/.test(cta.a.trim()) && /^Zakończ trening$/.test(cta.b.trim()), JSON.stringify(cta));
     ok(tag + ': bez błędów JS', errors.length === 0, errors.join(' | '));
     summary.push({ id: P.id, who: P.who, os: P.os, device: P.label, ms: Date.now() - t0, playMs, saveMs: Date.now() - tSave, tight: g.tight, videoH: g.video && g.video.h });
     await ctx.close();
@@ -205,5 +223,5 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
   fs.writeFileSync(path.join(SHOTS, 'results.json'), JSON.stringify({ results, summary }, null, 1));
   console.log('Zrzuty i wyniki: ' + SHOTS);
   if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }
-  console.log('Wariant A — wszystkie profile OK');
+  console.log('Ekran ćwiczenia Minimal — wszystkie profile OK');
 })().catch((e) => { console.error(e); process.exit(1); });

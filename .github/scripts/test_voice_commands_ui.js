@@ -85,11 +85,11 @@ async function run(browser, W) {
   await page.waitForSelector('.cs-today');
   await page.click('.cs-today .cs-btn-primary');
   await page.waitForSelector('.cs-ex');
-  const hdr = await page.evaluate(() => { const b = document.querySelector('.cs-ex-top [data-vc-mic]'); const top = document.querySelector('.cs-ex-top'); const r = b && b.getBoundingClientRect();
+  const hdr = await page.evaluate(() => { const b = document.querySelector('.cs-a-tools [data-vc-mic]'); const top = document.querySelector('.cs-a-prog'); const r = b && b.getBoundingClientRect();
     return { has: !!b, h: r && r.height, w: r && r.width, fits: top.scrollWidth <= top.clientWidth + 1 }; });
   ok(W + ' px: mikrofon w nagłówku, ≥ 44 px, nagłówek się mieści', hdr.has && hdr.h >= 44 && hdr.w >= 44 && hdr.fits, JSON.stringify(hdr));
   await page.waitForTimeout(750);
-  await page.click('.cs-ex-top [data-vc-mic]');
+  await page.click('.cs-a-tools [data-vc-mic]');
   const lis = await page.evaluate(() => ({ started: window.__recs.length && window.__recs[window.__recs.length - 1].started, lang: window.__recs[window.__recs.length - 1].lang, pressed: document.querySelector('[data-vc-mic]').getAttribute('aria-pressed') }));
   ok(W + ' px: dotknięcie = słuchanie po polsku (aria-pressed)', lis.started && lis.lang === 'pl-PL' && lis.pressed === 'true', JSON.stringify(lis));
   await page.evaluate(() => window.__say(['60 kilo 10 powtórzeń zapisz']));
@@ -102,10 +102,10 @@ async function run(browser, W) {
   await page.evaluate(() => window.__say(['pomiń przerwę']));
   await page.waitForTimeout(150);
   ok(W + ' px: „pomiń przerwę” wraca do ćwiczenia', await page.evaluate(() => window._cw.phase === 'exercise'));
-  await page.click('.cs-ex-top [data-vc-mic]');
+  await page.click('.cs-a-tools [data-vc-mic]');
   await page.evaluate(() => window.__fail('not-allowed'));
   ok(W + ' px: brak zgody na mikrofon = jasny komunikat', await page.evaluate(() => /zgody na mikrofon/.test(window._notes.slice(-1)[0] || '')));
-  await page.click('.cs-ex-top [data-vc-mic]');
+  await page.click('.cs-a-tools [data-vc-mic]');
   await page.evaluate(() => window.__say(['która jest godzina']));
   ok(W + ' px: niezrozumiałe zdanie nic nie zmienia', await page.evaluate(() => !window._cw.exercises[0].sets[1].done && /Nie rozpoznano/.test(window._notes.slice(-1)[0] || '')));
   ok(W + ' px: bez błędów JS', !errors.length, errors.join(' | '));

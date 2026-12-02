@@ -40,7 +40,7 @@ function ok(name, cond, extra) {
   ok('RIR in plain words', /2–3 powtórzenia w zapasie/.test(txt) && !/RIR/.test(txt));
   await page.click('[data-cs-rir-toggle]');
   ok('RIR answers (after opening the optional question)', (await page.locator('.cs-rir-opts button').allInnerTexts()).join('|') === '0|1|2|3|4+');
-  ok('wariant A: ikona „Historia” w nagłówku, film / „Jak wykonać ćwiczenie?” na ekranie', await page.isVisible('.cs-ex-top [data-cs-history]') && await page.isVisible('[data-cs-video]') && !/Pomoc \/ Technika/.test(txt));
+  ok('wariant A: ikona „Historia” w nagłówku, film / „Jak wykonać ćwiczenie?” na ekranie', await page.isVisible('[data-cs-history]') && await page.isVisible('[data-cs-video]') && !/Pomoc \/ Technika/.test(txt));
   const inp = await page.$eval('[data-cs-box="reps"]', (e) => { const cs = getComputedStyle(e); return { h: e.getBoundingClientRect().height, bw: cs.borderTopWidth, bc: cs.borderTopColor }; });
   // Chromium zaokrągla obramowanie w getComputedStyle do pełnych px, więc 1,5 px sprawdzamy w arkuszu stylów.
   const css = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'client-simple.css'), 'utf8');

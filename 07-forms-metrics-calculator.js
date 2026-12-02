@@ -2601,6 +2601,7 @@ function openClientProfile(id,opts){
   }
   if(typeof renderOnboardProfileBanner==='function')renderOnboardProfileBanner();
   if(typeof renderSidebarClients==='function')try{renderSidebarClients();}catch(e){}
+  try{cpSwipeSync();}catch(e){}
 }
 
 function closeClientProfile(){
@@ -2614,6 +2615,46 @@ function closeClientProfile(){
   if(bar){bar.style.display='none';bar.innerHTML='';}
   if(typeof renderSidebarClients==='function')try{renderSidebarClients();}catch(e){}
 }
+
+/* Swipe między profilami klientów (panel trenera): w lewo = następny klient, w prawo = poprzedni.
+   Kolejność = lista Klienci (jak na ekranie), potem lista w pasku bocznym, na końcu aktywni A–Z.
+   openClientProfile przy otwartym profilu zostawia bieżącą zakładkę (Plan / Postępy…), więc kontekst zostaje.
+   Gest nie startuje z pól, tabel przewijanych w bok, wykresów ani z paska zakładek (swipe.js). */
+function cpSwipeOrder(){
+  const fromDom=sel=>[...document.querySelectorAll(sel)].map(e=>e.getAttribute('data-client-id')).filter(Boolean);
+  let ids=fromDom('#clients-tbl .cl2-row[data-client-id]');
+  if(ids.length<2)ids=fromDom('.nav-client-item[data-client-id]');
+  if(ids.length<2)ids=(window.CL||[]).filter(c=>c&&!c.archived&&c.status!=='archived').slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'pl')).map(c=>c.id);
+  return [...new Set(ids)];
+}
+function cpNeighbor(d){
+  const ids=cpSwipeOrder();const i=ids.indexOf(cpClientId);
+  if(i<0||ids.length<2)return null;
+  const j=i+d;return j>=0&&j<ids.length?ids[j]:null;
+}
+function cpGoNeighbor(d){
+  const id=cpNeighbor(d);if(!id)return;
+  if(typeof captureCPEditDraft==='function')captureCPEditDraft();
+  openClientProfile(id);
+  const m=document.querySelector('#cp-drawer .cp-main');
+  if(m&&typeof plSwipeAnimate==='function')plSwipeAnimate(m,d>0?'next':'prev');
+}
+function cpSwipeSync(){
+  const prev=cpNeighbor(-1),next=cpNeighbor(1);
+  const nm=id=>{const c=(window.CL||[]).find(x=>x.id===id);return c?c.name:'';};
+  const p=document.getElementById('cp-prev-client'),n=document.getElementById('cp-next-client');
+  const wrap=document.getElementById('cp-swnav');
+  if(wrap)wrap.hidden=!prev&&!next;
+  if(p){p.disabled=!prev;p.title=prev?'Poprzedni klient: '+nm(prev):'To pierwszy klient na liście';p.setAttribute('aria-label',p.title);}
+  if(n){n.disabled=!next;n.title=next?'Następny klient: '+nm(next):'To ostatni klient na liście';n.setAttribute('aria-label',n.title);}
+  const dr=document.getElementById('cp-drawer');
+  if(dr&&typeof plSwipe==='function')plSwipe(dr,{
+    ignore:'.cp-tabs-bar,.cp-hdr-more-menu,.cp-tabs-more-menu,table,svg,canvas,.modal,[data-act-stop]',
+    canGo:dir=>!window._cpEditingClientId&&!!cpNeighbor(dir==='next'?1:-1),
+    onSwipe:dir=>cpGoNeighbor(dir==='next'?1:-1)
+  });
+}
+window.cpGoNeighbor=cpGoNeighbor;window.cpSwipeSync=cpSwipeSync;window.cpSwipeOrder=cpSwipeOrder;
 
 var cpAnalyticsSub='psycho';
 
