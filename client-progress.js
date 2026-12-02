@@ -266,6 +266,28 @@ function cpgRecordsHTML(records,opts){
 
 /* ── Twoja sylwetka: masa, pomiary i zdjęcia razem; kolory wg celu klienta ── */
 function cpgSetPhotoView(v){window._cpgPhotoView=v;setClientLiveScreen('progress');}
+/** Wybór okresu do porównania (Przed / Po) — tylko widok. */
+function cpgPhPick(which,v){if(which==='a')window._cpgPhA=+v;else window._cpgPhB=+v;window._cpgBodyMore=true;setClientLiveScreen('progress');}
+/** Licznik „Zdjęcie k z n” przy przesuwaniu paska zdjęć. */
+function cpgPhStripSync(el){
+  const n=el.children.length;if(!n)return;
+  const k=Math.round(el.scrollLeft/Math.max(1,el.clientWidth*0.86))+1;
+  const c=el.parentNode&&el.parentNode.querySelector('[data-cpg-ph-count]');
+  if(c)c.textContent='Zdjęcie '+Math.min(n,Math.max(1,k))+' z '+n+(n>1?' · przesuń w bok':'');
+}
+window.cpgPhPick=cpgPhPick;window.cpgPhStripSync=cpgPhStripSync;
+/* Suwak PRZED / PO: przeciąganie w dowolnym miejscu zdjęcia (pointer events — iPhone przesuwa input range tylko za uchwyt).
+   Pionowy ruch dalej przewija stronę (touch-action: pan-y). Klawiatura i czytnik używają ukrytego input range. */
+(function(){
+  let drag=null;
+  const setPos=(box,clientX)=>{const r=box.getBoundingClientRect();const v=Math.round(Math.max(0,Math.min(100,(clientX-r.left)/Math.max(1,r.width)*100)));box.style.setProperty('--pos',v+'%');const i=box.querySelector('.cpg-ba-range');if(i)i.value=v;};
+  document.addEventListener('pointerdown',e=>{const box=e.target&&e.target.closest&&e.target.closest('[data-cpg-ba]');if(!box||e.button>0)return;drag={box,id:e.pointerId,x:e.clientX,y:e.clientY,on:e.pointerType==='mouse'};if(drag.on)setPos(box,e.clientX);},true);
+  document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+    if(!drag.on){const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);if(dy>10&&dy>dx){drag=null;return;}if(dx>6){drag.on=true;try{drag.box.setPointerCapture(e.pointerId);}catch(err){}}else return;}
+    setPos(drag.box,e.clientX);},true);
+  const end=e=>{if(drag&&e.pointerId===drag.id){if(!drag.on&&e.type==='pointerup')setPos(drag.box,e.clientX);drag=null;}};
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',()=>{drag=null;},true);
+})();
 function cpgCircRows(c,from){
   const defs=typeof circMetricDefs==='function'?circMetricDefs():[];
   return (defs.length?defs:[{id:'m1',name:'Klatka'},{id:'m2',name:'Talia'},{id:'m3',name:'Biodra'},{id:'m4',name:'Udo'},{id:'m5',name:'Ramię'}]).map(m=>{
@@ -328,10 +350,31 @@ function cpgBodyMore(c,weight,circ,photos){
   const withView=photos.filter(p=>p.photos&&p.photos[view]);
   const before=withView[0],after=withView[withView.length-1];
   if(photos.length){
-    const img=(p,lbl)=>`<figure class="cpg-ph"><img src="${csEsc(p.photos[view])}" alt="${csEsc(lbl+', '+cpgDate(p.date))}" loading="lazy"><figcaption><b>${csEsc(lbl)}</b> ${csEsc(cpgDate(p.date))}${p.weight?' · '+csEsc(cpgNum(p.weight))+' kg':''}</figcaption></figure>`;
-    body+=`<div class="cpg-sub-h">Zdjęcia przed i po</div>
+    const n=withView.length;
+    const ai=Math.max(0,Math.min(n-1,window._cpgPhA==null?0:window._cpgPhA|0));
+    let bi=Math.max(0,Math.min(n-1,window._cpgPhB==null?n-1:window._cpgPhB|0));
+    if(bi===ai&&n>1)bi=ai===n-1?0:n-1;
+    const A=withView[Math.min(ai,bi)],B=withView[Math.max(ai,bi)];
+    const dt=p=>csEsc(cpgDate(p.date))+(p.weight?' · '+csEsc(cpgNum(p.weight))+' kg':'');
+    const opts=sel=>withView.map((p,i)=>`<option value="${i}"${i===sel?' selected':''}>${csEsc(cpgDate(p.date))}</option>`).join('');
+    // 1) Przesuwanie między zdjęciami (natywne przewijanie z przyciąganiem — płynne także na starszych telefonach).
+    const strip=n?`<div class="cpg-ph-strip" data-cpg-ph-strip tabindex="0" role="region" aria-label="Zdjęcia sylwetki, ${n} ${n===1?'zestaw':'zestawy'} — przesuń w bok" onscroll="cpgPhStripSync(this)">${withView.map((p,i)=>`<figure class="cpg-ph cpg-ph-slide" data-cpg-ph-slide="${i}"><img src="${csEsc(p.photos[view])}" alt="${csEsc('Zdjęcie z '+cpgDate(p.date))}" loading="lazy"><figcaption><b>${dt(p)}</b></figcaption></figure>`).join('')}</div>
+      <p class="cpg-ph-count" data-cpg-ph-count aria-live="polite">${n>1?'Zdjęcie '+n+' z '+n+' · przesuń w bok':'1 zestaw zdjęć'}</p>`:'';
+    // 2) Porównanie dwóch okresów suwakiem PRZED / PO (suwak to zwykły input range — działa palcem, myszą i klawiaturą).
+    const ba=n>1?`<div class="cpg-sub-h">Porównaj okresy</div>
+      <div class="cpg-ba-pick"><label>Przed<select data-cpg-ph-a onchange="cpgPhPick('a',this.value)">${opts(withView.indexOf(A))}</select></label><label>Po<select data-cpg-ph-b onchange="cpgPhPick('b',this.value)">${opts(withView.indexOf(B))}</select></label></div>
+      <div class="cpg-ba" data-cpg-ba style="--pos:50%">
+        <img class="cpg-ba-img" src="${csEsc(A.photos[view])}" alt="${csEsc('Przed: '+cpgDate(A.date))}" loading="lazy">
+        <img class="cpg-ba-img cpg-ba-after" src="${csEsc(B.photos[view])}" alt="${csEsc('Po: '+cpgDate(B.date))}" loading="lazy">
+        <span class="cpg-ba-line" aria-hidden="true"></span>
+        <span class="cpg-ba-tag is-a" data-cpg-ba-a>PRZED · ${csEsc(cpgDateShort(A.date))}</span><span class="cpg-ba-tag is-b" data-cpg-ba-b>PO · ${csEsc(cpgDateShort(B.date))}</span>
+        <input type="range" class="cpg-ba-range" min="0" max="100" value="50" step="1" aria-label="Suwak porównania: w lewo — więcej zdjęcia po, w prawo — więcej zdjęcia przed" oninput="this.parentNode.style.setProperty('--pos',this.value+'%')">
+      </div>
+      <p class="cpg-note">${dt(A)} → ${dt(B)}. Przesuń suwak, aby porównać.</p>`
+      :'<p class="cpg-sub">Do porównania potrzebne są co najmniej 2 zestawy zdjęć z tym ujęciem.</p>';
+    body+=`<div class="cpg-sub-h">Zdjęcia sylwetki</div>
       <div class="cpg-chips" role="group" aria-label="Ujęcie">${views.map(v=>`<button type="button" class="cpg-chip${v[0]===view?' is-on':''}" aria-pressed="${v[0]===view?'true':'false'}" onclick="cpgSetPhotoView('${v[0]}')">${v[1]}</button>`).join('')}</div>
-      ${before&&after&&before!==after?`<div class="cpg-ph-pair">${img(before,'Przed')}${img(after,'Teraz')}</div>`:'<p class="cpg-sub">Do porównania potrzebne są co najmniej 2 zestawy zdjęć z tym ujęciem.</p>'}
+      ${strip}${ba}
 `;
   }
   if(!body)return '';

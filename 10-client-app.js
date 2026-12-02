@@ -1975,6 +1975,7 @@ function cwRenderBase(){
     el.innerHTML=cwSimpleExerciseHTML(cw,ex)+sheet;
     if(typeof cwScheduleSavedHide==='function')cwScheduleSavedHide(cw);
     if(typeof cwBindSwipe==='function')cwBindSwipe(el);
+    if(typeof csHistBindSwipe==='function')csHistBindSwipe(el);
     return;
   }
   const doneSets=ex.sets.filter(s=>s.done).length;

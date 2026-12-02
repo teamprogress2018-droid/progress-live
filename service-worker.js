@@ -32,7 +32,8 @@
 // Wersja 141: Progress Tree — drzewo regularności w Postępach (progress-tree.js / .css).
 // Wersja 147: Dzisiaj pixel-perfect (kompaktowy układ, zdjęcie treningu, Panel trenera w Profilu).
 // Wersja 148: ekran ćwiczenia Minimal (pełna nazwa, niższy film, Ostatnio/Sugestia, poprawka serii).
-const CACHE_NAME='progress-live-shell-v148';
+// Wersja 149: Swipe (swipe.js / swipe.css) — ćwiczenia, kalendarz, historia, Progress Body, profile klientów.
+const CACHE_NAME='progress-live-shell-v149';
 const APP_SHELL=[
   './', './index.html', './globals.css', './styles.css', './research-academy.css',
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'

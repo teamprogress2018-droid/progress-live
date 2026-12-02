@@ -103,7 +103,7 @@ async function openWorkout(browser, w, h) {
   ok('historia: pierwszy jest ostatni trening z datą', /^Ostatni trening · \S+/.test(hs.secs[0] || ''), JSON.stringify(hs.secs));
   ok('historia: każda seria ostatniego treningu', /Seria 1\s+12 × 55 kg/.test(hs.last) && /Seria 4\s+11 × 55 kg/.test(hs.last), hs.last);
   ok('historia: progresja z prawdziwych danych', /o 1 powtórzenie więcej/.test(hs.prog), hs.prog);
-  ok('historia: wcześniejsze treningi', /Wcześniejsze treningi/.test(hs.text) && /10 × 52,5 kg/.test(hs.text), hs.text);
+  ok('historia: lista wszystkich treningów', /Wszystkie treningi/.test(hs.text) && /10 × 52,5 kg/.test(hs.text), hs.text);
   ok('historia: bez trwającego treningu i bez pustej listy „Dzisiaj”', !/do zrobienia/.test(hs.text));
   await page.click('.cs-sheet [data-cs-sheet-first]');
   await page.waitForSelector('.cs-sheet-wrap', { state: 'detached' });

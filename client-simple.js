@@ -843,7 +843,7 @@ function cwDirtySets(cw){
   return out;
 }
 function cwStarted(cw){return !!(cw&&(cw.began||cw.elapsed>0||(typeof cwConfirmedSets==='function'&&cwConfirmedSets(cw)>0)));}
-function cwOpenSheet(kind,extra){const cw=window._cw;if(!cw)return;cw.sheet=Object.assign({kind},extra||{});cwRender();
+function cwOpenSheet(kind,extra){const cw=window._cw;if(!cw)return;cw.sheet=Object.assign({kind},extra||{});if(kind==='history')cw.histIdx=0;cwRender();
   setTimeout(()=>{const b=document.querySelector('.cs-sheet [data-cs-sheet-first]');if(b&&b.focus)try{b.focus();}catch(e){}},30);}
 function cwSheetClose(){const cw=window._cw;if(!cw)return;cw.sheet=null;cwRender();}
 /** Następne/poprzednie: zawsze bez swipe; przed wyjściem z niedokończonego ćwiczenia — pytanie. */
@@ -1127,13 +1127,25 @@ function csHistorySheetBody(cw,ex){
   const setTxt=x=>csNum(x.reps||'—')+' × '+csNum(x.kg||'—')+' '+u;
   const date=h=>(typeof formatHistorySessionDate==='function'?formatHistorySessionDate(h.date):h.date)||'';
   const hist=csExHistory(cw,ex);
-  const last=hist[0];
+  // Przeglądarka treningów: jeden trening na raz, swipe / ‹ › (w lewo = starszy, jak w historii u trenera).
+  const hi=Math.max(0,Math.min(hist.length-1,cw.histIdx|0));
+  const last=hist[hi];
   const lastSets=last?(last.sets||[]).filter(x=>x&&x.done!==false&&(x.reps||x.kg)):[];
-  const prog=hist.length>1?csProgressLine(csBestSet(hist[0].sets),csBestSet(hist[1].sets),u):'';
-  const lastHTML=last?`<section class="cs-hs-sec" data-cs-hist-last>
-      <h3>Ostatni trening${date(last)?' · '+csEsc(date(last)):''}</h3>
+  const prev=hist[hi+1];
+  const prog=prev?csProgressLine(csBestSet(last.sets),csBestSet(prev.sets),u):'';
+  const vol=weightUnit?lastSets.reduce((a,x)=>a+(Number.parseFloat(String(x.kg||0).replace(',','.'))||0)*(Number.parseFloat(String(x.reps||0).replace(',','.'))||0),0):0;
+  const nav=hist.length>1?`<div class="cs-hs-nav">
+        <button type="button" class="cs-hs-arrow" data-cs-hist-nav="-1" aria-label="Nowszy trening"${hi===0?' disabled':''} onclick="csHistGo(-1)">${csIcon('back',20)}</button>
+        <span class="cs-hs-pos" aria-live="polite">Trening ${hi+1} z ${hist.length}${hi===0?' · ostatni':''}</span>
+        <button type="button" class="cs-hs-arrow" data-cs-hist-nav="1" aria-label="Starszy trening"${hi>=hist.length-1?' disabled':''} onclick="csHistGo(1)">${csIcon('chevron',20)}</button>
+      </div>`:'';
+  const lastHTML=last?`<section class="cs-hs-sec cs-hs-view" data-cs-hist-last data-cs-hist-idx="${hi}">
+      ${nav}
+      <h3>${hi===0?'Ostatni trening':'Trening'}${date(last)?' · '+csEsc(date(last)):''}</h3>
       <ol class="cs-hs-sets">${lastSets.map((x,i)=>`<li><span>Seria ${i+1}</span><b>${csEsc(setTxt(x))}</b></li>`).join('')}</ol>
+      ${vol>0?`<p class="cs-hs-vol">Razem: ${csEsc(csNum(String(Math.round(vol*10)/10)))} kg (serie × powtórzenia × ciężar)</p>`:''}
       ${prog?`<p class="cs-hs-prog" data-cs-hist-prog>${csEsc(prog)}</p>`:''}
+      ${hist.length>1&&hi===0?'<p class="cs-hs-swipe-note">Przesuń w lewo, aby zobaczyć wcześniejsze treningi.</p>':''}
     </section>`
     :`<p class="cs-sheet-text" data-cs-hist-empty>To Twój pierwszy raz z tym ćwiczeniem — po treningu zobaczysz tu swoje wyniki.</p>`;
   const sets=ex.sets||[];
@@ -1143,19 +1155,44 @@ function csHistorySheetBody(cw,ex){
       <h3>Dzisiaj <span class="cs-hist-n">${sets.filter(x=>x.done).length} z ${sets.length}</span></h3>
       <ul class="cs-setlogs">${sets.map((x,i)=>`<li class="cs-setlog${x.done?' is-done':''}"><span>Seria ${csEsc(x.setNo!=null?x.setNo:i+1)}${x.kind&&x.kind!=='work'?' · '+csEsc((typeof setKindBadge==='function'&&setKindBadge(x.kind))||x.kind):''}</span><span>${x.done?csEsc(setTxt(x))+(rirShow(x)?' · '+csEsc(rirShow(x)):''):'do zrobienia'}</span>${x.done?`<button type="button" class="cs-mini" aria-label="Cofnij zapis serii ${csEsc(x.setNo!=null?x.setNo:i+1)}" onclick="cwUndoSet(${i})">Cofnij</button>`:'<span class="cs-mini-ph"></span>'}</li>`).join('')}</ul>
     </section>`;
-  const older=hist.slice(1).map(h=>{const b=csBestSet(h.sets);return b?`<li><span>${csEsc(date(h))}</span><b>${csEsc(csNum(String(b.reps))+' × '+csNum(String(b.kg))+' '+u)}</b></li>`:'';}).filter(Boolean);
+  const older=hist.map((h,i)=>{const b=csBestSet(h.sets);return b?`<li${i===hi?' class="is-on"':''}><button type="button" class="cs-hs-row" data-cs-hist-pick="${i}" aria-current="${i===hi?'true':'false'}" onclick="csHistGo(0,${i})"><span>${csEsc(date(h))}</span><b>${csEsc(csNum(String(b.reps))+' × '+csNum(String(b.kg))+' '+u)}</b></button></li>`:'';}).filter(Boolean);
   const pr=typeof exercisePR==='function'&&weightUnit?exercisePR(window._clientId,ex.name):null;
   const pts=hist.slice().reverse().map(h=>{const b=csBestSet(h.sets);return b&&b.kg>0?{date:String(h.date).slice(0,10),kg:b.kg,reps:b.reps}:null;}).filter(Boolean);
   const chart=weightUnit&&pts.length>=3&&typeof csStrengthChartSVG==='function'?csStrengthChartSVG(pts):'';
   const sync=typeof cwSyncStateText==='function'?cwSyncStateText(cw):'';
   return `${lastHTML}
     ${today}
-    ${older.length?`<section class="cs-hs-sec"><h3>Wcześniejsze treningi <span class="cs-hist-n">najlepsza seria</span></h3><ul class="cs-hs-sets">${older.join('')}</ul></section>`:''}
+    ${older.length>1?`<section class="cs-hs-sec"><h3>Wszystkie treningi <span class="cs-hist-n">najlepsza seria</span></h3><ul class="cs-hs-sets cs-hs-list">${older.join('')}</ul></section>`:''}
     ${pr?`<p class="cs-tip-line">Rekord: ${csEsc(csNum(pr.kg))} kg × ${csEsc(String(pr.reps))}</p>`:''}
     ${chart?`<details class="cs-hs-chart"><summary>Pokaż wykres</summary>${chart}</details>`:''}
     ${sync&&csAnySetDone(cw)?`<div class="cw-sync-state${cw.syncState==='error'?' is-error':cw.syncState==='local'?' is-local':''}" role="status" aria-live="polite">${csEsc(sync)}</div>`:''}
     <button type="button" class="cs-btn cs-btn-secondary" data-cs-sheet-first onclick="cwSheetClose()">Wróć do serii</button>`;
 }
+/** ‹ › / swipe / wiersz z listy w panelu Historia: tylko zmiana widoku (nic się nie zapisuje). */
+function csHistGo(d,abs){
+  const cw=window._cw;if(!cw||!cw.sheet||cw.sheet.kind!=='history')return;
+  const n=csExHistory(cw,cw.exercises[cw.exIdx]).length;if(!n)return;
+  const cur=cw.histIdx|0;
+  const nx=abs!=null?abs:cur+d;
+  if(nx<0||nx>=n||nx===cur)return;
+  cw.histIdx=nx;cwRender();
+  const v=document.querySelector('[data-cs-hist-last]');
+  if(v&&typeof plSwipeAnimate==='function')plSwipeAnimate(v,nx>cur?'next':'prev');
+}
+/** Swipe w panelu Historia — woła go cwRender po każdym wyrysowaniu arkusza. */
+function csHistBindSwipe(root){
+  const v=root&&root.querySelector('.cs-sheet [data-cs-hist-last]');
+  if(!v||typeof plSwipe!=='function')return;
+  const cw=window._cw;
+  plSwipe(v,{
+    ignore:'.cs-hs-chart,svg',
+    canGo:dir=>{const n=csExHistory(cw,cw.exercises[cw.exIdx]).length;const i=cw.histIdx|0;return dir==='next'?i<n-1:i>0;},
+    onMove:(dx,dir,ok)=>{if(typeof plSwipeFollow==='function')plSwipeFollow(v,ok?dx:dx*0.3);},
+    onCancel:()=>{if(typeof plSwipeFollow==='function')plSwipeFollow(v,null);},
+    onSwipe:dir=>csHistGo(dir==='next'?1:-1)
+  });
+}
+window.csHistGo=csHistGo;window.csHistBindSwipe=csHistBindSwipe;
 window.csHistorySheetBody=csHistorySheetBody;window.csExHistory=csExHistory;window.csVideoDur=csVideoDur;
 
 /** Lista ćwiczeń rozpoczętego treningu („‹ Wróć do treningu”). */
@@ -1189,40 +1226,47 @@ window.csOverviewHTML=csOverviewHTML;
 /** Swipe: opcjonalny skrót. Tylko w pustej części ekranu, nie na polach ani przyciskach, nie przy pionowym przewijaniu. */
 function cwBindSwipe(root){
   const area=root&&root.querySelector('.cs-ex-scroll[data-cs-swipe]');
-  if(!area||area._csSwipe)return;
-  area._csSwipe=true;
-  let st=null;
+  if(!area||typeof plSwipe!=='function')return;
   const hint=()=>root.querySelector('.cs-swipe-hint');
-  const blocked=t=>!!(t&&t.closest&&t.closest('input,textarea,select,button,a,label,video,iframe,.cs-set,.cs-media,.cs-tips,[contenteditable="true"]'));
-  area.addEventListener('touchstart',e=>{
-    const a=document.activeElement;
-    if(e.touches.length!==1||blocked(e.target)||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){st=null;return;}
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0};
-  },{passive:true});
-  area.addEventListener('touchmove',e=>{
-    if(!st)return;
-    const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
-    if(!st.lock){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx))st.lock='v';else if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.6)st.lock='h';}
-    if(st.lock!=='h'){const h=hint();if(h)h.classList.remove('is-on');return;}
-    st.dx=dx;
-    const cw=window._cw;const tgt=cw&&cw.exercises[cw.exIdx+(dx<0?1:-1)];
-    const h=hint();
-    if(h){
-      if(!tgt&&dx>0){h.classList.remove('is-on');return;}
-      h.textContent=dx<0?(tgt?'Następne: '+tgt.name+' →':'Zakończ trening →'):'← Poprzednie: '+tgt.name;
-      h.classList.toggle('is-left',dx>0);
+  const body=()=>area.querySelector('.cs-ex-body');
+  const hide=()=>{const h=hint();if(h)h.classList.remove('is-on');if(typeof plSwipeFollow==='function')plSwipeFollow(body(),null);};
+  // Swipe = skrót do „‹ / ›”: ta sama ścieżka co przyciski (cwNav), więc niedokończone ćwiczenie pyta,
+  // a gest nigdy nie zapisuje serii, nie kończy treningu i nie zmienia przerwy.
+  plSwipe(area,{
+    // Pola wyniku, − / +, zapas, odtwarzany film i panele — gest od nich nie startuje.
+    ignore:'.cs-a-boxes,.cs-step,.cs-rir-opts,.cs-a-video.is-playing,[data-cs-media] iframe,.cs-sheet,.cs-tips',
+    canGo:dir=>{const cw=window._cw;if(!cw||cw.phase!=='exercise'||cw.sheet||cw.editSet)return false;
+      return dir==='prev'?cw.exIdx>0:cw.exIdx<cw.exercises.length-1;},
+    onMove:(dx,dir,ok)=>{
+      const cw=window._cw;const h=hint();
+      if(typeof plSwipeFollow==='function')plSwipeFollow(body(),ok?dx:dx*0.3);
+      if(!h||!cw)return;
+      const tgt=cw.exercises[cw.exIdx+(dir==='next'?1:-1)];
+      h.textContent=ok&&tgt?(dir==='next'?'Następne: '+tgt.name+' →':'← Poprzednie: '+tgt.name):(dir==='next'?'To ostatnie ćwiczenie':'To pierwsze ćwiczenie');
+      h.classList.toggle('is-left',dir==='prev');
       h.classList.toggle('is-on',Math.abs(dx)>40);
+    },
+    onCancel:hide,
+    onSwipe:dir=>{
+      hide();
+      const cw=window._cw;if(!cw)return;
+      const from=cw.exIdx;
+      csSwipeHintDone();
+      cwNav(dir==='next'?1:-1);
+      const w=window._cw;
+      if(w&&w.exIdx!==from){const r=document.querySelector('#clive-player-inner .cs-ex-body');if(r&&typeof plSwipeAnimate==='function')plSwipeAnimate(r,dir);}
     }
-  },{passive:true});
-  const end=()=>{
-    const s0=st;st=null;
-    const h=hint();if(h)h.classList.remove('is-on');
-    if(!s0||s0.lock!=='h'||Math.abs(s0.dx)<80||Date.now()-s0.t>900)return;
-    cwNav(s0.dx<0?1:-1);
-  };
-  area.addEventListener('touchend',end,{passive:true});
-  area.addEventListener('touchcancel',()=>{st=null;const h=hint();if(h)h.classList.remove('is-on');},{passive:true});
+  });
 }
+/** Jednorazowa podpowiedź gestu (pierwszy trening). Po „Rozumiem” albo pierwszym udanym swipe — nigdy więcej. */
+const CS_SWIPE_HINT_KEY='pl_swipe_hint_v1';
+function csSwipeHintSeen(){try{return localStorage.getItem(CS_SWIPE_HINT_KEY)==='1';}catch(e){return true;}}
+function csSwipeHintDone(){try{localStorage.setItem(CS_SWIPE_HINT_KEY,'1');}catch(e){}const el=document.querySelector('[data-cs-swipe-tip]');if(el)el.remove();}
+function csSwipeTipHTML(cw){
+  if(!cw||cw.exercises.length<2||csSwipeHintSeen())return '';
+  return `<div class="cs-swipe-tip" data-cs-swipe-tip role="status"><span class="cs-swipe-hand" aria-hidden="true">${csIcon('back',18)}<i></i>${csIcon('chevron',18)}</span><span class="cs-swipe-tip-t">Przesuń palcem w lewo lub w prawo, aby zmienić ćwiczenie</span><button type="button" class="cs-swipe-tip-ok" onclick="csSwipeHintDone()">Rozumiem</button></div>`;
+}
+window.csSwipeHintDone=csSwipeHintDone;window.csSwipeTipHTML=csSwipeTipHTML;
 window.cwBindSwipe=cwBindSwipe;
 
 /** „2-3” → „powtórzenia”, „1” → „powtórzenie”, „5” → „powtórzeń”. */
@@ -1453,11 +1497,11 @@ function cwSimpleExerciseHTML(cw,ex){
       <div class="cs-set-grid cs-set-boxes cs-a-boxes" role="group" aria-labelledby="cs-result-h">
         <div class="cs-num cs-box" data-cs-box="reps"><span class="cs-num-lbl sr-only">${timed?'Sekundy':s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia'}</span>${planReps?`<span class="sr-only" id="cs-reps-plan">Plan: ${csEsc(planReps)}${timed?'':' powtórzeń'}</span>`:''}<div class="cs-a-inner">
           <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${fi},-${repStep})">−</button>
-          <span class="cs-a-val"><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${planReps&&!err?' aria-describedby="cs-reps-plan"':''}${errAttr('reps')} value="${csEsc(s.reps)}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${fi},'reps',this.value)" onkeydown="cwFieldKey(event,0)"><small aria-hidden="true">${timed?'s':'powt.'}${planReps?` <span class="cs-a-range" data-cs-range>plan ${csEsc(planReps)}</span>`:''}</small></span>
+          <span class="cs-a-val"><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${planReps&&!err?' aria-describedby="cs-reps-plan"':''}${errAttr('reps')} value="${csEsc(s.reps)}" data-len="${String(s.reps==null?'':s.reps).length}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="this.dataset.len=this.value.length;cwPatchSet(${fi},'reps',this.value)" onkeydown="cwFieldKey(event,0)"><small aria-hidden="true">${timed?'s':'powt.'}${planReps?` <span class="cs-a-range" data-cs-range>plan ${csEsc(planReps)}</span>`:''}</small></span>
           <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} więcej o ${repStep}" onclick="cwStepReps(${fi},${repStep})">+</button></div></div>
         <div class="cs-num cs-box cs-box-kg" data-cs-box="kg"><span class="cs-num-lbl sr-only" id="cs-kg-lbl">${weightUnit?'Ciężar (kg)':csEsc(loadLbl)}</span><div class="cs-a-inner">
           <button type="button" class="cs-step" aria-label="Ciężar mniej o ${csNum(kgStep)}" onclick="cwStepKg(${fi},-${kgStep})">−</button>
-          <span class="cs-a-val cs-kg-row"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-cs-field="kg" aria-labelledby="cs-kg-lbl" aria-label="Seria ${csEsc(setNo)}: ciężar" value="${csEsc(csNum(s.kg))}" placeholder="${weightUnit?'0':'—'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${fi},'kg',this.value)" onkeydown="cwFieldKey(event,1)"><small aria-hidden="true">${csEsc(weightUnit?'kg':loadLbl)}</small></span>
+          <span class="cs-a-val cs-kg-row"><input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" data-cs-field="kg" aria-labelledby="cs-kg-lbl" aria-label="Seria ${csEsc(setNo)}: ciężar" value="${csEsc(csNum(s.kg))}" data-len="${String(csNum(s.kg)==null?'':csNum(s.kg)).length}" placeholder="${weightUnit?'0':'—'}" onfocus="cwFieldFocus(this)" oninput="this.dataset.len=this.value.length;cwPatchSet(${fi},'kg',this.value)" onkeydown="cwFieldKey(event,1)"><small aria-hidden="true">${csEsc(weightUnit?'kg':loadLbl)}</small></span>
           <button type="button" class="cs-step" aria-label="Ciężar więcej o ${csNum(kgStep)}" onclick="cwStepKg(${fi},${kgStep})">+</button></div></div>
       </div>
       ${err?`<p class="cs-field-err" id="cs-set-err" role="alert">${csEsc(err.msg)}</p>`:''}
@@ -1511,6 +1555,7 @@ function cwSimpleExerciseHTML(cw,ex){
       </div>
     </div>
     <div class="cs-swipe-hint" aria-hidden="true"></div>
+    ${csSwipeTipHTML(cw)}
     <div class="cs-ex-foot">
       ${cwSavedBannerHTML(cw)}
       ${cw.restOnEx&&window._cwRestTimer?`<div class="cs-restbar${cw.restLeft>0&&cw.restLeft<=5?' is-final':''}" role="timer" aria-label="Przerwa trwa"><span>Przerwa</span><b id="cw-rest-num">${csRestClock(cw.restLeft)}</b>
