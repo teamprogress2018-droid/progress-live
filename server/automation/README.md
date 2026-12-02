@@ -250,3 +250,22 @@ idą zwykłą wiadomością czatu ze znacznikiem, a „Do odpowiedzi” odczytuj
 - Treści są ogólne (bez zdrowia, pomiarów, ćwiczeń) i oznaczone jako przypomnienie systemowe.
 - Odpowiedzi z WhatsApp: przycisk „Potwierdzam” zamyka sprawę, inny tekst trafia do „Do odpowiedzi”,
   „STOP” wycofuje zgodę. Wiadomość z nieznanego numeru nie jest przypisywana do klienta.
+
+## Logowanie bez hasła (Face ID / Touch ID / odcisk palca)
+
+Firebase Auth nie ma własnych kluczy dostępu (passkeys), więc obsługują je 4 funkcje z `passkeys.cjs`
+(`passkeyRegisterOptions`, `passkeyRegisterVerify`, `passkeyLoginOptions`, `passkeyLoginVerify`, europe-west1, biblioteka `@simplewebauthn/server`).
+
+- Zapis (Profil klienta → „Logowanie bez hasła”): telefon tworzy klucz po Face ID / odcisku / PIN-ie. Klucz prywatny
+  zostaje w telefonie, do `passkeys/{pk_…}` trafia tylko publiczny z `uid` właściciela. Najwyżej 10 urządzeń na konto.
+- Logowanie (ekran logowania): serwer daje jednorazowe wyzwanie (`passkeyChallenges`, 5 minut), telefon je podpisuje,
+  serwer sprawdza podpis, domenę i licznik, a potem zwraca token Firebase (`createCustomToken`) dla właściciela klucza.
+  Konto wyłączone w Firebase Auth nie dostaje tokenu. Hasło działa jak dotąd.
+- Domena (RP ID): `teamprogress2018-droid.github.io`. Inna domena aplikacji = parametry `PASSKEY_RP_ID` i `PASSKEY_ORIGINS`
+  w `.env.progress-live-fc83d`. Klucze są przypisane do domeny: po zmianie domeny trzeba je zapisać od nowa.
+- Reguły: `passkeys` — właściciel czyta i usuwa swoje, zapis tylko serwer; `passkeyChallenges` — tylko serwer.
+
+Wdrożenie (Cloud Shell): `bash server/automation/pilot.sh rules`, potem `bash server/automation/pilot.sh passkeys`
+(prawo do podpisywania tokenów dla konta funkcji, czyszczenie starych wyzwań TTL, wdrożenie 4 funkcji).
+Testy: `node server/automation/test-passkeys.cjs` (logika), `.github/scripts/test_passkeys_ui.js` (prawdziwy podpis:
+wirtualny klucz w Chromium + `@simplewebauthn/server`), reguły w `test-tenant-rules.cjs`.

@@ -1572,3 +1572,12 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 /* Długie liczby w polach (32,5 / 102,5 kg) — mniejsza czcionka zamiast ucinania. */
 #clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="4"] { font-size: 1.625rem !important; letter-spacing: -0.02em; }
 #clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="5"], #clive-player-inner .cs-ex-a .cs-a-boxes .cs-box input[data-len="6"] { font-size: 1.3125rem !important; letter-spacing: -0.02em; }
+
+/* Logowanie bez hasła (passkeys.js) — Profil */
+.pk-list{list-style:none;margin:8px 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.pk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border,#e1e4e8);border-radius:12px;background:var(--surface,#fff)}
+.pk-dev{display:flex;flex-direction:column;min-width:0}
+.pk-dev b{font-size:15px;color:var(--text,#20242b)}
+.pk-dev small{font-size:13px;color:var(--muted,#5d6679)}
+.pk-del{min-height:44px;padding:0 14px;flex:none}
+.pk-msg{margin-top:8px}
