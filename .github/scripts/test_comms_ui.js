@@ -136,6 +136,31 @@ async function clientPage(browser, rulesOk) {
     await page.waitForTimeout(200);
     v = await page.evaluate(() => window.__writes.filter(x => x[0] === 'commsPrefs').slice(-1)[0][1]);
     ok('wycofanie zgody WhatsApp', v.whatsapp.optIn === false && v.whatsapp.optOutAt && v.channel !== 'whatsapp', JSON.stringify(v));
+    // Limit przypomnień (domyślnie 1 dziennie) i test z serwera (tylko gdy serwer działa i telefon jest zapisany).
+    ok('limit: „Najwyżej 1 przypomnienie dziennie”', /Najwyżej 1 przypomnienie dziennie\. Spotkania i Twoje nawyki się nie liczą/.test(await page.textContent('[data-comms-limit]')));
+    ok('limit: odmiana dla 2', (await page.evaluate(() => window.commsLimitText(2))).startsWith('Najwyżej 2 przypomnienia dziennie'));
+    ok('test z serwera: brak przycisku, gdy serwer nie działa', !(await page.$('[data-act="comms-push-server-test"]')));
+    await page.evaluate(() => {
+      const reg = { pushManager: { getSubscription: async () => null }, showNotification: async () => {} };
+      Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { ready: Promise.resolve(reg) } });
+      Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'granted' });
+      window.COMMS.status = { lastRunAt: new Date().toISOString(), live: true, channels: { push: { mode: 'live' }, whatsapp: { mode: 'off' } } };
+      window.COMMS.prefs.c1 = Object.assign({}, window.COMMS.prefs.c1 || {}, { channel: 'push', push: { subscribed: true, device: 'iPhone' } });
+      window.__pt = {};
+      const set0 = window._setDoc;
+      window._setDoc = async (ref, data) => { await set0(ref, data); if (ref.col === 'pushTests') setTimeout(() => { window.__pt[ref.id] = { ...data, status: 'sent', sent: 1 }; }, 300); };
+      window._getDoc = async (ref) => { const d = ref.col === 'pushTests' ? window.__pt[ref.id] : null; return { exists: () => !!d, data: () => d }; };
+      window.__toasts = [];
+      setClientLiveScreen('notify');
+    });
+    await page.waitForSelector('[data-act="comms-push-server-test"]');
+    ok('test z serwera: przycisk, gdy serwer działa i telefon jest zapisany', true);
+    await page.tap('[data-act="comms-push-server-test"]');
+    await page.waitForFunction(() => (window.__toasts || []).some(t => /Wysłano z serwera/.test(t)), null, { timeout: 8000 }).catch(() => {});
+    v = await page.evaluate(() => ({ w: window.__writes.filter(x => x[0] === 'pushTests').map(x => x[1]), t: window.__toasts }));
+    ok('test z serwera: zamówienie tylko z id, trenerem, klientem i datą', v.w.length === 1 && Object.keys(v.w[0]).sort().join(',') === 'clientId,createdAt,id,trainerId' && v.w[0].clientId === 'c1' && /^pt_c1_\d+$/.test(v.w[0].id), JSON.stringify(v.w));
+    ok('test z serwera: wynik od serwera pokazany klientowi', v.t.some(t => /Wysłano z serwera/.test(t)), JSON.stringify(v.t));
+    ok('test z serwera: komunikaty dla błędów', await page.evaluate(() => ['limit', 'no-device', 'expired', 'not-configured', 'failed'].every(k => !!window.commsPushTestMsg[k])));
     ok('bez błędów JS (klient)', !errors.length, errors.join(' | '));
     await ctx.close();
 

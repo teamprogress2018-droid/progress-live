@@ -524,6 +524,15 @@ test('communication: client cases, contact preferences, push subscriptions and s
   denied(await write('pushSubscriptions/' + run + '-sub2', {...sub, id: run + '-sub2', endpoint: 'http://insecure.test'}, userA), 'insecure endpoint rejected');
   ok(await remove('pushSubscriptions/' + subId, userA), 'client removes own subscription');
 
+  const ptId = run + '-pt';
+  const pt = clientData({id: ptId, createdAt: now});
+  ok(await write('pushTests/' + ptId, pt, userA), 'client orders a server test push');
+  ok(await read('pushTests/' + ptId, userA), 'client reads own push test result');
+  denied(await read('pushTests/' + ptId, sibling), 'another client cannot read the push test');
+  denied(await write('pushTests/' + run + '-pt2', {...pt, id: run + '-pt2', status: 'sent'}, userA), 'client cannot fake the result');
+  denied(await patch('pushTests/' + ptId, {status: 'sent'}, userA), 'client cannot change the result');
+  denied(await write('pushTests/' + run + '-pt3', {...pt, id: run + '-pt3', clientId: 'someone-else'}, userA), 'client cannot order a test for another client');
+
   const tsubId = run + '-tsub';
   const tsub = {id: tsubId, trainerId: trainerA, endpoint: 'https://push.example.test/trainer', keys: {p256dh: 'k', auth: 'a'}, device: 'iPhone', kinds: ['message', 'video'], createdAt: now};
   ok(await write('trainerPushSubscriptions/' + tsubId, tsub, ownerA), 'trainer stores own device for client-activity push');
