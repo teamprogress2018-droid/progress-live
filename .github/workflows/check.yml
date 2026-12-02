@@ -903,6 +903,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_mobile_exp_ui.js
 
+      - name: 6d2e2. Start bez internetu — kopia danych w telefonie, SDK Firebase w pamięci
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_offline_start_ui.js
+
       - name: 6d2e. Dzisiaj — wariant B „Personalny” (wiadomość od trenera, zadania na dziś, 10 scenariuszy iOS/Android)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_today_b_ui.js
