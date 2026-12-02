@@ -66,6 +66,7 @@ async function setup(browser, P) {
     try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: (u) => window.__spoken.push(u.text), cancel() {}, getVoices: () => [{ lang: 'pl-PL', name: 'pl' }], speaking: false, pending: false, paused: false, addEventListener() {}, resume() {} } }); } catch (e) {}
     if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     try { HTMLMediaElement.prototype.play = function () { this.__played = true; return Promise.resolve(); }; } catch (e) {}
+    try { localStorage.setItem('pl_swipe_hint_v1', '1'); } catch (e) {} // podpowiedź gestu sprawdza test_swipe_ui.js
     if (mic) { window.webkitSpeechRecognition = function () { this.start = () => {}; this.stop = () => {}; this.abort = () => {}; }; try { localStorage.setItem('pl_vc_v1:c1', JSON.stringify({ on: true })); } catch (e) {} }
   }, !!P.mic);
   return { ctx, page, errors };
