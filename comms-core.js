@@ -21,7 +21,7 @@
     personalRecord:{on:true},                     // G (3.0) gratulacje po rekordzie osobistym
     packageEnding:{on:true,daysBefore:5},         // H (3.0) kończący się pakiet / ostatni trening w pakiecie
     monthlySummary:{on:true,hour:'18:00'},        // I (3.0) podsumowanie miesiąca (Progress Wrapped) 1. dnia miesiąca
-    maxPerDay:2,                                  // limit automatów do klienta na dobę (bez spotkań)
+    maxPerDay:1,                                  // limit automatów do klienta na dobę (bez spotkań i nawyków); Mobile Experience 3.0: 1
     quiet:{from:'21:00',to:'08:00'},
     maxAttempts:3,
     retryMinutes:[5,20,60]

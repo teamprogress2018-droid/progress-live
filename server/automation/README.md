@@ -230,6 +230,15 @@ idą zwykłą wiadomością czatu ze znacznikiem, a „Do odpowiedzi” odczytuj
 
 ### Zasady wysyłki
 
+- **Limit: najwyżej 1 automatyczne przypomnienie dziennie na klienta** (domyślnie; trener może podnieść do 5 w panelu
+  „Spotkania i powiadomienia”). Spotkania (przypomnienie, zmiana, odwołanie) i nawyki ustawione klientowi się nie liczą.
+  Nadmiarowe przypomnienie nie przepada — przesuwa się na następny dzień 10:00. Klient widzi tę zasadę w Powiadomieniach.
+- **Test z serwera (iPhone / Android):** klient z zapisanym telefonem, gdy push ma stan „Działa”, ma w Powiadomieniach
+  „Wyślij test z serwera”. Aplikacja tworzy `pushTests/{id}` (tylko id, trener, klient, data), funkcja `pushTest`
+  wysyła prawdziwe powiadomienie na telefony tego klienta i dopisuje wynik (`sent` / `no-device` / `expired` / `limit` /
+  `not-configured` / `failed`), który aplikacja pokazuje. Najwyżej 3 testy dziennie na klienta. Na iPhonie push działa
+  tylko z aplikacji dodanej do ekranu początkowego (iOS 16.4+).
+
 - Jedna wiadomość jednym kanałem: wybranym przez klienta, jeśli ma zgodę. Bez zgody — tylko w aplikacji.
 - Błąd przejściowy: ponowienie po 5, 20, 60 min (3 próby). Potem raz kanał zapasowy (jeśli klient go nie wyłączył).
   Błąd trwały (np. numer bez WhatsApp, wygasła subskrypcja push) — od razu kanał zapasowy.

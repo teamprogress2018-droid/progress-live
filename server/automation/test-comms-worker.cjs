@@ -302,5 +302,40 @@ const reminder = db => jobs(db).find(j => j.kind === 'meeting_reminder');
     ok(auto.every(j => db3._store.commsJobs[Object.keys(db3._store.commsJobs).find(k => db3._store.commsJobs[k].key === j.key)].status === 'simulated'), 'postponed message goes out next day');
   }
 
+  // Próbne powiadomienie z serwera (pushTest): tylko telefony tego klienta, limit 3 dziennie, wygasła subskrypcja.
+  {
+    const dbP = fakeDb();
+    const sentP = [];
+    const wpP = {sendNotification: async (sub, payload) => { if (sub.endpoint.endsWith('/gone')) { const e = new Error('gone'); e.statusCode = 410; throw e; } sentP.push({sub, payload: JSON.parse(payload)}); }};
+    dbP._store.pushSubscriptions = {
+      a: {id: 'a', trainerId: T, clientId: 'c1', endpoint: 'https://push.example.test/a', keys: {p256dh: 'k', auth: 'a'}},
+      x: {id: 'x', trainerId: 'other', clientId: 'c1', endpoint: 'https://push.example.test/x', keys: {p256dh: 'k', auth: 'a'}},
+      b: {id: 'b', trainerId: T, clientId: 'c2', endpoint: 'https://push.example.test/b', keys: {p256dh: 'k', auth: 'a'}}
+    };
+    const nowP = Core.warsawToMs('2026-12-03', '10:00');
+    const mk = async (id, clientId, wp, at = nowP) => {
+      const data = {id, trainerId: T, clientId, createdAt: new Date(at).toISOString()};
+      await dbP.collection('pushTests').doc(id).set(data);
+      return W.handlePushTest(dbP, dbP.collection('pushTests').doc(id), data, {webpush: wp, nowMs: at});
+    };
+    let r = await mk('t1', 'c1', wpP);
+    ok(r.status === 'sent' && r.sent === 1 && sentP.length === 1 && sentP[0].sub.endpoint.endsWith('/a') && /test z serwera/.test(sentP[0].payload.title), 'push test: sent only to this client’s phone of this trainer');
+    ok(dbP._store.pushTests.t1.status === 'sent', 'push test: result written back for the app');
+    r = await mk('t0', 'c1', null);
+    ok(r.status === 'not-configured' && sentP.length === 1, 'push test: without VAPID keys nothing is sent');
+    await mk('t2', 'c1', wpP); await mk('t3', 'c1', wpP);
+    r = await mk('t4', 'c1', wpP);
+    ok(r.status === 'limit' && sentP.length === 3, 'push test: max ' + W.PUSH_TEST_PER_DAY + ' per client per day');
+    r = await mk('t5', 'c1', wpP, Core.warsawToMs('2026-12-04', '09:00'));
+    ok(r.status === 'sent', 'push test: limit resets the next day (Warsaw)');
+    r = await mk('t6', 'c9', wpP);
+    ok(r.status === 'no-device', 'push test: client without a subscribed phone');
+    dbP._store.pushSubscriptions.g = {id: 'g', trainerId: T, clientId: 'c3', endpoint: 'https://push.example.test/gone', keys: {p256dh: 'k', auth: 'a'}};
+    r = await mk('t7', 'c3', wpP);
+    ok(r.status === 'expired' && !dbP._store.pushSubscriptions.g, 'push test: expired subscription removed and reported');
+    r = await W.handlePushTest(dbP, dbP.collection('pushTests').doc('t1'), dbP._store.pushTests.t1, {webpush: wpP, nowMs: nowP});
+    ok(r.status === 'ignored', 'push test: an already answered test is never sent again');
+  }
+
   console.log('comms worker: ' + count + ' checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

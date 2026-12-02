@@ -5,7 +5,7 @@
 #   bash server/automation/pilot.sh check        — kopia i porównanie reguł (nic nie zmienia)
 #   bash server/automation/pilot.sh rules        — publikacja firestore.rules, indeksów i storage.rules
 #   bash server/automation/pilot.sh vapid        — klucze Web Push (tylko jeśli sekretu jeszcze nie ma)
-#   bash server/automation/pilot.sh push         — wdrożenie funkcji commsScheduler (bez WhatsApp)
+#   bash server/automation/pilot.sh push         — wdrożenie funkcji commsScheduler, trainerMessagePush i pushTest (bez WhatsApp)
 #   bash server/automation/pilot.sh voice        — głos trenera: imiona klientów i wskazówki do ćwiczeń (sekret ElevenLabs + funkcje voiceNameClips, voiceCueClips)
 #   bash server/automation/pilot.sh enable UID   — włączenie wiadomości dla trenera w trybie SYMULACJI
 #   bash server/automation/pilot.sh live UID     — przełączenie trenera na prawdziwą wysyłkę push
@@ -66,7 +66,7 @@ push)
   grep -q '^VAPID_PUBLIC_KEY=.\+' server/automation/.env.$P || { echo "Brak klucza publicznego w server/automation/.env.$P"; exit 1; }
   node server/automation/prepare-deploy.cjs
   npm install --prefix server/automation/.runtime --silent --no-audit --no-fund
-  ( cd server/automation && firebase deploy --project "$P" --config firebase.json --only functions:autoflow-pending:commsScheduler,functions:autoflow-pending:trainerMessagePush --non-interactive )
+  ( cd server/automation && firebase deploy --project "$P" --config firebase.json --only functions:autoflow-pending:commsScheduler,functions:autoflow-pending:trainerMessagePush,functions:autoflow-pending:pushTest --non-interactive )
   ;;
 voice)
   # Imiona klientów głosem trenera: najpierw sekret (jednorazowo), potem wdrożenie funkcji voiceNameClips.

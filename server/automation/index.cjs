@@ -88,6 +88,16 @@ exports.trainerMessagePush = onDocumentCreated({
   logger.info('trainer-push', res); // tylko liczniki
 });
 
+// Próbne powiadomienie z serwera na telefon klienta (sprawdzenie całej drogi, np. na iPhonie).
+exports.pushTest = onDocumentCreated({
+  document: 'pushTests/{testId}', region: 'europe-west1', maxInstances: 2, retry: false,
+  timeoutSeconds: 30, memory: '256MiB', secrets: [VAPID_PRIVATE]
+}, async event => {
+  if (!event.data) return;
+  const res = await comms.handlePushTest(getFirestore(), event.data.ref, event.data.data(), {webpush: trainerPushClient()});
+  logger.info('push-test', {status: res.status, sent: res.sent || 0}); // bez danych klienta
+});
+
 if (WA_ON) exports.whatsappWebhook = onRequest({region: 'europe-west1', maxInstances: 2, secrets: [WA_APP_SECRET, WA_VERIFY]}, async (req, res) => {
   if (req.method === 'GET') {
     const ok = req.query['hub.mode'] === 'subscribe' && WA_VERIFY.value() && req.query['hub.verify_token'] === WA_VERIFY.value();

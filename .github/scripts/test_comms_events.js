@@ -79,7 +79,7 @@ ok('limit: 2 wysłane w dobie → trzecia czeka',C.overDailyLimit({kind:'persona
 ok('limit: wysyłki sprzed doby się nie liczą',C.overDailyLimit({kind:'personal_record',clientId:'c1'},[n0-25*3600000,n0-26*3600000],n0,2)===false);
 ok('limit: spotkania nie są blokowane',C.overDailyLimit({kind:'meeting_reminder',clientId:'c1'},[n0-1,n0-2,n0-3],n0,2)===false);
 ok('limit: zadania trenera nie są blokowane',C.overDailyLimit({kind:'trainer_contact',audience:'trainer',clientId:'c1'},[n0-1,n0-2],n0,2)===false);
-ok('domyślny limit = 2',C.settingsOf({}).maxPerDay===2);
+ok('domyślny limit = 1',C.settingsOf({}).maxPerDay===1);
 
 
 // J. Przypomnienia o nawykach

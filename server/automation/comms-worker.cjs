@@ -377,5 +377,37 @@ async function notifyTrainerOfMessage(db, msg, {webpush} = {}) {
   return out;
 }
 
-module.exports = {TRAINER_PUSH_KINDS, trainerPushKind, trainerPushText, notifyTrainerOfMessage, commsControl, commsConfigStatus, channelMode, CHANNEL_CONFIG, loadState, syncJobs, dispatchDue, runComms, safeId, webPushProvider, whatsappProvider,
+// ---------- Próbne powiadomienie z serwera (klient: Trener → Powiadomienia → „Wyślij test z serwera”) ----------
+// Sprawdza całą drogę: klucze VAPID → serwer → usługa push telefonu → ekran blokady (np. iPhone z aplikacją na ekranie głównym).
+// Najwyżej PUSH_TEST_PER_DAY prób dziennie na klienta. Wynik zapisany w tym samym dokumencie (aplikacja go odczytuje).
+const PUSH_TEST_PER_DAY = 3;
+async function handlePushTest(db, ref, data, {webpush, nowMs = Date.now()} = {}) {
+  const done = async (status, extra = {}) => { const r = {status, doneAt: new Date(nowMs).toISOString(), ...extra}; await ref.update(r); return r; };
+  const d = data || {};
+  if (!d.clientId || !d.trainerId || d.status) return {status: 'ignored'};
+  if (!webpush) return done('not-configured');
+  const day = Core.warsawParts(nowMs).ymd;
+  const prev = await db.collection('pushTests').where('clientId', '==', String(d.clientId)).get();
+  const today = prev.docs.filter(x => x.id !== ref.id && ['sent', 'failed', 'expired'].includes(x.data().status)
+    && Core.warsawParts(Date.parse(x.data().createdAt || 0) || 0).ymd === day);
+  if (today.length >= PUSH_TEST_PER_DAY) return done('limit');
+  const subs = await db.collection('pushSubscriptions').where('clientId', '==', String(d.clientId)).get();
+  const mine = subs.docs.filter(x => x.data().trainerId === d.trainerId);
+  if (!mine.length) return done('no-device');
+  const out = {sent: 0, removed: 0, failed: 0};
+  for (const s of mine) {
+    const sub = s.data();
+    try {
+      await webpush.sendNotification({endpoint: sub.endpoint, keys: sub.keys},
+        JSON.stringify({title: 'Progress: test z serwera', body: 'Działa! Tak przyjdą przypomnienia od trenera.', url: '?cs=meeting', tag: 'comms-server-test'}),
+        {TTL: 600, urgency: 'high'});
+      out.sent++;
+    } catch (e) {
+      if (e && (e.statusCode === 404 || e.statusCode === 410)) { await s.ref.delete(); out.removed++; } else out.failed++;
+    }
+  }
+  return done(out.sent ? 'sent' : out.removed && !out.failed ? 'expired' : 'failed', out);
+}
+
+module.exports = {PUSH_TEST_PER_DAY, handlePushTest, TRAINER_PUSH_KINDS, trainerPushKind, trainerPushText, notifyTrainerOfMessage, commsControl, commsConfigStatus, channelMode, CHANNEL_CONFIG, loadState, syncJobs, dispatchDue, runComms, safeId, webPushProvider, whatsappProvider,
   verifyWhatsAppSignature, handleWhatsAppWebhook};

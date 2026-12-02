@@ -239,6 +239,7 @@
           ?`<button type="button" class="cs-btn cs-btn-ghost" data-act="comms-push-off">Wyłącz na tym telefonie</button>`
           :`<button type="button" class="cs-btn cs-btn-primary" data-act="comms-push-on">Włącz powiadomienia</button>`):''}
         ${PUSH_SUPPORTED()&&perm==='granted'?`<button type="button" class="cs-btn cs-btn-secondary" data-act="comms-push-test">Wyślij powiadomienie testowe</button>`:''}
+        ${serverReady&&p.push&&p.push.subscribed&&channelState('push')==='live'?`<button type="button" class="cs-btn cs-btn-secondary" data-act="comms-push-server-test">Wyślij test z serwera</button><p class="cs-sheet-hint">Prawdziwe powiadomienie z serwera — tą samą drogą co przypomnienia. Zablokuj telefon i poczekaj kilka sekund.</p>`:''}
         ${!serverReady||channelState('push')!=='live'?'<p class="cs-sheet-hint" data-comms-push-pending>Wysyłka powiadomień z serwera nie jest jeszcze uruchomiona przez trenera. Test pokazuje, jak powiadomienie wygląda na tym telefonie.</p>':''}
       </section>
       <section class="cs-card cs-card-flat"><h2 class="cs-card-title cs-card-title-sm">WhatsApp</h2>
@@ -254,8 +255,16 @@
         <div class="comms-quiet"><span>Cisza nocna</span><label>od <input type="time" value="${esc((p.quiet||{}).from||'21:00')}" id="comms-quiet-from"></label><label>do <input type="time" value="${esc((p.quiet||{}).to||'08:00')}" id="comms-quiet-to"></label></div>
         <button type="button" class="cs-btn cs-btn-ghost" data-act="comms-quiet-save">Zapisz ciszę nocną</button>
         <p class="cs-sheet-hint">Zmiana lub odwołanie spotkania przychodzi także w czasie ciszy.</p>
+        <p class="cs-sheet-hint" data-comms-limit>${esc(limitText(settings().maxPerDay))}</p>
       </section></div>`;
   }
+  /** Ile automatycznych przypomnień dziennie (ustawia trener; domyślnie 1). Spotkania i nawyki wybrane przez klienta się nie liczą. */
+  function limitText(n){
+    const m=Math.max(1,Math.min(5,Number(n)||1));
+    const w=m===1?'1 przypomnienie':m+' przypomnienia';
+    return 'Najwyżej '+w+' dziennie. Spotkania i Twoje nawyki się nie liczą, a kolejne przypomnienie poczeka do następnego dnia.';
+  }
+  window.commsLimitText=limitText;
   window.commsNotifyHTML=notifyHTML;
   act('comms-channel',(d,el)=>{savePrefs({channel:el.value});});
   act('comms-fallback',(d,el)=>{savePrefs({fallback:!!el.checked});});
@@ -303,6 +312,32 @@
       await reg.showNotification('Progress: powiadomienie testowe',{body:'Tak wygląda przypomnienie. To test na tym telefonie — nic nie wysłano z serwera.',tag:'comms-test',data:{url:'./?cs=meeting'}});
       toast('Wysłano test na ten telefon. Jeśli go nie widzisz, sprawdź ustawienia powiadomień i tryb skupienia.');
     }catch(e){toast('Ten telefon nie pozwolił pokazać powiadomienia.');}
+  });
+  /** Test z serwera: dokument pushTests/{id} → funkcja pushTest wysyła na telefony klienta i dopisuje wynik. */
+  const PUSH_TEST_MSG={sent:'Wysłano z serwera. Powiadomienie powinno pojawić się za chwilę — także na zablokowanym ekranie.',
+    'no-device':'Serwer nie widzi tego telefonu. Wyłącz i włącz powiadomienia ponownie.',
+    expired:'Zapis tego telefonu wygasł. Dotknij „Włącz powiadomienia”, żeby zapisać go od nowa.',
+    limit:'Dziś wysłano już 3 testy. Spróbuj jutro.',
+    'not-configured':'Serwer powiadomień nie ma jeszcze kluczy. Daj znać trenerowi.',
+    failed:'Serwer nie mógł dostarczyć powiadomienia. Spróbuj za kilka minut.'};
+  window.commsPushTestMsg=PUSH_TEST_MSG;
+  let _ptBusy=false;
+  act('comms-push-server-test',async()=>{
+    if(_ptBusy)return;_ptBusy=true;
+    const cid=window._clientId,tid=window._trainerId;
+    const id='pt_'+String(cid).replace(/[^A-Za-z0-9_.:@-]/g,'').slice(0,80)+'_'+Date.now();
+    try{
+      await window._setDoc(window._doc(window._db,'pushTests',id),{id,trainerId:tid,clientId:cid,createdAt:nowIso()});
+      toast('Wysyłam test z serwera…');
+      let res=null;
+      for(let i=0;i<15&&!res;i++){
+        await new Promise(r=>setTimeout(r,i<3?1000:2000));
+        try{const d=await window._getDoc(window._doc(window._db,'pushTests',id));const v=d&&d.exists&&d.exists()?d.data():null;if(v&&v.status)res=v;}catch(e){}
+      }
+      toast(res?(PUSH_TEST_MSG[res.status]||PUSH_TEST_MSG.failed):'Serwer nie odpowiedział w 30 s. Sprawdź internet i spróbuj ponownie.');
+      if(res&&res.status==='expired'){savePrefs({push:{subscribed:false,at:nowIso(),device:deviceLabel()}});}
+    }catch(e){toast('Nie udało się zamówić testu. Sprawdź internet.');}
+    finally{_ptBusy=false;}
   });
   async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return String(Date.now());}}
   function deviceLabel(){const u=navigator.userAgent||'';return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':'Komputer';}

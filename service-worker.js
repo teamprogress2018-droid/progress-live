@@ -35,7 +35,8 @@
 // Wersja 149: Swipe (swipe.js / swipe.css) — ćwiczenia, kalendarz, historia, Progress Body, profile klientów.
 // Wersja 150: Mobile Experience 3.0 krok 1 — haptyka, „Nie wygaszaj ekranu”, „ile zostało przerwy?”, skróty z ikony.
 // Wersja 151: start bez internetu — SDK Firebase w osobnej pamięci, aplikacja klienta otwiera się z kopii danych (client-offline.js).
-const CACHE_NAME='progress-live-shell-v151';
+// Wersja 152: powiadomienia — limit 1 przypomnienia dziennie, „Wyślij test z serwera” u klienta.
+const CACHE_NAME='progress-live-shell-v152';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
