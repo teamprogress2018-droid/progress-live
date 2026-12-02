@@ -90,7 +90,8 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
-  if(request.url.startsWith(SDK_PREFIX)){event.respondWith(sdkResponse(request));return;}
+  // Przy sieci SDK idzie zwykłą drogą (pamięć HTTP przeglądarki); kopia z SW tylko bez internetu.
+  if(request.url.startsWith(SDK_PREFIX)){if(self.navigator&&self.navigator.onLine===false)event.respondWith(sdkResponse(request));return;}
   if(url.origin!==self.location.origin)return;
 
   if(request.mode==='navigate'){

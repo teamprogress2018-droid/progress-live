@@ -129,7 +129,7 @@ const session = () => ({ uid: 'off-client', generation: 1 });
   const sdkUrls = [...idx.matchAll(/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/(firebase-[a-z]+\.js)/g)];
   ok('SW: wersja SDK zgodna z index.html', sdkUrls.length >= 5 && sdkUrls.every((m) => sw.includes("firebasejs/" + m[1] + "/")), sdkUrls.map((m) => m[1]).join(','));
   ok('SW: wszystkie moduły SDK w precache', sdkUrls.every((m) => sw.includes("'" + m[2] + "'")));
-  ok('SW: zapytania gstatic obsługiwane z pamięci SDK', /request\.url\.startsWith\(SDK_PREFIX\)\)\{event\.respondWith\(sdkResponse/.test(sw));
+  ok('SW: bez internetu SDK z pamięci, przy sieci zwykłą drogą', /request\.url\.startsWith\(SDK_PREFIX\)\)\{if\(self\.navigator&&self\.navigator\.onLine===false\)event\.respondWith\(sdkResponse/.test(sw));
   ok('SW: aktualizacja nie kasuje pamięci SDK', /key\.startsWith\('progress-live-sdk-'\)&&key!==SDK_CACHE/.test(sw));
   ok('index.html: client-offline.js po 10-client-app.js', idx.indexOf('client-offline.js') > idx.indexOf('src="10-client-app.js'));
 
