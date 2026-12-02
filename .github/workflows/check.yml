@@ -899,6 +899,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_swipe_ui.js
 
+      - name: 6d2e1. Mobile Experience 3.0 — haptyka, „Nie wygaszaj ekranu”, skróty z ikony
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_mobile_exp_ui.js
+
       - name: 6d2e. Dzisiaj — wariant B „Personalny” (wiadomość od trenera, zadania na dziś, 10 scenariuszy iOS/Android)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_today_b_ui.js

@@ -1417,6 +1417,10 @@ let _cwWakeLock=null;
 async function cwWakeLock(on){
   try{
     if(on){
+      // Klient może wyłączyć „Nie wygaszaj ekranu” (Pomoc i opcje) — wtedy zwalniamy blokadę.
+      if(typeof csAwakeOn==='function'&&!csAwakeOn()){on=false;}
+    }
+    if(on){
       if(_cwWakeLock||typeof navigator==='undefined'||!navigator.wakeLock)return;
       if(typeof document!=='undefined'&&document.visibilityState!=='visible')return;
       _cwWakeLock=await navigator.wakeLock.request('screen');
@@ -1609,8 +1613,10 @@ function cwRestAnnounce(left){
 function cwRestDoneSignal(){
   // Dźwięk i wibracja są opcjonalne (przełącznik na ekranie przerwy).
   if(typeof csRestSignalOn==='function'&&!csRestSignalOn())return;
-  if(typeof liveRestBeep==='function'){liveRestBeep('go');return;}
-  try{if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([140,70,220]);}catch(e){}
+  if(typeof liveRestBeep==='function')liveRestBeep('go');
+  // Łagodniejsza wibracja niż w Treningu Live trenera — nowy wzór zastępuje ten z liveRestBeep.
+  if(typeof csHaptic==='function')csHaptic('rest');
+  else try{if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate([40,60,80]);}catch(e){}
 }
 window.cwRestAnnounce=cwRestAnnounce;
 window.cwRestDoneSignal=cwRestDoneSignal;
@@ -2094,7 +2100,7 @@ async function cwFinish(force){
   if(cw.syncState==='synced')cwClearLocal();
   renderClientLive();
   // Ekran „Wysłano”: stan zapisu treningu i informacji dla trenera — bez udawania push/WhatsApp.
-  if(done)csDoneOpen(cw,notice);
+  if(done){if(typeof csHaptic==='function')csHaptic('finish');csDoneOpen(cw,notice);}
   return true;
 }
 

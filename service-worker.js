@@ -33,7 +33,8 @@
 // Wersja 147: Dzisiaj pixel-perfect (kompaktowy układ, zdjęcie treningu, Panel trenera w Profilu).
 // Wersja 148: ekran ćwiczenia Minimal (pełna nazwa, niższy film, Ostatnio/Sugestia, poprawka serii).
 // Wersja 149: Swipe (swipe.js / swipe.css) — ćwiczenia, kalendarz, historia, Progress Body, profile klientów.
-const CACHE_NAME='progress-live-shell-v149';
+// Wersja 150: Mobile Experience 3.0 krok 1 — haptyka, „Nie wygaszaj ekranu”, „ile zostało przerwy?”, skróty z ikony.
+const CACHE_NAME='progress-live-shell-v150';
 const APP_SHELL=[
   './', './index.html', './globals.css', './styles.css', './research-academy.css',
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'

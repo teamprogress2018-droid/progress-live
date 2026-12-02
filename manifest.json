@@ -45,5 +45,46 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dzisiejszy trening",
+      "short_name": "Trening",
+      "description": "Rozpocznij albo wznów dzisiejszy trening",
+      "url": "./?cs=train",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Wiadomości od trenera",
+      "short_name": "Wiadomości",
+      "description": "Otwórz czat z trenerem",
+      "url": "./?cs=chat",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Plan treningów",
+      "short_name": "Plan",
+      "description": "Twój plan i kalendarz treningów",
+      "url": "./?cs=plan",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

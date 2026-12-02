@@ -7,7 +7,7 @@
  *   Jedno zdanie, potem mikrofon sam się wyłącza — bez stałego nasłuchu.
  * - Rozpoznawanie mowy robi przeglądarka (Web Speech API, pl-PL). Gdy jej brak, mikrofon się nie pokazuje.
  * - Komendy (`vcParse`, czysta funkcja): „60 kilo 10 powtórzeń”, „60 na 10”, „zapisz”, „dalej”, „poprzednie”,
- *   „cofnij”, „pomiń przerwę” / „gotowy”, „dodaj 30 sekund”, „wycisz” / „włącz głos”, „technika”, „boli”.
+ *   „cofnij”, „pomiń przerwę” / „gotowy”, „dodaj 30 sekund”, „ile zostało przerwy?”, „wycisz” / „włącz głos”, „technika”, „boli”.
  *   „Boli” tylko otwiera formularz zgłoszenia — nic nie jest wysyłane bez dotknięcia.
  * - Wykonanie (`vcRun`) używa tych samych funkcji co przyciski (cwPatchSet, cwSaveSet, cwNav, cwSkipRest…).
  */
@@ -57,7 +57,8 @@ function vcParse(text){
   m=t.match(new RegExp(NUM+' ?(?:powt\\w*|razy|raz|ruch\\w*)\\b'));if(m&&Number.isInteger(Number(m[1])))r.reps=Number(m[1]);
   if(r.kg==null&&r.reps==null){m=t.match(new RegExp(NUM+' na '+NUM+'\\b'));if(m&&Number.isInteger(Number(m[2]))){r.kg=Number(m[1]);r.reps=Number(m[2]);}}
   const has=re=>re.test(t);
-  if(has(/\b(boli|bol|kontuzj\w*)\b/))r.action='pain';
+  if(has(/\bile\b/)&&has(/\b(zostal\w*|przerw\w*|czasu|sekund\w*|jeszcze)\b/))r.action='restLeft';
+  else if(has(/\b(boli|bol|kontuzj\w*)\b/))r.action='pain';
   else if(has(/\b(wycisz\w*|cisza|bez glosu)\b/))r.action='mute';
   else if(has(/\bwlacz (glos|asystent\w*)\b/))r.action='unmute';
   else if(has(/\b(technik\w*|jak (to )?wykona\w*|pokaz (cwiczenie|film))\b/))r.action='tech';
@@ -76,6 +77,15 @@ function vcParse(text){
 
 /* ---------- wykonanie ---------- */
 function vcCurSet(cw){const ex=cw&&cw.exercises&&cw.exercises[cw.exIdx];if(!ex||ex.skipped)return -1;return (ex.sets||[]).findIndex(s=>!s.done);}
+/** 75 → „1 minuta 15 sekund”, 3 → „3 sekundy”, 12 → „12 sekund” (polska odmiana). */
+function vcPl(n,one,few,many){const t=n%10,h=n%100;return n===1?one:(t>=2&&t<=4&&!(h>=12&&h<=14))?few:many;}
+function vcSecText(sec){
+  sec=Math.max(0,Math.round(sec));const m=Math.floor(sec/60),r=sec%60;
+  const parts=[];
+  if(m)parts.push(m+' '+vcPl(m,'minuta','minuty','minut'));
+  if(r||!m)parts.push(r+' '+vcPl(r,'sekunda','sekundy','sekund'));
+  return parts.join(' ');
+}
 function vcNum(n){return typeof csNum==='function'?csNum(n):String(n).replace('.',',');}
 function vcRun(cmd){
   const cw=window._cw;
@@ -98,6 +108,14 @@ function vcRun(cmd){
     const on=typeof pvSettings==='function'&&pvSettings().enabled;
     if((a==='mute')===!!on&&typeof pvToggleMute==='function')pvToggleMute();
     return {ok:true,msg:a==='mute'?'Asystent wyciszony':'Asystent włączony'};
+  }
+  // „Ile zostało przerwy?” — odpowiedź na ekranie i głosem (gdy asystent nie jest wyciszony).
+  if(a==='restLeft'){
+    const resting=phase==='rest'||(cw.restOnEx&&window._cwRestTimer);
+    if(!resting||!(cw.restLeft>0))return {ok:false,msg:'Teraz nie trwa przerwa.'};
+    const txt='Zostało '+vcSecText(cw.restLeft)+' przerwy';
+    try{if(typeof pvSettings==='function'&&pvSettings().enabled&&typeof pvEnqueue==='function')pvEnqueue({text:txt,prio:90,kind:'info'});}catch(e){}
+    return {ok:true,msg:txt};
   }
   if(a==='addRest'){if(phase!=='rest')return {ok:false,msg:'Teraz nie trwa przerwa.'};cwRestAdd(cmd.sec||15);return {ok:true,msg:'Przerwa +'+(cmd.sec||15)+' s'};}
   if(a==='ready'){
@@ -168,7 +186,7 @@ if(typeof baseCard==='function')window.pvSettingsCardHTML=function(){
   const block=vcSupported()
     ?`<section class="cs-card pv-card vc-card" aria-labelledby="vc-card-h" data-vc-settings>
       <h2 id="vc-card-h" class="pv-h">Komendy głosowe</h2>
-      <label class="pv-row"><span><b>Sterowanie głosem w treningu</b><small>Dotknij mikrofonu i powiedz np. „60 kilo 10 powtórzeń, zapisz”, „pomiń przerwę”, „dalej”, „technika”.</small></span><input type="checkbox" role="switch" data-vc-toggle ${vcOn()?'checked':''} onchange="vcSetFromUI(this)"></label>
+      <label class="pv-row"><span><b>Sterowanie głosem w treningu</b><small>Dotknij mikrofonu i powiedz np. „60 kilo 10 powtórzeń, zapisz”, „ile zostało przerwy?”, „pomiń przerwę”, „dalej”, „technika”.</small></span><input type="checkbox" role="switch" data-vc-toggle ${vcOn()?'checked':''} onchange="vcSetFromUI(this)"></label>
       <p class="pv-note">Mikrofon słucha tylko po dotknięciu, jednego zdania. Mowę rozpoznaje usługa telefonu (Apple lub Google); Progress nie zapisuje nagrań.</p>
     </section>`
     :`<p class="pv-note" data-vc-settings>Komendy głosowe: ta przeglądarka nie obsługuje rozpoznawania mowy.</p>`;

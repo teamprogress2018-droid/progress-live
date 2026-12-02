@@ -1021,6 +1021,7 @@ function csSheetHTML(cw){
       ${inEx&&csSwapOptions(cw,ex).list.length?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwOpenSheet('swap')">Zamień ćwiczenie (np. sprzęt zajęty)</button>`:''}
       ${inEx&&!exDone&&!ex.skipped?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-skip onclick="cwSkipAsk()">Pomiń ćwiczenie…</button>`:''}
       ${typeof cvOpen==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-cv-open onclick="cvOpen()">🎥 Wyślij film trenerowi</button>`:''}
+      ${csAwakeSupported()?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-awake aria-pressed="${csAwakeOn()?'true':'false'}" onclick="csAwakeToggle()">${csAwakeLabel(csAwakeOn())}</button>`:''}
       <button type="button" class="cs-btn cs-btn-ghost" onclick="cwSheetClose();cwToOverview()">Lista ćwiczeń</button>
       <button type="button" class="cs-btn cs-btn-ghost cs-warn" onclick="cwSheetClose();cwReportProblem()">Zgłoś ból lub problem</button>
       <button type="button" class="cs-btn cs-btn-ghost cs-warn" onclick="cwEndWorkout()">Zakończ trening</button>`;
@@ -1667,6 +1668,27 @@ function csRestSignalToggle(){
   if(on)csRestUnlockVoice();else try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){}
   document.querySelectorAll('[data-cs-rest-signal]').forEach(b=>{b.setAttribute('aria-pressed',on?'true':'false');b.innerHTML=csRestSignalLabel(on);});
 }
+/* Haptyka (Mobile Experience 3.0): delikatne wibracje przy zapisie serii, końcu przerwy i ukończeniu treningu.
+   Ten sam przełącznik co „Głos i wibracja”. Safari na iPhonie nie daje stronom wibracji — tam nic się nie dzieje. */
+const CS_HAPTIC={save:15,tick:25,rest:[40,60,80],finish:[30,50,30,50,120]};
+function csHaptic(kind){
+  if(!csRestSignalOn())return false;
+  try{if(typeof navigator!=='undefined'&&navigator.vibrate)return navigator.vibrate(CS_HAPTIC[kind]||10);}catch(e){}
+  return false;
+}
+/* „Nie wygaszaj ekranu” w trakcie treningu (Wake Lock) — domyślnie włączone, można wyłączyć w Pomoc i opcje.
+   Blokada i tak znika po zakończeniu / zamknięciu treningu (cwGuardSync w 10-client-app.js). */
+const CS_AWAKE_KEY='pl_cw_awake_v1';
+function csAwakeOn(){try{return localStorage.getItem(CS_AWAKE_KEY)!=='0';}catch(e){return true;}}
+function csAwakeSupported(){return typeof navigator!=='undefined'&&!!navigator.wakeLock;}
+function csAwakeLabel(on){return 'Nie wygaszaj ekranu: '+(on?'włączone':'wyłączone');}
+function csAwakeToggle(){
+  const on=!csAwakeOn();
+  try{localStorage.setItem(CS_AWAKE_KEY,on?'1':'0');}catch(e){}
+  if(typeof cwGuardSync==='function')cwGuardSync();
+  document.querySelectorAll('[data-cs-awake]').forEach(b=>{b.setAttribute('aria-pressed',on?'true':'false');b.textContent=csAwakeLabel(on);});
+}
+window.csHaptic=csHaptic;window.csAwakeOn=csAwakeOn;window.csAwakeToggle=csAwakeToggle;
 function csRestSignalLabel(on){return (on?csIcon('bell',18):csIcon('bell-off',18))+'<span>Głos i wibracja: '+(on?'włączone':'wyłączone')+'</span>';}
 /* Odliczanie głosem po polsku w ostatnich 5 s przerwy: „pięć… jeden, start”. Bez syntezy mowy — krótki sygnał jak dotąd. */
 const CS_REST_WORDS={5:'pięć',4:'cztery',3:'trzy',2:'dwa',1:'jeden',0:'start'};
@@ -1708,7 +1730,7 @@ function csRestFinalTick(left,silent){
   if(fin||left===0){
     const cw=window._cw;if(cw&&cw._spokenAt===left+'@'+cw.restEndsAt)return;if(cw)cw._spokenAt=left+'@'+cw.restEndsAt;
     const spoken=csRestSpeak(left);
-    if(left>0&&left<=3){if(!spoken&&typeof liveRestBeep==='function')liveRestBeep('tick');else try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
+    if(left>0&&left<=3){if(!spoken&&typeof liveRestBeep==='function')liveRestBeep('tick');csHaptic('tick');}
   }
 }
 window.csRestSignalOn=csRestSignalOn;window.csRestSignalToggle=csRestSignalToggle;window.csRestFinalTick=csRestFinalTick;
@@ -1745,6 +1767,7 @@ function cwSaveSet(setIdx){
   const restWas=!!(cw.restOnEx&&window._cwRestTimer);
   if(typeof cwCheckSet==='function')cwCheckSet(setIdx);
   if(!st.done)return;
+  csHaptic('save');
   if(restWas&&cw.phase!=='rest'&&window._cwRestTimer){clearInterval(window._cwRestTimer);window._cwRestTimer=null;cw.restOnEx=false;if(typeof cwRender==='function')cwRender();}
   cwLockTaps();
   if(origKg!=null&&newKg!==''&&newKg!==origKg){
