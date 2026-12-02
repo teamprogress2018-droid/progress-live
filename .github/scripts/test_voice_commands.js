@@ -84,5 +84,20 @@ ok('z Web Speech API i włączone → mikrofon ≥ 44 px obok głośnika',/data-
 ok('Profil: osobna karta „Komendy głosowe” z informacją o rozpoznawaniu mowy',/data-vc-settings/.test(ctx.pvSettingsCardHTML())&&/nie zapisuje nagrań/.test(ctx.pvSettingsCardHTML()));
 ok('ustawienie per klient na telefonie',JSON.parse(store['pl_vc_v1:c1']).on===true);
 
+// „Ile zostało przerwy?” (Mobile Experience 3.0)
+ok('„Ile zostało przerwy?” = restLeft',P('Ile zostało przerwy?').action==='restLeft');
+ok('„ile jeszcze” = restLeft',P('ile jeszcze').action==='restLeft');
+ok('„12 powtórzeń” nie jest pytaniem o przerwę',P('12 powtórzeń').action===null);
+ok('„dodaj 30 sekund” zostaje addRest',P('dodaj 30 sekund').action==='addRest');
+fresh('rest');ctx._cw.restLeft=75;
+res=ctx.vcRun(P('ile zostało przerwy'));
+ok('w trakcie przerwy: „Zostało 1 minuta 15 sekund przerwy”',res.ok&&res.msg==='Zostało 1 minuta 15 sekund przerwy',JSON.stringify(res));
+ctx._cw.restLeft=3;res=ctx.vcRun(P('ile zostało przerwy'));
+ok('odmiana: „3 sekundy”',res.msg==='Zostało 3 sekundy przerwy',res.msg);
+ctx._cw.restLeft=12;res=ctx.vcRun(P('ile zostało przerwy'));
+ok('odmiana: „12 sekund”',res.msg==='Zostało 12 sekund przerwy',res.msg);
+fresh('exercise');res=ctx.vcRun(P('ile zostało przerwy'));
+ok('bez przerwy: „Teraz nie trwa przerwa.” i nic nie zapisuje',!res.ok&&res.msg==='Teraz nie trwa przerwa.'&&!calls.length,JSON.stringify(res));
+
 if(failed){console.error(failed+' test(ów) nie przeszło');process.exit(1);}
 console.log('Komendy głosowe — wszystkie testy przeszły.');

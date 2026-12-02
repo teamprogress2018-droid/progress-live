@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Experience 3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: audyt i prototyp dla właściciela aplikacji, rzeczowo
+   IDEA ściana z telefonami w studiu: każdy ekran to jedna funkcja, z etykietą stanu jak na tablicy wdrożeń
+   PICTURE taśma 19 kafelków stanu na górze + siatka działających telefonów w stylu Progress Clean
+   COLOUR biel / grafit #20242b, czerwień akcji #c62828 tylko na głównych przyciskach, zielony = działa, bursztyn = do poprawy, niebieski = nowe w PWA, grafit = natywne
+   TYPE Inter 800 nagłówki + Inter tekst (jak aplikacja)
+   LAYOUT laptop: tytuł + taśma stanów, pod nią siatka telefonów w 3–4 kolumnach; telefon: jedna kolumna, filtry w jednym przewijanym rzędzie */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#ffffff,#1a1d23);--ink:light-dark(#20242b,#eef0f3);--mut:light-dark(#5d6679,#a3abba);--line:light-dark(#e1e4e8,#2c313a);--acc:#c62828;--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#ecfdf3,#12301f);--fix:light-dark(#b45309,#fbbf24);--fixbg:light-dark(#fff7e6,#33270c);--new:light-dark(#1d4ed8,#93b4ff);--newbg:light-dark(#eef3ff,#16213d);--nat:light-dark(#3b4250,#c9cfda);--natbg:light-dark(#eceef2,#262a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+.lead{font-size:17px;max-width:70ch;margin:0 0 20px;color:var(--ink)}
+.mut{color:var(--mut)}
+.tally{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:18px 0 10px}
+.tile{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.3;text-decoration:none;color:var(--ink)}
+.tile b{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px}
+.s-ok{background:var(--ok)}.s-fix{background:var(--fix)}.s-new{background:var(--new)}.s-nat{background:var(--nat)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:18px 0 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sum b{display:block;font-size:clamp(28px,4vw,38px);line-height:1;font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-fix{background:var(--fixbg);color:var(--fix)}.b-new{background:var(--newbg);color:var(--new)}.b-nat{background:var(--natbg);color:var(--nat)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 0 6px}
+.filters button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.feat[hidden]{display:none}
+.fh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.fh h3{margin:0;font-size:18px;line-height:1.2}
+.fh small{display:block;color:var(--mut);font-size:13px;font-weight:600}
+.fp{font-size:14px;line-height:1.45;margin:0}
+.fp b{font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin:0}
+/* Telefon */
+.ph{position:relative;width:256px;height:530px;margin:4px auto;border-radius:38px;background:#0d0f12;padding:9px;box-shadow:0 1px 0 #3a3f48 inset}
+.scr{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#f4f5f7;color:#20242b;font-size:12px;line-height:1.35;display:flex;flex-direction:column}
+.isl{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:78px;height:22px;border-radius:12px;background:#000;z-index:5;transition:width .35s ease,height .35s ease}
+.sb{display:flex;justify-content:space-between;padding:9px 18px 0;font-size:11px;font-weight:700;height:30px;flex:none}
+.sb i{font-style:normal;letter-spacing:1px}
+.ph.dark .scr{background:#111;color:#fff}
+.ph.shake{animation:shake .32s linear}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+/* komponenty Progress Clean w skali telefonu */
+.top{display:flex;align-items:center;gap:6px;padding:4px 10px;flex:none}
+.top .nm{flex:1;font-weight:800;font-size:14px;line-height:1.15}
+.ico{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:inherit;border-radius:50%;padding:0;cursor:pointer}
+.prog{display:flex;align-items:center;gap:4px;padding:0 10px;font-size:10.5px;font-weight:700;flex:none}
+.segs{display:grid;grid-auto-flow:column;gap:3px;padding:4px 10px 6px;flex:none}
+.segs span{height:4px;border-radius:3px;background:#dcdfe4}.segs .p{background:#20242b}.segs .n{background:#c62828}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1.3px solid #6b7280;border-radius:999px;font-size:10px;font-weight:700;background:#fff}
+.vid{margin:0 10px;height:72px;border-radius:12px;background:linear-gradient(135deg,#2a2f37,#4a515c);position:relative;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.play{width:30px;height:30px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center}
+.sn{text-align:center;font-weight:800;font-size:18px;margin:8px 0 4px}
+.dots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:0 10px}
+.dots span{height:26px;border-radius:8px;background:#eceef1;color:#5d6679;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:1.3px solid transparent}
+.dots .d{background:#f0fdf4;border-color:#15803d;color:#15803d}.dots .c{background:#c62828;color:#fff}
+.info{text-align:center;font-size:10.5px;color:#5d6679;margin:6px 0}.info b{color:#20242b}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px}
+.box{border:1.3px solid #6b7280;border-radius:12px;background:#fff;display:grid;grid-template-columns:22px 1fr 22px;align-items:center;padding:6px 4px;text-align:center}
+.box .v{font-size:22px;font-weight:800;line-height:1}.box small{display:block;font-size:9px;color:#5d6679;font-weight:600}
+.st{width:22px;height:22px;border-radius:7px;background:#eef0f2;display:flex;align-items:center;justify-content:center;font-weight:800}
+.foot{margin-top:auto;padding:6px 10px 14px;flex:none}
+.cta{width:100%;min-height:40px;border:0;border-radius:12px;background:#c62828;color:#fff;font:inherit;font-weight:750;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.cta.ghost{background:#fff;color:#20242b;border:1.3px solid #d0d4da}
+.saved{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#f0fdf4;color:#15803d;border-radius:10px;padding:6px 9px;font-weight:700;font-size:10.5px;margin-bottom:6px}
+.saved u{color:#20242b;cursor:pointer}
+.card{background:#fff;border-radius:14px;margin:6px 10px;padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eceef1;font-size:11.5px}
+.row:last-child{border:0}
+.sw{width:34px;height:20px;border-radius:999px;background:#cfd4da;position:relative;flex:none;border:0;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:#15803d}.sw[aria-checked=true]::after{left:16px}
+.ttl{font-weight:800;font-size:15px;padding:4px 12px}
+.note{font-size:10.5px;color:#5d6679;padding:0 12px}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #e1e4e8;padding:6px 4px 14px;font-size:8.5px;text-align:center;color:#5d6679;flex:none}
+.nav b{color:#c62828}
+.chip{display:inline-block;padding:3px 8px;border-radius:999px;background:#f0fdf4;color:#15803d;font-weight:700;font-size:10px;margin:2px}
+/* ekran blokady / zegarek */
+.lock{background:linear-gradient(160deg,#3b2a4d,#1b2534 60%,#0e1420)!important;color:#fff!important}
+.clock{text-align:center;font-size:52px;font-weight:300;letter-spacing:-1px;margin-top:20px;line-height:1}
+.date{text-align:center;font-size:12px;opacity:.85}
+.la{margin:14px 10px 0;border-radius:18px;background:rgba(20,20,24,.82);padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.la b{font-size:24px;font-variant-numeric:tabular-nums}
+.ntf{margin:6px 10px 0;border-radius:16px;background:rgba(245,245,247,.88);color:#20242b;padding:8px 10px;font-size:10.5px}
+.ntf b{display:block;font-size:11px}
+.watch{width:200px;height:240px;margin:40px auto;border-radius:48px;background:#0d0f12;padding:12px;box-shadow:0 0 0 6px #2b2f36}
+.wscr{width:100%;height:100%;border-radius:38px;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px}
+.home{background:linear-gradient(170deg,#c9d6e8,#8aa3c7)!important}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;padding:10px 14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.app i{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.55)}
+.app .pl{background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;color:#c62828;font-size:13px}
+.wdg{margin:10px 14px 0;border-radius:18px;background:#fff;padding:10px 12px;color:#20242b}
+.menu{position:absolute;left:14px;right:14px;top:170px;background:rgba(255,255,255,.96);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.menu div{padding:10px 12px;border-bottom:1px solid #e5e7eb;font-size:12px;display:flex;justify-content:space-between}
+.zone{position:absolute;left:0;right:0;bottom:0;height:42%;background:radial-gradient(120% 90% at 85% 100%,rgba(21,128,61,.35),rgba(21,128,61,.08) 70%,transparent);pointer-events:none;display:none}
+.zone.on{display:block}
+.off{background:#fff7e6;color:#b45309;margin:4px 10px;border-radius:10px;padding:6px 9px;font-weight:700;font-size:10.5px}
+.big5{font-size:64px;font-weight:800;text-align:center;line-height:1;margin:6px 0}
+.ring{width:120px;height:120px;margin:10px auto;border-radius:50%;background:conic-gradient(#c62828 var(--p,70%),#e5e7eb 0);display:flex;align-items:center;justify-content:center}
+.ring span{width:96px;height:96px;border-radius:50%;background:#f4f5f7;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:0 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip>div{flex:0 0 100%;scroll-snap-align:center}
+.pip{position:absolute;right:12px;top:150px;width:96px;height:56px;border-radius:10px;background:linear-gradient(135deg,#2a2f37,#4a515c);box-shadow:0 6px 16px rgba(0,0,0,.35);color:#fff;font-size:9px;display:flex;align-items:flex-end;padding:5px}
+.face{width:70px;height:70px;margin:16px auto 6px;border:3px solid #c62828;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#c62828;font-weight:800}
+/* tabele */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700;background:color-mix(in srgb,var(--ink) 4%,var(--card))}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.col h3{margin:0 0 6px;font-size:18px}
+.col ul{margin:0;padding-left:18px;font-size:15px}
+.col li{margin:4px 0}
+.sim{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--fixbg);color:var(--fix);margin-left:6px;vertical-align:middle}
+.ask{background:var(--ink);color:var(--bg);border-radius:18px;padding:18px 20px;font-size:17px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 10px}.stack td::before{content:attr(data-l);font-weight:700;color:var(--mut);flex:none}.stack td.wide{display:block}.stack td.wide::before{display:block}}
+@media(prefers-reduced-motion:reduce){.ph.shake{animation:none}.isl,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Mobile Experience 3.0 — audyt i prototyp</h1>
+<p class="lead">Z 19 funkcji 7 już działa w aplikacji klienta, 5 trzeba dopracować, 3 można dodać w obecnej aplikacji (PWA), a 4 wymagają aplikacji natywnej. Poniżej każda funkcja ma własny ekran telefonu. Niczego jeszcze nie wdrażam — czekam na Twoją akceptację.</p>
+<div class="legend"><span><i class="dot s-ok"></i>działa</span><span><i class="dot s-fix"></i>istnieje, do poprawy</span><span><i class="dot s-new"></i>nowe, możliwe w PWA</span><span><i class="dot s-nat"></i>wymaga aplikacji natywnej</span></div>
+<div class="tally" id="tally"></div>
+<div class="sum" id="sum"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Prototyp: jeden ekran na funkcję</h2>
+<p class="mut" style="margin:0 0 12px">Ekrany odwzorowują obecny wygląd (panel Minimal, Dzisiaj, przerwa). Przyciski działają tam, gdzie funkcja ma interakcję. Ekrany oznaczone „natywna” pokazują, jak wyglądałoby to w aplikacji iOS / Android.</p>
+<div class="filters" role="group" aria-label="Pokaż funkcje">
+<button type="button" data-f="all" aria-pressed="true">Wszystkie</button>
+<button type="button" data-f="ok" aria-pressed="false">Działa</button>
+<button type="button" data-f="fix" aria-pressed="false">Do poprawy</button>
+<button type="button" data-f="new" aria-pressed="false">Nowe w PWA</button>
+<button type="button" data-f="nat" aria-pressed="false">Natywna</button>
+</div>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Audyt: co jest w kodzie</h2>
+<p class="mut" style="margin:0 0 12px">Na podstawie przeglądu kodu (client-simple.js, 10-client-app.js, voice-commands.js, swipe.js, comms-*, client-video.js, service-worker.js, manifest.json) i testów automatycznych z gałęzi #588 / #589.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Funkcja</th><th>Stan</th><th>Platforma</th><th>Co jest dziś</th><th>Co zrobić</th></tr></thead><tbody id="audit"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Testy 10 agentów <span class="sim">symulacja</span></h2>
+<p class="mut" style="margin:0 0 12px">Oceny 1–5 to symulowane opinie profili na podstawie prototypu i obecnego kodu, nie testy z ludźmi. Dotknięcia = ile trzeba dotknąć, żeby zapisać jedną serię.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Profil</th><th>Dotknięcia</th><th>Intuicyjność</th><th>Czytelność</th><th>Dane</th><th>Jedna ręka</th><th>Najważniejsza uwaga</th></tr></thead><tbody id="agents"></tbody></table></div>
+<h2 style="margin-top:28px">Rzeczywiste testy techniczne</h2>
+<div class="cols">
+<div class="col"><h3>Już sprawdzone automatycznie</h3><ul>
+<li>Panel Minimal, 10 profili urządzeń: 230 sprawdzeń (jedna ręka, bez przewijania, duży tekst).</li>
+<li>Swipe, prawdziwe zdarzenia dotyku: 55 sprawdzeń (ćwiczenia, kalendarz, historia, zdjęcia, offline).</li>
+<li>Zapis bez internetu i synchronizacja na atrapie, przerwa z głosem 5…1, cofnięcie serii, film techniki, wiadomość do trenera.</li>
+</ul></div>
+<div class="col"><h3>Jeszcze nie sprawdzone</h3><ul>
+<li>Nowe funkcje z tego prototypu — nie są wdrożone.</li>
+<li>Prawdziwy iPhone i telefon z Androidem (brak dostępu do urządzeń): wibracje, blokada ekranu, rozpoznawanie mowy, push.</li>
+<li>Start aplikacji bez internetu na telefonie.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Wdrożenie w trzech krokach</h2>
+<div class="cols" id="plan"></div>
+<p class="ask" style="margin-top:18px">Gałąź <b>feature/progress-mobile-experience</b> jest utworzona i zawiera tylko ten audyt i prototyp. Po Twojej akceptacji zacznę od kolumny „Od razu”; zmiany nie trafią na main bez Twojego „Scal”.</p>
+</div></section>
+
+<script>
+{
+const ST={ok:['Działa','b-ok','s-ok'],fix:['Do poprawy','b-fix','s-fix'],new:['Nowe w PWA','b-new','s-new'],nat:['Natywna','b-nat','s-nat']};
+const F=[
+{id:'swipe',n:'Swipe',s:'ok',p:'PWA',now:'Gotowe w PR #589 (czeka na scalenie): ćwiczenia, tygodnie kalendarza, historia, zdjęcia sylwetki.',todo:'Scalić #588 i #589.',taps:'0 — gest zamiast przycisku',hint:'Przesuń palcem kartę ćwiczenia w bok.'},
+{id:'haptic',n:'Haptic Feedback',s:'fix',p:'PWA (Android)',now:'Mocna wibracja na koniec przerwy i przy odliczaniu, 8 ms przy swipe.',todo:'Dodać krótką wibrację przy zapisie serii i ukończeniu treningu, złagodzić koniec przerwy. Safari na iPhonie nie daje stronom wibracji.',taps:'0 — w tle',hint:'Dotknij „Zapisz serię”: telefon drgnie.'},
+{id:'awake',n:'Keep Screen Awake',s:'fix',p:'PWA',now:'Ekran nie gaśnie w trakcie treningu (Wake Lock), blokada wraca po powrocie do aplikacji i znika po wyjściu.',todo:'Dodać przełącznik „Nie wygaszaj ekranu” w Pomoc i opcje (domyślnie włączony).',taps:'0 — w tle',hint:'Przełącz opcję.'},
+{id:'voice',n:'Progress Voice',s:'fix',p:'PWA',now:'Mikrofon po dotknięciu; „60 kilo”, „12 powtórzeń”, „zapisz”, „dalej”, „cofnij”, „pomiń przerwę”, „wycisz”; potwierdzenie na ekranie i głosem.',todo:'Dodać „Ile zostało przerwy?”. Na iPhonie rozpoznawanie mowy może wymagać internetu.',taps:'1 (mikrofon) + głos',hint:'Dotknij mikrofonu kilka razy.'},
+{id:'live',n:'Live Activities',s:'nat',p:'iOS natywnie',now:'Brak. Przerwa liczy się od zegara, więc po powrocie do aplikacji czas jest prawidłowy.',todo:'Aplikacja iOS (ActivityKit, Dynamic Island). Alternatywa w PWA: push z serwera „Koniec przerwy”.',taps:'0',hint:'Ekran blokady z aktywnością i Dynamic Island.'},
+{id:'thumb',n:'Obsługa jedną ręką',s:'ok',p:'PWA',now:'„Zapisz serię” w dolnej ćwiartce, pola 80 px, − / + 44 px, bez przewijania przy zapisie.',todo:'Bez zmian.',taps:'1',hint:'Pokaż strefę kciuka.'},
+{id:'undo',n:'Undo',s:'ok',p:'PWA',now:'„Cofnij” przez 7 s po zapisie, także w trakcie przerwy: licznik serii wraca, przerwa się zatrzymuje.',todo:'Bez zmian.',taps:'1',hint:'Zapisz serię, potem „Cofnij”.'},
+{id:'offline',n:'Offline Mode',s:'fix',p:'PWA',now:'Rozpoczęty trening zapisuje się w telefonie, kolejka wysyłki, stały identyfikator sesji (bez duplikatów).',todo:'Start aplikacji bez internetu nie wczyta planu — dodać kopię planu i ostatnich wyników w telefonie.',taps:'0 — w tle',hint:'Wyłącz i włącz internet.'},
+{id:'flow',n:'Smart Workout Flow',s:'ok',p:'PWA',now:'Auto przerwa, głos 5…1, kolejna seria i ćwiczenie, sugestia z progresji, podsumowanie, wiadomość do trenera.',todo:'Bez zmian; wygląd przerwy nietknięty.',taps:'1 na serię',hint:'Uruchom podgląd przebiegu.'},
+{id:'bio',n:'Biometria (passkeys)',s:'new',p:'PWA + serwer',now:'Logowanie e-mailem i hasłem.',todo:'Klucze dostępu z Face ID / Touch ID / odciskiem; potrzebna funkcja serwerowa, bo Firebase nie obsługuje ich wprost.',taps:'1',hint:'Dotknij „Zaloguj Face ID”.'},
+{id:'widget',n:'Widżety',s:'nat',p:'iOS / Android natywnie',now:'Brak; PWA nie dodaje widżetów.',todo:'WidgetKit / widżety Androida w aplikacji natywnej.',taps:'1 — start z widżetu',hint:'Ekran główny z widżetami.'},
+{id:'push',n:'Inteligentne powiadomienia',s:'fix',p:'PWA + serwer',now:'W kodzie: wiadomość od trenera, nowy plan, spotkanie, przypomnienia, cisza nocna i limity. Serwer powiadomień jest wyłączony.',todo:'Uruchomić serwer, limit 1 przypomnienia dziennie, test na iPhonie (push tylko z ekranu głównego).',taps:'1 — otwiera właściwy ekran',hint:'Powiadomienia na ekranie blokady.'},
+{id:'watch',n:'Zegarek',s:'nat',p:'watchOS / Wear OS',now:'Brak; dane z Garmina tylko z pliku CSV po fakcie.',todo:'Aplikacja na zegarek; tętno tylko natywnie.',taps:'1 na zegarku',hint:'Przerwa, seria i tętno na zegarku.'},
+{id:'health',n:'Apple Health / Health Connect',s:'nat',p:'iOS / Android natywnie',now:'Brak (tylko import CSV z Garmina).',todo:'HealthKit i Health Connect natywnie, ze zgodą klienta i zmianą polityki prywatności.',taps:'—',hint:'Ekran zgód.'},
+{id:'camera',n:'Progress Camera',s:'ok',p:'PWA',now:'Nagranie lub wybór filmu (do 60 s), prywatny zapis, karta w czacie, ponawianie bez internetu.',todo:'Jednorazowo ustawić CORS bucketu (odtwarzanie u trenera).',taps:'3 — nagraj, sprawdź, wyślij',hint:'Nagraj i wyślij.'},
+{id:'pip',n:'Picture-in-Picture',s:'new',p:'PWA (częściowo)',now:'Film gra w ramce nad polami.',todo:'PiP dla własnych plików MP4. Filmy z YouTube: tylko systemowy odtwarzacz.',taps:'1',hint:'Film w małym okienku nad polami.'},
+{id:'quick',n:'Quick Actions',s:'new',p:'PWA (Android); iOS natywnie',now:'Brak skrótów w manifeście.',todo:'Skróty w manifest.json: Dzisiejszy trening, Wiadomości, Kalendarz (Android). iPhone nie pokazuje skrótów PWA.',taps:'2 — przytrzymaj ikonę, wybierz',hint:'Przytrzymana ikona aplikacji.'},
+{id:'resume',n:'Smart Resume',s:'ok',p:'PWA',now:'Trening zapisany w telefonie wraca po zamknięciu, odświeżeniu i restarcie; na Dzisiaj „Wznów trening”.',todo:'Bez zmian; start bez internetu w punkcie Offline.',taps:'1',hint:'Karta wznowienia.'},
+{id:'focus',n:'Progress Focus Mode',s:'ok',p:'PWA',now:'Ekran ćwiczenia zakrywa pasek nawigacji; zostają ćwiczenie, seria, ciężar, powtórzenia, przerwa, technika, historia, zapis.',todo:'Nie dublować — to już jest tryb skupienia.',taps:'0',hint:'Porównaj z ekranem Dzisiaj.'}
+];
+const ex=(o)=>{o=o||{};const s=o.set||2;return `<div class="top"><span class="ico">‹</span><span class="nm">${o.name||'Wyciskanie sztangi'}</span><span class="ico">⋯</span></div>
+<div class="prog">Ćwiczenie 3/6 · 18:42<span class="pill">${o.mic?'<span data-a="mic" style="cursor:pointer">🎙</span>':''}Historia</span></div>
+<div class="segs"><span class="p"></span><span class="p"></span><span class="n"></span><span></span><span></span><span></span></div>
+${o.novid?'':`<div class="vid"><span class="play">▶</span></div>`}
+<div class="sn" data-sn>Seria ${s} z 4</div>
+<div class="dots" data-dots>${[1,2,3,4].map(i=>`<span class="${i<s?'d':i===s?'c':''}">${i<s?'✓':i}</span>`).join('')}</div>
+<div class="info">Ostatnio: <b>57,5 kg × 12</b> | Sugestia: <b>60 kg × 12</b></div>
+<div class="boxes"><div class="box"><span class="st">−</span><span><span class="v" data-kg>60</span><small>kg</small></span><span class="st">+</span></div><div class="box"><span class="st">−</span><span><span class="v" data-reps>12</span><small>powt. · plan 10–12</small></span><span class="st">+</span></div></div>`;};
+const sb=(d)=>`<div class="sb"${d?' style="color:#fff"':''}><span>19:15</span><i>●●● ▮</i></div>`;
+const SCR={
+swipe:()=>`${sb()}<div class="strip" data-strip>${['Przysiad ze sztangą','Wyciskanie sztangi','Wiosłowanie hantlem'].map((n,i)=>`<div><div class="ttl" style="padding:4px 2px">${n}</div><div class="vid" style="margin:0"><span class="play">▶</span></div><div class="sn">Seria 1 z 4</div><div class="info">Ćwiczenie ${i+1}/3 · przesuń w bok</div></div>`).join('')}</div><div class="foot"><p class="note" style="text-align:center;margin-bottom:6px">← poprzednie · następne →</p><button class="cta">Zapisz serię ✓</button></div>`,
+haptic:()=>`${sb()}${ex()}<div class="foot"><div data-msg></div><button class="cta" data-a="hap">Zapisz serię ✓</button></div>`,
+awake:()=>`${sb()}<div class="top"><span class="ico">‹</span><span class="nm">Pomoc i opcje</span></div><div class="card"><div class="row"><span><b>Nie wygaszaj ekranu</b><br><span class="mut" style="font-size:10px">tylko w trakcie treningu</span></span><button class="sw" role="switch" aria-checked="true" aria-label="Nie wygaszaj ekranu" data-a="awake"></button></div><div class="row"><span>Głos i wibracja</span><button class="sw" role="switch" aria-checked="true" aria-label="Głos i wibracja"></button></div><div class="row"><span>Sterowanie głosem</span><button class="sw" role="switch" aria-checked="false" aria-label="Sterowanie głosem"></button></div></div><p class="note" data-awake>Ekran pozostanie włączony do końca treningu. Po „Zakończ trening” wygaszanie wraca samo.</p>`,
+voice:()=>`${sb()}${ex({mic:1})}<div class="card" style="text-align:center"><div data-vtxt style="font-weight:700">Dotknij 🎙 i powiedz komendę</div><div data-vok></div></div><div class="foot"><button class="cta">Zapisz serię ✓</button></div>`,
+live:()=>`<div class="isl" data-isl style="width:150px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-size:10px;font-weight:700"><span style="color:#ff5c5c">Przerwa</span><span>00:53</span></div>${sb(1)}<div class="clock">10:24</div><div class="date">wtorek, 21 stycznia</div><div class="la"><span style="font-size:10px;opacity:.8">Progress Live · Wyciskanie sztangi</span><span></span><b>00:53</b><span style="font-size:11px">Seria 3 z 4 · potem 60 kg × 12</span></div><div class="ntf" style="margin-top:auto;margin-bottom:24px;text-align:center"><b>Natywna aplikacja iOS</b>W PWA zamiast tego: push „Koniec przerwy” z serwera</div>`,
+thumb:()=>`${sb()}${ex()}<div class="foot"><button class="cta">Zapisz serię ✓</button></div><div class="zone on" data-zone></div>`,
+undo:()=>`${sb()}${ex({set:2})}<div class="foot"><div data-undo></div><button class="cta" data-a="save">Zapisz serię ✓</button></div>`,
+offline:()=>`${sb()}<div data-offbar></div>${ex({set:3})}<div class="foot"><div class="saved" data-q style="background:#eef3ff;color:#1d4ed8">Wszystko wysłane do trenera</div><button class="cta ghost" data-a="net">Wyłącz internet</button></div>`,
+flow:()=>`${sb()}<div class="ttl" data-ft>Seria 2 zapisana ✓</div><div class="note" data-fs>Automatycznie: przerwa 90 s</div><div class="ring" data-ring><span data-rt>1:30</span></div><div class="card" data-fc style="text-align:center">Następnie: <b>Seria 3 z 4 · 60 kg × 12</b></div><div class="foot"><button class="cta" data-a="flow">▶ Pokaż przebieg</button></div>`,
+bio:()=>`${sb()}<div style="text-align:center;margin-top:30px;font-weight:900;font-size:16px"><span style="color:#20242b">PROGRESS</span><span style="color:#c62828">LIVE</span></div><div class="face" data-face>ID</div><p class="note" style="text-align:center" data-bt>Zaloguj się jednym spojrzeniem</p><div class="foot"><button class="cta" data-a="bio">Zaloguj przez Face ID</button><p class="note" style="text-align:center;margin-top:8px">albo e-mail i hasło</p></div>`,
+widget:()=>`${sb(1)}<div class="wdg"><b style="font-size:13px">Dzisiejszy trening</b><div style="font-size:11px">Dzień 2 · Góra ciała · 52 min</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="font-size:10px">6 ćwiczeń</span><span style="background:#c62828;color:#fff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:10px">Start ▶</span></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 14px 0"><div class="wdg" style="margin:0"><b style="font-size:11px">Spotkanie</b><div style="font-size:10px">czw. 18:00<br>z Piotrem</div></div><div class="wdg" style="margin:0"><b style="font-size:11px">Regularność</b><div style="font-size:18px;font-weight:800;color:#15803d">3 z 4</div></div></div><div class="apps">${['','','',''].map(()=>`<span class="app"><i></i>Aplikacja</span>`).join('')}<span class="app"><i class="pl">PL</i>Progress</span></div>`,
+push:()=>`${sb(1)}<div class="clock" style="font-size:44px">10:24</div><div class="date">wtorek, 21 stycznia</div><div class="ntf" style="margin-top:14px"><b>Progress Live · Piotr</b>Świetna robota! Jutro zwiększamy ciężar.</div><div class="ntf"><b>Spotkanie jutro 18:00</b>Potwierdź albo poproś o zmianę</div><div class="ntf"><b>Nowy plan od trenera</b>Plan na 4 tygodnie jest gotowy</div><div class="ntf" style="background:rgba(255,255,255,.18);color:#fff;text-align:center">Maks. 1 przypomnienie dziennie · cisza 22–7</div>`,
+watch:()=>`<div class="watch"><div class="wscr"><span style="color:#ff5c5c;font-weight:700">Przerwa</span><b style="font-size:34px;font-variant-numeric:tabular-nums">00:53</b><span>Wyciskanie · seria 3/4</span><span style="color:#ff5c8a">♥ 128</span><span style="margin-top:6px;background:#c62828;border-radius:999px;padding:5px 12px;font-weight:700">Zapisz serię</span></div></div><p class="note" style="text-align:center;color:#fff">watchOS / Wear OS — tylko natywnie</p>`,
+health:()=>`${sb()}<div class="ttl">Dane zdrowotne</div><p class="note">Progress Live poprosi o dostęp tylko do tego, co zaznaczysz. Możesz to zmienić w każdej chwili.</p><div class="card">${['Kroki','Aktywność','Sen','Treningi'].map((x,i)=>`<div class="row"><span>${x}</span><button class="sw" role="switch" aria-checked="${i<2}" aria-label="${x}"></button></div>`).join('')}</div><div class="foot"><button class="cta">Połącz z Apple Health</button></div>`,
+camera:()=>`<div style="flex:1;background:linear-gradient(160deg,#2b2f36,#4b525d);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 12px 20px"><span data-cam style="background:rgba(0,0,0,.5);border-radius:999px;padding:3px 10px;font-weight:700">Gotowe do nagrania</span><span style="font-size:11px;opacity:.85">Film zobaczy tylko Twój trener</span><button class="cta" data-a="cam" style="width:auto;padding:0 18px">● Nagraj film</button></div>`,
+pip:()=>`${sb()}${ex({novid:1})}<div class="pip">▶ Technika · 0:12</div><div class="foot"><button class="cta">Zapisz serię ✓</button></div>`,
+quick:()=>`${sb(1)}<div class="apps">${['','','','','','',''].map(()=>`<span class="app"><i></i>Aplikacja</span>`).join('')}<span class="app"><i class="pl">PL</i>Progress</span></div><div class="menu"><div><span>Dzisiejszy trening</span><span>▶</span></div><div><span>Wiadomości od trenera</span><span>✉</span></div><div><span>Kalendarz</span><span>▦</span></div></div>`,
+resume:()=>`${sb()}<div class="ttl">Cześć, Anna!</div><div class="card" style="background:#20242b;color:#fff"><div style="font-size:10px;opacity:.8">Trening w toku</div><b style="font-size:14px">Dzień 2 – Góra ciała</b><div style="font-size:10px;margin:4px 0 8px">Zapisano 9 serii · na telefonie</div><button class="cta">Wznów trening</button></div><p class="note">Wraca po zamknięciu aplikacji, odświeżeniu, braku internetu i restarcie telefonu.</p><div class="nav" style="margin-top:auto"><span><b>Dzisiaj</b></span><span>Trening</span><span>Postępy</span><span>Wiedza</span><span>Profil</span></div>`,
+focus:()=>`${sb()}${ex()}<div class="foot"><button class="cta">Zapisz serię ✓</button><p class="note" style="text-align:center;margin-top:6px">Bez paska nawigacji, dzwonka i kart</p></div>`
+};
+const dark=new Set(['live','widget','push','watch','quick']);
+const cls={live:'lock',push:'lock',widget:'home',quick:'home',watch:'lock'};
+document.getElementById('grid').innerHTML=F.map((f,i)=>{const s=ST[f.s];return `<article class="feat" data-s="${f.s}" id="f-${f.id}"><div class="fh"><h3><small>${i+1}.</small>${f.n}</h3><span class="badge ${s[1]}">${s[0]}</span></div>
+<div class="ph${dark.has(f.id)?' dark':''}" data-ph="${f.id}">${f.id==='live'||f.id==='watch'?'':'<div class="isl"></div>'}<div class="scr ${cls[f.id]||''}">${SCR[f.id]()}</div></div>
+<p class="fp"><b>Dziś:</b> ${f.now}</p><p class="fp"><b>Plan:</b> ${f.todo}</p><p class="hint">${f.p} · dotknięcia: ${f.taps} · ${f.hint}</p></article>`;}).join('');
+document.getElementById('tally').innerHTML=F.map((f,i)=>`<a class="tile" href="#f-${f.id}"><i class="dot ${ST[f.s][2]}"></i><span><b>${i+1}.</b> ${f.n}</span></a>`).join('');
+const cnt=k=>F.filter(f=>f.s===k).length;
+document.getElementById('sum').innerHTML=[['ok','działa'],['fix','do poprawy'],['new','nowe w PWA'],['nat','natywne']].map(([k,l])=>`<div><b style="color:var(--${k})">${cnt(k)}</b>${l}</div>`).join('');
+document.getElementById('audit').innerHTML=F.map(f=>`<tr><td data-l="Funkcja"><b>${f.n}</b></td><td data-l="Stan"><span class="badge ${ST[f.s][1]}">${ST[f.s][0]}</span></td><td data-l="Platforma">${f.p}</td><td class="wide" data-l="Co jest dziś">${f.now}</td><td class="wide" data-l="Co zrobić">${f.todo}</td></tr>`).join('');
+const A=[['Początkujący','1',4,5,5,5,'Podpowiedź swipe pomaga; komendy głosowe trzeba raz pokazać przykładem.'],['Kobieta 45 lat','1',4,4,5,4,'Chce wiedzieć, że ekran nie zgaśnie — przełącznik w opcjach to daje.'],['Senior','1',3,4,5,4,'Wibracja przy zapisie da pewność; najwyżej jedno przypomnienie dziennie.'],['Średniozaawansowany','1 lub głos',5,5,5,5,'„Ostatnio | Sugestia” wystarcza; chętnie PiP przy technice.'],['Zawodnik','1 lub głos',5,4,5,5,'Brakuje zegarka i tętna — to tylko aplikacja natywna.'],['Słabo z technologią','1',3,5,5,4,'Nie użyje głosu ani gestów — przyciski muszą zostać.'],['W pośpiechu','1',5,5,5,5,'Skrót do treningu z ikony oszczędzi 2 dotknięcia.'],['iPhone','1',4,5,5,5,'Brak wibracji w Safari; Live Activity tylko natywnie; push po dodaniu do ekranu głównego.'],['Android','1',5,5,5,5,'Wibracje i skróty z ikony działają w PWA.'],['Bez internetu','1',4,5,4,5,'Rozpoczęty trening jest bezpieczny; start aplikacji bez sieci nie wczyta planu.']];
+document.getElementById('agents').innerHTML=A.map(a=>`<tr><td data-l="Profil"><b>${a[0]}</b></td><td class="n" data-l="Dotknięcia">${a[1]}</td>${a.slice(2,6).map((v,j)=>`<td class="n" data-l="${['Intuicyjność','Czytelność','Dane','Jedna ręka'][j]}">${v}/5</td>`).join('')}<td class="wide" data-l="Uwaga">${a[6]}</td></tr>`).join('');
+const P=[['Od razu (PWA, mała zmiana)','b-ok',['Scalenie Minimal (#588) i Swipe (#589)','Haptyka: zapis serii i koniec treningu, łagodniejszy koniec przerwy (Android)','Przełącznik „Nie wygaszaj ekranu”','Komenda „Ile zostało przerwy?”','Skróty z ikony aplikacji w manifeście (Android)']],['Dodatkowe prace (PWA + serwer)','b-fix',['Start bez internetu: kopia planu i wyników w telefonie','Powiadomienia: uruchomienie serwera, limity, test na iPhonie','Logowanie kluczem dostępu (Face ID / Touch ID / odcisk)','Picture-in-Picture dla własnych filmów MP4','Push „Koniec przerwy” zamiast Live Activity']],['Aplikacja natywna','b-nat',['Live Activities i Dynamic Island','Widżety na ekranie głównym','Zegarek z tętnem (watchOS / Wear OS)','Apple Health i Health Connect','Skróty z ikony na iPhonie','Propozycja: obecna aplikacja w natywnej obudowie (np. Capacitor) + małe moduły Swift / Kotlin']]];
+document.getElementById('plan').innerHTML=P.map(p=>`<div class="col"><h3><span class="badge ${p[1]}">${p[0]}</span></h3><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const filt=document.querySelector('.filters');
+filt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const f=b.dataset.f;document.querySelectorAll('.feat').forEach(a=>{a.hidden=f!=='all'&&a.dataset.s!==f;});});
+const q=(id,s)=>document.querySelector(`[data-ph="${id}"] ${s}`);
+let vi=0,offline=false,queued=0,undoT=null,flowT=null;
+const V=[['„60 kilogramów”','60 kg ✓'],['„12 powtórzeń”','12 powt. ✓'],['„Zapisz serię”','Seria 2 zapisana ✓'],['„Ile zostało przerwy?”','Zostało 48 sekund'],['„Następne ćwiczenie”','Wiosłowanie hantlem →']];
+const setSet=(id,n)=>{q(id,'[data-sn]').textContent='Seria '+n+' z 4';q(id,'[data-dots]').innerHTML=[1,2,3,4].map(i=>`<span class="${i<n?'d':i===n?'c':''}">${i<n?'✓':i}</span>`).join('');};
+document.getElementById('grid').addEventListener('click',e=>{
+  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;const ph=t.closest('.ph');
+  if(a==='hap'){ph.classList.remove('shake');void ph.offsetWidth;ph.classList.add('shake');q('haptic','[data-msg]').innerHTML='<div class="saved">Seria 2 z 4 zapisana · krótka wibracja</div>';}
+  if(a==='awake'){const on=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',on);q('awake','[data-awake]').textContent=on?'Ekran pozostanie włączony do końca treningu. Po „Zakończ trening” wygaszanie wraca samo.':'Ekran gaśnie jak zwykle — ustawienie telefonu.';}
+  if(a==='mic'){const v=V[vi%V.length];vi++;q('voice','[data-vtxt]').textContent='Słyszę: '+v[0];q('voice','[data-vok]').innerHTML='<span class="chip">'+v[1]+'</span>';}
+  if(a==='save'){setSet('undo',3);q('undo','[data-undo]').innerHTML='<div class="saved"><span>Seria 2 z 4 zapisana · przerwa 1:30</span><u data-a="undo">Cofnij</u></div>';clearTimeout(undoT);undoT=setTimeout(()=>{const u=q('undo','[data-undo]');if(u)u.innerHTML='';},7000);}
+  if(a==='undo'){clearTimeout(undoT);setSet('undo',2);q('undo','[data-undo]').innerHTML='<div class="saved" style="background:#eef3ff;color:#1d4ed8">Cofnięto · seria 2 znów do zrobienia, przerwa zatrzymana</div>';}
+  if(a==='net'){offline=!offline;t.textContent=offline?'Włącz internet':'Wyłącz internet';const bar=q('offline','[data-offbar]');const qq=q('offline','[data-q]');
+    if(offline){queued=3;bar.innerHTML='<div class="off">Bez internetu — wszystko zapisuje się w telefonie</div>';qq.textContent='Czeka na wysłanie: '+queued+' serie';qq.style.cssText='background:#fff7e6;color:#b45309';}
+    else{bar.innerHTML='';qq.textContent='Wysłano '+queued+' serie · bez duplikatów';qq.style.cssText='';}}
+  if(a==='bio'){q('bio','[data-face]').textContent='✓';q('bio','[data-face]').style.cssText='border-color:#15803d;color:#15803d';q('bio','[data-bt]').textContent='Zalogowano — klucz dostępu, bez hasła';}
+  if(a==='cam'){const s=q('camera','[data-cam]');if(t.textContent.includes('Nagraj')){s.textContent='● 00:12';t.textContent='Zatrzymaj';}else if(t.textContent==='Zatrzymaj'){s.textContent='Podgląd · 12 s';t.textContent='Wyślij trenerowi';}else{s.textContent='Wysłano ✓';t.textContent='● Nagraj film';}}
+  if(a==='flow'){clearInterval(flowT);const st=[['Seria 2 zapisana ✓','Automatycznie: przerwa 90 s','1:30','70%'],['Przerwa','Za chwilę głos odliczy 5…1','0:05','8%'],['5','Przygotuj się do serii','5','5%'],['Seria 3 z 4','Wpisano sugestię: 60 kg × 12','▶','100%'],['Ćwiczenie ukończone','Następne przygotowane: Wiosłowanie','→','100%'],['Trening zakończony','Podsumowanie + wiadomość do trenera','✓','100%']];let i=0;
+    const show=()=>{const s=st[i];q('flow','[data-ft]').textContent=s[0];q('flow','[data-fs]').textContent=s[1];q('flow','[data-rt]').textContent=s[2];q('flow','[data-ring]').style.setProperty('--p',s[3]);i++;if(i>=st.length)clearInterval(flowT);};show();flowT=setInterval(show,1400);}
+});
+}
+</script>
+</body>
+</html>

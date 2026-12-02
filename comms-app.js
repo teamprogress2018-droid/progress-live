@@ -307,13 +307,14 @@
   async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){return String(Date.now());}}
   function deviceLabel(){const u=navigator.userAgent||'';return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':'Komputer';}
 
-  /** Link z powiadomienia: ?cs=meeting|plan|feel|chat|progress otwiera właściwe miejsce. */
+  /** Link z powiadomienia lub skrótu z ikony: ?cs=meeting|plan|feel|chat|progress|train otwiera właściwe miejsce. */
   function handleDeepLink(){
     let k='';try{k=new URLSearchParams(location.search).get('cs')||'';}catch(e){}
     if(!k||!window._clientAppMode||window._commsDeepDone)return;
     window._commsDeepDone=true;
     const go=s=>{try{setClientLiveScreen(s);}catch(e){}};
-    if(k==='plan')go('plan');else if(k==='chat')go('messages');else if(k==='progress')go('progress');else if(k==='feel'){go('home');setTimeout(openFeel,60);}else go('home');
+    // ?cs=train — skrót z ikony aplikacji (Android): od razu dzisiejszy trening (to samo co „Trening” na pasku).
+    if(k==='train')go('train');else if(k==='plan')go('plan');else if(k==='chat')go('messages');else if(k==='progress')go('progress');else if(k==='feel'){go('home');setTimeout(openFeel,60);}else go('home');
     try{history.replaceState(null,'',location.pathname);}catch(e){}
   }
 
