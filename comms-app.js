@@ -256,6 +256,7 @@
         <button type="button" class="cs-btn cs-btn-ghost" data-act="comms-quiet-save">Zapisz ciszę nocną</button>
         <p class="cs-sheet-hint">Zmiana lub odwołanie spotkania przychodzi także w czasie ciszy.</p>
         <p class="cs-sheet-hint" data-comms-limit>${esc(limitText(settings().maxPerDay))}</p>
+        ${typeof window.crpToggleHTML==='function'?window.crpToggleHTML():''}
       </section></div>`;
   }
   /** Ile automatycznych przypomnień dziennie (ustawia trener; domyślnie 1). Spotkania i nawyki wybrane przez klienta się nie liczą. */

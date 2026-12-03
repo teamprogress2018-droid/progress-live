@@ -337,5 +337,49 @@ const reminder = db => jobs(db).find(j => j.kind === 'meeting_reminder');
     ok(r.status === 'ignored', 'push test: an already answered test is never sent again');
   }
 
+  // Koniec przerwy na zablokowanym telefonie (restEndPush): czeka do fireAt, nie wysyła po anulowaniu / zmianie.
+  {
+    const dbR = fakeDb();
+    const sentR = [];
+    const wpR = {sendNotification: async (sub, payload) => { if (sub.endpoint.endsWith('/gone')) { const e = new Error('gone'); e.statusCode = 410; throw e; } sentR.push({sub, payload: JSON.parse(payload)}); }};
+    dbR._store.pushSubscriptions = {
+      a: {id: 'a', trainerId: T, clientId: 'c1', endpoint: 'https://push.example.test/a', keys: {p256dh: 'k', auth: 'a'}},
+      x: {id: 'x', trainerId: 'other', clientId: 'c1', endpoint: 'https://push.example.test/x', keys: {p256dh: 'k', auth: 'a'}}
+    };
+    const now0 = Date.parse('2026-12-03T10:00:00Z');
+    const mkR = async (data) => { await dbR.collection('restPushes').doc('rp_' + data.clientId).set(data); return data; };
+    let slept = [];
+    const sleep = async ms => { slept.push(ms); };
+    let d = await mkR({id: 'rp_c1', trainerId: T, clientId: 'c1', fireAt: new Date(now0 + 90000).toISOString(), next: 'Przysiad <b>Goblet</b>'});
+    let r = await W.handleRestPush(dbR, 'rp_c1', d, {webpush: wpR, nowMs: now0, sleep});
+    ok(r.status === 'sent' && sentR.length === 1 && sentR[0].sub.endpoint.endsWith('/a'), 'rest push: sent to this client’s phone of this trainer only');
+    ok(slept[0] === 90000 - W.REST_PUSH_LEAD_MS, 'rest push: waits until the end of the rest (minus delivery lead)');
+    ok(sentR[0].payload.title === 'Koniec przerwy' && sentR[0].payload.body === 'Czas na serię: Przysiad bGoblet/b' && sentR[0].payload.kind === 'rest' && sentR[0].payload.url === '', 'rest push: text without HTML, focus-only link');
+    ok(!dbR._store.restPushes.rp_c1, 'rest push: document removed after sending');
+    // anulowanie (klient wrócił do aplikacji) w trakcie czekania
+    d = await mkR({id: 'rp_c1', trainerId: T, clientId: 'c1', fireAt: new Date(now0 + 60000).toISOString()});
+    r = await W.handleRestPush(dbR, 'rp_c1', d, {webpush: wpR, nowMs: now0, sleep: async () => { delete dbR._store.restPushes.rp_c1; }});
+    ok(r.status === 'cancelled' && sentR.length === 1, 'rest push: back in the app = nothing sent');
+    // nowa przerwa zapisana w czasie czekania (inne fireAt) → stare wywołanie nic nie wysyła i nie kasuje nowej
+    d = await mkR({id: 'rp_c1', trainerId: T, clientId: 'c1', fireAt: new Date(now0 + 60000).toISOString()});
+    const newer = new Date(now0 + 120000).toISOString();
+    r = await W.handleRestPush(dbR, 'rp_c1', d, {webpush: wpR, nowMs: now0, sleep: async () => { dbR._store.restPushes.rp_c1.fireAt = newer; }});
+    ok(r.status === 'replaced' && sentR.length === 1 && dbR._store.restPushes.rp_c1.fireAt === newer, 'rest push: replaced rest is not sent and the new one stays');
+    // za daleko (> limit czasu funkcji) i stare
+    r = await W.handleRestPush(dbR, 'rp_c1', {id: 'rp_c1', trainerId: T, clientId: 'c1', fireAt: new Date(now0 + W.REST_PUSH_MAX_WAIT_MS + 60000).toISOString()}, {webpush: wpR, nowMs: now0, sleep});
+    ok(r.status === 'too-far', 'rest push: rest longer than the function limit is ignored');
+    r = await W.handleRestPush(dbR, 'rp_c1', {id: 'rp_c1', trainerId: T, clientId: 'c1', fireAt: new Date(now0 - 5 * 60000).toISOString()}, {webpush: wpR, nowMs: now0, sleep});
+    ok(r.status === 'stale', 'rest push: old rest is ignored');
+    r = await W.handleRestPush(dbR, 'rp_c1', {id: 'rp_c1', trainerId: T, clientId: 'c1', fireAt: 'nie-data'}, {webpush: wpR, nowMs: now0, sleep});
+    ok(r.status === 'ignored', 'rest push: invalid date ignored');
+    r = await W.handleRestPush(dbR, 'rp_c1', d, {webpush: null, nowMs: now0, sleep});
+    ok(r.status === 'not-configured', 'rest push: without VAPID keys nothing happens');
+    // wygasły telefon
+    dbR._store.pushSubscriptions = {g: {id: 'g', trainerId: T, clientId: 'c2', endpoint: 'https://push.example.test/gone', keys: {p256dh: 'k', auth: 'a'}}};
+    d = await mkR({id: 'rp_c2', trainerId: T, clientId: 'c2', fireAt: new Date(now0 + 30000).toISOString()});
+    r = await W.handleRestPush(dbR, 'rp_c2', d, {webpush: wpR, nowMs: now0, sleep});
+    ok(r.status === 'failed' && r.removed === 1 && !dbR._store.pushSubscriptions.g, 'rest push: expired phone removed');
+  }
+
   console.log('comms worker: ' + count + ' checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

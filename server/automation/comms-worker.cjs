@@ -409,5 +409,47 @@ async function handlePushTest(db, ref, data, {webpush, nowMs = Date.now()} = {})
   return done(out.sent ? 'sent' : out.removed && !out.failed ? 'expired' : 'failed', out);
 }
 
-module.exports = {PUSH_TEST_PER_DAY, handlePushTest, TRAINER_PUSH_KINDS, trainerPushKind, trainerPushText, notifyTrainerOfMessage, commsControl, commsConfigStatus, channelMode, CHANNEL_CONFIG, loadState, syncJobs, dispatchDue, runComms, safeId, webPushProvider, whatsappProvider,
+// ---------- Koniec przerwy na zablokowanym telefonie (Mobile Experience 3.0, krok 6) ----------
+// Aplikacja klienta przy schowaniu w trakcie przerwy zapisuje `restPushes/rp_<clientId>` {fireAt},
+// a po powrocie (albo końcu przerwy na ekranie) dokument usuwa. Funkcja czeka do fireAt (najwyżej
+// REST_PUSH_MAX_WAIT_MS — limit czasu funkcji), czyta dokument jeszcze raz i wysyła push tylko wtedy,
+// gdy nadal istnieje z tym samym fireAt (zmiana / usunięcie = nic nie wysyłamy). Po wysłaniu dokument znika.
+const REST_PUSH_MAX_WAIT_MS = 8 * 60 * 1000;
+const REST_PUSH_LEAD_MS = 1500; // dostarczenie push trwa chwilę — wysyłamy odrobinę wcześniej
+function restPushText(d) {
+  const next = String(d && d.next || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 60);
+  return {title: 'Koniec przerwy', body: next ? 'Czas na serię: ' + next : 'Czas na kolejną serię.',
+    url: '', tag: 'rest-end', kind: 'rest'};
+}
+async function handleRestPush(db, docId, data, {webpush, nowMs = Date.now(), sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now()} = {}) {
+  const d = data || {};
+  if (!d.clientId || !d.trainerId || !d.fireAt) return {status: 'ignored'};
+  if (!webpush) return {status: 'not-configured'};
+  const fireMs = Date.parse(d.fireAt);
+  if (!Number.isFinite(fireMs)) return {status: 'ignored'};
+  const wait = fireMs - REST_PUSH_LEAD_MS - nowMs;
+  if (wait > REST_PUSH_MAX_WAIT_MS) return {status: 'too-far'};
+  if (fireMs < nowMs - 60 * 1000) return {status: 'stale'};
+  if (wait > 0) await sleep(wait);
+  const ref = db.collection('restPushes').doc(docId);
+  const snap = await ref.get();
+  if (!snap.exists) return {status: 'cancelled'};
+  const cur = snap.data();
+  if (cur.fireAt !== d.fireAt || cur.clientId !== d.clientId) return {status: 'replaced'};
+  const subs = await db.collection('pushSubscriptions').where('clientId', '==', String(d.clientId)).get();
+  const mine = subs.docs.filter(x => x.data().trainerId === d.trainerId);
+  const out = {sent: 0, removed: 0, failed: 0};
+  const payload = JSON.stringify(restPushText(cur));
+  for (const sd of mine) {
+    const sub = sd.data();
+    try { await webpush.sendNotification({endpoint: sub.endpoint, keys: sub.keys}, payload, {TTL: 60, urgency: 'high'}); out.sent++; }
+    catch (e) { if (e && (e.statusCode === 404 || e.statusCode === 410)) { await sd.ref.delete(); out.removed++; } else out.failed++; }
+  }
+  // Usuwamy tylko „swój” dokument (aplikacja mogła w międzyczasie zapisać nową przerwę).
+  const again = await ref.get();
+  if (again.exists && again.data().fireAt === d.fireAt) await ref.delete();
+  return {status: out.sent ? 'sent' : mine.length ? 'failed' : 'no-device', ...out, waitedMs: Math.max(0, now() - nowMs)};
+}
+
+module.exports = {REST_PUSH_MAX_WAIT_MS, REST_PUSH_LEAD_MS, restPushText, handleRestPush, PUSH_TEST_PER_DAY, handlePushTest, TRAINER_PUSH_KINDS, trainerPushKind, trainerPushText, notifyTrainerOfMessage, commsControl, commsConfigStatus, channelMode, CHANNEL_CONFIG, loadState, syncJobs, dispatchDue, runComms, safeId, webPushProvider, whatsappProvider,
   verifyWhatsAppSignature, handleWhatsAppWebhook};

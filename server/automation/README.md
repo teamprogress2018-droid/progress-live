@@ -233,6 +233,11 @@ idą zwykłą wiadomością czatu ze znacznikiem, a „Do odpowiedzi” odczytuj
 - **Limit: najwyżej 1 automatyczne przypomnienie dziennie na klienta** (domyślnie; trener może podnieść do 5 w panelu
   „Spotkania i powiadomienia”). Spotkania (przypomnienie, zmiana, odwołanie) i nawyki ustawione klientowi się nie liczą.
   Nadmiarowe przypomnienie nie przepada — przesuwa się na następny dzień 10:00. Klient widzi tę zasadę w Powiadomieniach.
+- **Koniec przerwy na zablokowanym telefonie:** gdy klient schowa aplikację w trakcie przerwy (np. zablokuje
+  telefon), aplikacja zapisuje `restPushes/rp_<clientId>` z godziną końca przerwy. Funkcja `restEndPush` czeka do tej
+  chwili (najwyżej 8 minut) i wysyła „Koniec przerwy”, chyba że klient wrócił wcześniej (aplikacja usuwa wtedy dokument).
+  Działa tylko przy włączonych powiadomieniach i działającym serwerze; klient może to wyłączyć w Powiadomieniach.
+  Koszt: jedna funkcja czeka przez czas przerwy (256 MiB) — przy kilkudziesięciu klientach mieści się w darmowym limicie.
 - **Test z serwera (iPhone / Android):** klient z zapisanym telefonem, gdy push ma stan „Działa”, ma w Powiadomieniach
   „Wyślij test z serwera”. Aplikacja tworzy `pushTests/{id}` (tylko id, trener, klient, data), funkcja `pushTest`
   wysyła prawdziwe powiadomienie na telefony tego klienta i dopisuje wynik (`sent` / `no-device` / `expired` / `limit` /

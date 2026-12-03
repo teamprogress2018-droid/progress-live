@@ -524,6 +524,16 @@ test('communication: client cases, contact preferences, push subscriptions and s
   denied(await write('pushSubscriptions/' + run + '-sub2', {...sub, id: run + '-sub2', endpoint: 'http://insecure.test'}, userA), 'insecure endpoint rejected');
   ok(await remove('pushSubscriptions/' + subId, userA), 'client removes own subscription');
 
+  // Koniec przerwy na zablokowanym telefonie: jeden dokument rp_<clientId>, tylko własny klient.
+  const rpDoc = (o = {}) => ({...clientData({id: 'rp_' + clientA, fireAt: now, createdAt: now, next: 'Przysiad'}), ...o});
+  ok(await write('restPushes/rp_' + clientA, rpDoc(), userA), 'client schedules end-of-rest push');
+  ok(await patch('restPushes/rp_' + clientA, {fireAt: now + 'x'}, userA), 'client moves own end-of-rest push');
+  denied(await read('restPushes/rp_' + clientA, sibling), 'another client cannot read it');
+  denied(await remove('restPushes/rp_' + clientA, sibling), 'another client cannot cancel it');
+  denied(await write('restPushes/rp_other', rpDoc({id: 'rp_other'}), userA), 'doc id must be rp_<own clientId>');
+  denied(await write('restPushes/rp_' + clientA, rpDoc({extra: 1}), userA), 'no extra fields');
+  ok(await remove('restPushes/rp_' + clientA, userA), 'client cancels own end-of-rest push');
+
   const ptId = run + '-pt';
   const pt = clientData({id: ptId, createdAt: now});
   ok(await write('pushTests/' + ptId, pt, userA), 'client orders a server test push');
