@@ -72,7 +72,22 @@
 
   /* ---------- dane ---------- */
   function cgTrainerId(){return window._clientAppMode?window._trainerId:window._uid;}
-  function cgCue(name){return typeof ccFind==='function'?ccFind(name,{approvedOnly:true}):null;}
+  /** Wskazówki do prowadzenia: najpierw zatwierdzone przez trenera (exerciseCues), a gdy ich nie ma — z opisu
+   *  ćwiczenia w bibliotece trenera („Jak wykonać”, ten sam tekst co w „Technice”). Bez tego „Prowadź mnie”
+   *  przy niezatwierdzonych wskazówkach nic nie pokazywało. Szkice AI nadal nigdy nie trafiają do klienta. */
+  function cgLibCue(name){
+    if(typeof csTechHowTip!=='function')return null;
+    const t=csTechHowTip({name});if(!t)return null;
+    const parts=String(t).replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(x=>x.length>2).slice(0,6);
+    if(!parts.length)return null;
+    const prep=parts.slice(0,Math.min(2,parts.length));
+    const move=parts.length>2?parts.slice(2,5):prep.slice();
+    return {name,prep,move,care:'',status:'approved',source:'library'};
+  }
+  function cgCue(name){
+    const c=typeof ccFind==='function'?ccFind(name,{approvedOnly:true}):null;
+    return c||cgLibCue(name);
+  }
   function cgLoad(){
     if(!window._clientAppMode){if(!CG.voice&&window.CC&&window.CC.voice)CG.voice=window.CC.voice;cgLoadVoice();return null;}
     const tid=window._trainerId;
@@ -245,7 +260,7 @@
     const noteTxt=note&&note.full&&!note.key?(note.body||note.full):'';
     // Zwarty układ (iPhone 390 × 844: pola wyniku i „Zapisz serię” bez przewijania): tekst po lewej, przyciski po prawej,
     // notatka w jednej linii (pełna w „Technice” i w title).
-    return `<div class="cg-cue${flash?' is-flash':''}" data-cg-cue role="note" aria-label="Wskazówka trenera">
+    return `<div class="cg-cue${flash?' is-flash':''}" data-cg-cue${cue.source==='library'?' data-cg-lib':''} role="note" aria-label="${cue.source==='library'?'Wskazówka z opisu ćwiczenia':'Wskazówka trenera'}">
       <div class="cg-cue-txt">
         ${noteTxt?`<p class="cg-cue-note" data-cg-note title="${esc(noteTxt)}"><span class="cg-cue-lbl">Dla Ciebie:</span> ${esc(noteTxt)}</p>`:''}
         <p class="cg-cue-line"><span class="cg-cue-lbl">W ruchu:</span> ${esc(cgDot(line))}</p>
@@ -353,7 +368,7 @@
         if(sh&&sh.kind==='tech'&&html){
           const ex=cw.exercises[cw.exIdx];const cue=ex&&cgCue(ex.name);
           const at=html.indexOf('<div class="cs-tech">');
-          if(cue&&at>=0){const p=at+'<div class="cs-tech">'.length;html=html.slice(0,p)+cgTechBlock(cue)+html.slice(p);}
+          if(cue&&cue.source!=='library'&&at>=0){const p=at+'<div class="cs-tech">'.length;html=html.slice(0,p)+cgTechBlock(cue)+html.slice(p);}
         }
         if(sh&&sh.kind==='menu'&&html){
           const head=html.indexOf('class="cs-sheet-head"');const end=head>=0?html.indexOf('</div>',head):-1;
@@ -367,5 +382,5 @@
   }
   if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)cgLoad();}catch(e){}},4500));
 
-  Object.assign(window,{cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
+  Object.assign(window,{cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
 })();
