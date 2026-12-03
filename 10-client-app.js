@@ -1516,6 +1516,7 @@ function cwClose(force){
   }
   cwClearTimers();
   if(typeof pvStop==='function')pvStop();
+  if(typeof csPipExit==='function')try{csPipExit();}catch(e){}
   window._cw=null;
   const wrap=document.getElementById('clive-player');
   if(wrap)wrap.hidden=true;
@@ -1887,6 +1888,8 @@ window.cwToggleVideo=cwToggleVideo;
 
 /** Render + dolny panel (wyjście, pominięcie, menu) na każdym etapie treningu. */
 function cwRender(){
+  // Okienko z filmem (client-pip.js) idzie za bieżącym ćwiczeniem — przed rysowaniem, żeby ramka znała stan.
+  if(typeof csPipSync==='function')try{csPipSync();}catch(e){}
   cwRenderBase();
   const el=document.getElementById('clive-player-inner');const cw=window._cw;
   if(!el||!cw)return;
