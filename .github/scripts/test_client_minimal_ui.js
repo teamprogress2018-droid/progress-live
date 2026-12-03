@@ -90,7 +90,7 @@ async function boot(page, P) {
         Object.assign({ name: 'Ściąganie drążka wyciąg', sets: '2', reps: '10-12', kg: '30', rest: '45s' }, rir),
         { name: 'Wyciskanie hantli leżąc', sets: '2', reps: '8-12', kg: '12', rest: '45s' },
         { name: 'Przysiad Goblet', sets: '2', reps: '10', kg: '12', rest: '45s' }] }] }];
-    window.SE = P.history ? [{ id: 'h1', clientId: 'c1', trainerId: 'va-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(3), type: 'Dzień A',
+    window.SE = P.history ? [{ id: 'h1', clientId: 'c1', trainerId: 'va-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(8), type: 'Dzień A',
       exercises: [{ name: 'Ściąganie drążka wyciąg', loadUnit: 'kg', sets: [{ kg: 27.5, reps: 12 }, { kg: 27.5, reps: 12 }] }] }] : [];
     window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
     window.SETTINGS = { profile: { name: 'Piotr' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };

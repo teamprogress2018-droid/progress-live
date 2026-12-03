@@ -166,8 +166,21 @@ function csStart(planId,dayIdx){
 window.csStart=csStart;
 
 function csTodayState(c){
-  const slot=typeof capTodaySlot==='function'?capTodaySlot(c):{kind:'noplan'};
-  const inProgress=typeof cwFindResumable==='function'&&slot.plan?cwFindResumable(slot.plan.id,slot.dayIdx):null;
+  let slot=typeof capTodaySlot==='function'?capTodaySlot(c):{kind:'noplan'};
+  let inProgress=typeof cwFindResumable==='function'&&slot.plan?cwFindResumable(slot.plan.id,slot.dayIdx):null;
+  // Rozpoczęty DZIŚ trening z innego dnia planu (np. rotacja przesunęła się po zapisie sesji w toku albo po
+  // treningu Live): „Wznów” zostaje, a karta i przycisk dotyczą dnia, który klient faktycznie zaczął.
+  if(!inProgress&&slot.plan&&typeof cwFindResumable==='function'){
+    const days=slot.plan.days||[];const today=typeof todayYmd==='function'?todayYmd():'';
+    const draft=typeof cwReadLocal==='function'?cwReadLocal():null;const ds=draft&&draft.state;
+    let idx=null;
+    if(ds&&ds.planId===slot.plan.id&&ds.sessionId&&!['completed','partial'].includes(ds.status))idx=Number(ds.dayIdx);
+    else{const r=(window.SE||[]).find(x=>x&&x.clientId===c.id&&x.source==='client'&&x.status==='in_progress'&&x.planId===slot.plan.id&&x.date===today);if(r)idx=Number(r.dayIdx);}
+    if(idx!=null&&idx!==Number(slot.dayIdx)&&days[idx]){
+      const found=cwFindResumable(slot.plan.id,idx);
+      if(found){inProgress=found;slot=Object.assign({},slot,{dayIdx:idx,day:days[idx]});}
+    }
+  }
   return {slot,inProgress};
 }
 

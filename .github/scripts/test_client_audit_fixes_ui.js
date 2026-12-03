@@ -32,7 +32,7 @@ async function boot(page, o) {
     window.CL = [{ id: 'c1', trainerId: 'af-trainer', name: 'Halina Test', status: 'active', preferredWeekdays: [new Date().getDay()] }];
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'af-trainer', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: d(30),
       days: [{ day: 'Dzień A', exercises: o.exercises }] }];
-    window.SE = (o.history || []).map((h, i) => ({ id: 'h' + i, clientId: 'c1', trainerId: 'af-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(3 + i * 3), type: 'Dzień A',
+    window.SE = (o.history || []).map((h, i) => ({ id: 'h' + i, clientId: 'c1', trainerId: 'af-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(8 + i * 3), type: 'Dzień A',
       exercises: h.map((e) => ({ name: e.name, loadUnit: 'kg', sets: [0, 1, 2].map(() => ({ kg: e.kg, reps: e.reps })) })) }));
     window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
     window.SETTINGS = { profile: { name: 'Piotr' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };

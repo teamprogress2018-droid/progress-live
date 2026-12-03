@@ -87,7 +87,7 @@ async function bootClient(page, P) {
         { name: 'Przysiad Goblet', sets: '2', reps: '10', kg: '12', rest: '60s' }] }] }];
     const s = (id, n, kg) => ({ id, clientId: 'c1', trainerId: 'sw-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(n), type: 'Dzień A',
       exercises: [{ name: 'Ściąganie drążka wyciąg', loadUnit: 'kg', sets: [{ kg, reps: 12, done: true }, { kg, reps: 11, done: true }] }] });
-    window.SE = P.history ? [s('h3', 3, 27.5), s('h2', 10, 25), s('h1', 17, 22.5)] : [];
+    window.SE = P.history ? [s('h3', 8, 27.5), s('h2', 15, 25), s('h1', 22, 22.5)] : [];
     window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
     window.SETTINGS = { profile: { name: 'Piotr' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
     enterClientLiveShell();
