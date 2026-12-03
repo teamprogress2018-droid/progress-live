@@ -58,7 +58,7 @@ async function openWorkout(browser, w, h) {
     const order = [...top.children].filter(e => e.offsetParent).map(e => e.matches('.cs-back-btn') ? 'back' : e.matches('.cs-ex-name') ? 'name' : e.matches('[data-pv-mute]') ? 'voice' : e.matches('[data-cs-history]') ? 'history' : e.className);
     const vid = document.querySelector('[data-cs-video]');
     return {
-      order, name: (top.querySelector('.cs-ex-name') || {}).innerText || '',
+      order, name: (document.querySelector('.cs-ex .cs-ex-name') || {}).innerText || '', tools: [...document.querySelectorAll('.cs-ex-top .cs-a-tools > *')].filter(e => e.offsetParent).map(e => e.matches('[data-cs-help]') ? 'help' : e.matches('[data-pv-mute]') ? 'voice' : e.matches('[data-cs-history]') ? 'history' : e.className),
       more: !!document.querySelector('.cs-ex .cs-more-btn'), thumb: !!document.querySelector('.cs-ex-media'),
       tiles: !!document.querySelector('.cs-ex [data-cs-prev], .cs-ex .cs-goal-prev'),
       text: document.querySelector('.cs-ex').innerText,
@@ -74,12 +74,12 @@ async function openWorkout(browser, w, h) {
     };
   });
   await page.screenshot({ path: path.join(shotDir, 'variant_c_390.png') });
-  ok('nagłówek (Minimal): ‹ · pełna nazwa · Pomoc; pod nim głośnik i „Historia”', JSON.stringify(lay.order.slice(0, 2)) === JSON.stringify(['back', 'name']) && /help/.test(String(lay.order[2] || '')) && !!lay.voice && !!lay.hist && /Historia/.test(lay.text), JSON.stringify(lay.order));
-  ok('nazwa ćwiczenia w nagłówku', /Wyciskanie sztangi na ławce płaskiej/.test(lay.name), lay.name);
+  ok('nagłówek (film): ‹ · „k/n · czas” · ikony ⋯ głośnik historia', lay.order[0] === 'back' && /cs-a-prog/.test(String(lay.order[1])) && /cs-a-tools/.test(String(lay.order[2])) && JSON.stringify(lay.tools) === JSON.stringify(['help', 'voice', 'history']), JSON.stringify([lay.order, lay.tools]));
+  ok('nazwa ćwiczenia nad filmem', /Wyciskanie sztangi na ławce płaskiej/.test(lay.name), lay.name);
   ok('bez „…” na ekranie ćwiczenia', !lay.more);
   ok('bez małej miniatury ćwiczenia', !lay.thumb);
   ok('bez kafelków „Ostatni trening” i „Dzisiaj”', !lay.tiles && !/Ostatni trening/.test(lay.text) && !/Dzisiaj:/.test(lay.text), lay.text.slice(0, 200));
-  ok('film na całą szerokość, ok. 40% niższy niż 16:9', lay.vid && lay.vid.w >= 340 && lay.vid.h >= 90 && lay.vid.h <= Math.ceil(lay.vid.w * 9 / 16 * 0.62), JSON.stringify(lay.vid));
+  ok('duży film prawie na całą szerokość (najwyżej kwadrat)', lay.vid && lay.vid.w >= 340 && lay.vid.h >= lay.vid.w * 0.55 && lay.vid.h <= lay.vid.w + 1, JSON.stringify(lay.vid));
   ok('film nie gra sam (bez <video> i iframe na ekranie)', lay.videos === 0 && lay.autoplay === 0);
   ok('numery serii 1–4: bieżąca + do zrobienia', lay.dots.length === 4 && /is-now:1/.test(lay.dots[0]) && lay.dots.slice(1).every(d => /^:\d/.test(d)), JSON.stringify(lay.dots));
   ok('Ciężar po lewej, Powtórzenia po prawej, równe kafelki', lay.kg && lay.reps && lay.kg.r <= lay.reps.l && Math.abs(lay.kg.w - lay.reps.w) <= 2 && Math.abs(lay.kg.t - lay.reps.t) <= 2, JSON.stringify([lay.kg, lay.reps]));
@@ -150,10 +150,12 @@ async function openWorkout(browser, w, h) {
   // ---------- Zakres powtórzeń z planu: linia „Plan: 10–12 powt.” ----------
   ({ page, errors } = await openWorkout(browser, 360, 740));
   await page.evaluate(() => cwGoEx(1));
+  ok('„Szczegóły serii” schowane, zakres nie powtarza się na ekranie', await page.evaluate(() => !document.querySelector('[data-cs-target]') && !document.querySelector('[data-cs-range]') && !!document.querySelector('[data-cs-more]')));
+  await page.click('[data-cs-more]');
   await page.waitForSelector('[data-cs-target]');
   const pl = await page.evaluate(() => document.querySelector('[data-cs-target]').innerText);
   const rg = await page.evaluate(() => [...document.querySelectorAll('[data-cs-range]')].map((e) => e.innerText));
-  ok('zakres z planu pokazany raz (przy powtórzeniach: „plan 10–12”), wiersz „Sugestia” bez powtórzeń zakresu', rg.length === 1 && /^plan 10–12$/.test(rg[0]) && /^Sugestia: /.test(pl) && !/10–12/.test(pl), JSON.stringify({ rg, pl }));
+  ok('w „Szczegółach serii” zakres z planu raz („Plan: 10–12 powt.”), wiersz „Sugestia” bez zakresu', rg.length === 1 && /^Plan: 10–12 powt\.$/.test(rg[0]) && /^Sugestia: /.test(pl) && !/10–12/.test(pl), JSON.stringify({ rg, pl }));
   await page.close();
 
   // ---------- Małe ekrany i duża czcionka ----------
@@ -177,14 +179,14 @@ async function openWorkout(browser, w, h) {
   await page.waitForTimeout(200);
   const big = await page.evaluate(() => {
     const sc = document.querySelector('#clive-player .cs-ex-scroll');
-    const name = document.querySelector('.cs-ex-top .cs-ex-name');
+    const name = document.querySelector('.cs-ex .cs-ex-name');
     const save = document.querySelector('[data-cs-primary="save"]').getBoundingClientRect();
     const kg = document.querySelector('[data-cs-box="kg"]').getBoundingClientRect();
     return { canScroll: (sc.scrollHeight > sc.clientHeight && getComputedStyle(sc).overflowY !== 'hidden') || kg.bottom <= save.top, saveVisible: save.bottom <= innerHeight, hOverflow: document.documentElement.scrollWidth > innerWidth + 1, nameText: name.innerText, nameCut: name.scrollHeight > name.clientHeight + 1 };
   });
   await page.screenshot({ path: path.join(shotDir, 'variant_c_bigfont.png') });
   ok('duża czcionka: treść przewija się zamiast ucinać, zapis widoczny', big.canScroll && big.saveVisible && !big.hOverflow, JSON.stringify(big));
-  ok('pełna nazwa ćwiczenia w nagłówku, bez ucinania (także przy dużej czcionce)', /Wyciskanie sztangi na ławce płaskiej/.test(big.nameText || '') && !big.nameCut, JSON.stringify(big));
+  ok('pełna nazwa ćwiczenia nad filmem, bez ucinania (także przy dużej czcionce)', /Wyciskanie sztangi na ławce płaskiej/.test(big.nameText || '') && !big.nameCut, JSON.stringify(big));
   await page.close();
 
   await browser.close();

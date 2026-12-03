@@ -69,7 +69,7 @@ const geom = (page, ph) => page.evaluate(ph => {
     ok(ph.name + ': wszystkie przyciski min. 44 × 44', g.small.length === 0, JSON.stringify(g.small));
     ok(ph.name + ': bez przewijania w poziomie', !g.overflowX);
     ok(ph.name + ': wariant A: film na całą szerokość (gra dopiero po dotknięciu ▶)', g.tech && g.tech.w >= g.vw - 48 && (await page.$$('.cs-ex video, .cs-ex iframe')).length === 0, JSON.stringify(g.tech));
-    ok(ph.name + ': domyślnie: ćwiczenie X z Y, pełna nazwa, cel serii, zapas, zapis', /Ćwiczenie 1 z 6/.test(g.text) && /Wiosłowanie na maszynie Hammer \(siedząc\)/.test(g.text) && /Seria 1 z 4/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="reps"]').value === '8' && document.querySelector('[data-cs-field="kg"]').value === '70') && /2–3 powtórzenia w zapasie/.test(g.text) && !/RIR|RPE|Tempo/.test(g.text) && /Zapisz serię/.test(g.text), g.text.slice(0, 300));
+    ok(ph.name + ': domyślnie: ćwiczenie X z Y, pełna nazwa, cel serii, zapas, zapis', /1\/6/.test(g.text) && /Wiosłowanie na maszynie Hammer \(siedząc\)/.test(g.text.replace(/\s+/g, ' ')) && /Seria 1 z 4/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="reps"]').value === '8' && document.querySelector('[data-cs-field="kg"]').value === '70') && /2–3 powtórzenia w zapasie/.test(g.text) && !/RIR|RPE|Tempo/.test(g.text) && /Zapisz serię/.test(g.text), g.text.slice(0, 300));
     ok(ph.name + ': zwykła notatka trenera w „Technice”, serie pod „Historia”', !/Kontroluj zakres|Pomiń ćwiczenie|warianty/i.test(g.text) && !/Zapisane serie/.test(g.text) && await page.isVisible('[data-cs-history]'));
     ok(ph.name + ': jeden przycisk na dole, bez „Następne →”', !/Następne →|← Poprzednie/.test(g.text) && await page.evaluate(() => document.querySelectorAll('.cs-ex-foot button').length === 1));
     if (ph.w === 375) {
@@ -166,14 +166,14 @@ const geom = (page, ph) => page.evaluate(ph => {
         el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [T(x0 + dx, y0 + dy)] }));
         return { shown, idx: window._cw.exIdx, sheet: document.querySelector('.cs-sheet') ? document.querySelector('.cs-sheet').innerText : '' };
       }, { sel, dx, dy });
-      let sw = await swipe('.cs-ex-sub', -40, -200);
+      let sw = await swipe('.cs-ex-name', -40, -200);
       ok('swipe: pionowe przewijanie nie zmienia ćwiczenia', sw.idx === 2 && !sw.sheet, JSON.stringify(sw));
       sw = await swipe('input[aria-label="Seria 1: ciężar"]', -220, 0);
       ok('swipe: nie działa na polu ciężaru', sw.idx === 2 && !sw.sheet, JSON.stringify(sw));
-      sw = await swipe('.cs-ex-sub', -220, 4);
+      sw = await swipe('.cs-ex-name', -220, 4);
       ok('swipe w pustej części: podgląd następnego ćwiczenia i pytanie o serie', /Następne: Martwy ciąg rumuński/.test(sw.shown) && /Zostały 3 serie/.test(sw.sheet) && sw.idx === 2, JSON.stringify(sw));
       await page.tap('text=Wróć do serii');
-      sw = await swipe('.cs-ex-sub', 220, 4);
+      sw = await swipe('.cs-ex-name', 220, 4);
       ok('swipe w prawo → poprzednie ćwiczenie', sw.idx === 1, JSON.stringify(sw));
 
       // Zakończ trening z menu

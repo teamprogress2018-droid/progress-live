@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Ekran ćwiczenia — Minimal (wariant 1; Chromium, ATRAPA danych w pamięci strony, bez Firebase).
+ * Ekran ćwiczenia z dużym filmem (3.12; dawniej Minimal; Chromium, ATRAPA danych w pamięci strony, bez Firebase).
+ * Układ wg makiety: ‹ · „1/3 · czas” · ikony (⋯ głośnik mikrofon historia) · pasek postępu · nazwa (dopisek w nawiasie
+ * mniejszy, szary) · duży film · „Seria k z n” · serie · Ciężar | Powtórzenia (wpisana sugestia) · „Szczegóły serii”
+ * (Ostatnio | Sugestia, plan, tempo, zapas powtórzeń) na żądanie · „Zapisz serię”.
  * 10 profili (klienci i specjaliści UX/UI) × rozmiary iOS / Android, w tym duża czcionka. Każdy profil sprawdza:
  *  1) od razu wiadomo, co zrobić: jedna czerwona akcja „Zapisz serię”, seria k z n, zakres z planu, pola wpisane,
  *     pełna nazwa, „Ćwiczenie k/n”, czas, „Historia”, wiersz „Ostatnio | Sugestia” (z historii), niższy film,
@@ -42,7 +45,7 @@ const PROFILES = [
   { id: 'P7', who: 'Zapracowany, obsługa jedną ręką', os: 'Android', vp: [360, 800], label: 'Galaxy S', history: true },
   { id: 'P8', who: 'Trudności z koncentracją, komendy głosowe', os: 'iOS', vp: [390, 844], label: 'iPhone 14', mic: true },
   { id: 'P9', who: 'Specjalista UX — dostępność i cele dotykowe', os: 'Android', vp: [360, 740], label: 'Android 360×740' },
-  { id: 'P10', who: 'Specjalista UI — hierarchia i spójność Progress Clean', os: 'iOS', vp: [393, 852], label: 'iPhone 15' },
+  { id: 'P10', who: 'Specjalista UI — hierarchia i spójność Progress Clean', os: 'iOS', vp: [393, 852], label: 'iPhone 15', extra: ' (nachwyt, szeroko)' },
 ];
 
 async function setup(browser, P) {
@@ -87,7 +90,7 @@ async function boot(page, P) {
     const rir = P.rir ? { rir: '2', rirRequired: true } : {};
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'va-trainer', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: d(30),
       days: [{ day: 'Dzień A', exercises: [
-        Object.assign({ name: 'Ściąganie drążka wyciąg', sets: '2', reps: '10-12', kg: '30', rest: '45s' }, rir),
+        Object.assign({ name: 'Ściąganie drążka wyciąg' + (P.extra || ''), sets: '2', reps: '10-12', kg: '30', rest: '45s' }, rir),
         { name: 'Wyciskanie hantli leżąc', sets: '2', reps: '8-12', kg: '12', rest: '45s' },
         { name: 'Przysiad Goblet', sets: '2', reps: '10', kg: '12', rest: '45s' }] }] }];
     window.SE = P.history ? [{ id: 'h1', clientId: 'c1', trainerId: 'va-trainer', planId: 'p1', dayIdx: 0, source: 'client', status: 'completed', date: d(8), type: 'Dzień A',
@@ -111,7 +114,7 @@ const geom = (page) => page.evaluate(() => {
   const r = (s) => { const e = host.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), w: Math.round(b.width), h: Math.round(b.height) }; };
   const btns = [...host.querySelectorAll('button')].filter((b) => b.offsetParent && b.getBoundingClientRect().width > 0 && !b.closest('.cs-sheet-wrap') && !b.closest('.sr-only'));
   const small = btns.filter((b) => { const x = b.getBoundingClientRect(); return x.height < 43.5 || x.width < 43.5; }).map((b) => (b.getAttribute('aria-label') || b.innerText || '').trim().slice(0, 30) + ' ' + Math.round(b.getBoundingClientRect().width) + '×' + Math.round(b.getBoundingClientRect().height));
-  const order = ['.cs-ex-name', '.cs-a-prog', '[data-cs-video]', '.cs-set-no', '.cs-dots', '[data-cs-target]', '.cs-set-grid', '.cs-ex-foot [data-cs-primary]'].map((s) => { const e = host.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; });
+  const order = ['.cs-a-prog', '.cs-ex-name', '[data-cs-video]', '.cs-set-no', '.cs-dots', '.cs-set-grid', '.cs-ex-foot [data-cs-primary]'].map((s) => { const e = host.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top) : null; });
   return {
     vw: innerWidth, vh: innerHeight, overY: sc.scrollHeight - sc.clientHeight, overX: document.documentElement.scrollWidth - innerWidth,
     fields: r('.cs-set-grid'), foot: r('.cs-ex-foot'), primary: r('.cs-ex-foot [data-cs-primary]'), video: r('[data-cs-video]'),
@@ -119,6 +122,10 @@ const geom = (page) => page.evaluate(() => {
     small, order, text: host.innerText, tight: host.classList.contains('cs-ex-tight'),
     primaryText: (host.querySelector('.cs-ex-foot [data-cs-primary]') || {}).innerText || '',
     nameFull: (() => { const n = host.querySelector('.cs-ex-name'); return !!n && n.scrollHeight <= n.clientHeight + 1 && /Ściąganie drążka wyciąg/.test(n.textContent); })(),
+    nameCenter: (() => { const n = host.querySelector('.cs-ex-name'); return !!n && getComputedStyle(n).textAlign === 'center'; })(),
+    extra: (() => { const m = host.querySelector('.cs-ex-main'), e = host.querySelector('.cs-ex-extra'); if (!e) return null; const cm = getComputedStyle(m), ce = getComputedStyle(e); return { text: e.textContent, main: m.textContent, smaller: parseFloat(ce.fontSize) < parseFloat(cm.fontSize), gray: ce.color !== cm.color }; })(),
+    toolsBorder: [...host.querySelectorAll('.cs-a-tools button')].filter((b) => b.offsetParent).map((b) => getComputedStyle(b).borderTopWidth).filter((w) => w !== '0px').length,
+    detOpen: !!host.querySelector('[data-cs-det]'),
     info: (host.querySelector('[data-cs-target]') || {}).innerText || '',
   };
 });
@@ -137,16 +144,25 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
     await shot(page, P, '1-cwiczenie');
     // 1. Od razu wiadomo, co zrobić
     ok(tag + ': jedna czerwona akcja „Zapisz serię” na dole', /^Zapisz serię$/.test(g.primaryText.trim()) && g.reds === 1, g.primaryText + ' reds=' + g.reds);
-    ok(tag + ': pełna nazwa ćwiczenia (bez ucinania), „Ćwiczenie 1/3”, czas, „Historia”', g.nameFull && /Ćwiczenie 1\/3/.test(g.text) && /Historia/.test(g.text) && /\d\d:\d\d/.test(g.text), JSON.stringify({ nameFull: g.nameFull }));
-    ok(tag + ': „Ostatnio | Sugestia” z historii klienta i progresji' + (P.history ? '' : ' (bez historii — sama sugestia)'), P.history ? /Ostatnio: 27,5 kg × 12/.test(g.info) && /Sugestia: 30 kg × 10/.test(g.info) : (!/Ostatnio/.test(g.info) && /Sugestia: 30 kg × 10/.test(g.info)), g.info);
+    ok(tag + ': pełna, wyśrodkowana nazwa ćwiczenia, „1/3”, czas, ikona historii (z nazwą dla czytnika)', g.nameFull && g.nameCenter && /1\/3/.test(g.text) && /\d\d:\d\d/.test(g.text) && await page.evaluate(() => /Historia/.test(document.querySelector('[data-cs-history]').getAttribute('aria-label') || '')), JSON.stringify({ nameFull: g.nameFull, c: g.nameCenter }));
+    ok(tag + ': ikony w nagłówku bez ramek (⋯, głośnik, historia)', g.toolsBorder === 0, String(g.toolsBorder));
+    if (P.extra) ok(tag + ': dopisek w nawiasie mniejszy i szary pod główną nazwą', g.extra && g.extra.text === '(nachwyt, szeroko)' && g.extra.main === 'Ściąganie drążka wyciąg' && g.extra.smaller && g.extra.gray, JSON.stringify(g.extra));
+    ok(tag + ': sugestia wpisana w pola bez dużego komunikatu (30 kg × 10)', await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value === '30' && document.querySelector('[data-cs-field="reps"]').value === '10'));
+    if (!P.rir) {
+      ok(tag + ': szczegóły serii schowane (na żądanie)', !g.detOpen && await page.isVisible('[data-cs-more]'));
+      await page.tap('[data-cs-more]'); await page.waitForTimeout(150);
+    }
+    const det = await page.evaluate(() => ((document.querySelector('[data-cs-det]') || {}).innerText || ''));
+    ok(tag + ': „Szczegóły serii”: Ostatnio | Sugestia' + (P.history ? '' : ' (bez historii — sama sugestia)') + ' i plan powtórzeń', (P.history ? /Ostatnio: 27,5 kg × 12/.test(det) : !/Ostatnio/.test(det)) && /Sugestia: 30 kg × 10/.test(det) && /Plan: 10–12 powt\./.test(det), det);
+    if (!P.rir) { await page.tap('[data-cs-more]'); await page.waitForTimeout(150); g = await geom(page); }
     ok(tag + ': bez pola „Jak wykonać ćwiczenie?” na ekranie (opis jest w „⋯”)', await page.evaluate(() => !document.querySelector('#clive-player-inner [data-cs-how], #clive-player-inner .is-howto')));
-    ok(tag + ': kolejność: nazwa → postęp → film → seria → serie → plan → pola → przycisk', g.order.every((v, i, a) => v != null && (i === 0 || v >= a[i - 1])), JSON.stringify(g.order));
-    ok(tag + ': „Seria 1 z 2”, plan powtórzeń, pola wpisane (ciężar i powtórzenia)', /Seria 1 z 2/.test(g.text) && /plan 10–12/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value !== '' && document.querySelector('[data-cs-field="reps"]').value !== ''), g.text.slice(0, 200));
+    ok(tag + ': kolejność: postęp → nazwa → film → seria → serie → pola → przycisk', g.order.every((v, i, a) => v != null && (i === 0 || v >= a[i - 1])), JSON.stringify(g.order));
+    ok(tag + ': „Seria 1 z 2”, pola wpisane (ciężar i powtórzenia)', /Seria 1 z 2/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value !== '' && document.querySelector('[data-cs-field="reps"]').value !== ''), g.text.slice(0, 200));
     // 4. Jeden ekran
     ok(tag + ': wszystko na jednym ekranie (bez przewijania w pionie i poziomie)', g.overY <= 1 && g.overX <= 0 && g.fields.b <= g.foot.t && g.primary.b <= g.vh, JSON.stringify({ overY: g.overY, overX: g.overX, fields: g.fields, foot: g.foot }));
     ok(tag + ': cele dotykowe ≥ 44 px', g.small.length === 0, JSON.stringify(g.small));
     ok(tag + ': „Zapisz serię” w zasięgu kciuka (dolne 25% ekranu, ≥ 56 px)', g.primary.t >= g.vh * 0.75 && g.primary.h >= 56, JSON.stringify(g.primary));
-    ok(tag + ': film na całą szerokość, ok. 40% niższy niż dawne 16:9', g.video && g.video.w >= g.vw - 48 && (g.tight || (g.video.h >= 90 && g.video.h <= Math.ceil(g.video.w * 9 / 16 * 0.62))), JSON.stringify(g.video));
+    ok(tag + ': duży film prawie na całą szerokość (najwyżej kwadrat, nie zwinięty)', g.video && g.video.w >= g.vw - 48 && !g.tight && g.video.h >= 96 && g.video.h <= g.video.w + 1 && (P.zoom || g.video.h >= g.video.w * 0.55), JSON.stringify(g.video));
     if (P.mic) ok(tag + ': mikrofon (komendy głosowe) w nagłówku obok głośnika i historii', await page.isVisible('.cs-a-tools [data-vc-mic]') && await page.isVisible('.cs-a-tools .pv-mute') && await page.isVisible('[data-cs-history]'));
     // 2. Technika bez wychodzenia z ekranu
     const tPlay = Date.now();
@@ -224,5 +240,5 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
   fs.writeFileSync(path.join(SHOTS, 'results.json'), JSON.stringify({ results, summary }, null, 1));
   console.log('Zrzuty i wyniki: ' + SHOTS);
   if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }
-  console.log('Ekran ćwiczenia Minimal — wszystkie profile OK');
+  console.log('Ekran ćwiczenia z filmem — wszystkie profile OK');
 })().catch((e) => { console.error(e); process.exit(1); });
