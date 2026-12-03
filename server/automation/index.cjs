@@ -3,7 +3,7 @@ const {initializeApp} = require('firebase-admin/app');
 const {getFirestore} = require('firebase-admin/firestore');
 const {onSchedule} = require('firebase-functions/v2/scheduler');
 const {onRequest} = require('firebase-functions/v2/https');
-const {onDocumentCreated} = require('firebase-functions/v2/firestore');
+const {onDocumentCreated, onDocumentWritten} = require('firebase-functions/v2/firestore');
 const {defineSecret, defineString} = require('firebase-functions/params');
 const {logger} = require('firebase-functions');
 const {drainPending} = require('./worker.cjs');
@@ -86,6 +86,18 @@ exports.trainerMessagePush = onDocumentCreated({
   if (!msg || msg.out === true) return;
   const res = await comms.notifyTrainerOfMessage(getFirestore(), msg, {webpush: trainerPushClient()});
   logger.info('trainer-push', res); // tylko liczniki
+});
+
+// Koniec przerwy na zablokowanym telefonie: funkcja czeka do końca przerwy (≤ 8 min) i wysyła push,
+// jeśli klient nie wrócił w tym czasie do aplikacji (wtedy aplikacja usuwa dokument).
+exports.restEndPush = onDocumentWritten({
+  document: 'restPushes/{docId}', region: 'europe-west1', maxInstances: 20, retry: false,
+  timeoutSeconds: 540, memory: '256MiB', secrets: [VAPID_PRIVATE]
+}, async event => {
+  const after = event.data && event.data.after;
+  if (!after || !after.exists) return; // usunięcie = anulowanie
+  const res = await comms.handleRestPush(getFirestore(), event.params.docId, after.data(), {webpush: trainerPushClient()});
+  logger.info('rest-push', {status: res.status, sent: res.sent || 0}); // bez danych klienta
 });
 
 // Próbne powiadomienie z serwera na telefon klienta (sprawdzenie całej drogi, np. na iPhonie).

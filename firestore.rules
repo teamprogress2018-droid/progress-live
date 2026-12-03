@@ -450,6 +450,19 @@ service cloud.firestore {
         && request.resource.data.keys is map && request.resource.data.keys.keys().hasOnly(['p256dh', 'auth'])
         && smallText(request.resource.data.get('device', ''), 120);
     }
+    // Koniec przerwy na zablokowanym telefonie: jeden dokument na klienta (rp_<clientId>), zapisuje i usuwa
+    // tylko ten klient; funkcja restEndPush czeka do fireAt i wysyła push, jeśli dokument nadal istnieje.
+    match /restPushes/{docId} {
+      function restPushValid(d) {
+        return d.keys().hasOnly(['id', 'trainerId', 'clientId', 'fireAt', 'createdAt', 'next'])
+          && d.id == docId && docId == 'rp_' + d.clientId
+          && smallText(d.fireAt, 40) && smallText(d.createdAt, 40)
+          && (!('next' in d) || smallText(d.next, 80));
+      }
+      allow get, delete: if ownClient(resource.data);
+      allow create, update: if ownClient(request.resource.data) && restPushValid(request.resource.data)
+        && (resource == null || ownClient(resource.data));
+    }
     // Próbne powiadomienie z serwera: klient zamawia test na swoje telefony, wynik dopisuje wyłącznie serwer (funkcja pushTest).
     match /pushTests/{docId} {
       allow get: if ownClient(resource.data);

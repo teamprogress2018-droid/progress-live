@@ -38,7 +38,8 @@
 // Wersja 152: powiadomienia — limit 1 przypomnienia dziennie, „Wyślij test z serwera” u klienta.
 // Wersja 153: logowanie bez hasła (Face ID / odcisk palca) — passkeys.js.
 // Wersja 154: film techniki w małym okienku (Picture-in-Picture) — client-pip.js.
-const CACHE_NAME='progress-live-shell-v154';
+// Wersja 155: koniec przerwy na zablokowanym telefonie — push „Koniec przerwy” (client-rest-push.js).
+const CACHE_NAME='progress-live-shell-v155';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
@@ -129,7 +130,10 @@ self.addEventListener('push',event=>{
   const title=String(d.title||'Progress').slice(0,80);
   const options={body:String(d.body||'').slice(0,240),tag:String(d.tag||'progress'),icon:'./apple-touch-icon.png',badge:'./apple-touch-icon.png',
     // Dozwolone tylko linki wewnątrz aplikacji: ?cs=… (klient) i ?tchat=<id klienta> (trener → rozmowa).
-    data:{url:typeof d.url==='string'&&(/^\?cs=[a-z]+$/.test(d.url)||/^\?tchat=[A-Za-z0-9_.:@-]{1,200}$/.test(d.url))?'./'+d.url:'./'}};
+    data:{url:typeof d.url==='string'&&(/^\?cs=[a-z]+$/.test(d.url)||/^\?tchat=[A-Za-z0-9_.:@-]{1,200}$/.test(d.url))?'./'+d.url:'./',
+      // Koniec przerwy: tylko przywróć otwartą aplikację (bez przeładowania — trening trwa).
+      focusOnly:d.kind==='rest'}};
+  if(d.kind==='rest'){options.renotify=true;options.requireInteraction=false;options.vibrate=[200,100,200];}
   event.waitUntil(self.registration.showNotification(title,options));
 });
 /* Dotknięcie powiadomienia: otwarta aplikacja przechodzi do sprawy, inaczej otwiera się nowe okno. */
@@ -138,8 +142,10 @@ self.addEventListener('notificationclick',event=>{
   const target=new URL((event.notification.data&&event.notification.data.url)||'./',self.registration.scope).href;
   event.waitUntil((async()=>{
     const all=await clients.matchAll({type:'window',includeUncontrolled:true});
+    const focusOnly=!!(event.notification.data&&event.notification.data.focusOnly);
     for(const c of all){
       if(c.url.startsWith(self.registration.scope)&&'focus' in c){
+        if(focusOnly)return c.focus();
         try{await c.navigate(target);}catch(e){}
         return c.focus();
       }

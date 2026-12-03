@@ -67,7 +67,7 @@ push)
   grep -q '^VAPID_PUBLIC_KEY=.\+' server/automation/.env.$P || { echo "Brak klucza publicznego w server/automation/.env.$P"; exit 1; }
   node server/automation/prepare-deploy.cjs
   npm install --prefix server/automation/.runtime --silent --no-audit --no-fund
-  ( cd server/automation && firebase deploy --project "$P" --config firebase.json --only functions:autoflow-pending:commsScheduler,functions:autoflow-pending:trainerMessagePush,functions:autoflow-pending:pushTest --non-interactive )
+  ( cd server/automation && firebase deploy --project "$P" --config firebase.json --only functions:autoflow-pending:commsScheduler,functions:autoflow-pending:trainerMessagePush,functions:autoflow-pending:pushTest,functions:autoflow-pending:restEndPush --non-interactive )
   ;;
 passkeys)
   # Funkcje 2. generacji działają na domyślnym koncie usługi Compute Engine. createCustomToken potrzebuje prawa
