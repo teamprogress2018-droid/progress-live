@@ -1393,23 +1393,33 @@ window.csSwapOptions=csSwapOptions;
  *  1) gdy pola chowają się pod dolnym przyciskiem, duży podgląd filmu zwija się do przycisku „Jak wykonać ćwiczenie?”,
  *  2) gdy to nie wystarczy, środek przewija się tak, by pola były widoczne (nagłówek i przycisk zostają). */
 function csExFit(){
+  csExFitCore();
+  const vf=document.querySelector('#clive-player-inner [data-cs-vframe]');
+  if(vf&&vf.closest('.cs-ex-film'))vf.classList.toggle('is-short',vf.offsetHeight>0&&vf.offsetHeight<170);
+}
+function csExFitCore(){
   const el=document.getElementById('clive-player-inner');
   if(!el||!el.classList.contains('cw-ex-mode'))return;
   const scroll=el.querySelector('.cs-ex-scroll'),foot=el.querySelector('.cs-ex-foot');
   const box=el.querySelector('[data-cs-box="kg"]')||el.querySelector('[data-cs-box="reps"]');
   const vf=el.querySelector('[data-cs-vframe]');
-  el.classList.remove('cs-ex-tight');
-  if(vf)vf.style.height='';
+  el.classList.remove('cs-ex-tight','cs-ex-snug');
+  if(vf){vf.style.height='';vf.classList.remove('is-short');}
   if(!scroll||!foot||!box)return;
   const hidden=()=>{const b=box.getBoundingClientRect(),f=foot.getBoundingClientRect();return b.height>0&&b.bottom>f.top-4;};
   const over=()=>scroll.scrollHeight-scroll.clientHeight;
   // Wariant A: najpierw film robi się niższy (nie mniej niż CS_VF_MIN), żeby całość zmieściła się bez przewijania.
   if(vf&&over()>0){
-    const nh=Math.max(CS_VF_MIN,Math.floor(vf.offsetHeight-over()-1));
+    const nh=Math.max(vf.closest('.cs-ex-film')?CS_VF_MIN_FILM:CS_VF_MIN,Math.floor(vf.offsetHeight-over()-1));
     if(nh<vf.offsetHeight)vf.style.height=nh+'px';
+    // Ekran z filmem: gdy 150 px to za dużo (duża czcionka), film schodzi niżej — do CS_VF_MIN — zanim cokolwiek się zwinie.
+    if(over()>0&&vf.closest('.cs-ex-film')&&vf.offsetHeight>CS_VF_MIN)vf.style.height=Math.max(CS_VF_MIN,Math.floor(vf.offsetHeight-over()-1))+'px';
+    // …a jeśli dalej brakuje kilku pikseli — ciaśniejsze odstępy (klasa .cs-ex-snug), bez chowania czegokolwiek.
+    if(over()>0&&vf.closest('.cs-ex-film'))el.classList.add('cs-ex-snug');
   }
   // Minimal: film ma stałą, niższą wysokość (ok. 60% dawnej ramki) — nie rośnie na wysokich telefonach.
-  else if(vf&&!vf.classList.contains('no-media')&&!vf.closest('.cs-ex-min')){
+  // Ekran z filmem (.cs-ex-film): film rośnie do wolnego miejsca, najwyżej do kwadratu (jak na makiecie).
+  else if(vf&&!vf.classList.contains('no-media')&&(!vf.closest('.cs-ex-min')||vf.closest('.cs-ex-film'))){
     const body=scroll.querySelector('.cs-ex-body')||scroll;
     const kids=[...body.children].filter(k=>k.offsetParent!==null);
     const last=kids.length?Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)):0;
@@ -1418,6 +1428,14 @@ function csExFit(){
     if(free>16){const nh=Math.min(Math.round(vf.offsetWidth),Math.floor(vf.offsetHeight+free-8));if(nh>vf.offsetHeight)vf.style.height=nh+'px';}
   }
   if(!hidden())return;
+  // Ekran z filmem: zanim film zwinie się do paska, spróbuj jeszcze niższego filmu (do CS_VF_MIN).
+  if(vf&&vf.closest('.cs-ex-film')&&!vf.classList.contains('no-media')&&vf.offsetHeight>CS_VF_MIN){
+    const o=box.getBoundingClientRect().bottom-(foot.getBoundingClientRect().top-8);
+    const z=vf.getBoundingClientRect().height/(vf.offsetHeight||1)||1;
+    vf.style.height=Math.max(CS_VF_MIN,Math.floor(vf.offsetHeight-o/z-over()-1))+'px';
+    if(!hidden())return;
+    vf.style.height='';
+  }
   el.classList.add('cs-ex-tight');
   if(vf)vf.style.height='';
   if(!hidden())return;
@@ -1425,6 +1443,7 @@ function csExFit(){
   if(o>0)scroll.scrollTop+=o;
 }
 const CS_VF_MIN=96;
+const CS_VF_MIN_FILM=150; // ekran z filmem: film najmniej 150 px wysokości (mały telefon / duża czcionka)
 window.csExFit=csExFit;
 if(typeof window!=='undefined'&&window.addEventListener){
   let t=null;const again=()=>{clearTimeout(t);t=setTimeout(()=>{if(window._cw&&window._cw.phase==='exercise')csExFit();},120);};
@@ -1503,15 +1522,30 @@ function cwSimpleExerciseHTML(cw,ex){
   const media=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
   const rirOpen=!!(ex.rirRequired||rirPicked||cw.showRirQ);
   const rirGoal=hasRir?csRirFriendly(ex.rir):'';
+  // „Szczegóły serii” na żądanie (ekran z filmem, 3.12): ostatni wynik i sugestia, zakres z planu, tempo i zapas (RIR).
+  // Sugestia i tak jest wpisana w pola — tu tylko dla ciekawych. Zapas wymagany przez trenera = zawsze otwarte.
+  const rangeLine=planReps&&s&&s.kind!=='amrap'?`<p class="cs-plan-line cs-a-plan" data-cs-range>Plan: <b>${csEsc(planReps)}${timed?'':' powt.'}</b></p>`:'';
+  const tempoLine=tempoKey?`<p class="cs-key-line">Tempo: ${csEsc(csTempoText(ex.tempo))}</p>`:'';
+  const detBody=infoRow+rangeLine+tempoLine;
+  const detailsHTML=(()=>{
+    if(!showFields||editing||(!detBody&&!showRir))return '';
+    const lbl=showRir&&hasRir?`Zostaw ${csEsc(rirGoal)}`:'Szczegóły serii';
+    if(!rirOpen)return `<button type="button" class="cs-a-more" data-cs-more data-cs-rir-toggle aria-expanded="false" onclick="cwToggleRirQ()"><span>${lbl}</span><em class="sr-only">plan, ostatni wynik${showRir?' i zapas powtórzeń (opcjonalnie)':''}</em>${csIcon('down',16)}</button>`;
+    return `<div class="cs-a-det" data-cs-det role="group" aria-label="Szczegóły serii">
+      ${ex.rirRequired?'':`<button type="button" class="cs-a-more is-open" data-cs-more data-cs-rir-toggle aria-expanded="true" onclick="cwToggleRirQ()"><span>Szczegóły serii</span>${csIcon('up',16)}</button>`}
+      ${detBody}
+      ${showRir?`<div class="cs-rir-q cs-a-rir-open" role="group" aria-label="Ile powtórzeń zostało w zapasie?${ex.rirRequired?' (wymagane)':' (opcjonalnie)'}">
+        <p class="cs-a-rir-head"><span>Ile powtórzeń dałbyś radę jeszcze zrobić?${rirGoal?` <b>Zalecane: ${csEsc(rirGoal)}</b>`:''}</span><em>${ex.rirRequired?'wymagane':'opcjonalnie'}</em></p>
+        <div class="cs-rir-opts">${CS_RIR_OPTS.map(([v,l])=>`<button type="button" data-rir="${v}" class="${rirPicked===v?'is-on':''}" aria-pressed="${rirPicked===v?'true':'false'}" aria-label="Zapas: ${csEsc(l)}" onclick="cwSetRir(${fi},'${v}')">${csEsc(l)}</button>`).join('')}</div></div>`:''}
+    </div>`;
+  })();
   const card=!showFields?`<div class="cs-set-done" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+csIcon('check',20)}</div>
       ${ex.skipped?'':`<p class="cs-done-sum">${sets.filter(x=>x.done).map(x=>csEsc(fmt(x.kg,x.reps)||'—')).join(' · ')}</p>`}`:`
-      ${infoRow}
-      ${tempoKey?`<p class="cs-key-line">Tempo: ${csEsc(csTempoText(ex.tempo))}</p>`:''}
       <p class="cs-result-h sr-only" id="cs-result-h">${editing?'Poprawiasz zapisaną serię':'Twój wynik — wpisana sugestia na dziś, popraw, jeśli było inaczej'}</p>
       <div class="cs-set-grid cs-set-boxes cs-a-boxes" role="group" aria-labelledby="cs-result-h">
         <div class="cs-num cs-box" data-cs-box="reps"><span class="cs-num-lbl sr-only">${timed?'Sekundy':s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia'}</span>${planReps?`<span class="sr-only" id="cs-reps-plan">Plan: ${csEsc(planReps)}${timed?'':' powtórzeń'}</span>`:''}<div class="cs-a-inner">
           <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${fi},-${repStep})">−</button>
-          <span class="cs-a-val"><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${planReps&&!err?' aria-describedby="cs-reps-plan"':''}${errAttr('reps')} value="${csEsc(s.reps)}" data-len="${String(s.reps==null?'':s.reps).length}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="this.dataset.len=this.value.length;cwPatchSet(${fi},'reps',this.value)" onkeydown="cwFieldKey(event,0)"><small aria-hidden="true">${timed?'s':'powt.'}${planReps?` <span class="cs-a-range" data-cs-range>plan ${csEsc(planReps)}</span>`:''}</small></span>
+          <span class="cs-a-val"><input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" data-cs-field="reps" aria-label="Seria ${csEsc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${planReps&&!err?' aria-describedby="cs-reps-plan"':''}${errAttr('reps')} value="${csEsc(s.reps)}" data-len="${String(s.reps==null?'':s.reps).length}" placeholder="${s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="this.dataset.len=this.value.length;cwPatchSet(${fi},'reps',this.value)" onkeydown="cwFieldKey(event,0)"><small aria-hidden="true">${timed?'s':'powt.'}</small></span>
           <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} więcej o ${repStep}" onclick="cwStepReps(${fi},${repStep})">+</button></div></div>
         <div class="cs-num cs-box cs-box-kg" data-cs-box="kg"><span class="cs-num-lbl sr-only" id="cs-kg-lbl">${weightUnit?'Ciężar (kg)':csEsc(loadLbl)}</span><div class="cs-a-inner">
           <button type="button" class="cs-step" aria-label="Ciężar mniej o ${csNum(kgStep)}" onclick="cwStepKg(${fi},-${kgStep})">−</button>
@@ -1519,10 +1553,7 @@ function cwSimpleExerciseHTML(cw,ex){
           <button type="button" class="cs-step" aria-label="Ciężar więcej o ${csNum(kgStep)}" onclick="cwStepKg(${fi},${kgStep})">+</button></div></div>
       </div>
       ${err?`<p class="cs-field-err" id="cs-set-err" role="alert">${csEsc(err.msg)}</p>`:''}
-      ${showRir&&!rirOpen?`<button type="button" class="cs-rir-toggle cs-a-rir" data-cs-rir-toggle aria-expanded="false" onclick="cwToggleRirQ()"><span class="cs-a-rir-t">${hasRir?`Zostaw <b>${csEsc(rirGoal.replace(/ w zapasie$/,''))}</b>${/ w zapasie$/.test(rirGoal)?' w zapasie':''}`:'Ile powtórzeń zostało w zapasie?'}</span><em class="sr-only">opcjonalnie</em>${csIcon('down',16)}</button>`:''}
-      ${showRir&&rirOpen?`<div class="cs-rir-q cs-a-rir-open" role="group" aria-label="Ile powtórzeń zostało w zapasie?${ex.rirRequired?' (wymagane)':' (opcjonalnie)'}">
-        <button type="button" class="cs-a-rir-head" data-cs-rir-toggle aria-expanded="true" onclick="${ex.rirRequired?'':'cwToggleRirQ()'}"${ex.rirRequired?' disabled':''}><span>Ile powtórzeń dałbyś radę jeszcze zrobić?${rirGoal?` <b>Zalecane: ${csEsc(rirGoal)}</b>`:''}</span><em>${ex.rirRequired?'wymagane':'opcjonalnie'}</em>${ex.rirRequired?'':csIcon('up',16)}</button>
-        <div class="cs-rir-opts">${CS_RIR_OPTS.map(([v,l])=>`<button type="button" data-rir="${v}" class="${rirPicked===v?'is-on':''}" aria-pressed="${rirPicked===v?'true':'false'}" aria-label="Zapas: ${csEsc(l)}" onclick="cwSetRir(${fi},'${v}')">${csEsc(l)}</button>`).join('')}</div></div>`:''}
+      ${detailsHTML}
 `;
   const primary=editing
     ?`<button type="button" class="cs-btn cs-btn-primary" data-cs-primary="edit" onclick="cwEditSave()"><span>Zapisz poprawkę serii ${csEsc(setNo)}</span>${csIcon('check',22)}</button>`
@@ -1546,19 +1577,19 @@ function cwSimpleExerciseHTML(cw,ex){
     :'';
   const doneTxt=doneN?', zrobione: '+doneN:'';
   const mute=typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():'';
-  return `<div class="cs-ex cs-ex-a cs-ex-min">
+  // Nazwa: główna część pogrubiona, dopisek w nawiasie mniejszy i szary („(obunóż, wąski rozstaw)”).
+  const nm=String(ex.name||'');const nmM=nm.match(/^(.*?\S)\s*(\([^()]*\))\s*$/);
+  const nameMain=nmM?nmM[1]:nm,nameSub=nmM?nmM[2]:'';
+  return `<div class="cs-ex cs-ex-a cs-ex-min cs-ex-film">
     <div class="cs-ex-top">
       <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${csIcon('back',24)}</button>
-      <h2 class="cs-ex-name">${ex.ssLabel?`<span class="cw-ss-badge">${csEsc(ex.ssLabel)}</span> `:''}${csEsc(ex.name)}</h2>
-      <button type="button" class="cs-icon-btn cs-help-btn" data-cs-help aria-label="Pomoc i opcje" aria-haspopup="dialog" onclick="cwMenu()">${csIcon('more',22)}</button>
+      <span class="cs-a-prog cs-ex-sub"><span class="cs-ex-pos" aria-hidden="true">${idx+1}/${n}</span><span class="sr-only">Ćwiczenie ${idx+1} z ${n}</span><span class="cs-a-dot" aria-hidden="true">·</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span></span>
+      <span class="cs-a-tools"><button type="button" class="cs-icon-btn cs-help-btn" data-cs-help aria-label="Pomoc i opcje" aria-haspopup="dialog" onclick="cwMenu()">${csIcon('more',22)}</button>${mute}<button type="button" class="cs-hist-btn cs-a-hist" data-cs-history aria-label="Historia tego ćwiczenia" onclick="cwOpenSheet('history')">${csIcon('chart',22)}<span class="sr-only">Historia</span></button></span>
     </div>
+    <div class="cs-ex-segs" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-hidden="true">${segs}</div>
     <div class="cs-ex-scroll" data-cs-swipe>
       <div class="cs-ex-body">
-        <div class="cs-a-prog cs-ex-sub">
-          <span class="cs-ex-pos" aria-hidden="true">Ćwiczenie ${idx+1}/${n}</span><span class="sr-only">Ćwiczenie ${idx+1} z ${n}</span><span class="cs-a-dot" aria-hidden="true">·</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span>
-          <span class="cs-a-tools">${mute}<button type="button" class="cs-hist-btn cs-a-hist" data-cs-history aria-label="Historia tego ćwiczenia" onclick="cwOpenSheet('history')">${csIcon('chart',18)}<span>Historia</span></button></span>
-          <div class="cs-ex-segs" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-hidden="true">${segs}</div>
-        </div>
+        <h2 class="cs-ex-name">${ex.ssLabel?`<span class="cw-ss-badge">${csEsc(ex.ssLabel)}</span> `:''}<span class="cs-ex-main">${csEsc(nameMain)}</span>${nameSub?` <span class="cs-ex-extra">${csEsc(nameSub)}</span>`:''}</h2>
         ${video}
         ${note.key&&note.full?`<p class="cs-key-note" role="note"><b>Uwaga trenera:</b> ${csEsc(note.full)}</p>`:''}
         ${others.length?`<p class="cs-ex-ss">Bez przerwy z: ${others.map(o=>csEsc((o.ssLabel?o.ssLabel+' ':'')+csShortName(o.name))).join(', ')}</p>`:''}

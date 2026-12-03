@@ -1593,3 +1593,64 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 /* Koniec przerwy na zablokowanym telefonie (client-rest-push.js) */
 .crp-row span{display:flex;flex-direction:column;gap:2px}
 .crp-row small{font-size:.8125rem;color:var(--muted,#5d6679)}
+
+/* ===== Ekran ćwiczenia z dużym filmem (3.12, gałąź feature/ekran-cwiczenia-film; nadpisuje Minimal) =====
+   Wzór: makieta Piotra. Góra: ‹ · „6/8 · czas” · ⋯ 🔊 🎤 📈 (same ikony, bez ramek), cienki pasek postępu;
+   nazwa wyśrodkowana nad filmem (dopisek w nawiasie mniejszy, szary); film prawie na całą szerokość — rośnie
+   do wolnego miejsca (csExFit, maks. kwadrat); „Seria k z n”, pasek serii; Ciężar | Powtórzenia; reszta na żądanie. */
+.cw-ex-mode .cs-ex-film .cs-ex-top { border-bottom: 0; box-shadow: none; display: flex; align-items: center; gap: 0; min-height: 48px; padding: calc(2px + var(--cs-sat)) calc(4px + var(--cs-sar)) 0 calc(2px + var(--cs-sal)); border: 0; }
+.cs-ex-film .cs-ex-top .cs-back-btn { flex: 0 0 44px; }
+.cs-ex-film .cs-ex-top .cs-a-prog { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 2px; white-space: nowrap; overflow: hidden; }
+.cs-ex-film .cs-ex-top .cs-a-prog .cs-ex-pos, .cs-ex-film .cs-ex-top .cs-a-prog .cs-ex-clock { font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
+.cs-ex-film .cs-ex-top .cs-a-tools { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 0; }
+.cs-ex-film .cs-a-tools .cs-help-btn, .cs-ex-film .cs-a-tools .cs-a-hist, .cs-ex-film .cs-a-tools .pv-mute, .cs-ex-film .cs-a-tools .vc-mic { width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); box-shadow: none; }
+.cs-ex-film .cs-a-tools .cs-a-hist .cs-ico { color: var(--text-primary); }
+.cs-ex-film .cs-a-tools .cs-a-hist::after { display: none; }
+.cs-ex-film .cs-a-tools .vc-mic.is-on { color: var(--accent); }
+.cs-ex-film > .cs-ex-segs { border: 0; box-shadow: none; padding: 0; display: grid; gap: 4px; margin: 2px calc(16px + var(--cs-sar)) 4px calc(16px + var(--cs-sal)); }
+.cs-ex-film > .cs-ex-segs span { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.cs-ex-film > .cs-ex-segs span.is-past { background: var(--text-primary); }
+.cs-ex-film > .cs-ex-segs span.is-now { background: var(--accent); }
+.cw-ex-mode .cs-ex-film .cs-ex-body { gap: 10px; }
+.cw-ex-mode .cs-ex-film .cs-ex-name { margin: 2px 0 0; text-align: center; font-size: 1.375rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.cs-ex-film .cs-ex-name .cs-ex-main { display: block; }
+.cs-ex-film .cs-ex-name .cs-ex-extra { display: block; margin-top: 2px; font-size: 1rem; font-weight: 500; color: var(--text-secondary); letter-spacing: 0; }
+/* Film: główny element. Bazowo 4:3, csExFit dopasowuje wysokość (do kwadratu albo w dół do 150 px). */
+.cs-ex-film .cs-a-video { border-radius: 18px; }
+.cs-ex-film .cs-a-video:not([style*="height"]) .cs-video-frame { aspect-ratio: 4 / 3; max-height: 48vh; }
+.cs-ex-film .cs-a-video.is-playing:not([style*="height"]) .cs-video-frame { aspect-ratio: 4 / 3; max-height: 48vh; }
+.cs-ex-film .cs-a-video .cs-video-frame img { object-position: center; }
+.cs-ex-film .cs-a-play .cs-video-play { width: 72px; height: 72px; }
+.cs-ex-film .cs-a-play .cs-video-play svg { width: 30px; height: 30px; }
+/* Seria */
+.cs-ex-film .cs-set { gap: 10px; }
+.cs-ex-film .cs-set .cs-set-head { align-items: stretch; text-align: center; }
+.cs-ex-film .cs-set .cs-set-no { display: block; text-align: center; font-size: 2rem; }
+.cs-ex-film .cs-set .cs-dots button { height: 44px; border-radius: 14px; border-color: transparent; }
+.cs-ex-film .cs-set .cs-dots button.is-done { border-color: transparent; }
+/* Szczegóły serii na żądanie — tekst bez ramki */
+.cs-ex-film .cs-a-more { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; margin: -4px 0 0; padding: 0 8px; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.cs-ex-film .cs-a-more.is-open { justify-content: center; }
+.cs-ex-film .cs-a-more:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.cs-ex-film .cs-a-det { display: flex; flex-direction: column; gap: 6px; }
+.cs-ex-film .cs-a-det .cs-a-info, .cs-ex-film .cs-a-det .cs-a-plan, .cs-ex-film .cs-a-det .cs-key-line { margin: 0; text-align: center; font-size: 0.9375rem; color: var(--text-secondary); }
+.cs-ex-film .cs-a-det .cs-a-plan b { color: var(--text-primary); }
+.cs-ex-film .cs-a-det .cs-a-rir-head { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 4px; border: 0; background: transparent; font-size: 0.9375rem; color: var(--text-primary); }
+.cs-ex-film .cs-a-det .cs-a-rir-head > span { flex: 1 1 auto; }
+.cs-ex-film .cs-a-det .cs-a-rir-head em { font-style: normal; font-size: 0.8125rem; color: var(--text-secondary); }
+@media (max-height: 700px) {
+  .cw-ex-mode .cs-ex-film .cs-ex-name { font-size: 1.1875rem; }
+  .cs-ex-film .cs-ex-name .cs-ex-extra { font-size: 0.875rem; }
+  .cs-ex-film .cs-set .cs-set-no { font-size: 1.625rem; }
+  .cw-ex-mode .cs-ex-film .cs-ex-body { gap: 8px; }
+}
+/* Niski film (duża czcionka / mały ekran): mniejszy ▶, bez przycisku „obraz w obrazie” (zostaje ⤢). */
+.cs-ex-film .cs-a-video.is-short .cs-a-pip { display: none; }
+.cs-ex-film .cs-a-video.is-short .cs-a-play .cs-video-play { width: 56px; height: 56px; }
+.cs-ex-film .cs-a-video.is-short .cs-a-play .cs-video-play svg { width: 24px; height: 24px; }
+/* Brakuje kilku pikseli mimo najniższego filmu — ciaśniej, nic nie znika. */
+.cw-ex-mode.cs-ex-snug .cs-ex-film .cs-ex-body { gap: 4px; }
+.cw-ex-mode.cs-ex-snug .cs-ex-film .cs-set { gap: 6px; }
+.cw-ex-mode.cs-ex-snug .cs-ex-film .cs-ex-name { font-size: 1.125rem; }
+.cw-ex-mode.cs-ex-snug .cs-ex-film .cs-set .cs-set-no { font-size: 1.5rem; }
+.cw-ex-mode.cs-ex-snug .cs-ex-film .cs-a-more { margin: 0; }

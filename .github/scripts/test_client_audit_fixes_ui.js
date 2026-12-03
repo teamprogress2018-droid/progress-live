@@ -95,7 +95,7 @@ const sheetText = (page) => page.evaluate(() => { const s = document.querySelect
   ok('hantle (goblet): 9 → 10 → 12 → 14 kg (nie 11,5 / 14,5)', seq.join('|') === '10|12|14', seq.join('|'));
   await page.tap(minus); await page.tap(minus); await page.tap(minus);
   ok('hantle w dół: 14 → 12 → 10 → 9 kg', await kgVal() === '9', await kgVal());
-  await page.evaluate(() => { window._cw.exIdx = 1; cwRender(); }); await page.waitForTimeout(100);
+  await page.evaluate(() => { window._cw.exIdx = 1; window._cw.showRirQ = true; cwRender(); }); await page.waitForTimeout(100);
   await page.tap(plus);
   ok('sztanga: 60 → 62,5 kg', await kgVal() === '62,5', await kgVal());
   const lbl = await page.$eval(plus, (e) => e.getAttribute('aria-label'));
@@ -107,7 +107,7 @@ const sheetText = (page) => page.evaluate(() => { const s = document.querySelect
   // ---------- 3. Propozycja ciężaru nazwana wprost ----------
   await boot(page, { exercises: [ex('Przysiad Goblet', 12), ex('Wyciskanie hantli leżąc', 10, { reps: '8-12' })],
     history: [[{ name: 'Przysiad Goblet', kg: 12, reps: 10 }, { name: 'Wyciskanie hantli leżąc', kg: 10, reps: 9 }]] });
-  const st = await page.evaluate(() => ({ kg: document.querySelector('[data-cs-field="kg"]').value, line: (document.querySelector('[data-cs-target]') || {}).textContent || '', label: document.getElementById('cs-result-h').textContent }));
+  const st = await page.evaluate(() => { window._cw.showRirQ = true; cwRender(); return 0; }).then(() => page.evaluate(() => ({ kg: document.querySelector('[data-cs-field="kg"]').value, line: (document.querySelector('[data-cs-target]') || {}).textContent || '', label: document.getElementById('cs-result-h').textContent })));
   const num = parseFloat(String(st.kg).replace(',', '.'));
   if (num > 12) {
     ok('wyższy ciężar niż ostatnio: „Ostatnio: 12 kg × 10 | Sugestia: 14 kg …” na ekranie', /Ostatnio: 12 kg × 10/.test(st.line) && new RegExp('Sugestia: ' + st.kg + ' kg').test(st.line), JSON.stringify(st));
@@ -120,7 +120,7 @@ const sheetText = (page) => page.evaluate(() => { const s = document.querySelect
   if (st2.kg === '10' && st2.reps === '10') ok('progresja powtórzeń: „Ostatnio: 10 kg × 9 | Sugestia: 10 kg × 10”', /Ostatnio: 10 kg × 9/.test(st2.line) && /Sugestia: 10 kg × 10/.test(st2.line), JSON.stringify(st2));
   else ok('progresja powtórzeń: linia zgodna z polami', !st2.line || st2.line.includes(st2.kg), JSON.stringify(st2));
   await boot(page, { exercises: [ex('Przysiad Goblet', 12)] });
-  ok('bez historii: brak „Ostatnio”, tylko sugestia z planu', await page.evaluate(() => !document.querySelector('[data-cs-last]') && /Sugestia: 12 kg/.test((document.querySelector('[data-cs-target]') || {}).textContent || '')));
+  ok('bez historii: brak „Ostatnio”, tylko sugestia z planu (w „Szczegółach serii”)', await page.evaluate(() => { window._cw.showRirQ = true; cwRender(); return true; }) && await page.evaluate(() => !document.querySelector('[data-cs-last]') && /Sugestia: 12 kg/.test((document.querySelector('[data-cs-target]') || {}).textContent || '')));
 
   // ---------- 4. Zamiana ćwiczenia bez zamienników trenera ----------
   await boot(page, { exercises: [ex('Przysiad Goblet', 12), ex('Wyciskanie hantli leżąc', 10), ex('Ściąganie drążka wyciąg', 30)] });

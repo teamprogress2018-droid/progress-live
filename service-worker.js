@@ -42,7 +42,8 @@
 // Wersja 156: płynne odliczanie przerwy (równe tyknięcia, cyfry głosu trenera z pamięci, przycięte „jeden”/„dwa”).
 // Wersja 157: „Prowadź mnie” z opisu ćwiczenia bez zatwierdzonych wskazówek; jasny komunikat Face ID bez serwera.
 // Wersja 158: bez pola „Jak wykonać ćwiczenie?” na ekranie ćwiczenia.
-const CACHE_NAME='progress-live-shell-v158';
+// Wersja 159: ekran ćwiczenia z dużym filmem (makieta Piotra) — ikony w nagłówku, szczegóły serii na żądanie.
+const CACHE_NAME='progress-live-shell-v159';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

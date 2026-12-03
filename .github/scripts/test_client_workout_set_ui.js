@@ -34,13 +34,14 @@ let fails=0;let W=0;const ok=(n,c,x)=>{console.log((c?'OK   ':'FAIL ')+W+' px: '
   const vis=sel=>page.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.height>0;},sel);
   await boot(true,'a');
   const t=await page.evaluate(()=>document.querySelector('.cs-ex').innerText);
-  ok('pełna nazwa ćwiczenia (bez ucinania)', /Unoszenie bokiem na maszynie \(siedząc, z podparciem klatki\)/.test(t));
+  ok('pełna nazwa ćwiczenia (bez ucinania)', /Unoszenie bokiem na maszynie \(siedząc, z podparciem klatki\)/.test(await page.evaluate(()=>document.querySelector('.cs-ex-name').textContent.replace(/\s+/g,' '))));
   ok('brak PRIORYTET/tempo/RPE/wariantów na ekranie', !/PRIORYTET|Tempo|RPE|warianty/i.test(t));
-  ok('cel: zakres „plan 10–12” przy powtórzeniach, 15 kg w polu + około 2–3', /plan 10–12/.test(t)&&await page.inputValue('[data-cs-field="kg"]')==='15'&&/około 2–3 powtórzeń w zapasie/i.test(t));
+  ok('cel: zakres „plan 10–12” przy powtórzeniach, 15 kg w polu + około 2–3', !!(await page.$('[data-cs-more]'))&&await page.inputValue('[data-cs-field="kg"]')==='15'&&/około 2–3 powtórzeń w zapasie/i.test(t));
   ok('jeden przycisk w stopce', await page.evaluate(()=>document.querySelectorAll('.cs-ex-foot button').length)===1);
   for(const s of ['.cs-set-grid','[data-cs-primary="save"]','[data-cs-video]','[data-cs-rir-toggle]']) ok('widoczne bez przewijania: '+s, await vis(s));
   // Zapas powtórzeń jest schowany pod jednym przyciskiem (opcjonalny); po rozwinięciu „?” i odpowiedzi.
   await page.click('[data-cs-rir-toggle]');ok('zapas rozwija się z przycisku', await page.isVisible('.cs-rir-opts'));
+  ok('po rozwinięciu zakres z planu „Plan: 10–12 powt.”', /Plan: 10–12 powt\./.test(await page.evaluate(()=>document.querySelector('[data-cs-det]').innerText)));
   ok('po rozwinięciu pytanie prostym językiem', /Ile powtórzeń dałbyś radę jeszcze zrobić\?/.test(await page.evaluate(()=>document.querySelector('.cs-ex').innerText)));
   // Technika
   await page.click('[data-cs-help]');await page.click('[data-cs-menu-tech]');const tech=await page.evaluate(()=>document.querySelector('.cs-sheet').innerText);
