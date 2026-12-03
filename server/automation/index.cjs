@@ -117,3 +117,6 @@ if (WA_ON) exports.whatsappWebhook = onRequest({region: 'europe-west1', maxInsta
 exports.voiceNameClips = require('./voice-names.cjs').voiceNameClipsFunction();
 // Prowadzenie treningu: zatwierdzone wskazówki techniczne głosem trenera (ten sam sekret, pilot.sh voice).
 exports.voiceCueClips = require('./voice-cues.cjs').voiceCueClipsFunction();
+
+// Logowanie kluczem dostępu (Face ID / Touch ID / odcisk palca) — passkeys.cjs.
+Object.assign(exports, require('./passkeys.cjs').passkeyFunctions());

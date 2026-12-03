@@ -36,7 +36,8 @@
 // Wersja 150: Mobile Experience 3.0 krok 1 — haptyka, „Nie wygaszaj ekranu”, „ile zostało przerwy?”, skróty z ikony.
 // Wersja 151: start bez internetu — SDK Firebase w osobnej pamięci, aplikacja klienta otwiera się z kopii danych (client-offline.js).
 // Wersja 152: powiadomienia — limit 1 przypomnienia dziennie, „Wyślij test z serwera” u klienta.
-const CACHE_NAME='progress-live-shell-v152';
+// Wersja 153: logowanie bez hasła (Face ID / odcisk palca) — passkeys.js.
+const CACHE_NAME='progress-live-shell-v153';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

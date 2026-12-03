@@ -907,6 +907,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_offline_start_ui.js
 
+      - name: 6d2e3. Logowanie bez hasła — prawdziwy podpis (wirtualny klucz Chromium + @simplewebauthn/server)
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts @simplewebauthn/server@13.3.3
+          node .github/scripts/test_passkeys_ui.js
+
       - name: 6d2e. Dzisiaj — wariant B „Personalny” (wiadomość od trenera, zadania na dziś, 10 scenariuszy iOS/Android)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_today_b_ui.js

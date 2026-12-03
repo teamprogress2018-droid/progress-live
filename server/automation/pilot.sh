@@ -7,6 +7,7 @@
 #   bash server/automation/pilot.sh vapid        — klucze Web Push (tylko jeśli sekretu jeszcze nie ma)
 #   bash server/automation/pilot.sh push         — wdrożenie funkcji commsScheduler, trainerMessagePush i pushTest (bez WhatsApp)
 #   bash server/automation/pilot.sh voice        — głos trenera: imiona klientów i wskazówki do ćwiczeń (sekret ElevenLabs + funkcje voiceNameClips, voiceCueClips)
+#   bash server/automation/pilot.sh passkeys     — logowanie Face ID / odciskiem: uprawnienie do tokenów, czyszczenie wyzwań (TTL), 4 funkcje
 #   bash server/automation/pilot.sh enable UID   — włączenie wiadomości dla trenera w trybie SYMULACJI
 #   bash server/automation/pilot.sh live UID     — przełączenie trenera na prawdziwą wysyłkę push
 #   bash server/automation/pilot.sh status UID   — stan serwera (commsStatus) bez treści
@@ -67,6 +68,21 @@ push)
   node server/automation/prepare-deploy.cjs
   npm install --prefix server/automation/.runtime --silent --no-audit --no-fund
   ( cd server/automation && firebase deploy --project "$P" --config firebase.json --only functions:autoflow-pending:commsScheduler,functions:autoflow-pending:trainerMessagePush,functions:autoflow-pending:pushTest --non-interactive )
+  ;;
+passkeys)
+  # Funkcje 2. generacji działają na domyślnym koncie usługi Compute Engine. createCustomToken potrzebuje prawa
+  # do podpisywania (signBlob) na tym koncie. Nadajemy je tylko temu kontu, tylko na nim samym.
+  num="$(gcloud projects describe "$P" --format='value(projectNumber)')"
+  sa="$num-compute@developer.gserviceaccount.com"
+  gcloud iam service-accounts add-iam-policy-binding "$sa" --project "$P" \
+    --member="serviceAccount:$sa" --role=roles/iam.serviceAccountTokenCreator --condition=None >/dev/null
+  echo "Konto funkcji może wystawiać tokeny logowania: $sa"
+  # Nieużyte wyzwania (np. przerwane logowanie) Firestore usuwa sam po czasie z pola expireAt.
+  gcloud firestore fields ttls update expireAt --collection-group=passkeyChallenges --enable-ttl --project "$P" --async >/dev/null 2>&1 \
+    && echo "Czyszczenie starych wyzwań (TTL) włączone." || echo "Uwaga: nie udało się włączyć TTL — wyzwania i tak są jednorazowe i ważne 5 minut."
+  node server/automation/prepare-deploy.cjs
+  npm install --prefix server/automation/.runtime --silent --no-audit --no-fund
+  ( cd server/automation && firebase deploy --project "$P" --config firebase.json --only functions:autoflow-pending:passkeyRegisterOptions,functions:autoflow-pending:passkeyRegisterVerify,functions:autoflow-pending:passkeyLoginOptions,functions:autoflow-pending:passkeyLoginVerify --non-interactive )
   ;;
 voice)
   # Imiona klientów głosem trenera: najpierw sekret (jednorazowo), potem wdrożenie funkcji voiceNameClips.

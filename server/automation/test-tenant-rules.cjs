@@ -533,6 +533,20 @@ test('communication: client cases, contact preferences, push subscriptions and s
   denied(await patch('pushTests/' + ptId, {status: 'sent'}, userA), 'client cannot change the result');
   denied(await write('pushTests/' + run + '-pt3', {...pt, id: run + '-pt3', clientId: 'someone-else'}, userA), 'client cannot order a test for another client');
 
+  // Klucze dostępu (passkeys): tylko serwer zapisuje, właściciel czyta i usuwa swoje.
+  const pkId = run + '-pk';
+  await seed('passkeys/' + pkId, {id: pkId, uid: userA.uid, credentialId: 'cred', publicKey: 'pub', counter: 0, device: 'iPhone', createdAt: now});
+  ok(await read('passkeys/' + pkId, userA), 'owner reads own passkey');
+  ok(await query('passkeys', userA, [['uid', 'EQUAL', userA.uid]]), 'owner lists own passkeys');
+  denied(await query('passkeys', userB, [['uid', 'EQUAL', userA.uid]]), 'another user cannot list someone else’s passkeys');
+  denied(await read('passkeys/' + pkId, ownerA), 'trainer cannot read client passkey');
+  denied(await write('passkeys/' + run + '-pk2', {id: run + '-pk2', uid: userA.uid, credentialId: 'x', publicKey: 'attacker', counter: 0}, userA), 'client cannot plant a passkey (server only)');
+  denied(await patch('passkeys/' + pkId, {publicKey: 'attacker'}, userA), 'owner cannot swap the public key');
+  denied(await remove('passkeys/' + pkId, userB), 'another user cannot delete the passkey');
+  ok(await remove('passkeys/' + pkId, userA), 'owner removes own passkey');
+  await seed('passkeyChallenges/' + run + '-ch', {challenge: 'c', kind: 'login', uid: null});
+  denied(await read('passkeyChallenges/' + run + '-ch', userA), 'challenges are server only');
+
   const tsubId = run + '-tsub';
   const tsub = {id: tsubId, trainerId: trainerA, endpoint: 'https://push.example.test/trainer', keys: {p256dh: 'k', auth: 'a'}, device: 'iPhone', kinds: ['message', 'video'], createdAt: now};
   ok(await write('trainerPushSubscriptions/' + tsubId, tsub, ownerA), 'trainer stores own device for client-activity push');

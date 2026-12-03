@@ -458,6 +458,16 @@ service cloud.firestore {
         && smallText(request.resource.data.createdAt, 40);
       allow update, delete: if false;
     }
+    // Klucze dostępu (Face ID / odcisk palca): tylko klucz PUBLICZNY, zapisuje wyłącznie serwer (passkeys.cjs).
+    // Właściciel konta widzi i usuwa swoje urządzenia; nikt inny ich nie widzi.
+    match /passkeys/{docId} {
+      allow get, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create, update: if false;
+    }
+    match /passkeyChallenges/{docId} {
+      allow read, write: if false;
+    }
     // Urządzenia TRENERA do powiadomień o aktywności klientów (wiadomość, film, koniec treningu).
     // Tylko trener z rolą zapisuje i czyta własne; klienci ich nie widzą. Bez aktualizacji: zmiana = usuń + utwórz.
     match /trainerPushSubscriptions/{docId} {
