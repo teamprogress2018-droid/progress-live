@@ -139,6 +139,7 @@ const shot = async (page, P, name) => page.screenshot({ path: path.join(SHOTS, P
     ok(tag + ': jedna czerwona akcja „Zapisz serię” na dole', /^Zapisz serię$/.test(g.primaryText.trim()) && g.reds === 1, g.primaryText + ' reds=' + g.reds);
     ok(tag + ': pełna nazwa ćwiczenia (bez ucinania), „Ćwiczenie 1/3”, czas, „Historia”', g.nameFull && /Ćwiczenie 1\/3/.test(g.text) && /Historia/.test(g.text) && /\d\d:\d\d/.test(g.text), JSON.stringify({ nameFull: g.nameFull }));
     ok(tag + ': „Ostatnio | Sugestia” z historii klienta i progresji' + (P.history ? '' : ' (bez historii — sama sugestia)'), P.history ? /Ostatnio: 27,5 kg × 12/.test(g.info) && /Sugestia: 30 kg × 10/.test(g.info) : (!/Ostatnio/.test(g.info) && /Sugestia: 30 kg × 10/.test(g.info)), g.info);
+    ok(tag + ': bez pola „Jak wykonać ćwiczenie?” na ekranie (opis jest w „⋯”)', await page.evaluate(() => !document.querySelector('#clive-player-inner [data-cs-how], #clive-player-inner .is-howto')));
     ok(tag + ': kolejność: nazwa → postęp → film → seria → serie → plan → pola → przycisk', g.order.every((v, i, a) => v != null && (i === 0 || v >= a[i - 1])), JSON.stringify(g.order));
     ok(tag + ': „Seria 1 z 2”, plan powtórzeń, pola wpisane (ciężar i powtórzenia)', /Seria 1 z 2/.test(g.text) && /plan 10–12/.test(g.text) && await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value !== '' && document.querySelector('[data-cs-field="reps"]').value !== ''), g.text.slice(0, 200));
     // 4. Jeden ekran

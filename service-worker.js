@@ -41,7 +41,8 @@
 // Wersja 155: koniec przerwy na zablokowanym telefonie — push „Koniec przerwy” (client-rest-push.js).
 // Wersja 156: płynne odliczanie przerwy (równe tyknięcia, cyfry głosu trenera z pamięci, przycięte „jeden”/„dwa”).
 // Wersja 157: „Prowadź mnie” z opisu ćwiczenia bez zatwierdzonych wskazówek; jasny komunikat Face ID bez serwera.
-const CACHE_NAME='progress-live-shell-v157';
+// Wersja 158: bez pola „Jak wykonać ćwiczenie?” na ekranie ćwiczenia.
+const CACHE_NAME='progress-live-shell-v158';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
