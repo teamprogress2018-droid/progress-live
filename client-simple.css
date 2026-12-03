@@ -1654,3 +1654,6 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 .cw-ex-mode.cs-ex-snug .cs-ex-film .cs-ex-name { font-size: 1.125rem; }
 .cw-ex-mode.cs-ex-snug .cs-ex-film .cs-set .cs-set-no { font-size: 1.5rem; }
 .cw-ex-mode.cs-ex-snug .cs-ex-film .cs-a-more { margin: 0; }
+/* Ciężar | Powtórzenia: jaśniejsza ramka jak na makiecie (decyzja Piotra 3.12); pole z kursorem dostaje akcent. */
+.cs-ex-film .cs-a-boxes .cs-box { border: 1.5px solid color-mix(in srgb, var(--text-primary) 20%, var(--bg-card)); border-radius: 18px; }
+.cs-ex-film .cs-a-boxes .cs-box:focus-within { border-color: var(--accent); }
