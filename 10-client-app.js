@@ -1515,8 +1515,8 @@ function cwClose(force){
     if(typeof notify==='function')notify('Trening zapisano do wznowienia');
   }
   cwClearTimers();
-  if(typeof pvStop==='function')pvStop();
   if(typeof csPipExit==='function')try{csPipExit();}catch(e){}
+  if(typeof pvStop==='function')pvStop();
   window._cw=null;
   const wrap=document.getElementById('clive-player');
   if(wrap)wrap.hidden=true;
