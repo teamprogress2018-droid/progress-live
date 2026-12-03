@@ -1581,3 +1581,11 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 .pk-dev small{font-size:.8125rem;color:var(--muted,#5d6679)}
 .pk-del{min-height:44px;padding:0 14px;flex:none}
 .pk-msg{margin-top:8px}
+
+/* Film w małym okienku (client-pip.js) */
+.cs-a-video .cs-a-pip{position:absolute;right:56px;bottom:8px;width:44px;height:44px;border-radius:12px;border:0;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+.cs-a-video .cs-a-pip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cs-a-video.is-pip{background:var(--surface-2,#eef0f3)}
+.cs-a-pipnote{height:100%;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 12px;text-align:center;color:var(--text,#20242b);font-size:.875rem}
+.cs-a-pipback{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--border-strong,#c9ced6);background:var(--surface,#fff);color:var(--text,#20242b);font-weight:600;font-size:.875rem;cursor:pointer}
+.cs-a-video.no-media .cs-a-pip, .cw-ex-mode.cs-ex-tight .cs-a-pip { display: none; }

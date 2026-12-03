@@ -166,8 +166,21 @@ function csStart(planId,dayIdx){
 window.csStart=csStart;
 
 function csTodayState(c){
-  const slot=typeof capTodaySlot==='function'?capTodaySlot(c):{kind:'noplan'};
-  const inProgress=typeof cwFindResumable==='function'&&slot.plan?cwFindResumable(slot.plan.id,slot.dayIdx):null;
+  let slot=typeof capTodaySlot==='function'?capTodaySlot(c):{kind:'noplan'};
+  let inProgress=typeof cwFindResumable==='function'&&slot.plan?cwFindResumable(slot.plan.id,slot.dayIdx):null;
+  // Rozpoczęty DZIŚ trening z innego dnia planu (np. rotacja przesunęła się po zapisie sesji w toku albo po
+  // treningu Live): „Wznów” zostaje, a karta i przycisk dotyczą dnia, który klient faktycznie zaczął.
+  if(!inProgress&&slot.plan&&typeof cwFindResumable==='function'){
+    const days=slot.plan.days||[];const today=typeof todayYmd==='function'?todayYmd():'';
+    const draft=typeof cwReadLocal==='function'?cwReadLocal():null;const ds=draft&&draft.state;
+    let idx=null;
+    if(ds&&ds.planId===slot.plan.id&&ds.sessionId&&!['completed','partial'].includes(ds.status))idx=Number(ds.dayIdx);
+    else{const r=(window.SE||[]).find(x=>x&&x.clientId===c.id&&x.source==='client'&&x.status==='in_progress'&&x.planId===slot.plan.id&&x.date===today);if(r)idx=Number(r.dayIdx);}
+    if(idx!=null&&idx!==Number(slot.dayIdx)&&days[idx]){
+      const found=cwFindResumable(slot.plan.id,idx);
+      if(found){inProgress=found;slot=Object.assign({},slot,{dayIdx:idx,day:days[idx]});}
+    }
+  }
   return {slot,inProgress};
 }
 
@@ -1520,13 +1533,17 @@ function cwSimpleExerciseHTML(cw,ex){
   const vidKind=csInlineVideoKind(ex);
   const playing=vidKind&&cw.inlineVid===idx;
   const how=(()=>{const t=csTechHowTip(ex);return t?t.split(/(?<=[.!?])\s+/)[0]:'';})();
-  const frameInner=playing?csInlineVideoHTML(ex):(media?`<img src="${csEsc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:'');
+  // Film w małym okienku (client-pip.js): ramka pokazuje tylko informację + „Wróć do ramki”.
+  const inPip=typeof csPipActiveFor==='function'&&csPipActiveFor(idx);
+  const pipBtn=!inPip&&typeof csPipBtnHTML==='function'?csPipBtnHTML(ex):'';
+  const frameInner=inPip?csPipNoteHTML(ex):playing?csInlineVideoHTML(ex):(media?`<img src="${csEsc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:'');
   const howHTML=`<button type="button" class="cs-a-how cs-tech-btn" data-cs-how onclick="cwOpenSheet('tech')"><span class="cs-a-how-t">${how?csEsc(how):'Jak wykonać ćwiczenie?'}</span><span class="cs-a-how-more">${vidKind?'Film i opis':'Pełny opis'} ${csIcon('chevron',16)}</span></button>`;
-  const video=(media||vidKind)?`<div class="cs-a-video${media||playing?'':' no-media'}${playing?' is-playing':''}" data-cs-vframe data-cs-video>
+  const video=(media||vidKind)?`<div class="cs-a-video${media||playing||inPip?'':' no-media'}${playing?' is-playing':''}${inPip?' is-pip':''}" data-cs-vframe data-cs-video>
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
-        ${playing?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:`<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>`}</button>`}
-        ${vidKind?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${csIcon('expand',20)}</button>`:''}
-        ${playing?'':howHTML}
+        ${playing||inPip?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:`<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>`}</button>`}
+        ${vidKind&&!inPip?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${csIcon('expand',20)}</button>`:''}
+        ${pipBtn}
+        ${playing||inPip?'':howHTML}
       </div>`
     :`<div class="cs-a-video no-media is-howto" data-cs-video>${howHTML}</div>`;
   const doneTxt=doneN?', zrobione: '+doneN:'';

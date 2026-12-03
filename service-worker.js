@@ -37,7 +37,8 @@
 // Wersja 151: start bez internetu — SDK Firebase w osobnej pamięci, aplikacja klienta otwiera się z kopii danych (client-offline.js).
 // Wersja 152: powiadomienia — limit 1 przypomnienia dziennie, „Wyślij test z serwera” u klienta.
 // Wersja 153: logowanie bez hasła (Face ID / odcisk palca) — passkeys.js.
-const CACHE_NAME='progress-live-shell-v153';
+// Wersja 154: film techniki w małym okienku (Picture-in-Picture) — client-pip.js.
+const CACHE_NAME='progress-live-shell-v154';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
