@@ -113,8 +113,12 @@ const wait = (page, ms) => page.waitForTimeout(ms);
   await wait(page, 150);
   ok('„Duży podgląd filmu” wyłączony: zostaje sam przycisk „Jak wykonać ćwiczenie?”', await page.evaluate(() => { const b = document.querySelector('[data-cs-video]'); return !!b && b.classList.contains('no-media') && !b.querySelector('img'); }));
   await page.evaluate(() => { cgSetMode('guide'); cwGoEx(1); });
-  await page.waitForSelector('[data-cs-primary="save"]');
-  ok('ćwiczenie bez zatwierdzonych wskazówek (szkic trenera): bez kroku i bez wskazówki', await page.evaluate(() => !document.querySelector('[data-cg-prep]') && !document.querySelector('[data-cg-cue]')));
+  await page.waitForSelector('[data-cg-prep], [data-cs-primary="save"]');
+  const lib = await page.evaluate(() => ({ prep: (document.querySelector('[data-cg-prep]') || {}).innerText || '', tip: csTechHowTip({ name: 'Pompki' }) }));
+  ok('szkic trenera nigdy nie trafia do klienta', !/Szkic/.test(lib.prep), lib.prep);
+  ok('bez zatwierdzonych wskazówek: „Prowadź mnie” prowadzi z opisu ćwiczenia w bibliotece', !lib.tip ? !lib.prep : (lib.prep.includes(lib.tip.split(/(?<=[.!?])\s+/)[0]) && /Przygotuj się/.test(lib.prep)), JSON.stringify(lib));
+  if (lib.prep) { await page.click('[data-cg-ready]'); await page.waitForSelector('[data-cs-primary="save"]'); }
+  ok('po „Jestem gotowy”: wskazówka przy serii z opisu ćwiczenia (oznaczona, nie jako trenera)', !lib.tip || await page.evaluate(() => { const c = document.querySelector('[data-cg-cue]'); return !!c && c.hasAttribute('data-cg-lib') && /opisu ćwiczenia/.test(c.getAttribute('aria-label')); }));
   await page.evaluate(() => cwClose(true));
   await page.evaluate(() => { cgSetMode('key'); setClientLiveScreen('profile'); });
   await page.waitForSelector('[data-cg-profile]');

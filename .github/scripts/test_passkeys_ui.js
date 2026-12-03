@@ -129,6 +129,7 @@ async function stubBackend(page, uid) {
     // 4) Anulowanie na telefonie (użytkownik odmawia) → bez komunikatu błędu.
     await cdp.send('WebAuthn.setUserVerified', { authenticatorId: authId, isUserVerified: false });
     await page.evaluate(() => { document.getElementById('auth-error').style.display = 'none'; window.__cancelErr = (e) => window.pkErrText(e); });
+    ok('serwer bez funkcji (nie wdrożono): jasny komunikat zamiast „Nie udało się”', await page.evaluate(() => /nie jest jeszcze uruchomione na serwerze/.test(pkErrText({ code: 'functions/internal', message: 'internal' })) && /nie jest jeszcze uruchomione/.test(pkErrText({ code: 'functions/not-found', message: 'not-found' }))));
     ok('anulowanie: NotAllowedError nie pokazuje błędu', (await page.evaluate(() => window.pkErrText({ name: 'NotAllowedError' }))) === '');
     ok('bez błędów JS (logowanie)', errors.length === 0, errors.join(' | '));
     await ctx.close();

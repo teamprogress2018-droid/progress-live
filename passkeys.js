@@ -9,6 +9,7 @@
 (function(){
 'use strict';
 const PK_HAS_KEY='pl_pk_has_v1';
+const PK_NOT_READY='Logowanie Face ID nie jest jeszcze uruchomione na serwerze. Hasło działa normalnie.';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function pkSupported(){
@@ -53,7 +54,11 @@ function pkErrText(e){
   if(n==='NotAllowedError'||n==='AbortError')return '';
   if(n==='InvalidStateError')return 'Ten telefon ma już zapisane logowanie do tego konta.';
   if(n==='SecurityError')return 'Logowanie Face ID / odciskiem działa tylko w aplikacji Progress Live.';
-  if(code==='unavailable'||code==='internal'&&/fetch|network/i.test(String(e&&e.message)))return 'Brak połączenia z serwerem. Zaloguj się hasłem.';
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return 'Brak internetu. Zaloguj się hasłem.';
+  // Funkcja nie istnieje na serwerze (nie wdrożono `pilot.sh passkeys`): Firebase zwraca wtedy gołe „internal” / „not-found”.
+  const raw=String(e&&e.message||'').trim().toLowerCase();
+  if(['internal','not-found','unimplemented','unavailable'].includes(code)&&(!raw||raw===code||/^(internal|not found|not-found|unavailable|failed to fetch)$/.test(raw)))
+    return PK_NOT_READY;
   if(e&&e.message&&!/^[a-z-/]+$/.test(e.message))return e.message;
   return 'Nie udało się. Zaloguj się hasłem.';
 }
