@@ -39,7 +39,8 @@
 // Wersja 153: logowanie bez hasła (Face ID / odcisk palca) — passkeys.js.
 // Wersja 154: film techniki w małym okienku (Picture-in-Picture) — client-pip.js.
 // Wersja 155: koniec przerwy na zablokowanym telefonie — push „Koniec przerwy” (client-rest-push.js).
-const CACHE_NAME='progress-live-shell-v155';
+// Wersja 156: płynne odliczanie przerwy (równe tyknięcia, cyfry głosu trenera z pamięci, przycięte „jeden”/„dwa”).
+const CACHE_NAME='progress-live-shell-v156';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

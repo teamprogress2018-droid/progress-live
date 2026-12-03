@@ -1580,9 +1580,17 @@ function cwStartRest(seconds,kind){
     if(!window._cw)return;
     window._cw.elapsed=Math.round((Date.now()-window._cw.startedAt)/1000);
   },1000);
-  window._cwRestTimer=setInterval(()=>{
-    const c=window._cw;if(!c)return;
-    const left=c.restEndsAt?Math.max(0,Math.ceil((c.restEndsAt-Date.now())/1000)):Math.max(0,(c.restLeft|0)-1);
+  // Tyknięcia równo z pełnymi sekundami do końca przerwy (setTimeout liczony od restEndsAt, nie setInterval):
+  // dawny setInterval „pływał” o kilka ms, więc liczba potrafiła stać 2 s, a potem przeskoczyć,
+  // a odliczanie głosem i kółko szły nierówno („kaszlało”). Każda wartość pojawia się dokładnie raz.
+  let lastLeft=null;
+  const restTick=()=>{
+    const c=window._cw;if(!c){window._cwRestTimer=null;return;}
+    const msLeft=c.restEndsAt?c.restEndsAt-Date.now():0;
+    const left=c.restEndsAt?Math.max(0,Math.ceil(msLeft/1000)):Math.max(0,(c.restLeft|0)-1);
+    const me=window._cwRestTimer;
+    if(left!==lastLeft){
+    lastLeft=left;
     c.restLeft=left;
     const n=document.getElementById('cw-rest-num');
     if(n)n.textContent=typeof csRestClock==='function'?csRestClock(left):left;
@@ -1596,7 +1604,13 @@ function cwStartRest(seconds,kind){
       cwRestDoneSignal();cwSkipRest();
       if(rc&&typeof pvEmit==='function')pvEmit('REST_COMPLETE',rc);
     }
-  },1000);
+    }
+    if(left<=0||window._cwRestTimer!==me||!window._cw)return; // koniec albo przerwa zatrzymana w międzyczasie
+    window._cwRestTimer=setTimeout(restTick,cwRestNextDelay(window._cw));
+  };
+  window._cwRestTimer=setTimeout(restTick,cwRestNextDelay(cw));
+  // Nagrania odliczania 5…1 do pamięci zawczasu (głos trenera) — start bez opóźnienia.
+  if(typeof pvCountdownPreload==='function')try{pvCountdownPreload();}catch(e){}
   cwRender();
   if(typeof pvEmit==='function'){
     const open=(cw.exercises||[]).filter(e=>e&&!e.skipped&&(e.sets||[]).some(s=>!s.done)).length;
@@ -1604,6 +1618,15 @@ function cwStartRest(seconds,kind){
   }
 }
 
+/** Ile ms do następnej pełnej sekundy przed końcem przerwy (+15 ms zapasu, żeby wartość już się zmieniła). */
+function cwRestNextDelay(cw){
+  if(!cw||!cw.restEndsAt)return 1000;
+  const ms=cw.restEndsAt-Date.now();
+  if(ms<=0)return 15;
+  const r=ms%1000;
+  return (r===0?1000:r)+15;
+}
+window.cwRestNextDelay=cwRestNextDelay;
 /** Czytnik ekranu: zegar przerwy nie gada co sekundę, tylko przy 10 s, 3 s i 0. */
 function cwRestAnnounce(left){
   if(left!==10&&left!==3&&left!==0)return;
