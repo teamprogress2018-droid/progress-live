@@ -44,7 +44,8 @@ function ok(name, cond, extra) {
   const inp = await page.$eval('[data-cs-box="reps"]', (e) => { const cs = getComputedStyle(e); return { h: e.getBoundingClientRect().height, bw: cs.borderTopWidth, bc: cs.borderTopColor }; });
   // Chromium zaokrągla obramowanie w getComputedStyle do pełnych px, więc 1,5 px sprawdzamy w arkuszu stylów.
   const css = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'client-simple.css'), 'utf8');
-  ok('set field (wariant A: ramka na całym polu z − / +): ≥ 64 px, pełna ramka #6b7280', inp.h >= 64 && parseFloat(inp.bw) >= 1 && inp.bc === 'rgb(107, 114, 128)' && /\.cs-ex-a \.cs-a-boxes \.cs-box \{[^}]*border: 1\.5px solid var\(--border-strong/.test(css), JSON.stringify(inp));
+  // Ekran z filmem (3.12): jaśniejsza ramka jak na makiecie (decyzja Piotra), akcent przy wpisywaniu.
+  ok('set field (ramka na całym polu z − / +): ≥ 64 px, jasna pełna ramka, akcent przy kursorze', inp.h >= 64 && parseFloat(inp.bw) >= 1 && /\.cs-ex-film \.cs-a-boxes \.cs-box \{[^}]*border: 1\.5px solid color-mix/.test(css) && /\.cs-ex-film \.cs-a-boxes \.cs-box:focus-within \{[^}]*var\(--accent\)/.test(css), JSON.stringify(inp));
 
   await page.fill('input[aria-label="Seria 1: powtórzenia"]', '');
   await page.dispatchEvent('input[aria-label="Seria 1: powtórzenia"]', 'input');
