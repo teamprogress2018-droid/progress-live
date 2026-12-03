@@ -84,9 +84,12 @@
     const move=parts.length>2?parts.slice(2,5):prep.slice();
     return {name,prep,move,care:'',status:'approved',source:'library'};
   }
+  /** Opis z biblioteki tylko przy ŚWIADOMYM wyborze prowadzenia (klient wybrał tryb albo trener ustawił go
+   *  klientowi w profilu) — domyślny tryb „wg poziomu” nie dokłada nikomu dodatkowego kroku z samego opisu. */
+  function cgExplicit(){const s=cgSettings();const c=cgClient();return s.mode!=='self'&&(s.chosen||!!(c&&CG_DEFAULTS[c.guideMode]));}
   function cgCue(name){
     const c=typeof ccFind==='function'?ccFind(name,{approvedOnly:true}):null;
-    return c||cgLibCue(name);
+    return c||(cgExplicit()?cgLibCue(name):null);
   }
   function cgLoad(){
     if(!window._clientAppMode){if(!CG.voice&&window.CC&&window.CC.voice)CG.voice=window.CC.voice;cgLoadVoice();return null;}
