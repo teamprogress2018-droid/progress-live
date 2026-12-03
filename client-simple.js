@@ -1668,9 +1668,11 @@ window.cwSimpleExerciseHTML=cwSimpleExerciseHTML;
 /** Przerwa: dłużej / krócej o 15 s (bez wychodzenia z ekranu). */
 function cwRestAdd(d){
   const cw=window._cw;if(!cw||!window._cwRestTimer)return;
-  cw.restLeft=Math.max(5,Math.min(900,(cw.restLeft|0)+d));
+  const before=cw.restLeft|0;
+  cw.restLeft=Math.max(5,Math.min(900,before+d));
   cw.restTotal=Math.max(cw.restTotal|0,cw.restLeft);
-  cw.restEndsAt=Date.now()+cw.restLeft*1000;
+  // Przesuwamy koniec o dodany czas (bez zaokrąglania do „teraz”) — tyknięcia zostają w tym samym rytmie.
+  cw.restEndsAt=cw.restEndsAt?cw.restEndsAt+(cw.restLeft-before)*1000:Date.now()+cw.restLeft*1000;
   const n=document.getElementById('cw-rest-num');if(n)n.textContent=csRestClock(cw.restLeft);
   csRestFinalTick(cw.restLeft,true);
 }
@@ -1718,7 +1720,7 @@ function csRestSpeak(left){
   try{
     const syn=window.speechSynthesis;
     if(!syn||typeof syn.speak!=='function'||typeof SpeechSynthesisUtterance==='undefined')return false;
-    syn.cancel();
+    if(syn.speaking||syn.pending)syn.cancel();
     const u=new SpeechSynthesisUtterance(text);u.lang='pl-PL';u.rate=1.05;u.volume=1;
     try{const pl=(syn.getVoices?syn.getVoices():[]).find(v=>String(v.lang||'').toLowerCase().indexOf('pl')===0);if(pl)u.voice=pl;}catch(e){}
     syn.speak(u);return true;

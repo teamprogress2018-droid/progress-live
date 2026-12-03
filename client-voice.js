@@ -397,6 +397,63 @@ function pvStop(){
 }
 /** Odliczanie 5…1 (z csRestSpeak): najwyższy priorytet, przerywa bieżący komunikat i czyści kolejkę z mniej ważnych.
  *  Zwraca true, gdy powiedziane (wtedy bez sygnału awaryjnego). 0 („start”) obsługuje REST_COMPLETE. */
+/* Odliczanie 5…1 nagraniami: każda cyfra wczytana raz do pamięci (AudioBuffer) i grana przez ten sam,
+ * odblokowany dotknięciem AudioContext co sygnał przerwy. Dotąd każda cyfra zmieniała src jednego <audio>
+ * (wczytanie + dekodowanie co sekundę, plus cisza na początku pliku), więc rytm „kaszlał”. */
+const PV_CD_WORDS={5:'pięć',4:'cztery',3:'trzy',2:'dwa',1:'jeden'};
+PV.cd=PV.cd||{};
+function pvCdCtx(){try{return typeof liveRestAudioCtx==='function'?liveRestAudioCtx():null;}catch(e){return null;}}
+function pvCdUrl(text){
+  try{for(const fn of PV.sources){const u=fn({text,kind:'countdown'});if(u){if(Array.isArray(u))return u.length===1?u[0]:null;return u;}}}catch(e){}
+  return null;
+}
+/** Pomija ciszę na początku nagrania (próg 2% głośności, 20 ms zapasu). */
+function pvCdLeadIn(buf){
+  try{const d=buf.getChannelData(0),n=d.length;for(let i=0;i<n;i++){if(Math.abs(d[i])>0.02)return Math.max(0,i/buf.sampleRate-0.02);}}catch(e){}
+  return 0;
+}
+/** Długość pierwszej wypowiedzi od `off`: koniec przy ≥ 150 ms ciszy, najwyżej 0,95 s — cyfra nigdy nie wchodzi
+ *  na następną sekundę (nagranie „jeden”/„dwa” miało po słowie drugi dźwięk, który kolejna cyfra ucinała). */
+const PV_CD_MAX=0.95;
+function pvCdSpan(buf,off){
+  try{
+    const d=buf.getChannelData(0),sr=buf.sampleRate,win=Math.max(1,Math.round(sr*0.01));
+    let i=Math.floor(off*sr),quiet=0,heard=false;
+    for(;i<d.length;i+=win){
+      let m=0;for(let k=i;k<Math.min(d.length,i+win);k++){const a=Math.abs(d[k]);if(a>m)m=a;}
+      if(m>=0.01){heard=true;quiet=0;}else if(heard&&++quiet>=15){return Math.min(PV_CD_MAX,(i-(quiet-1)*win)/sr-off+0.04);}
+    }
+  }catch(e){}
+  return Math.min(PV_CD_MAX,Math.max(0.1,buf.duration-off));
+}
+function pvCountdownPreload(){
+  const ctx=pvCdCtx();if(!ctx||typeof fetch!=='function')return 0;
+  let n=0;
+  Object.values(PV_CD_WORDS).forEach(w=>{
+    const url=pvCdUrl(w);if(!url||PV.cd[url])return;
+    PV.cd[url]='loading';n++;
+    fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject(new Error('http')))
+      .then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej);}))
+      .then(buf=>{const off=pvCdLeadIn(buf);PV.cd[url]={buf,off,dur:pvCdSpan(buf,off)};})
+      .catch(()=>{delete PV.cd[url];});
+  });
+  return n;
+}
+function pvCdPlay(item,s){
+  const url=pvCdUrl(item.text);const e=url&&PV.cd[url];
+  if(!e||!e.buf)return false;
+  const ctx=pvCdCtx();if(!ctx||ctx.state!=='running')return false;
+  try{
+    const src=ctx.createBufferSource();src.buffer=e.buf;
+    const g=ctx.createGain();g.gain.value=Math.max(0,Math.min(1,Number(s.volume)||1));
+    src.connect(g);g.connect(ctx.destination);
+    PV.speaking=item;PV.cdSrc=src;
+    src.onended=()=>{if(PV.cdSrc===src)PV.cdSrc=null;pvDone(item);};
+    src.start(0,e.off,e.dur||PV_CD_MAX);
+    return true;
+  }catch(err){PV.cdErr=String(err&&err.message||err);return false;}
+}
+window.pvCountdownPreload=pvCountdownPreload;window.pvCdPlay=pvCdPlay;window.pvCdSpan=pvCdSpan;
 function pvCountdown(left){
   try{
     const s=pvSettings();
@@ -405,10 +462,16 @@ function pvCountdown(left){
     if(!words[left])return left===0;
     PV.queue=PV.queue.filter(x=>x.kind==='safety');
     try{if(PV.audio){PV.audio.pause();PV.audio=null;}}catch(e){}
-    try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){}
+    try{if(PV.cdSrc){PV.cdSrc.onended=null;PV.cdSrc.stop();PV.cdSrc=null;}}catch(e){}
+    // cancel() tylko gdy coś mówi — na iPhonie cancel „na pusto” przed każdą cyfrą dawał zacinanie.
+    try{const syn=window.speechSynthesis;if(syn&&(syn.speaking||syn.pending))syn.cancel();}catch(e){}
     clearTimeout(PV.timer);PV.speaking=null;
     PV.countdownUntil=pvNow()+900;
     const item={text:words[left],kind:'countdown',prio:100,ttl:1500,at:pvNow()};
+    PV.log.push({t:item.text,kind:item.kind,at:pvNow()});if(PV.log.length>50)PV.log.shift();
+    // Nagranie cyfry z pamięci (Web Audio): start od razu, bez wczytywania pliku i bez ciszy na początku nagrania.
+    if(pvCdPlay(item,s))return true;
+    PV.log.pop();
     pvPlay(item);
     return true;
   }catch(e){return false;}

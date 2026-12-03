@@ -921,6 +921,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_rest_push_ui.js
 
+      - name: 6d2e6. Płynne odliczanie przerwy (równe tyknięcia, głos z pamięci)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_rest_countdown_ui.js
+
       - name: 6d2e. Dzisiaj — wariant B „Personalny” (wiadomość od trenera, zadania na dziś, 10 scenariuszy iOS/Android)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_today_b_ui.js

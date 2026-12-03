@@ -25,7 +25,7 @@ function makeCtx(opts){
     __timers:[]
   };
   ctx.Math.random=opts.random||(()=>0);
-  ctx.window.speechSynthesis={speak:(u)=>{spoken.push(u.text);ctx.__last=u;},cancel:()=>{ctx.__cancels=(ctx.__cancels||0)+1;},getVoices:()=>[]};
+  ctx.window.speechSynthesis={speaking:false,speak(u){spoken.push(u.text);ctx.__last=u;this.speaking=true;},cancel(){ctx.__cancels=(ctx.__cancels||0)+1;this.speaking=false;},getVoices:()=>[]};
   ctx.window._clientId='c1';
   vm.createContext(ctx);vm.runInContext(src,ctx);
   const W=ctx.window;
