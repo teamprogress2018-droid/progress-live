@@ -94,8 +94,13 @@ async function run(browser, W) {
   ok(W + ' px: dotknięcie = słuchanie po polsku (aria-pressed)', lis.started && lis.lang === 'pl-PL' && lis.pressed === 'true', JSON.stringify(lis));
   await page.evaluate(() => window.__say(['60 kilo 10 powtórzeń zapisz']));
   await page.waitForTimeout(150);
+  const pend = await page.evaluate(() => { const s = window._cw.exercises[0].sets[0]; return { done: !!s.done, kg: String(s.kg), reps: String(s.reps), note: window._notes.slice(-1)[0] }; });
+  ok(W + ' px: wartości z głosu wpisane, seria czeka na potwierdzenie', !pend.done && pend.kg === '60' && pend.reps === '10' && /Rozpoznano: 60 kg · 10 powt\. Powiedz „tak”/.test(pend.note), JSON.stringify(pend));
+  await page.click('.cs-a-tools [data-vc-mic]');
+  await page.evaluate(() => window.__say(['tak']));
+  await page.waitForTimeout(150);
   const saved = await page.evaluate(() => { const s = window._cw.exercises[0].sets[0]; return { done: !!s.done, kg: String(s.kg), reps: String(s.reps), phase: window._cw.phase, note: window._notes.slice(-1)[0], mic: document.querySelector('[data-vc-mic]') && document.querySelector('[data-vc-mic]').getAttribute('aria-pressed') }; });
-  ok(W + ' px: „60 kilo 10 powtórzeń zapisz” zapisuje serię 1 i zaczyna przerwę', saved.done && saved.kg === '60' && saved.reps === '10' && saved.phase === 'rest', JSON.stringify(saved));
+  ok(W + ' px: „tak” zapisuje serię 1 i zaczyna przerwę', saved.done && saved.kg === '60' && saved.reps === '10' && saved.phase === 'rest', JSON.stringify(saved));
   ok(W + ' px: potwierdzenie i mikrofon wyłączony po zdaniu', /Seria 1 zapisana/.test(saved.note) && saved.mic === 'false', JSON.stringify(saved));
   ok(W + ' px: mikrofon także na przerwie', await page.evaluate(() => !!document.querySelector('.cs-rest-scr [data-vc-mic]')));
   await page.click('.cs-rest-scr [data-vc-mic]');

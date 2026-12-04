@@ -121,7 +121,8 @@ function vcRun(cmd){
     // Wartości z głosu zawsze czekają na potwierdzenie („tak” albo przycisk zapisu) — nawet gdy w zdaniu padło „zapisz”.
     if(!cmd.action||cmd.action==='save'||cmd.action==='ready'||cmd.action==='confirm'){
       cw.vcPending={exIdx:cw.exIdx,setIdx:i,at:Date.now()};
-      return {ok:true,pending:true,msg:'Rozpoznano: '+said.join(' · ')+'. Powiedz „tak”, żeby zapisać, albo popraw na ekranie.'};
+      const txt=said.join(' · ');
+      return {ok:true,pending:true,msg:'Rozpoznano: '+txt+(/\.$/.test(txt)?' ':'. ')+'Powiedz „tak”, żeby zapisać, albo popraw na ekranie.'};
     }
   }
   const a=cmd.action;
