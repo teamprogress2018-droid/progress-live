@@ -262,6 +262,8 @@ window.csMeetingCardHTML=csMeetingCardHTML;
 
 function csTodayHTML(c){
   // Wariant C (makieta Piotra, client-today.js) jest domyślny. Porównanie: ?today=b (wariant B „Personalny”), ?today=a (stary układ).
+  // Wariant D (makieta 4.12, client-today.js) jest domyślny; C pod ?today=c.
+  if(typeof csTodayHTMLD==='function'&&!/[?&]today=[abc]\b/.test(location.search))return csTodayHTMLD(c);
   if(typeof csTodayHTMLC==='function'&&!/[?&]today=[ab]\b/.test(location.search))return csTodayHTMLC(c);
   if(typeof csTodayHTMLB==='function'&&!/[?&]today=a\b/.test(location.search))return csTodayHTMLB(c);
   const st=csTodayState(c);

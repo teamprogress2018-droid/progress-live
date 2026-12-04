@@ -1032,6 +1032,20 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_today_c_ui.js
 
+      - name: 6d3j5e. Dzisiaj — wariant D (makieta 4.12) + motyw jasny/ciemny klienta
+        if: ${{ !cancelled() }}
+        env:
+          TODAY_D_SHOTS: /tmp/today-d-shots
+        run: node .github/scripts/test_client_today_d_ui.js
+
+      - name: 6d3j5f. Zrzuty „Dzisiaj D” (artefakt)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: today-d-shots
+          path: /tmp/today-d-shots
+          if-no-files-found: ignore
+
       - name: 6d3j6. Progress Wrapped — podsumowanie okresu, grafika, wiadomość trenera
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_wrapped_ui.js
