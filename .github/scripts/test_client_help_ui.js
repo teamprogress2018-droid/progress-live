@@ -154,7 +154,7 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
 
     // Muszę przerwać → zapis do wznowienia (trening zamknięty, nie zakończony).
     await pick(page, 'pause');
-    ok(tag + 'przerwa: „Wznów trening” w opisie', /Wznów trening/.test(await sheetText(page)));
+    ok(tag + 'przerwa: „Kontynuuj trening” w opisie', /Kontynuuj trening/.test(await sheetText(page)));
     await page.tap('.cs-sheet [data-ch-act="pause"]');
     await page.waitForTimeout(200);
     if (await page.$('[data-cs-sheet="exit"]')) await page.click('[data-cs-sheet="exit"] .cs-btn-primary');

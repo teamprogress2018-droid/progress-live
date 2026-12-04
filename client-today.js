@@ -268,7 +268,7 @@
       <div class="cs-train-kicker">${ico('calendar',16)}${ip?'Trening w toku':'Twój trening'}</div>
       <h2 class="cs-card-title cs-train-title">${esc(title)}</h2>
       ${meta}
-      <button type="button" class="cs-btn cs-btn-primary cs-train-go" onclick="${start}">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:''}${ip?'Wznów trening':'Rozpocznij trening'}</button>
+      <button type="button" class="cs-btn cs-btn-primary cs-train-go" onclick="${start}">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:''}${ip?'Kontynuuj trening':'Rozpocznij trening'}</button>
     </section>`;
   }
   /** Wiadomość od trenera w jednym wierszu: dotknięcie otwiera czat (tam odpowiedź i „przeczytane”). */
