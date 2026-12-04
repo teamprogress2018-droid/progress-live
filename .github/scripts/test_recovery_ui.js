@@ -114,7 +114,7 @@ const sheetText = (page) => page.evaluate(() => { const s = document.getElementB
     const sl = Object.keys(fs).filter((k) => k.startsWith('recoverySlots/')).map((k) => fs[k]);
     return { bk: bk.map((b) => ({ id: b.id, status: b.status, flags: b.flags, start: b.start, clientId: b.clientId, minutes: b.minutes, ts: !!(b.startTs && b.startTs.toDate) })), sl: sl.map((s) => ({ id: s.id, keys: Object.keys(s).sort().join(','), clientId: s.clientId })), out: window.__outbox };
   });
-  const tm = new Date(); tm.setDate(tm.getDate() + 2); // pojutrze: zawsze dalej niż 12 h (odwołanie) const p2 = (n) => String(n).padStart(2, '0');
+  const tm = new Date(); tm.setDate(tm.getDate() + 2); /* pojutrze: zawsze dalej niż 12 h (odwołanie) */ const p2 = (n) => String(n).padStart(2, '0');
   const tmYmd = tm.getFullYear() + '-' + p2(tm.getMonth() + 1) + '-' + p2(tm.getDate());
   ok('slot i rezerwacja zapisane razem, ten sam id, pojutrze 08:00', saved.bk.length === 1 && saved.sl.length === 1 && saved.bk[0].id === saved.sl[0].id && saved.bk[0].id === 'cs-trainer_rcs_t_red-0_' + tmYmd.replace(/-/g, '') + '0800' && saved.bk[0].start === tmYmd + 'T08:00' && saved.bk[0].ts, JSON.stringify(saved));
   ok('rezerwacja bez przeciwwskazań = potwierdzona; slot bez danych klienta', saved.bk[0].status === 'booked' && saved.bk[0].flags.length === 0 && saved.bk[0].minutes === 20 && saved.sl[0].keys === 'day,device,id,serviceId,start,startTs,trainerId', JSON.stringify(saved));
