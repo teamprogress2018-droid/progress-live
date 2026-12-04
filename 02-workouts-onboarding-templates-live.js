@@ -4097,7 +4097,7 @@ function liveExPopupHistory(ex,clientId,planHist){
   const se=window.SE||[];
   const key=clientId+'|'+nm+'|'+(ex.exerciseId||'')+'|'+se.length+'|'+base.length+'|'+((se[se.length-1]||{}).id||'');
   if(_liveHistPopCache.has(key))return _liveHistPopCache.get(key);
-  const any=exerciseLoadHistory(clientId,nm,ex.alts,{limit:LIVE_HIST_POP_N,exerciseId:ex.exerciseId||''})||[];
+  const any=exerciseLoadHistory(clientId,nm,ex.alts,{limit:LIVE_HIST_POP_N,exerciseId:ex.exerciseId||'',includeEasy:true})||[];
   const seen=new Set(),out=[];
   base.concat(any)
     .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')))

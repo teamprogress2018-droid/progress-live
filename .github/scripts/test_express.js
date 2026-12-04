@@ -42,6 +42,38 @@ const sum=W.xpSummary({kind:'express',label:'Progress Express',estMin:15,setsCap
 ok('opis dla trenera', sum==='Progress Express (ok. 15 min) · maks. 2 serie na ćwiczenie · pominięte zgodnie z ustaleniem trenera: Plank, Łydki',sum);
 ok('pełny trening bez opisu', W.xpSummary({kind:'full'})===''&&W.xpSummary(null)==='');
 
+// Intelligent Coaching 3.0 — moduł 8: ćwiczenia obowiązkowe, „Mam dziś mniej energii”, ból zatrzymuje skalowanie
+const must={id:'c1',express:{on:true,short:{ex:2,sets:0},express:{ex:1,sets:2},must:['Łydki']}};
+const sm=W.xpVariantForDay(day,must,'short');
+ok('obowiązkowe zostaje w skróconym (nawet poza pierwszymi N)', sm.items.map(i=>i.name).join('|')==='Przysiad|Wyciskanie|Łydki'&&!sm.omitted.includes('Łydki'),sm);
+const em=W.xpVariantForDay(day,must,'express');
+ok('obowiązkowe zostaje w Express', em.items.map(i=>i.name).includes('Łydki'),em);
+const many={id:'c1',express:{on:true,short:{ex:4,sets:0},express:{ex:1,sets:2},must:['Plank','Łydki']}};
+const sl=W.xpVariantForDay(day,many,'short');
+ok('za dużo obowiązkowych → informacja „nie 30 min”', sl.over===30&&sl.estMin>30,sl);
+cw=mk();ok('xpApply: obowiązkowe zostaje w treningu', W.xpApply(cw,must,'express')===true&&cw.exercises.map(x=>x.name).includes('Łydki')&&!cw.variant.omitted.includes('Łydki'),cw.variant);
+const easyCfg={id:'c1',express:{on:true,short:{ex:3,sets:0},express:{ex:2,sets:2},easy:{on:true,load:10,sets:2,rir:1}}};
+ok('easy: granice od trenera (niedozwolone wartości → bezpieczne domyślne)', W.xpCfg({express:{easy:{on:true,load:50,sets:9,rir:7}}}).easy.load===0&&W.xpCfg({express:{easy:{on:true,load:50,sets:9,rir:7}}}).easy.sets===0);
+const ev=W.xpVariantForDay(day,easyCfg,'easy');
+ok('easy: wszystkie ćwiczenia, maks. 2 serie', ev.items.length===6&&ev.items.every(i=>i.sets<=2)&&ev.load===10,ev);
+ctx.csKgStep=()=>2.5;W.csKgStep=ctx.csKgStep;
+const mk2=()=>{const c=mk();c.exercises.forEach(x=>x.sets.forEach(y=>{if(y.kind!=='warmup'){y.kg='60';y.rir='2';}}));return c;};
+cw=mk2();ok('easy: zastosowany — ciężar −10% w dół do skoku sprzętu (60 → 52,5), RIR +1, serie ≤ 2', W.xpApply(cw,easyCfg,'easy')===true&&cw.exercises.length===6&&cw.exercises[0].sets.filter(x=>x.kind!=='warmup').every(x=>x.kg==='52.5'&&x.rir==='3')&&cw.exercises[0].sets.filter(x=>x.kind!=='warmup').length===2&&cw.variant.kind==='easy',cw.exercises[0].sets);
+ok('easy: opis dla trenera mówi „nie regres”', /nie regres/.test(W.xpSummary(cw.variant)),W.xpSummary(cw.variant));
+cw=mk2();ok('easy wyłączony przez trenera → bez zmian', W.xpApply(cw,{id:'c1',express:{on:true}},'easy')===false);
+ctx.readyGet=()=>({pain:true});W.readyGet=ctx.readyGet;
+cw=mk();ok('ból w ankiecie → żadnego automatycznego skracania ani odciążania', W.xpPainToday()===true&&W.xpApply(cw,on,'express')===false&&W.xpApply(mk2(),easyCfg,'easy')===false&&cw.exercises.length===6);
+ctx.readyGet=()=>null;W.readyGet=ctx.readyGet;
+// exerciseLoadHistory (zamrożony silnik) dostaje pulę bez lżejszych sesji; historia z includeEasy widzi wszystko
+{
+  const seen=[];const c2={window:{},document:{getElementById:()=>null,querySelectorAll:()=>[]},console};
+  c2.window.exerciseLoadHistory=(cid,n,a,o)=>{seen.push((o.sessions||c2.window.SE).map(x=>x.id).join(','));return [];};
+  c2.window.SE=[{id:'a'},{id:'e',planSnapshot:{variant:{kind:'easy'}}},{id:'b',planSnapshot:{variant:{kind:'short'}}}];
+  vm.createContext(c2);vm.runInContext(src,c2);
+  c2.window.exerciseLoadHistory('c1','X',null,{limit:1});c2.window.exerciseLoadHistory('c1','X',null,{includeEasy:true});
+  ok('progresja i regres pomijają lżejsze sesje (easy), historia je pokazuje (includeEasy)', seen[0]==='a,b'&&seen[1]==='a,e,b'&&/includeEasy:true/.test(js),seen);
+}
+
 // zaczepienia
 ok('cwStartFlow: wariant przed readiness i powitaniem', /if\(fresh&&typeof xpApplyPending==='function'\)xpApplyPending\(cw\);\s*if\(fresh&&typeof cwReadyAttach/.test(js));
 ok('„Dzisiaj”: link tylko z xpTodayHTML', /\$\{typeof xpTodayHTML==='function'\?xpTodayHTML\(c,st\):''\}/.test(js));

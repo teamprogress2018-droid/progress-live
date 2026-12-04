@@ -1045,7 +1045,15 @@ function csSheetHTML(cw){
     title='Zamień ćwiczenie';
     const so=csSwapOptions(cw,ex);
     body=`<p class="cs-sheet-text">${so.source==='base'?'Trener nie wpisał zamienników, więc proponujemy ćwiczenia z Bazy Progress z tym samym ruchem. Trener zobaczy zamianę w podsumowaniu. Ciężar zacznij lżej i popraw po pierwszej serii.':'Warianty, które trener zatwierdził dla tego ćwiczenia. Serie i ciężar dopasujemy do wybranego.'}</p>
-      ${so.list.map((a,i)=>`<button type="button" class="cs-btn cs-btn-ghost cs-swap-opt"${i===0?' data-cs-sheet-first':''} onclick='cwSheetClose();cwSwapEx(${JSON.stringify(a).replace(/'/g,'&#39;')})'>↻ ${csEsc(a)}</button>`).join('')}`;
+      ${so.list.length?so.list.map((a,i)=>{
+        // Każda propozycja: miniatura ćwiczenia + ciężar z WŁASNEJ historii zamiennika (bez przenoszenia ciężaru z oryginału).
+        const th=typeof exThumbUrl==='function'?exThumbUrl({name:a}):'';
+        const back=ex.plannedName&&a===ex.plannedName;
+        const last=!back&&typeof lastLoadForExercise==='function'?lastLoadForExercise(window._clientId,a):null;
+        const sub=back?'z planu':(last&&last.kg?'ostatnio '+csNum(last.kg)+' kg':'pierwszy raz — dobierzesz ciężar');
+        return `<button type="button" class="cs-btn cs-btn-ghost cs-swap-opt" data-cs-swap-opt${i===0?' data-cs-sheet-first':''} onclick='cwSheetClose();cwSwapEx(${JSON.stringify(a).replace(/'/g,'&#39;')})'>${th?`<img class="cs-swap-th" src="${csEsc(th)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="cs-swap-t"><b>${csEsc(a)}</b><small>${csEsc(sub)}</small></span></button>`;
+      }).join(''):`<p class="cs-sheet-text" data-cs-swap-none>Trener nie ustawił zamiennika dla tego ćwiczenia. Napisz do trenera albo pomiń ćwiczenie.</p>`}
+      <button type="button" class="cs-btn cs-btn-ghost" onclick="cwSheetClose()">Anuluj</button>`;
   }else if(sh.kind==='tech'){
     title='Technika';
     const note=csNoteInfo(ex);
@@ -1126,7 +1134,7 @@ function csExHistory(cw,ex){
   // 1) historia wczytana przy starcie treningu, 2) pełna lista sesji klienta, 3) same ostatnie serie.
   let out=Array.isArray(ex&&ex.lastHistory)?ex.lastHistory.filter(notNow):[];
   if(!out.length&&typeof exerciseLoadHistory==='function'&&window._clientId){
-    try{out=exerciseLoadHistory(window._clientId,ex.plannedName||ex.name,ex.alts,{limit:7,exerciseId:ex.exerciseId}).filter(notNow);}catch(e){out=[];}
+    try{out=exerciseLoadHistory(window._clientId,ex.plannedName||ex.name,ex.alts,{limit:7,exerciseId:ex.exerciseId,includeEasy:true}).filter(notNow);}catch(e){out=[];}
   }
   if(!out.length&&Array.isArray(ex&&ex.lastSets)&&ex.lastSets.length)out=[{date:ex.lastDate||'',sets:ex.lastSets}];
   return out.slice(0,6);
@@ -1549,6 +1557,7 @@ function cwSimpleExerciseHTML(cw,ex){
   const card=!showFields?`<div class="cs-set-done" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+csIcon('check',20)}</div>
       ${ex.skipped?'':`<p class="cs-done-sum">${sets.filter(x=>x.done).map(x=>csEsc(fmt(x.kg,x.reps)||'—')).join(' · ')}</p>`}`:`
       <p class="cs-result-h sr-only" id="cs-result-h">${editing?'Poprawiasz zapisaną serię':'Twój wynik — wpisana sugestia na dziś, popraw, jeśli było inaczej'}</p>
+      ${ex.kgNeeded&&weightUnit&&!editing&&!String(s.kg||'').trim()?`<p class="cs-kg-new" data-cs-kg-new role="note">${csIcon('help',16)} Nowe ćwiczenie: wpisz ciężar na próbę — tak, żeby 2–3 powtórzenia zostały w zapasie.</p>`:''}
       <div class="cs-set-grid cs-set-boxes cs-a-boxes" role="group" aria-labelledby="cs-result-h">
         <div class="cs-num cs-box" data-cs-box="reps"><span class="cs-num-lbl sr-only">${timed?'Sekundy':s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia'}</span>${planReps?`<span class="sr-only" id="cs-reps-plan">Plan: ${csEsc(planReps)}${timed?'':' powtórzeń'}</span>`:''}<div class="cs-a-inner">
           <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${fi},-${repStep})">−</button>

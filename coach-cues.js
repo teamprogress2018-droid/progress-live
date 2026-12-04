@@ -262,6 +262,7 @@
         ${opt('','Automatycznie wg poziomu — '+CC_MODES[auto].label)}${opt('guide',CC_MODES.guide.label)}${opt('key',CC_MODES.key.label)}${opt('self',CC_MODES.self.label)}
       </select></label>
       <p class="wu-sub">${esc(CC_MODES[cur||auto].hint)}</p>
+      <label class="cg-opt cc-lock"><input type="checkbox" data-cc-lock data-cid="${esc(c.id)}"${c.guideLock?'':' checked'} onchange="ccSetClientLock(this.dataset.cid,!this.checked)"><span>Klient może sam zmienić tryb prowadzenia</span></label>
       ${c.guidePrefs&&CC_MODES[c.guidePrefs.mode]?`<p class="wu-sub" data-cc-client-choice>Klient wybrał u siebie: <b>${esc(CC_MODES[c.guidePrefs.mode].label)}</b>${c.guidePrefs.at?' ('+esc(String(c.guidePrefs.at).slice(0,10))+')':''}. Jego wybór ma pierwszeństwo.</p>`:''}
       <p class="wu-sub">Zatwierdzone wskazówki: ${approved}. <button type="button" class="cs-link cc-link" data-act="cc-open">Sprawdź i zatwierdź wskazówki</button></p>
     </section>`;
@@ -271,6 +272,13 @@
     const prev=c.guideMode;c.guideMode=CC_MODES[v]?v:'';
     let ok=false;try{ok=typeof persistById==='function'?!!(await persistById('clients',c)):false;}catch(e){ok=false;}
     if(!ok){c.guideMode=prev;if(typeof notify==='function')notify('⚠ Nie udało się zapisać. Sprawdź połączenie.');}
+    ccRenderCard(c);
+  }
+  async function ccSetClientLock(cid,lock){
+    const c=(window.CL||[]).find(x=>x&&x.id===cid);if(!c)return;
+    const prev=c.guideLock;c.guideLock=!!lock;
+    let ok=false;try{ok=typeof persistById==='function'?!!(await persistById('clients',c)):false;}catch(e){ok=false;}
+    if(!ok){c.guideLock=prev;if(typeof notify==='function')notify('⚠ Nie udało się zapisać. Sprawdź połączenie.');}
     ccRenderCard(c);
   }
   function ccRenderCard(c){
@@ -295,5 +303,5 @@
     const wrapped=function(c){const r=orig.apply(this,arguments);try{if(c&&c.id&&!window._clientAppMode)ccRenderCard(c);}catch(e){}return r;};
     Object.keys(orig).forEach(k=>{wrapped[k]=orig[k];});wrapped._cc=true;window.renderCPPlan=wrapped;
   }
-  Object.assign(window,{ccTrainerLoad,ccOpen,ccRender,ccRenderListSoon,ccPatch,ccSave,ccAiDraft,ccRecord,ccRecordAll,ccRows,ccCardHTML,ccSetClientMode,ccClientAuto,ccRecorded});
+  Object.assign(window,{ccSetClientLock,ccTrainerLoad,ccOpen,ccRender,ccRenderListSoon,ccPatch,ccSave,ccAiDraft,ccRecord,ccRecordAll,ccRows,ccCardHTML,ccSetClientMode,ccClientAuto,ccRecorded});
 })();

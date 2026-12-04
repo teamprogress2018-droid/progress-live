@@ -1675,6 +1675,12 @@ function cwCheckSet(setIdx){
   const cw=window._cw;if(!cw)return;
   const ex=cw.exercises[cw.exIdx];if(!ex||!ex.sets[setIdx])return;
   const st=ex.sets[setIdx];
+  if(!st.done&&ex.kgNeeded&&!String(st.kg||'').trim()){
+    // Zamiennik bez historii: nie zapisujemy serii bez ciężaru (aplikacja nie zgaduje go z innego ćwiczenia).
+    if(typeof cwSimpleExerciseHTML==='function'){cw.setError={exIdx:cw.exIdx,setIdx,field:'kg',msg:'Wpisz ciężar — to ćwiczenie robisz pierwszy raz.'};cwRender();}
+    else if(typeof notify==='function')notify('Wpisz ciężar przed zatwierdzeniem serii.');
+    return;
+  }
   if(!st.done&&!(Number.parseFloat(String(st.reps||'').replace(',','.'))>0)){
     // Błąd zostaje pod polem (prosty widok), zamiast znikającego komunikatu.
     if(typeof cwSimpleExerciseHTML==='function'){cw.setError={exIdx:cw.exIdx,setIdx,field:'reps',msg:'Wpisz liczbę powtórzeń lub czas, żeby zapisać serię.'};cwRender();}
@@ -1844,11 +1850,17 @@ function cwSwapEx(name){
   const backToPlan=!!cur.plannedName&&name===cur.plannedName;
   if(!(cur.approvedAlts||[]).includes(name)&&!backToPlan&&!baseAlts.includes(name))return;
   const orig=cur.plannedName||cur.name;
+  // Progress Swap: ciężar NIGDY nie przechodzi z innego ćwiczenia. Zapamiętujemy wartości z planu (powrót do planu je przywraca),
+  // a zamiennik dostaje ciężar tylko z własnej historii albo z %1RM; bez tego pole ciężaru jest puste i klient je dobiera.
+  if(!cur._planSets)cur._planSets=(cur.sets||[]).map(s=>({kg:s.kg,reps:s.reps}));
   cur.swapSource=backToPlan?'':((cur.approvedAlts||[]).includes(name)?'trainer':'base');
   cur.plannedName=orig;
   cur.name=name;
   cur.alts=[orig].concat((cur.approvedAlts||[]).length?cur.approvedAlts:baseAlts).filter((n,i,a)=>n&&n!==cur.name&&a.indexOf(n)===i).slice(0,3);
-  const last=typeof lastLoadForExercise==='function'?lastLoadForExercise(window._clientId,name):null;
+  const weightEx=typeof isWeightLoadUnit!=='function'||isWeightLoadUnit(typeof exLoadUnit==='function'?exLoadUnit(cur):'kg');
+  cur.kgNeeded=false;cur.kgHint='';cur.progHint='';
+  (cur.sets||[]).forEach((s,i)=>{if(s.done)return;const p=cur._planSets[i]||{};if(backToPlan){s.kg=p.kg;s.reps=p.reps;}else if(weightEx)s.kg='';});
+  const last=backToPlan?null:(typeof lastLoadForExercise==='function'?lastLoadForExercise(window._clientId,name):null);
   if(last){
     cur.lastKg=last.kg||'';
     cur.lastReps=last.reps||'';
@@ -1876,12 +1888,16 @@ function cwSwapEx(name){
     });
     cur.progHint=hint;
   }
-  if(cur.pct1rm&&typeof weightFromPct1RM==='function'){
+  if(!backToPlan&&cur.pct1rm&&typeof weightFromPct1RM==='function'){
     const w=weightFromPct1RM(window._clientId,name,cur.pct1rm);
     cur.kgHint=w.hint||'';
     if(w.kg){
       (cur.sets||[]).forEach(s=>{if(!s.done)s.kg=String(w.kg);});
     }
+  }
+  if(!backToPlan&&weightEx&&(cur.sets||[]).some(s=>!s.done&&!String(s.kg||'').trim())){
+    cur.kgNeeded=true;
+    cur.kgHint='Pierwszy raz w tym ćwiczeniu — dobierz ciężar na próbę, tak żeby 2–3 powtórzenia zostały w zapasie.';
   }
   if(typeof notify==='function')notify('Zamieniono na: '+name);
   if(typeof resolveCoachMedia==='function'){
