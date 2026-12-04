@@ -197,6 +197,7 @@
     }
     return `<p class="rc-sub">${esc(svc.name)} · ${svc.minutes} min · czynne ${esc(svc.open)}–${esc(svc.close)}</p>
       ${svc.note?`<p class="rc-muted">${esc(svc.note)}</p>`:''}
+      ${s.err?`<p class="pv-err" role="alert">${esc(s.err)}</p>`:''}
       <div class="rc-days" aria-label="Dzień">${chips}</div>${slots}
       ${btn('data-rc="home"','‹ Wróć')}`;
   }
@@ -320,7 +321,7 @@
     if(a==='close')return rcClose();
     if(a==='home'){s.step='home';s.err='';return rcRender();}
     if(a==='svc'){const svc=RC.services[Number(b.dataset.i)];if(!svc)return;s.svc=svc;s.day=null;s.slotsDay=null;s.step='pick';s.err='';rcRender();return loadSlots();}
-    if(a==='day'){s.day=b.dataset.d;s.slotsDay=null;rcRender();return loadSlots();}
+    if(a==='day'){s.day=b.dataset.d;s.slotsDay=null;s.err='';rcRender();return loadSlots();}
     if(a==='pick'){s.step='pick';s.err='';rcRender();return loadSlots();}
     if(a==='slot'){const sl=(s.free||[])[Number(b.dataset.i)];if(!sl)return;s.slot=sl;s.flags=[];s.none=false;s.step='check';s.err='';return rcRender();}
     if(a==='book')return rcBook();
