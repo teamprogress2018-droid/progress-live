@@ -49,7 +49,7 @@ ok('cel ustalony z trenerem na drodze (osiągnięty)', W.pjMilestones(c).find(m=
 ok('bez treningów: karty ukryte', W.pjJourneyHTML(c)===''&&W.pjBadgesHTML(c)==='');
 // zaczepienia
 ok('Postępy: droga połączona z drzewem, odznaki w „Twoje osiągnięcia”', /pjMilestones/.test(fs.readFileSync('progress-tree.js','utf8'))&&/pjBadgesHTML\(c\)/.test(prog));
-ok('skrypt po express.js', /<script src="express\.js\?v=1"><\/script>\s*<script src="journey\.js\?v=\d+"><\/script>/.test(html));
+ok('skrypt po express.js', /<script src="express\.js\?v=\d+"><\/script>\s*<script src="journey\.js\?v=\d+"><\/script>/.test(html));
 ok('karta trenera po Express (renderCPPlan)', /window\.renderCPPlan=wrapped/.test(src)&&/getElementById\('xp-card'\)/.test(src));
 // Spójność liczników: dwa zapisy tego samego dnia (np. Live + aplikacja) = 1 trening (jak na drzewie i w Postępach).
 {const S2=[{id:'a',date:add(TODAY,-3)},{id:'b',date:add(TODAY,-3)},{id:'c',date:add(TODAY,-1)}];const r=make(S2);
