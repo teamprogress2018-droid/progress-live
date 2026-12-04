@@ -319,5 +319,20 @@
     window.renderCPPlan=wrapped;
   }
 
-  Object.assign(window,{xpPainToday,xpIsMust,xpEasyKg,XP_KINDS,xpCfg,xpCount,xpEstMin,xpVariantForDay,xpUseful,xpApply,xpApplyPending,xpSummary,xpTodayHTML,xpOpen,xpClose,xpStart,xpCardHTML,xpPreviewHTML,xpSave});
+  /* Lżejszy dzień nie jest bazą progresji ani sygnałem regresu. Silnik progresji (01-core.js) jest zamrożony, więc
+     filtrujemy WEJŚCIE: exerciseLoadHistory dostaje pulę sesji bez planSnapshot.variant.kind==='easy'. Historia
+     (csExHistory, podgląd Trening Live) prosi o pełną listę przez opts.includeEasy. */
+  const xpIsEasySession=s=>!!(s&&s.planSnapshot&&s.planSnapshot.variant&&s.planSnapshot.variant.kind==='easy');
+  const origHist=window.exerciseLoadHistory;
+  if(typeof origHist==='function'&&!origHist._xp){
+    const wrapped=function(clientId,name,aliases,opts){
+      opts=opts||{};
+      if(opts.includeEasy)return origHist.call(this,clientId,name,aliases,opts);
+      const pool=opts.sessions||window.SE||[];
+      if(!pool.some(xpIsEasySession))return origHist.call(this,clientId,name,aliases,opts);
+      return origHist.call(this,clientId,name,aliases,Object.assign({},opts,{sessions:pool.filter(s=>!xpIsEasySession(s))}));
+    };
+    wrapped._xp=true;window.exerciseLoadHistory=wrapped;
+  }
+  Object.assign(window,{xpIsEasySession,xpPainToday,xpIsMust,xpEasyKg,XP_KINDS,xpCfg,xpCount,xpEstMin,xpVariantForDay,xpUseful,xpApply,xpApplyPending,xpSummary,xpTodayHTML,xpOpen,xpClose,xpStart,xpCardHTML,xpPreviewHTML,xpSave});
 })();

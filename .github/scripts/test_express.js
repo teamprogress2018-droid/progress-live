@@ -64,8 +64,15 @@ cw=mk2();ok('easy wyłączony przez trenera → bez zmian', W.xpApply(cw,{id:'c1
 ctx.readyGet=()=>({pain:true});W.readyGet=ctx.readyGet;
 cw=mk();ok('ból w ankiecie → żadnego automatycznego skracania ani odciążania', W.xpPainToday()===true&&W.xpApply(cw,on,'express')===false&&W.xpApply(mk2(),easyCfg,'easy')===false&&cw.exercises.length===6);
 ctx.readyGet=()=>null;W.readyGet=ctx.readyGet;
-const core=fs.readFileSync('01-core.js','utf8');
-ok('progresja i regres pomijają lżejsze sesje (easy), historia je pokazuje (includeEasy)', /opts\.includeEasy\|\|!\(s\.planSnapshot&&s\.planSnapshot\.variant&&s\.planSnapshot\.variant\.kind==='easy'\)/.test(core)&&/includeEasy:true/.test(js));
+// exerciseLoadHistory (zamrożony silnik) dostaje pulę bez lżejszych sesji; historia z includeEasy widzi wszystko
+{
+  const seen=[];const c2={window:{},document:{getElementById:()=>null,querySelectorAll:()=>[]},console};
+  c2.window.exerciseLoadHistory=(cid,n,a,o)=>{seen.push((o.sessions||c2.window.SE).map(x=>x.id).join(','));return [];};
+  c2.window.SE=[{id:'a'},{id:'e',planSnapshot:{variant:{kind:'easy'}}},{id:'b',planSnapshot:{variant:{kind:'short'}}}];
+  vm.createContext(c2);vm.runInContext(src,c2);
+  c2.window.exerciseLoadHistory('c1','X',null,{limit:1});c2.window.exerciseLoadHistory('c1','X',null,{includeEasy:true});
+  ok('progresja i regres pomijają lżejsze sesje (easy), historia je pokazuje (includeEasy)', seen[0]==='a,b'&&seen[1]==='a,e,b'&&/includeEasy:true/.test(js),seen);
+}
 
 // zaczepienia
 ok('cwStartFlow: wariant przed readiness i powitaniem', /if\(fresh&&typeof xpApplyPending==='function'\)xpApplyPending\(cw\);\s*if\(fresh&&typeof cwReadyAttach/.test(js));
