@@ -332,6 +332,12 @@ test('linked clients see only their records and explicitly shared libraries', as
   denied(await patch('clients/' + clientA, {guidePrefs: {mode: 'guide', over: {voice: 'yes'}, at}}, userA), 'guide option must be boolean');
   denied(await patch('clients/' + clientA, {guidePrefs: {mode: 'guide', over: {admin: true}, at}}, userA), 'guide options only known keys');
   denied(await patch('clients/' + clientSibling, {guidePrefs: {mode: 'self', at}}, userA), 'no guide settings on sibling profile');
+  denied(await patch('clients/' + clientA, {guideLock: false}, userA), 'client cannot unlock guide mode');
+  await db.doc('clients/' + clientA).set({guideLock: true}, {merge: true});
+  denied(await patch('clients/' + clientA, {guidePrefs: {mode: 'self', at}}, userA), 'guide mode locked by trainer');
+  ok(await patch('clients/' + clientA, {weight: 76}, userA), 'locked guide mode does not block other client fields');
+  await db.doc('clients/' + clientA).set({guideLock: false}, {merge: true});
+  ok(await patch('clients/' + clientA, {guidePrefs: {mode: 'self', at}}, userA), 'unlocked again: client can change guide mode');
 });
 test('account binding cannot be rebound or forged by any trainer', async () => {
   const p = 'clientAccounts/' + userA.uid;

@@ -4613,7 +4613,8 @@ function exerciseLoadHistory(clientId,name,aliases,opts){
   const pool=opts.sessions||window.SE||[];
   const wantPlan=opts.planId!=null&&String(opts.planId)!==''?String(opts.planId):'';
   const query={exerciseId:wantId,keys,name,aliases};
-  const sessions=pool.filter(s=>s&&s.clientId===clientId&&Array.isArray(s.exercises)&&isLoggedTrainingSession(s)&&(!wantPlan||String(s.planId||'')===wantPlan))
+  // Progress Express „Mniej energii”: celowo lżejsza sesja nie jest bazą progresji ani sygnałem regresu (tylko historia ją pokazuje — includeEasy).
+  const sessions=pool.filter(s=>s&&s.clientId===clientId&&Array.isArray(s.exercises)&&isLoggedTrainingSession(s)&&(!wantPlan||String(s.planId||'')===wantPlan)&&(opts.includeEasy||!(s.planSnapshot&&s.planSnapshot.variant&&s.planSnapshot.variant.kind==='easy')))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
   const out=[];
   for(const s of sessions){

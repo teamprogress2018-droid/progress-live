@@ -51,11 +51,18 @@ function vcWordsToDigits(t){
 const NUM='(\\d+(?:\\.\\d+)?)';
 function vcParse(text){
   const t=vcWordsToDigits(vcFold(text));
-  const r={action:null,kg:null,reps:null,sec:null,text:t};
+  const r={action:null,kg:null,reps:null,rir:null,sec:null,text:t};
   if(!t)return r;
   let m=t.match(new RegExp(NUM+' ?(?:kg|kilo\\w*|kilogram\\w*)\\b'));if(m)r.kg=Number(m[1]);
   m=t.match(new RegExp(NUM+' ?(?:powt\\w*|razy|raz|ruch\\w*)\\b'));if(m&&Number.isInteger(Number(m[1])))r.reps=Number(m[1]);
   if(r.kg==null&&r.reps==null){m=t.match(new RegExp(NUM+' na '+NUM+'\\b'));if(m&&Number.isInteger(Number(m[2]))){r.kg=Number(m[1]);r.reps=Number(m[2]);}}
+  // Zapas powtórzeń (RIR): „2 w zapasie”, „zapas 2”, „RIR 2”.
+  m=t.match(new RegExp(NUM+' ?(?:w zapasie|zapas\\w*)\\b'))||t.match(new RegExp('\\b(?:zapas\\w*|rir) '+NUM+'\\b'));
+  if(m){const v=Number(m[1]);if(Number.isInteger(v)&&v>=0&&v<=10)r.rir=v;else r.bad=true;}
+  if(r.kg!=null&&!(r.kg>=0&&r.kg<=500))r.bad=true;
+  if(r.reps!=null&&!(r.reps>0&&r.reps<=100))r.bad=true;
+  // Liczby bez jednostki („60, 11”) — niepewne: nie zgadujemy, co jest ciężarem, a co powtórzeniami.
+  if(r.kg==null&&r.reps==null&&r.rir==null&&/\d/.test(t)&&!/\b(sekund\w*|minut\w*)\b/.test(t))r.unclear=true;
   const has=re=>re.test(t);
   if(has(/\bile\b/)&&has(/\b(zostal\w*|przerw\w*|czasu|sekund\w*|jeszcze)\b/))r.action='restLeft';
   else if(has(/\b(boli|bol|kontuzj\w*)\b/))r.action='pain';
@@ -69,6 +76,10 @@ function vcParse(text){
   else if(has(/\b(pomin|koniec|skoncz\w*) przerw\w*\b|\b(gotow\w*|start|jedziemy|lecimy)\b/))r.action='ready';
   else if(has(/\b(powtorz|jeszcze raz)\b/)&&r.reps==null)r.action='repeat';
   else if(has(/\bcofnij\b/))r.action='undo';
+  else if(has(/\b(histori\w*)\b/))r.action='history';
+  else if(has(/\b(zamien\w*|zamiana)\b/))r.action='swap';
+  else if(has(/\b(odtworz|pusc|wlacz) (film|wideo|filmik)\b/))r.action='video';
+  else if(has(/^(tak|zgadza sie|potwierdzam|dobrze|ok|okej)\b/))r.action='confirm';
   else if(has(/\b(poprzedni\w*|wstecz)\b/))r.action='prev';
   else if(has(/\b(nastepn\w*|dalej|kolejn\w*)\b/))r.action='next';
   else if(has(/\b(zapisz|zapisuje|zrobione|zrobilem|zrobilam|seria zrobiona|zaliczone)\b/))r.action='save';
@@ -91,16 +102,37 @@ function vcRun(cmd){
   const cw=window._cw;
   if(!cw||!cw.active)return {ok:false,msg:'Komendy działają w trakcie treningu.'};
   const phase=cw.phase,said=[];
-  if((cmd.kg!=null||cmd.reps!=null)&&phase==='exercise'){
+  // Błędna albo niepewna wartość: nic nie wpisujemy i nic nie zapisujemy — prosimy o powtórzenie.
+  if(cmd.bad)return {ok:false,msg:'Nie zapisuję — ta wartość wygląda na błędną. Powtórz, np. „60 kilo, 10 powtórzeń”.'};
+  if(cmd.unclear&&!cmd.action)return {ok:false,msg:'Nie wiem, co jest ciężarem, a co powtórzeniami. Powiedz np. „60 kilo, 11 powtórzeń, 2 w zapasie”.'};
+  if((cmd.kg!=null||cmd.reps!=null||cmd.rir!=null)&&phase==='exercise'){
     const i=vcCurSet(cw);
     if(i<0)return {ok:false,msg:'Wszystkie serie tego ćwiczenia są zapisane.'};
-    if(cmd.kg!=null&&cmd.kg>=0&&cmd.kg<=500){cwPatchSet(i,'kg',String(cmd.kg));said.push(vcNum(cmd.kg)+' kg');}
-    if(cmd.reps!=null&&cmd.reps>0&&cmd.reps<=100){cwPatchSet(i,'reps',String(cmd.reps));said.push(cmd.reps+' powt.');}
-    if(!cmd.action&&typeof cwRender==='function')cwRender();
+    if(cmd.kg!=null){cwPatchSet(i,'kg',String(cmd.kg));said.push(vcNum(cmd.kg)+' kg');}
+    if(cmd.reps!=null){cwPatchSet(i,'reps',String(cmd.reps));said.push(cmd.reps+' powt.');}
+    if(cmd.rir!=null){
+      const st=cw.exercises[cw.exIdx].sets[i];
+      if(!(st.rirReported&&String(st.rir)===String(cmd.rir))){
+        if(typeof cwSetRir==='function')cwSetRir(i,String(cmd.rir));else{cwPatchSet(i,'rir',String(cmd.rir));st.rirReported=true;}
+      }
+      said.push('zapas '+cmd.rir);
+    }
+    if(typeof cwRender==='function')cwRender();
+    // Wartości z głosu zawsze czekają na potwierdzenie („tak” albo przycisk zapisu) — nawet gdy w zdaniu padło „zapisz”.
+    if(!cmd.action||cmd.action==='save'||cmd.action==='ready'||cmd.action==='confirm'){
+      cw.vcPending={exIdx:cw.exIdx,setIdx:i,at:Date.now()};
+      return {ok:true,pending:true,msg:'Rozpoznano: '+said.join(' · ')+'. Powiedz „tak”, żeby zapisać, albo popraw na ekranie.'};
+    }
   }
   const a=cmd.action;
-  if(!a)return said.length?{ok:true,msg:'Wpisano: '+said.join(' × ')+'. Powiedz „zapisz”, żeby zapisać serię.'}:{ok:false,msg:'Nie rozpoznano komendy. Spróbuj np. „60 kilo 10 powtórzeń, zapisz”.'};
-  const pre=said.length?said.join(' × ')+' · ':'';
+  if(!a)return {ok:false,msg:'Nie rozpoznano komendy. Spróbuj np. „60 kilo, 10 powtórzeń, 2 w zapasie”.'};
+  const pre=said.length?said.join(' · ')+' · ':'';
+  if(a==='confirm'||(a==='save'&&cw.vcPending)){
+    const p=cw.vcPending;cw.vcPending=null;
+    if(!p){return {ok:false,msg:'Nie ma czego potwierdzić. Powiedz np. „60 kilo, 10 powtórzeń”.'};}
+    if(phase!=='exercise'||p.exIdx!==cw.exIdx||vcCurSet(cw)!==p.setIdx||Date.now()-p.at>120000)return {ok:false,msg:'Ta seria się zmieniła — powiedz wartości jeszcze raz.'};
+    return vcSave(cw,'');
+  }
   // Prowadzenie (coach-guide.js): na kroku „Przygotuj się” „gotowy”/„zapisz” tylko przechodzi do serii.
   if(phase==='exercise'&&typeof cgPrepNeeded==='function'&&cgPrepNeeded(cw,cw.exIdx)&&(a==='ready'||a==='save')){cgReady();return {ok:true,msg:'Zaczynamy serię'};}
   if(a==='pain'){if(typeof cwPainOpen==='function'){cwPainOpen();return {ok:true,msg:'Otwarto zgłoszenie bólu — uzupełnij je dotykiem.'};}return {ok:false,msg:'Zgłoś ból z menu „…”.'};}
@@ -127,6 +159,9 @@ function vcRun(cmd){
   if(phase!=='exercise')return {ok:false,msg:'Ta komenda działa na ekranie ćwiczenia.'};
   if(a==='repeat'){if(typeof cgRepeat==='function'){cgRepeat();return {ok:true,msg:'Powtarzam wskazówkę'};}return {ok:false,msg:'Brak wskazówki do powtórzenia.'};}
   if(a==='tech'){cwOpenSheet('tech');return {ok:true,msg:'Technika ćwiczenia'};}
+  if(a==='history'){cwOpenSheet('history');return {ok:true,msg:'Historia ćwiczenia'};}
+  if(a==='swap'){cwOpenSheet('swap');return {ok:true,msg:'Zamiana ćwiczenia — wybierz dotykiem'};}
+  if(a==='video'){cwOpenSheet('tech');return {ok:true,msg:'Film techniki'};}
   if(a==='undo'){if(cw.lastSaved&&typeof cwUndoLastSet==='function'){cwUndoLastSet();return {ok:true,msg:'Cofnięto ostatnią serię'};}return {ok:false,msg:'Nie ma serii do cofnięcia.'};}
   if(a==='prev'){cwNav(-1);return {ok:true,msg:'Poprzednie ćwiczenie'};}
   if(a==='next'){cwNav(1);return {ok:true,msg:'Następne ćwiczenie'};}
@@ -138,7 +173,10 @@ function vcSave(cw,pre){
   if(i<0){cwNextEx();return {ok:true,msg:'Następne ćwiczenie'};}
   const ex=cw.exercises[cw.exIdx];const st=ex.sets[i];
   if(!(Number.parseFloat(String(st.reps||'').replace(',','.'))>0))return {ok:false,msg:pre+'Podaj liczbę powtórzeń, np. „10 powtórzeń, zapisz”.'};
+  // Ta sama komenda powtórzona chwilę później (echo, podwójne rozpoznanie) nie zapisuje kolejnej serii.
+  if(cw._vcSavedAt&&Date.now()-cw._vcSavedAt<3000)return {ok:false,msg:'Seria już zapisana.'};
   cw._tapLockUntil=0; // komenda to świadoma decyzja — nie blokuje jej ochrona przed podwójnym dotknięciem
+  cw.vcPending=null;cw._vcSavedAt=Date.now();
   cwSaveSet(i);
   return {ok:true,msg:pre+'Seria '+(st.setNo||i+1)+' zapisana'};
 }
@@ -158,8 +196,8 @@ function vcSay(msg){
 }
 function vcHandle(alternatives){
   let cmd=null;
-  for(const alt of alternatives){const c=vcParse(alt);if(c.action||c.kg!=null||c.reps!=null){cmd=c;break;}}
-  const res=cmd?vcRun(cmd):{ok:false,msg:'Nie rozpoznano komendy. Spróbuj np. „60 kilo 10 powtórzeń, zapisz”.'};
+  for(const alt of alternatives){const c=vcParse(alt);if(c.action||c.kg!=null||c.reps!=null||c.rir!=null||c.bad||c.unclear){cmd=c;break;}}
+  const res=cmd?vcRun(cmd):{ok:false,msg:'Nie rozpoznano komendy. Spróbuj np. „60 kilo, 10 powtórzeń, 2 w zapasie”.'};
   VC.last={heard:alternatives[0]||'',res};
   vcSay(res.msg);
   return res;
@@ -186,7 +224,7 @@ if(typeof baseCard==='function')window.pvSettingsCardHTML=function(){
   const block=vcSupported()
     ?`<section class="cs-card pv-card vc-card" aria-labelledby="vc-card-h" data-vc-settings>
       <h2 id="vc-card-h" class="pv-h">Komendy głosowe</h2>
-      <label class="pv-row"><span><b>Sterowanie głosem w treningu</b><small>Dotknij mikrofonu i powiedz np. „60 kilo 10 powtórzeń, zapisz”, „ile zostało przerwy?”, „pomiń przerwę”, „dalej”, „technika”.</small></span><input type="checkbox" role="switch" data-vc-toggle ${vcOn()?'checked':''} onchange="vcSetFromUI(this)"></label>
+      <label class="pv-row"><span><b>Sterowanie głosem w treningu</b><small>Dotknij mikrofonu i powiedz np. „60 kilo, 10 powtórzeń, 2 w zapasie”, a potem „tak”, „ile zostało przerwy?”, „pomiń przerwę”, „dalej”, „technika”.</small></span><input type="checkbox" role="switch" data-vc-toggle ${vcOn()?'checked':''} onchange="vcSetFromUI(this)"></label>
       <p class="pv-note">Mikrofon słucha tylko po dotknięciu, jednego zdania. Mowę rozpoznaje usługa telefonu (Apple lub Google); Progress nie zapisuje nagrań.</p>
     </section>`
     :`<p class="pv-note" data-vc-settings>Komendy głosowe: ta przeglądarka nie obsługuje rozpoznawania mowy.</p>`;

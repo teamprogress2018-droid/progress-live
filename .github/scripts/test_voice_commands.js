@@ -53,11 +53,15 @@ ok('zwykła rozmowa = nic',P('która jest godzina').action===null&&P('która jes
 const fresh=phase=>{ctx._cw={active:true,phase,exIdx:0,exercises:[{name:'Przysiad',sets:[{setNo:1,reps:'',kg:'50',done:false},{setNo:2,reps:'',kg:'50'}]}]};calls.length=0;};
 fresh('exercise');
 let res=ctx.vcRun(P('60 kilo 10 powtórzeń zapisz'));
-ok('wpisuje kg i powt. w bieżącą serię i zapisuje',ctx._cw.exercises[0].sets[0].kg==='60'&&ctx._cw.exercises[0].sets[0].reps==='10'&&calls.some(c=>c[0]==='save'&&c[1]===0),JSON.stringify(calls));
-ok('komunikat potwierdza zapis',/Seria 1 zapisana/.test(res.msg)&&/60 kg/.test(res.msg),res.msg);
+ok('wartości + „zapisz”: wpisuje kg i powt., ale NIE zapisuje bez potwierdzenia',ctx._cw.exercises[0].sets[0].kg==='60'&&ctx._cw.exercises[0].sets[0].reps==='10'&&!calls.some(c=>c[0]==='save'),JSON.stringify(calls));
+ok('komunikat pokazuje rozpoznane wartości i prosi o „tak”',/Rozpoznano: 60 kg · 10 powt\./.test(res.msg)&&/tak/.test(res.msg),res.msg);
+res=ctx.vcRun(P('tak'));
+ok('„tak” zapisuje tę serię',calls.filter(c=>c[0]==='save').length===1&&/Seria 1 zapisana/.test(res.msg),res.msg);
+res=ctx.vcRun(P('tak'));
+ok('drugie „tak” nie tworzy kolejnej serii',calls.filter(c=>c[0]==='save').length===1&&!res.ok,res.msg);
 res=ctx.vcRun(P('12 powtórzeń'));
 ok('same liczby trafiają do NASTĘPNEJ serii i nie zapisują',ctx._cw.exercises[0].sets[1].reps==='12'&&!calls.some(c=>c[0]==='save'&&c[1]===1),JSON.stringify(calls));
-ok('podpowiedź „powiedz zapisz”',/zapisz/.test(res.msg),res.msg);
+ok('podpowiedź „powiedz tak”',/tak/.test(res.msg),res.msg);
 fresh('exercise');
 res=ctx.vcRun(P('zapisz'));
 ok('„zapisz” bez powtórzeń — nie zapisuje, prosi o liczbę',!calls.some(c=>c[0]==='save')&&/powtórzeń/.test(res.msg),res.msg);
@@ -73,6 +77,38 @@ fresh('exercise');ctx.__pvOn=true;ctx.vcRun(P('wycisz'));ok('„wycisz” wycisz
 calls.length=0;ctx.vcRun(P('wycisz'));ok('„wycisz” drugi raz nie włącza z powrotem',ctx.__pvOn===false&&!calls.some(c=>c[0]==='mute'));
 ctx._cw={active:false};ok('poza treningiem nic się nie dzieje',ctx.vcRun(P('zapisz')).ok===false);
 fresh('exercise');ok('ciężar spoza zakresu (900 kg) pomijany',(ctx.vcRun(P('900 kilo 5 powtórzeń')),ctx._cw.exercises[0].sets[0].kg==='50'));
+
+// Progress Voice Hands-Free: RIR, potwierdzenie, niepewne komendy
+fresh('exercise');ctx.cwSetRir=(i,v)=>{const st=ctx._cw.exercises[0].sets[i];st.rir=v;st.rirReported=true;calls.push(['rir',i,v]);};
+r=P('62 i pół kilo, 12 powtórzeń, 3 w zapasie');
+ok('„62 i pół kilo, 12 powtórzeń, 3 w zapasie” → 62,5 / 12 / RIR 3',r.kg===62.5&&r.reps===12&&r.rir===3&&!r.bad,JSON.stringify(r));
+res=ctx.vcRun(r);
+ok('wypełnia ciężar, powtórzenia i zapas, czeka na potwierdzenie',ctx._cw.exercises[0].sets[0].kg==='62.5'&&ctx._cw.exercises[0].sets[0].reps==='12'&&ctx._cw.exercises[0].sets[0].rir==='3'&&!calls.some(c=>c[0]==='save')&&/zapas 3/.test(res.msg),res.msg);
+ctx.vcRun(P('zgadza się'));ok('„zgadza się” zapisuje jedną serię',calls.filter(c=>c[0]==='save').length===1);
+fresh('exercise');res=ctx.vcRun(P('60 11'));ok('liczby bez jednostek → doprecyzowanie, nic nie wpisane',!res.ok&&/ciężarem/.test(res.msg)&&ctx._cw.exercises[0].sets[0].reps==='',res.msg);
+fresh('exercise');res=ctx.vcRun(P('60 kilo 0 powtórzeń'));ok('0 powtórzeń → błędna wartość, nic nie wpisane',!res.ok&&ctx._cw.exercises[0].sets[0].kg==='50',res.msg);
+fresh('exercise');res=ctx.vcRun(P('tak'));ok('„tak” bez rozpoznanych wartości nic nie zapisuje',!res.ok&&!calls.some(c=>c[0]==='save'),res.msg);
+fresh('exercise');ok('„pokaż historię” otwiera historię',(ctx.vcRun(P('pokaż historię')),calls.some(c=>c[0]==='sheet'&&c[1]==='history')));
+fresh('exercise');ok('„zamień ćwiczenie” otwiera zamianę',(ctx.vcRun(P('zamień ćwiczenie')),calls.some(c=>c[0]==='sheet'&&c[1]==='swap')));
+fresh('exercise');ok('„odtwórz film” otwiera film techniki',(ctx.vcRun(P('odtwórz film')),calls.some(c=>c[0]==='sheet'&&c[1]==='tech')));
+fresh('rest');ok('„przedłuż przerwę o 30 sekund”',(ctx.vcRun(P('przedłuż przerwę o 30 sekund')),calls.some(c=>c[0]==='restAdd'&&c[1]===30)));
+fresh('exercise');ctx._cw.exercises[0].sets[0].reps='10';ctx.vcRun(P('zapisz'));ctx.vcRun(P('zapisz'));
+ok('„zapisz” powtórzone w 3 s nie zapisuje drugiej serii',calls.filter(c=>c[0]==='save').length===1);
+
+// Zestaw ponad 100 wypowiedzi (transkrypcje różnych sformułowań): ciężar, powtórzenia, zapas
+const KGW=[['60 kilo',60],['sześćdziesiąt kilogramów',60],['62,5 kg',62.5],['62 i pół kilo',62.5],['sześćdziesiąt dwa i pół kilograma',62.5],['100 kilo',100],['sto dwadzieścia pięć kilo',125],['7,5 kg',7.5],['dwadzieścia dwa i pół kilo',22.5],['40 kg',40]];
+const REPW=[['10 powtórzeń',10],['dziesięć powtórzeń',10],['12 razy',12],['osiem powtórzeń',8],['5 powtórzeń',5],['piętnaście razy',15]];
+const RIRW=[['2 w zapasie',2],['dwa w zapasie',2],['zapas 1',1],['RIR 3',3],['trzy w zapasie',3],['zero w zapasie',0]];
+let n=0,good=0,saves=0;const bad=[];
+KGW.forEach(([k,kv],a)=>REPW.forEach(([rp,rv],b)=>{const [ri,riv]=RIRW[(a+b)%RIRW.length];
+  for(const t of [k+', '+rp+', '+ri,(b%2?rp+' '+k:k+' '+rp)+' '+ri]){n++;const x=P(t);
+    if(x.kg===kv&&x.reps===rv&&x.rir===riv&&!x.bad)good++;else bad.push(t+' → '+JSON.stringify({kg:x.kg,reps:x.reps,rir:x.rir}));
+    fresh('exercise');ctx.vcRun(x);if(calls.some(c=>c[0]==='save'))saves++;}}));
+ok('zestaw '+n+' kompletnych komend: ≥ 95% poprawnie rozpoznanych ('+good+'/'+n+')',n>=100&&good/n>=0.95,bad.slice(0,5).join(' | '));
+ok('zestaw: zero zapisów serii bez potwierdzenia',saves===0,String(saves));
+const INCOMPLETE=['sześćdziesiąt','60','kilo','powtórzeń','w zapasie','60 11 2','sto','dwa i pół','zapas','kilka razy'];
+let wrong=0;INCOMPLETE.forEach(t=>{fresh('exercise');ctx.vcRun(P(t));if(calls.some(c=>c[0]==='save')||ctx._cw.exercises[0].sets[0].kg!=='50')wrong++;});
+ok('niekompletne komendy: nic nie zapisane ani nie nadpisane',wrong===0,String(wrong));
 
 // Ustawienia i mikrofon
 ok('domyślnie wyłączone',ctx.vcOn()===false);

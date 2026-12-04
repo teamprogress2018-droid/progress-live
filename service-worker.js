@@ -49,7 +49,8 @@
 // Wersja 163: „Kontynuuj trening” zamiast „Wznów trening”.
 // Wersja 164: podpowiedź „Potrzebujesz pomocy?”.
 // Wersja 165: Dzisiaj wariant D + motyw klienta.
-const CACHE_NAME='progress-live-shell-v165';
+// Wersja 166: Intelligent Coaching 3.0 — etap 1.
+const CACHE_NAME='progress-live-shell-v166';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

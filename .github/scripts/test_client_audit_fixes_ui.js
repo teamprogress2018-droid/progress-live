@@ -130,19 +130,27 @@ const sheetText = (page) => page.evaluate(() => { const s = document.querySelect
   ok('„Pomoc i opcje” ma „Zamień ćwiczenie” bez zamienników trenera', /Zamień ćwiczenie/.test(t), t.slice(0, 300));
   await page.locator('.cs-sheet-wrap button', { hasText: 'Zamień ćwiczenie' }).tap(); await page.waitForTimeout(200);
   t = await sheetText(page);
-  const opts = await page.$$eval('.cs-swap-opt', (b) => b.map((x) => x.textContent.replace('↻', '').trim()));
+  const opts = await page.$$eval('.cs-swap-opt', (b) => b.map((x) => (x.querySelector('.cs-swap-t b') || x).textContent.replace('↻', '').trim()));
   ok('propozycje z Bazy Progress (1–3), z opisem źródła', opts.length >= 1 && opts.length <= 3 && /Bazy Progress/.test(t), JSON.stringify(opts) + ' ' + t.slice(0, 200));
   ok('propozycje bez ćwiczeń z dzisiejszego treningu', !opts.some((o) => /Przysiad Goblet|Wyciskanie hantli leżąc|Ściąganie drążka wyciąg$/.test(o)), JSON.stringify(opts));
   ok('propozycje to przyciąganie (plecy)', opts.every((o) => /wios|ściąg|podciąg|face pull|przyci/i.test(o)), JSON.stringify(opts));
   await page.locator('.cs-swap-opt').first().tap(); await page.waitForTimeout(250);
   const after = await page.evaluate(() => { const e = window._cw.exercises[2]; return { name: e.name, planned: e.plannedName, src: e.swapSource }; });
   ok('zamiana wykonana i oznaczona jako propozycja z Bazy', after.name === opts[0] && after.planned === 'Ściąganie drążka wyciąg' && after.src === 'base', JSON.stringify(after));
+  // Progress Swap: zamiennik bez historii nie dostaje ciężaru z oryginału; zapis bez ciężaru jest wstrzymany.
+  const sw = await page.evaluate(() => { const e = window._cw.exercises[2]; return { kg: e.sets.filter((x) => !x.done).map((x) => x.kg), need: !!e.kgNeeded, orig: (e._planSets || []).map((x) => x.kg) }; });
+  ok('zamiennik bez historii: puste pole ciężaru, nic nie skopiowane z oryginału', sw.need && sw.kg.every((k) => !String(k || '').trim()) && sw.orig.some((k) => String(k || '').trim()), JSON.stringify(sw));
+  await page.evaluate(() => { window._cw.exIdx = 2; cwRender(); }); await page.waitForTimeout(150);
+  ok('ekran ćwiczenia prosi o dobranie ciężaru', await page.evaluate(() => !!document.querySelector('[data-cs-kg-new]')));
+  await page.evaluate(() => { const i = window._cw.exercises[2].sets.findIndex((x) => !x.done); window._cw.exercises[2].sets[i].reps = '10'; window._cw._tapLockUntil = 0; cwCheckSet(i); });
+  ok('zapis bez ciężaru wstrzymany z komunikatem', await page.evaluate(() => !window._cw.exercises[2].sets.some((x) => x.done) && /Wpisz ciężar/.test((document.getElementById('cs-set-err') || {}).textContent || '')));
   await page.tap('[data-cs-help]'); await page.waitForTimeout(150);
   await page.locator('.cs-sheet-wrap button', { hasText: 'Zamień ćwiczenie' }).tap(); await page.waitForTimeout(150);
-  const back = await page.$$eval('.cs-swap-opt', (b) => b.map((x) => x.textContent.replace('↻', '').trim()));
+  const back = await page.$$eval('.cs-swap-opt', (b) => b.map((x) => (x.querySelector('.cs-swap-t b') || x).textContent.replace('↻', '').trim()));
   ok('po zamianie można wrócić do ćwiczenia z planu', back[0] === 'Ściąganie drążka wyciąg', JSON.stringify(back));
   await page.locator('.cs-swap-opt').first().tap(); await page.waitForTimeout(150);
   ok('powrót do ćwiczenia z planu działa', await page.evaluate(() => window._cw.exercises[2].name === 'Ściąganie drążka wyciąg'));
+  ok('powrót do planu przywraca ciężar z planu', await page.evaluate(() => { const e = window._cw.exercises[2]; return !e.kgNeeded && e.sets.filter((x) => !x.done).every((x, i) => String(x.kg) === String((e._planSets[e.sets.indexOf(x)] || {}).kg)); }));
   await page.evaluate((n) => cwSwapEx(n), opts[0]); await page.waitForTimeout(100);
   const notice = await page.evaluate(() => csTrainerNoticeText(window._cw));
   ok('trener dostaje „Zamiana: … → … (propozycja z Bazy Progress)”', new RegExp('Zamiana: Ściąganie drążka wyciąg → ' + opts[0].replace(/[()]/g, '.') + ' \\(propozycja z Bazy Progress\\)').test(notice), notice);
@@ -151,7 +159,7 @@ const sheetText = (page) => page.evaluate(() => { const s = document.querySelect
   await boot(page, { exercises: [ex('Przysiad Goblet', 12), ex('Wyciskanie hantli leżąc', 10, { alt: 'Pompki, Wyciskanie sztangi leżąc' })] });
   await page.evaluate(() => { window._cw.exIdx = 1; cwOpenSheet('swap'); }); await page.waitForTimeout(150);
   t = await sheetText(page);
-  const own = await page.$$eval('.cs-swap-opt', (b) => b.map((x) => x.textContent.replace('↻', '').trim()));
+  const own = await page.$$eval('.cs-swap-opt', (b) => b.map((x) => (x.querySelector('.cs-swap-t b') || x).textContent.replace('↻', '').trim()));
   ok('z zamiennikami trenera: tylko jego lista i dawny opis', own.join('|') === 'Pompki|Wyciskanie sztangi leżąc' && /trener zatwierdził/.test(t), JSON.stringify(own));
   await page.evaluate(() => cwSheetClose());
 

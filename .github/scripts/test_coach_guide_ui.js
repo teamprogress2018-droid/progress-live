@@ -127,6 +127,18 @@ const wait = (page, ms) => page.waitForTimeout(ms);
   await page.click('[data-cg-profile] [data-cg-mode="guide"]');
   await wait(page, 150);
   ok('Profil: zmiana trybu odświeża kartę', await page.evaluate(() => /Prowadź mnie/.test((document.querySelector('[data-cg-profile] .cg-mode.is-on') || {}).innerText || '')));
+  // Progress Adaptive: blokada trenera — obowiązuje tryb trenera, przyciski wyłączone, wybór klienta pominięty
+  const lk = await page.evaluate(() => {
+    const c = (window.CL || []).find((x) => x.id === window._clientId) || window.CL[0];
+    c.guideMode = 'self'; c.guideLock = true; setClientLiveScreen('profile');
+    const card = document.querySelector('[data-cg-profile]');
+    const before = cgSettings().mode; cgSetMode('guide'); const after = cgSettings().mode;
+    const r = { before, after, note: !!card.querySelector('[data-cg-locked]'), disabled: [...card.querySelectorAll('[data-cg-mode]')].every((b) => b.disabled), more: !!card.querySelector('details.cg-more') };
+    c.guideLock = false; c.guideMode = ''; setClientLiveScreen('profile');
+    r.unlocked = cgSettings().mode === 'guide';
+    return r;
+  });
+  ok('blokada trenera: tryb trenera, przyciski wyłączone, informacja, klient nie zmieni; po odblokowaniu wraca wybór klienta', lk.before === 'self' && lk.after === 'self' && lk.note && lk.disabled && !lk.more && lk.unlocked, JSON.stringify(lk));
 
   // ---------- trener ----------
   const tr = await page.evaluate(async () => {

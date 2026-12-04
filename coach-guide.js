@@ -36,8 +36,10 @@
     if(acc&&(!CG_DEFAULTS[loc.mode]||String(acc.at||'')>String(loc.at||'')))return {mode:acc.mode,over:{...(acc.over||{})},at:acc.at||''};
     return loc;
   }
+  /** Trener zablokował zmianę trybu (client.guideLock): obowiązuje jego ustawienie, wybór klienta jest pomijany. */
+  function cgLocked(){const c=cgClient();return !!(c&&c.guideLock===true);}
   function cgSettings(){
-    const raw=cgRaw();const c=cgClient();
+    const c=cgClient();const raw=cgLocked()?{}:cgRaw();
     const chosen=!!CG_DEFAULTS[raw.mode];
     const mode=chosen?raw.mode:(c&&CG_DEFAULTS[c.guideMode]?c.guideMode:(typeof ccClientAuto==='function'?ccClientAuto(c):'guide'));
     const over=chosen&&raw.over&&typeof raw.over==='object'?raw.over:{};
@@ -58,9 +60,9 @@
     if(!window._setDoc||!window._doc||!window._db)return false;
     try{await window._setDoc(window._doc(window._db,'clients',c.id),{guidePrefs:rec},{merge:true});return true;}catch(e){return false;}
   }
-  function cgSetMode(m){if(!CG_DEFAULTS[m])return;cgSave({mode:m,over:{}});cgRerender();}
+  function cgSetMode(m){if(!CG_DEFAULTS[m]||cgLocked())return;cgSave({mode:m,over:{}});cgRerender();}
   function cgToggle(k){
-    if(!(k in CG_DEFAULTS.guide))return;
+    if(!(k in CG_DEFAULTS.guide)||cgLocked())return;
     const s=cgSettings();const raw=cgRaw();
     const over=CG_DEFAULTS[raw.mode]&&raw.over?{...raw.over}:{};
     over[k]=!s[k];cgSave({mode:s.mode,over});cgRerender();
@@ -316,15 +318,18 @@
   /** Karta w Profilu klienta: tryb + pojedyncze opcje (zapis w telefonie i na koncie). */
   function cgProfileCardHTML(){
     const s=cgSettings();const M=MODES();
-    const modeBtn=id=>`<button type="button" class="cg-mode${s.mode===id?' is-on':''}" data-cg-mode="${id}" aria-pressed="${s.mode===id}" onclick="cgSetMode('${id}')"><b>${esc(M[id].label)}</b><span>${esc(M[id].hint||'')}</span></button>`;
+    const lock=cgLocked();
+    const modeBtn=id=>`<button type="button" class="cg-mode${s.mode===id?' is-on':''}" data-cg-mode="${id}" aria-pressed="${s.mode===id}"${lock?' disabled':''} onclick="cgSetMode('${id}')"><b>${esc(M[id].label)}</b><span>${esc(M[id].hint||'')}</span></button>`;
+    const lockNote=lock?`<p class="pv-note" data-cg-locked>Tryb prowadzenia ustawia Twój trener. Chcesz inny? Napisz do niego.</p>`:'';
     return `<section class="cs-card cg-card" aria-labelledby="cg-card-h" data-cg-profile>
       <h2 id="cg-card-h" class="pv-h">Prowadzenie w treningu</h2>
       <p class="pv-lead">Ile podpowiedzi chcesz w trakcie treningu. Na start ustawił to Twój trener.</p>
       <div class="cg-modes" role="group" aria-label="Prowadzenie">${modeBtn('guide')}${modeBtn('key')}${modeBtn('self')}</div>
-      <details class="cg-more"><summary>Więcej ustawień</summary>
+      ${lockNote}
+      ${lock?'':`<details class="cg-more"><summary>Więcej ustawień</summary>
         ${CG_OPTS.map(([k,l])=>`<label class="cg-opt"><input type="checkbox" data-cg-opt="${k}"${s[k]?' checked':''} onchange="cgToggle('${k}')"><span>${esc(l)}</span></label>`).join('')}
       </details>
-      <p class="pv-note">Ustawienia zapisują się na Twoim koncie — działają też na innym telefonie.</p>
+      <p class="pv-note">Ustawienia zapisują się na Twoim koncie — działają też na innym telefonie.</p>`}
     </section>`;
   }
   const origPvCard=window.pvSettingsCardHTML;
@@ -343,10 +348,13 @@
   }
   function cgGuideSheetBody(){
     const s=cgSettings();const M=MODES();
-    const modeBtn=id=>`<button type="button" class="cg-mode${s.mode===id?' is-on':''}" data-cg-mode="${id}" aria-pressed="${s.mode===id}" onclick="cgSetMode('${id}')"><b>${esc(M[id].label)}</b><span>${esc(M[id].hint||'')}</span></button>`;
-    return `<p class="cs-sheet-text">Ile podpowiedzi chcesz w trakcie treningu? Zawsze możesz to zmienić.</p>
+    const lock=cgLocked();
+    const modeBtn=id=>`<button type="button" class="cg-mode${s.mode===id?' is-on':''}" data-cg-mode="${id}" aria-pressed="${s.mode===id}"${lock?' disabled':''} onclick="cgSetMode('${id}')"><b>${esc(M[id].label)}</b><span>${esc(M[id].hint||'')}</span></button>`;
+    const lockNote=lock?`<p class="pv-note" data-cg-locked>Tryb prowadzenia ustawia Twój trener. Chcesz inny? Napisz do niego.</p>`:'';
+    return `<p class="cs-sheet-text">${lock?'Tak prowadzi Cię aplikacja w treningu.':'Ile podpowiedzi chcesz w trakcie treningu? Zawsze możesz to zmienić.'}</p>
       <div class="cg-modes" role="group" aria-label="Prowadzenie">${modeBtn('guide')}${modeBtn('key')}${modeBtn('self')}</div>
-      <details class="cg-more"${s.chosen&&s.mode!=='guide'?' open':''}><summary>Więcej ustawień</summary>
+      ${lockNote}
+      <details${lock?' hidden':''} class="cg-more"${s.chosen&&s.mode!=='guide'?' open':''}><summary>Więcej ustawień</summary>
         ${CG_OPTS.map(([k,l])=>`<label class="cg-opt"><input type="checkbox" data-cg-opt="${k}"${s[k]?' checked':''} onchange="cgToggle('${k}')"><span>${esc(l)}</span></label>`).join('')}
       </details>
       <p class="cg-honest">${esc(CG_HONEST)}</p>
@@ -385,5 +393,5 @@
   }
   if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)cgLoad();}catch(e){}},4500));
 
-  Object.assign(window,{cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
+  Object.assign(window,{cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
 })();

@@ -1758,3 +1758,10 @@ html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav-btn.a
 @media (max-width: 400px) { .cs-theme-o { width: 28px; } #screen-clientlive .clive-top-actions { gap: 2px; } }
 @media (max-width: 380px) { .cs-dt-h { align-items: flex-start; } .cs-dt-h b { white-space: normal; overflow: visible; } }
 @media (max-width: 380px) { .cs-dl-t b, .cs-pay-d-t { white-space: normal; overflow: visible; text-overflow: clip; } }
+/* Progress Swap: zamiennik bez historii — prośba o dobranie ciężaru nad polami (client-simple.js, data-cs-kg-new). */
+.cs-kg-new { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 6px; padding: 8px 10px; border-radius: 10px; background: var(--warning-bg, rgba(180, 83, 9, .1)); color: var(--text-primary); font-size: 0.875rem; line-height: 1.35; }
+.cs-kg-new .cs-ico { flex: 0 0 auto; color: var(--warning); margin-top: 1px; }
+.cs-swap-opt { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 56px; }
+.cs-swap-th { width: 56px; height: 42px; flex: 0 0 auto; object-fit: cover; border-radius: 8px; background: var(--bg-subtle); }
+.cs-swap-t { display: flex; flex-direction: column; min-width: 0; }
+.cs-swap-t small { color: var(--text-secondary); font-weight: 500; font-size: 0.8125rem; }

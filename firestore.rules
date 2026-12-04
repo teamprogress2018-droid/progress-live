@@ -224,7 +224,10 @@ service cloud.firestore {
           'appJoined', 'appJoinedAt', 'inviteAcceptedAt', 'inviteSent', 'appInvited',
           'goal', 'goalDesc', 'level', 'injuries', 'trainingFreq', 'preferredWeekdays',
           'preferredTrainTime', 'weight', 'baselineDone', 'baselineAt', 'consents', 'guidePrefs'])
-        && consentsValid(request.resource.data) && guidePrefsValid(request.resource.data);
+        && consentsValid(request.resource.data) && guidePrefsValid(request.resource.data)
+        // Progress Adaptive: trener może zablokować zmianę trybu prowadzenia przez klienta (client.guideLock).
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['guidePrefs'])
+          || resource.data.get('guideLock', false) != true);
     }
     match /{collection}/{docId} {
       allow read: if collection in ['plans', 'sessions', 'tasks', 'packages', 'invoices',
