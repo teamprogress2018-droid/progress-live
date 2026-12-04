@@ -2113,6 +2113,7 @@ function csTrainerNoticeText(cw){
     cw.variant&&typeof xpSummary==='function'&&xpSummary(cw.variant)?'Wariant: '+xpSummary(cw.variant):'',
     ...(cw.exercises||[]).filter(e=>e.plannedName&&e.plannedName!==e.name).map(e=>'Zamiana: '+e.plannedName+' → '+e.name+(e.swapSource==='base'?' (propozycja z Bazy Progress)':'')),
     ...csProgressFacts(cw).filter(x=>!/trening w tym miesiącu/.test(x)).map(x=>'Postęp: '+x),
+    ...(typeof csHelpNoticeLines==='function'?csHelpNoticeLines(cw):[]),
     cw.feel&&R[cw.feel]?'Samopoczucie: '+R[cw.feel].emoji+' '+R[cw.feel].label:'',
     cw.rating?'Trudność: '+cw.rating+'/10':'',
     String(cw.note||'').trim()].filter(Boolean).join('\n').slice(0,2000);

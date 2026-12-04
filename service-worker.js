@@ -45,7 +45,8 @@
 // Wersja 159: ekran ćwiczenia z dużym filmem (makieta Piotra) — ikony w nagłówku, szczegóły serii na żądanie.
 // Wersja 160: jaśniejsze ramki pól Ciężar | Powtórzenia.
 // Wersja 161: „Mam problem” w trakcie treningu (client-help.js).
-const CACHE_NAME='progress-live-shell-v161';
+// Wersja 162: „Mam problem” w podsumowaniu treningu dla trenera.
+const CACHE_NAME='progress-live-shell-v162';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

@@ -206,4 +206,22 @@ if(typeof document!=='undefined'&&!window._chBound){
     chGo(t.getAttribute('data-ch'),t.getAttribute('data-ch-topic')||'');
   });
 }
+/** Linie do wiadomości „Zrobiłem trening…” (csTrainerNoticeText): zmiany ciężaru z „Mam problem”, pytania w trakcie
+ * i pominięte ćwiczenia z powodem. Kilka zmian ciężaru jednego ćwiczenia = jedna linia „pierwszy → ostatni”. */
+function csHelpNoticeLines(cw){
+  if(!cw)return [];
+  const out=[];const log=Array.isArray(cw.helpLog)?cw.helpLog:[];
+  const load=new Map();
+  log.filter(x=>x&&(x.kind==='lighter'||x.kind==='hard-lighter')).forEach(x=>{
+    const k=x.exerciseName||'';const cur=load.get(k);
+    if(!cur)load.set(k,{from:x.from,to:x.to,hard:x.kind==='hard-lighter'});
+    else{cur.to=x.to;cur.hard=cur.hard||x.kind==='hard-lighter';}
+  });
+  load.forEach((v,k)=>out.push('Lżej: '+(k||'ćwiczenie')+' '+chNum(v.from)+' → '+chNum(v.to)+' kg'+(v.hard?' (za trudne)':' (niepewność co do ciężaru)')));
+  const asked=[...new Set(log.filter(x=>x&&x.kind==='ask').map(x=>x.exerciseName||'ćwiczenie'))];
+  if(asked.length)out.push('Pytanie w trakcie: '+asked.join(', ')+' (osobna wiadomość)');
+  (cw.exercises||[]).filter(e=>e&&e.skipped).forEach(e=>out.push('Pominięte: '+(e.name||'ćwiczenie')+(e.skipReason?' ('+e.skipReason+')':'')));
+  return out;
+}
+window.csHelpNoticeLines=csHelpNoticeLines;
 window.csHelpSheet=csHelpSheet;window.chGo=chGo;window.chAct=chAct;window.CH_ITEMS=CH_ITEMS;
