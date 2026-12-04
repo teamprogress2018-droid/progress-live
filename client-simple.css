@@ -1753,3 +1753,6 @@ html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav-btn.a
 .cs-dt-h b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cs-dt-val { white-space: nowrap; }
 .cs-dt-str .cs-dt-val { font-size: clamp(1.125rem, 6vw, 1.5rem); margin-top: 6px; }
+/* Wąskie telefony / powiększony tekst: logo i przełącznik zmniejszają się, żeby dzwonek i konto zostały w nagłówku. */
+#screen-clientlive .clive-brand { font-size: min(1.3125rem, 5.2vw); }
+@media (max-width: 400px) { .cs-theme-o { width: 28px; } #screen-clientlive .clive-top-actions { gap: 2px; } }

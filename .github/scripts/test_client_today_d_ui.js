@@ -196,6 +196,8 @@ async function logShot(page, name) { const b = await page.screenshot({ type: 'jp
     ({ ctx, page } = await open({ width: 360, height: 640 }, { unpaid: true, theme: th2, fontScale: 1.25 }));
     v = await state(page);
     ok('360 × 640 ' + th2 + ' + tekst 125%: bez przewijania w poziomie, kolejność bez zmian', !v.over && v.order.join() === 'hello,train,tiles,tasks,pay', v.order.join());
+    const hdr = await page.evaluate(() => [...document.querySelectorAll('#clive-theme, #clive-bell, #clive-account-btn')].map((b) => Math.round(b.getBoundingClientRect().right)).filter((r) => r > innerWidth));
+    ok('360 ' + th2 + ': przełącznik, dzwonek i konto mieszczą się w nagłówku', !hdr.length, JSON.stringify(hdr));
     const sm = await small(page, '.cs-today-d .cs-dl-row, .cs-today-d .cs-dt, .cs-today-d [data-cs-pay-row], #clive-theme, #clive-bell, #clive-account-btn');
     ok('360 ' + th2 + ': cele dotykowe ≥ 44 px', !sm.length, JSON.stringify(sm));
     const clip = await page.evaluate(() => [...document.querySelectorAll('.cs-dt-val, .cs-dl-t b, .cs-pay-d-t')].filter((e) => e.scrollWidth > e.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(e).textOverflow)).map((e) => e.textContent));
