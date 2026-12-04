@@ -1756,3 +1756,4 @@ html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav-btn.a
 /* Wąskie telefony / powiększony tekst: logo i przełącznik zmniejszają się, żeby dzwonek i konto zostały w nagłówku. */
 #screen-clientlive .clive-brand { font-size: min(1.3125rem, 5.2vw); }
 @media (max-width: 400px) { .cs-theme-o { width: 28px; } #screen-clientlive .clive-top-actions { gap: 2px; } }
+@media (max-width: 400px) { .cs-dt-h { align-items: flex-start; } .cs-dt-h b { white-space: normal; overflow: visible; } }

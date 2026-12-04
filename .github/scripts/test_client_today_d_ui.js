@@ -200,7 +200,7 @@ async function logShot(page, name) { const b = await page.screenshot({ type: 'jp
     ok('360 ' + th2 + ': przełącznik, dzwonek i konto mieszczą się w nagłówku', !hdr.length, JSON.stringify(hdr));
     const sm = await small(page, '.cs-today-d .cs-dl-row, .cs-today-d .cs-dt, .cs-today-d [data-cs-pay-row], #clive-theme, #clive-bell, #clive-account-btn');
     ok('360 ' + th2 + ': cele dotykowe ≥ 44 px', !sm.length, JSON.stringify(sm));
-    const clip = await page.evaluate(() => [...document.querySelectorAll('.cs-dt-val, .cs-dl-t b, .cs-pay-d-t')].filter((e) => e.scrollWidth > e.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(e).textOverflow)).map((e) => e.textContent));
+    const clip = await page.evaluate(() => [...document.querySelectorAll('.cs-dt-val, .cs-dt-h b, .cs-dl-t b, .cs-pay-d-t')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.cs-card, .cs-dt').getBoundingClientRect().right + 1).map((e) => e.textContent));
     ok('360 ' + th2 + ': liczby i etykiety nie są ucięte', !clip.length, JSON.stringify(clip));
     await page.screenshot({ path: path.join(SHOTS, 'today_d_' + (th2 === 'light' ? 'jasny' : 'ciemny') + '_360_tekst125.png'), fullPage: true });
     await logShot(page, 'nieoplacone_' + (th2 === 'light' ? 'jasny' : 'ciemny') + '_360_tekst125');
