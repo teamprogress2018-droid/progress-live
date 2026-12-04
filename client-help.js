@@ -224,4 +224,68 @@ function csHelpNoticeLines(cw){
   return out;
 }
 window.csHelpNoticeLines=csHelpNoticeLines;
-window.csHelpSheet=csHelpSheet;window.chGo=chGo;window.chAct=chAct;window.CH_ITEMS=CH_ITEMS;
+/* ---------- Podpowiedź „Potrzebujesz pomocy?” (gdy klient utknie) ----------
+ * Bez nachalności: najwyżej raz na ćwiczenie i 2 razy w treningu, nigdy w trybie „Samodzielnie”, nie w przerwie,
+ * nie przy otwartym panelu ani przy poprawce serii. Powody: CH_STUCK_MS bez zapisanej serii na tym samym ćwiczeniu
+ * albo 2 cofnięte serie na jednym ćwiczeniu. Dymek #ch-nudge żyje w body (przerysowanie treningu go nie kasuje);
+ * głos tylko, gdy asystent nie jest wyciszony. */
+const CH_STUCK_MS=180000, CH_NUDGE_MAX=2, CH_NUDGE_HIDE_MS=20000;
+function chNudgeMode(){try{return typeof cgSettings==='function'?cgSettings().mode:'';}catch(e){return '';}}
+function chNudgeAllowed(cw){
+  if(!cw||cw.phase!=='exercise'||cw.editSet)return false;
+  if(!document.body.classList.contains('cw-playing'))return false;
+  if(document.visibilityState==='hidden')return false;
+  if(cw.sheet||document.querySelector('.cs-sheet,#cs-pain'))return false;
+  if(chNudgeMode()==='self')return false;
+  const n=cw._chNudge=cw._chNudge||{count:0,ex:{}};
+  return n.count<CH_NUDGE_MAX&&!n.ex[cw.exIdx];
+}
+function chNudgeHide(){const el=document.getElementById('ch-nudge');if(el)el.remove();clearTimeout(window._chNudgeHideT);}
+function chNudgeShow(reason){
+  const cw=chCw();if(!chNudgeAllowed(cw))return false;
+  const n=cw._chNudge;n.count++;n.ex[cw.exIdx]=reason;
+  cw.helpLog=(cw.helpLog||[]).concat([{kind:'nudge',reason,exerciseName:chEx(cw).name||'',at:new Date().toISOString()}]);
+  chNudgeHide();
+  const el=document.createElement('div');
+  el.id='ch-nudge';el.className='ch-nudge';el.setAttribute('role','status');el.setAttribute('data-ch-nudge',reason);
+  el.innerHTML=`<p>${reason==='undo'?'Coś nie tak z zapisem? Pomogę.':'Potrzebujesz pomocy z tym ćwiczeniem?'}</p>
+    <div class="ch-nudge-btns"><button type="button" class="cs-btn cs-btn-primary" data-ch-nudge-yes>Tak, pomóż</button>
+    <button type="button" class="cs-btn cs-btn-ghost" data-ch-nudge-no>Nie, dzięki</button></div>`;
+  document.body.appendChild(el);
+  window._chNudgeHideT=setTimeout(chNudgeHide,CH_NUDGE_HIDE_MS);
+  try{
+    if(typeof pvSettings==='function'&&pvSettings().enabled&&typeof pvEnqueue==='function')
+      pvEnqueue({text:reason==='undo'?'Jeśli coś się nie zgadza, dotknij: pomóż.':'Potrzebujesz pomocy? Dotknij: tak, pomóż.',key:'ch-nudge-'+(cw.sessionId||'')+'-'+cw.exIdx,kind:'info',prio:30,ttl:6000});
+  }catch(e){}
+  return true;
+}
+function chNudgeTick(){
+  const cw=chCw();
+  if(!cw||cw.phase!=='exercise'){chNudgeHide();if(cw)cw._chStuck=null;return;}
+  const ex=chEx(cw);const done=(ex.sets||[]).filter(x=>x.done).length;
+  const key=cw.exIdx+':'+done+':'+(cw.sessionId||'');
+  const now=Date.now();
+  if(!cw._chStuck||cw._chStuck.key!==key){cw._chStuck={key,since:now};chNudgeHide();return;}
+  if(document.visibilityState==='hidden'||cw.sheet){cw._chStuck.since=now;return;}
+  const lim=Number(window.CH_STUCK_MS_TEST)||CH_STUCK_MS;
+  if(now-cw._chStuck.since>=lim)chNudgeShow('stuck');
+}
+if(typeof window!=='undefined'&&!window._chNudgeBound){
+  window._chNudgeBound=true;
+  setInterval(chNudgeTick,Number(window.CH_NUDGE_TICK_TEST)||5000);
+  const origUndo=window.cwUndoLastSet;
+  if(typeof origUndo==='function'){
+    window.cwUndoLastSet=function(){
+      const cw=chCw();const idx=cw&&cw.lastSaved?cw.lastSaved.exIdx:-1;
+      const r=origUndo.apply(this,arguments);
+      if(cw&&idx>=0){const u=cw._chUndo=cw._chUndo||{};u[idx]=(u[idx]||0)+1;if(u[idx]>=2)setTimeout(()=>chNudgeShow('undo'),400);}
+      return r;
+    };
+  }
+  document.addEventListener('click',e=>{
+    const t=e.target&&e.target.closest?e.target.closest('[data-ch-nudge-yes],[data-ch-nudge-no]'):null;if(!t)return;
+    e.preventDefault();chNudgeHide();
+    if(t.hasAttribute('data-ch-nudge-yes'))chOpen('help');
+  });
+}
+window.csHelpSheet=csHelpSheet;window.chNudgeShow=chNudgeShow;window.chNudgeTick=chNudgeTick;window.chGo=chGo;window.chAct=chAct;window.CH_ITEMS=CH_ITEMS;

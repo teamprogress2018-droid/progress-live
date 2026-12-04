@@ -47,7 +47,8 @@
 // Wersja 161: „Mam problem” w trakcie treningu (client-help.js).
 // Wersja 162: „Mam problem” w podsumowaniu treningu dla trenera.
 // Wersja 163: „Kontynuuj trening” zamiast „Wznów trening”.
-const CACHE_NAME='progress-live-shell-v163';
+// Wersja 164: podpowiedź „Potrzebujesz pomocy?”.
+const CACHE_NAME='progress-live-shell-v164';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

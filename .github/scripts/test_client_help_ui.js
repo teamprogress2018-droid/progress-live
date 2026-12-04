@@ -164,6 +164,42 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
     ok(tag + 'bez błędów JS', !errors.length, errors.join(' | '));
     await ctx.close();
   }
+  // Podpowiedź „Potrzebujesz pomocy?” — osobny kontekst z krótkim czasem (CH_STUCK_MS_TEST).
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx.addInitScript(() => { window.CH_STUCK_MS_TEST = 1200; window.CH_NUDGE_TICK_TEST = 200; });
+    const page = await ctx.newPage();
+    const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await boot(page);
+    await page.click('.cs-today .cs-btn-primary');
+    await page.waitForSelector('.cs-ex');
+    await page.waitForSelector('#ch-nudge', { timeout: 5000 }).catch(() => null);
+    const n1 = await page.evaluate(() => { const el = document.getElementById('ch-nudge'); const f = document.querySelector('[data-cs-primary]'); if (!el) return null; const a = el.getBoundingClientRect(), b = f ? f.getBoundingClientRect() : { top: 9e9 }; return { reason: el.getAttribute('data-ch-nudge'), text: el.innerText, overlap: a.bottom > b.top }; });
+    ok('nudge: po bezczynności „Potrzebujesz pomocy…”', n1 && n1.reason === 'stuck' && /Potrzebujesz pomocy/.test(n1.text), JSON.stringify(n1));
+    ok('nudge: nie zasłania przycisku zapisu', n1 && !n1.overlap, JSON.stringify(n1));
+    await page.tap('[data-ch-nudge-yes]');
+    ok('nudge: „Tak, pomóż” otwiera Mam problem', !!(await page.$('[data-cs-sheet="help"]')) && !(await page.$('#ch-nudge')));
+    await page.evaluate(() => cwSheetClose());
+    await page.waitForTimeout(2000);
+    ok('nudge: raz na ćwiczenie', !(await page.$('#ch-nudge')));
+    // Dwa cofnięcia na kolejnym ćwiczeniu → podpowiedź „undo”.
+    await page.evaluate(() => { cwGoEx(1); });
+    await page.waitForTimeout(100);
+    for (let i = 0; i < 2; i++) { await saveSet(page); await page.evaluate(() => cwUndoLastSet()); await page.waitForTimeout(150); }
+    await page.waitForSelector('#ch-nudge', { timeout: 3000 }).catch(() => null);
+    ok('nudge: 2 cofnięcia → „Coś nie tak z zapisem?”', await page.evaluate(() => { const el = document.getElementById('ch-nudge'); return !!el && el.getAttribute('data-ch-nudge') === 'undo'; }));
+    await page.tap('[data-ch-nudge-no]');
+    ok('nudge: „Nie, dzięki” zamyka', !(await page.$('#ch-nudge')));
+    // Limit 2 na trening + tryb „Samodzielnie” bez podpowiedzi.
+    await page.evaluate(() => { cwGoEx(2); });
+    await page.waitForTimeout(2000);
+    ok('nudge: maks. 2 w treningu', !(await page.$('#ch-nudge')));
+    await page.evaluate(() => { window._cw._chNudge = { count: 0, ex: {} }; window.cgSettings = () => ({ mode: 'self' }); window._cw._chStuck = null; });
+    await page.waitForTimeout(2000);
+    ok('nudge: tryb Samodzielnie — bez podpowiedzi', !(await page.$('#ch-nudge')));
+    ok('nudge: bez błędów JS', !errors.length, errors.join(' | '));
+    await ctx.close();
+  }
   await browser.close();
   if (failed) { console.error(failed + ' failed'); process.exit(1); }
   console.log('Mam problem — OK');
