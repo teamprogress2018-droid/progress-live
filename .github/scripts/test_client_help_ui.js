@@ -183,7 +183,7 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
     await page.waitForTimeout(2000);
     ok('nudge: raz na ćwiczenie', !(await page.$('#ch-nudge')));
     // Dwa cofnięcia na kolejnym ćwiczeniu → podpowiedź „undo”.
-    await page.evaluate(() => { cwGoEx(1); });
+    await page.evaluate(() => { window.CH_STUCK_MS_TEST = 1e9; cwGoEx(1); });
     await page.waitForTimeout(100);
     for (let i = 0; i < 2; i++) { await saveSet(page); await page.evaluate(() => cwUndoLastSet()); await page.waitForTimeout(150); }
     await page.waitForSelector('#ch-nudge', { timeout: 3000 }).catch(() => null);
@@ -191,7 +191,7 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
     await page.tap('[data-ch-nudge-no]');
     ok('nudge: „Nie, dzięki” zamyka', !(await page.$('#ch-nudge')));
     // Limit 2 na trening + tryb „Samodzielnie” bez podpowiedzi.
-    await page.evaluate(() => { cwGoEx(2); });
+    await page.evaluate(() => { window.CH_STUCK_MS_TEST = 1200; cwGoEx(2); });
     await page.waitForTimeout(2000);
     ok('nudge: maks. 2 w treningu', !(await page.$('#ch-nudge')));
     await page.evaluate(() => { window._cw._chNudge = { count: 0, ex: {} }; window.cgSettings = () => ({ mode: 'self' }); window._cw._chStuck = null; });

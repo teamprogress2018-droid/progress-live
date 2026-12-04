@@ -22,7 +22,7 @@ function ok(name, cond, extra) {
   page.on('dialog', d => d.dismiss());
   // Atrapa sesji klienta: bez prawdziwego logowania i bez zapisu do produkcji.
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://localhost:' + port + '/index.html?nocache=client-simple', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?today=c&nocache=client-simple', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
 
   await page.evaluate(() => {

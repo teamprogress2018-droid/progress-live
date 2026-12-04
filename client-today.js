@@ -509,14 +509,17 @@
     const praise=(!coach||!csCoachUnread(c).some(m=>!m.praiseFor))&&typeof praiseTodayCardHTML==='function'?praiseTodayCardHTML(c):'';
     const date=csTodayDateLabel();
     return `<div class="cs-screen cs-today cs-today-c cs-today-d">
-      <header class="cs-hello cs-hello-c"><span class="cs-hello-av" aria-hidden="true">${clientAvatar(c)}</span><span><h1 class="cs-h1">Cześć${first?', '+esc(first):''}!</h1><p class="cs-today-date">${esc(date.charAt(0).toUpperCase()+date.slice(1))}</p></span></header>
+      <header class="cs-hello cs-hello-c"><span class="cs-hello-av" aria-hidden="true">${clientAvatar(c)}</span><span><h1 class="cs-h1">Cześć${first?', '+esc(first):''}!</h1><p class="cs-today-date">${esc(date.charAt(0).toUpperCase()+date.slice(1))}${st.slot&&st.slot.kind==='rest'&&!st.slot.weekComplete&&typeof csMissedRecent==='function'&&csMissedRecent(c)?' · możesz nadrobić trening, jeśli masz ochotę':''}</p></span></header>
       ${csTrainCardC(c,st)}
+      ${typeof xpTodayHTML==='function'?xpTodayHTML(c,st):''}
       <div class="cs-dtiles">${csPlanTileD(c)}${csStrengthTileD(c)}</div>
       ${coach}
       ${csTodayListD(c,st)}
       ${typeof csMeetingCardHTML==='function'?csMeetingCardHTML(c):''}
       ${praise}
+      ${typeof acTodayHTML==='function'?acTodayHTML(c):''}
       ${csFirstStepsHTML(c)}
+      ${typeof pkcTodayCardHTML==='function'?pkcTodayCardHTML(c):''}
       ${csPayRowD(c)}
     </div>`;
   }

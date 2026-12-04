@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-fixes';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=c&nocache=client-fixes';
 const DIET_TEXT = ['🍽 Przykładowy jadłospis na 2 dni (2500 kcal dziennie)', 'Białko 180 g · Tłuszcz 70 g · Węglowodany 280 g', '',
   '📅 PONIEDZIAŁEK', '', 'Śniadanie: Owsianka z owocami (~600 kcal, B 30 g)', '• Płatki owsiane 80 g', '• Jogurt naturalny 200 g', '',
   'Obiad: Kurczak z ryżem (~800 kcal, B 55 g)', '• Pierś z kurczaka 180 g', '• Ryż 90 g', '',

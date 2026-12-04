@@ -117,7 +117,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     await page.waitForTimeout(250);
     const r = await page.evaluate(() => {
       const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return 1; const [r, g, b] = m.map(Number).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-      const bgOf = (el) => { while (el) { const c = getComputedStyle(el).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; el = el.parentElement; } return 'rgb(11,11,12)'; };
+      const bgOf = (el) => { while (el) { const c = getComputedStyle(el).backgroundColor; const a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(c); if (c && c !== 'transparent' && (!a || Number(a[1]) >= 0.5)) return c; el = el.parentElement; } return 'rgb(11,11,12)'; };
       const bad = [...document.querySelectorAll('#screen-clientlive .clive-content *')].filter((e) => e.offsetParent && e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1)).map((e) => {
         const a = lum(getComputedStyle(e).color), b = lum(bgOf(e)); const cr = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); return { t: e.textContent.trim().slice(0, 30), cr: Math.round(cr * 10) / 10 };
       }).filter((x) => x.cr < 3);
@@ -138,8 +138,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
   await page.screenshot({ path: path.join(SHOTS, 'today_d_ciemny_start_390.png') });
   await ctx.close();
   ({ ctx, page } = await open({ width: 390, height: 844 }, { preview: true, theme: 'dark' }));
-  v = await state(page);
-  ok('podgląd trenera: bez przełącznika, motyw trenera bez zmian', !v.toggle && v.theme === 'light', JSON.stringify({ t: v.toggle, th: v.theme }));
+  const pv = await page.evaluate(() => ({ toggle: !!document.getElementById('clive-theme'), theme: document.documentElement.getAttribute('data-theme') }));
+  ok('podgląd trenera: bez przełącznika, motyw trenera bez zmian', !pv.toggle && pv.theme === 'light', JSON.stringify(pv));
   await ctx.close();
 
   // 3. Brak danych i brak płatności: czytelny stan zamiast liczb.
