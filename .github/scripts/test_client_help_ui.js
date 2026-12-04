@@ -94,8 +94,8 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
     const w = await sheetText(page);
     ok(tag + 'jaki ciężar: propozycja trenera i zasada zapasu', /proponuje dziś: 20 kg/.test(w) && /2–3 zostałyby w zapasie/.test(w) && /Zacznij lżej/.test(w), w);
     await page.tap('.cs-sheet [data-ch-act="lighter"]');
-    const lw = await page.evaluate(() => window._cw.exercises[0].sets.map((s) => String(s.kg)));
-    ok(tag + '„Zacznij lżej” zmienia tylko bieżącą serię', lw[0] !== '20' && Number(lw[0]) < 20 && lw[1] === '20' && !document.querySelector('.cs-sheet'), JSON.stringify(lw));
+    const lw = await page.evaluate(() => ({ kg: window._cw.exercises[0].sets.map((s) => String(s.kg)), open: !!document.querySelector('.cs-sheet') }));
+    ok(tag + '„Zacznij lżej” zmienia tylko bieżącą serię', lw.kg[0] !== '20' && Number(lw.kg[0]) < 20 && lw.kg[1] === '20' && !lw.open, JSON.stringify(lw));
 
     // Za trudne → zmniejsz ciężar pozostałych serii.
     await page.evaluate(() => cwPatchSet(0, 'kg', '20'));

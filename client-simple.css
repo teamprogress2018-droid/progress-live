@@ -1661,10 +1661,10 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 /* ---------- „Mam problem” w trakcie treningu (client-help.js) ---------- */
 .cs-sheet .ch-list{display:flex;flex-direction:column;gap:6px}
 .cs-sheet .ch-item{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:48px}
-.cs-sheet .ch-item span{color:var(--text-muted,#667085);font-size:20px;line-height:1}
+.cs-sheet .ch-item span{color:var(--text-muted,#667085);font-size:1.25rem;line-height:1}
 .cs-sheet .ch-facts{list-style:none;margin:0 0 10px;padding:10px 12px;border:1px solid var(--border,#e1e4e8);border-radius:12px;display:grid;gap:4px}
 .cs-sheet .ch-steps{margin:0 0 12px;padding-left:20px;display:grid;gap:8px;line-height:1.4}
-.cs-sheet .ch-note{color:var(--text-muted,#667085);font-size:14px}
+.cs-sheet .ch-note{color:var(--text-muted,#667085);font-size:.875rem}
 .cs-sheet .ch-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .cs-sheet .ch-chips .cpg-chip{min-height:44px}
 .cs-sheet .ch-back{margin-top:4px}
