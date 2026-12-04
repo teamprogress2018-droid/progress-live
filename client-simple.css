@@ -1657,3 +1657,15 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
 /* Ciężar | Powtórzenia: jaśniejsza ramka jak na makiecie (decyzja Piotra 3.12); pole z kursorem dostaje akcent. */
 .cs-ex-film .cs-a-boxes .cs-box { border: 1.5px solid color-mix(in srgb, var(--text-primary) 20%, var(--bg-card)); border-radius: 18px; }
 .cs-ex-film .cs-a-boxes .cs-box:focus-within { border-color: var(--accent); }
+
+/* ---------- „Mam problem” w trakcie treningu (client-help.js) ---------- */
+.cs-sheet .ch-list{display:flex;flex-direction:column;gap:6px}
+.cs-sheet .ch-item{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:48px}
+.cs-sheet .ch-item span{color:var(--text-muted,#667085);font-size:20px;line-height:1}
+.cs-sheet .ch-facts{list-style:none;margin:0 0 10px;padding:10px 12px;border:1px solid var(--border,#e1e4e8);border-radius:12px;display:grid;gap:4px}
+.cs-sheet .ch-steps{margin:0 0 12px;padding-left:20px;display:grid;gap:8px;line-height:1.4}
+.cs-sheet .ch-note{color:var(--text-muted,#667085);font-size:14px}
+.cs-sheet .ch-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cs-sheet .ch-chips .cpg-chip{min-height:44px}
+.cs-sheet .ch-back{margin-top:4px}
+.cs-sheet .cs-link.cs-warn{min-height:44px;padding:0 4px}

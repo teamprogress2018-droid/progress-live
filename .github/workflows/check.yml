@@ -972,6 +972,9 @@ jobs:
       - name: 6d3j. Zgłoś ból w trakcie treningu — panel, wiadomość do trenera, kolejka bez sieci
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_pain_ui.js
+      - name: Client "Mam problem" help sheet (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_help_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}
