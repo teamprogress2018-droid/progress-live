@@ -17,6 +17,7 @@
   'use strict';
   const esc=s=>typeof csEsc==='function'?csEsc(s):String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const ico=(n,s)=>typeof csIcon==='function'?csIcon(n,s):'';
+  const clientById=id=>(window.CL||[]).find(c=>c&&c.id===id)||null;
   if(typeof CS_ICONS==='object'&&!CS_ICONS.leaf)CS_ICONS.leaf='<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z"></path><path d="M5 19l7-7"></path>';
   const DAYS=7;
   const HM=/^([01]\d|2[0-3]):[0-5]\d$/;
