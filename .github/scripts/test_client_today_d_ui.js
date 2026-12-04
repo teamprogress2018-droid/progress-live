@@ -48,6 +48,8 @@ async function logShot(page, name) { const b = await page.screenshot({ type: 'jp
         days: [{ day: 'Push (A)', exercises: ex(6) }, { day: 'Push + Legs (B)', exercises: ex(7) }, { day: 'Full body', exercises: ex(5) }] }];
       window.SE = o.noData ? [] : Array.from({ length: 10 }, (_, i) => ({ id: 's' + i, clientId: 'c1', source: 'client', status: 'completed', date: d(40 - i * 4), planId: 'p1', dayIdx: i % 3,
         exercises: [{ name: 'Wiosłowanie', loadUnit: 'kg', sets: [{ kg: 40 + i * 1.25, reps: 10 }] }] }));
+      // Dzień wolny: treningi w ostatnich 3 dniach z harmonogramu, żeby nie pokazała się karta „Nie udało się…?” (osobny scenariusz).
+      if (o.rest) [1, 2, 3].forEach((k) => window.SE.push({ id: 'r' + k, clientId: 'c1', source: 'client', status: 'completed', date: d(k), planId: 'p1', dayIdx: 0, exercises: [] }));
       window.MSGS = { c1: [] };
       window.TASKS = [{ id: 'h1', clientId: 'c1', trainerId: 't', title: 'Nawodnienie min. 2,5 l', type: 'habit', status: 'open', createdAt: d(5) }];
       window.PACKAGES = o.unpaid ? [1, 2, 3].map((k) => ({ id: 'pk' + k, clientId: 'c1', trainerId: 't', title: k * 4 + ' treningów', price: 400 * k, sessions: 4 * k, sessionsUsed: 0, payStatus: 'pending', status: 'active', paymentRequestedAt: new Date().toISOString() })) : [];

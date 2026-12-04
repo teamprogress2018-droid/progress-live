@@ -1741,3 +1741,15 @@ html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav { bac
 html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav { border-top-color: var(--border-subtle); }
 html[data-theme="dark"] body.client-app-mode .cs-today-d .cs-card { box-shadow: none; }
 html[data-theme="dark"] body.client-app-mode .cs-today-d .cs-train-c { box-shadow: 0 0 0 1px #2c2c31; }
+/* Ciemny motyw klienta: czerwony akcent studia zamiast dawnego „Fire” (pomarańcz, poświata), jednolite czarne tło. */
+html[data-theme="dark"] body.client-app-mode .clive-shell { background: var(--bg-main); }
+html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-top { border-bottom-color: var(--border-subtle); }
+html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-brand span { color: #ff4d4d; text-shadow: none; }
+html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav-btn.active { color: #ff5c5c; }
+html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav-btn.active::before { display: none; }
+/* Kafelki D: wartość w jednej linii (mniejsza czcionka w węższym kafelku), etykieta bez łamania. */
+.cs-dtiles { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.cs-dt { min-height: 0; }
+.cs-dt-h b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-dt-val { white-space: nowrap; }
+.cs-dt-str .cs-dt-val { font-size: clamp(1.125rem, 6vw, 1.5rem); margin-top: 6px; }
