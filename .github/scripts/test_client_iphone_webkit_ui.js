@@ -132,7 +132,7 @@ const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.
     await page.evaluate(() => cwClose(true));
     await page.waitForTimeout(300);
     const home = await page.evaluate(() => document.querySelector('.cs-today') && document.querySelector('.cs-today').innerText);
-    ok('po wyjściu: „Trening w toku” i „Wznów trening”', /TRENING W TOKU/i.test(home || '') && /Wznów trening/.test(home || ''), (home || '').slice(0, 200));
+    ok('po wyjściu: „Trening w toku” i „Kontynuuj trening”', /TRENING W TOKU/i.test(home || '') && /Kontynuuj trening/.test(home || ''), (home || '').slice(0, 200));
     await page.tap('.cs-today .cs-btn-primary');
     await page.waitForTimeout(400);
     const res = await page.evaluate(() => ({ active: !!(window._cw && window._cw.active), done: window._cw && window._cw.exercises[0].sets.filter((s) => s.done).length }));

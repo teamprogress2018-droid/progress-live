@@ -69,7 +69,7 @@ Przygotowanie (trener): jedno konto trenera, **dwa konta klientów testowych** (
    kciukiem, pola serii nie chowają się pod klawiaturą, przycisk „Zapisz serię” widoczny nad klawiaturą.
 4. Zapisz 2 serie. Obróć telefon poziomo i z powrotem — nic się nie ucina, dane zostają.
 5. **Tryb samolotowy** → zapisz serię → widoczne „Zapisano na urządzeniu · oczekuje na synchronizację”.
-   Zamknij aplikację (przesuń w górę), otwórz ponownie z ikony: „Trening w toku · na telefonie”, „Wznów trening”.
+   Zamknij aplikację (przesuń w górę), otwórz ponownie z ikony: „Trening w toku · na telefonie”, „Kontynuuj trening”.
    Wyłącz tryb samolotowy → po chwili status „Zsynchronizowano”. Trener widzi serie w swoim panelu.
 6. Przejdź do innej aplikacji na 2 minuty i wróć — trening jest tam, gdzie był.
 7. **VoiceOver** (Ustawienia → Dostępność): przesuwaj palcem w prawo po ekranie ćwiczenia. Każdy element ma

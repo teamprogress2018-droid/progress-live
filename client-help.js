@@ -106,7 +106,7 @@ function csHelpSheet(sh,cw,ex){
       ${back}`};
   }
   if(sh.kind==='help-pause'){
-    return {title:'Musisz przerwać?',body:`<p class="cs-sheet-text">Nic nie przepadnie. Zapisane serie zostają w telefonie. Gdy wrócisz, na ekranie „Dzisiaj” dotknij <b>„Wznów trening”</b> — zaczniesz tam, gdzie skończyłeś.</p>
+    return {title:'Musisz przerwać?',body:`<p class="cs-sheet-text">Nic nie przepadnie. Zapisane serie zostają w telefonie. Gdy wrócisz, na ekranie „Dzisiaj” dotknij <b>„Kontynuuj trening”</b> — zaczniesz tam, gdzie skończyłeś.</p>
       ${btn('data-ch-act="pause"','Zapisz i wróć później','cs-btn-primary',true)}
       ${btn('data-ch-act="finish"','Zakończ trening na dziś','cs-btn-ghost cs-warn')}
       ${back}`};

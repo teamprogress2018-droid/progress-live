@@ -6,7 +6,7 @@ Audyt kodu (nie testy z użytkownikami). Persony z §3 specyfikacji to **symulac
 |---|---|---|---|
 | 5 | 3 poziomy prowadzenia w jednym interfejsie, zmiana przez trenera i klienta | jest | `coach-guide.js` (Prowadź mnie / Tylko najważniejsze / Samodzielnie), `client.guideMode`, `client.guidePrefs` |
 | 6 | Dzisiaj: jeden przycisk, wiadomość trenera, zadania, spotkanie, regularność, 5 zakładek | jest | `client-today.js` (wariant C) |
-| 6 | „Kontynuuj trening” po rozpoczęciu | jest jako „Wznów trening” | `csTodayState` |
+| 6 | „Kontynuuj trening” po rozpoczęciu | jest (od 4.12 „Kontynuuj trening”) | `csTodayState` |
 | 7 | Ekran ćwiczenia: głośnik, mikrofon, historia, duży film, seria k z n, ciężar, powtórzenia, jedno CTA, auto-przerwa | jest | `cwSimpleExerciseHTML` (`.cs-ex-film`) |
 | 8 | Przerwa: odliczanie, następna seria z ciężarem i powtórzeniami, ±15 s, pomiń, 5 s głosem, bez auto-zaliczenia serii | jest | `csRestHTML`, `cwRestNextDelay`, `pvCountdown` |
 | 9 | Progress Voice: wyciszenie 1 klik, same wibracje, częstotliwość, mniej motywacji, zapamiętanie | jest | `client-voice.js` (`PV_FREQS`, `motivation`), `csRestSignalToggle` |

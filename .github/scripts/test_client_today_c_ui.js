@@ -122,7 +122,7 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
     const w = document.querySelector('[data-cs-today-item="workout"]');
     return { card: document.querySelector('.cs-train-c') ? document.querySelector('.cs-train-c').innerText : '', item: w ? w.innerText : '', done: w ? w.classList.contains('is-done') : null };
   });
-  ok('trening w toku: ciemna karta „Trening w toku” + „Wznów trening”', /Trening w toku/.test(ip.card) && /Wznów trening/.test(ip.card) && /Zapisano 2 serie/.test(ip.card), ip.card);
+  ok('trening w toku: ciemna karta „Trening w toku” + „Kontynuuj trening”', /Trening w toku/.test(ip.card) && /Kontynuuj trening/.test(ip.card) && /Zapisano 2 serie/.test(ip.card), ip.card);
   ok('trening w toku: „Dokończ trening” nie jest odhaczone (mimo innego treningu z dziś)', /Dokończ trening/.test(ip.item) && ip.done === false, JSON.stringify(ip));
   await ctx.close();
 

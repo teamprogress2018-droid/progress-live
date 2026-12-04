@@ -244,6 +244,8 @@ const reminder = db => jobs(db).find(j => j.kind === 'meeting_reminder');
   ok(tw.body === '✅ Skończył(a) trening: Dzień 1' && !/bark|Samopoczucie/i.test(tw.body), 'trainer push: workout summary without wellbeing or comments');
   const pain = W.trainerPushText({clientId: 'c1', text: 'Zgłoszenie bólu: Kolano · mocno (7–10)\nĆwiczenie: Przysiad\nOpis: przy opuszczaniu'}, 'Anna Nowak');
   ok(pain.kind === 'message' && /Zgłosił\(a\) ból/.test(pain.body) && !/Kolano|Przysiad|opuszczaniu/.test(pain.body), 'pain push: generic text without health details on lock screen');
+  const tq = W.trainerPushText({clientId: 'c1', text: 'Pytanie z treningu: Jaki ciężar mam wziąć?\nĆwiczenie: Wyciskanie hantli\nTrening: Dzień 1'}, 'Anna Nowak');
+  ok(tq.kind === 'message' && tq.urgent === true && tq.title === 'Pytanie z treningu · Anna' && tq.body === '❓ Jaki ciężar mam wziąć? · Wyciskanie hantli' && /^tq-/.test(tq.tag), 'trainer push: question from workout is urgent with its own title');
   const long = W.trainerPushText({clientId: 'c1', text: 'a'.repeat(200)}, '');
   ok(long.body.length === 80 && long.title === 'Progress · Klient', 'trainer push: long message shortened');
   {

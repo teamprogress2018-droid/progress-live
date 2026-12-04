@@ -346,6 +346,14 @@ function trainerPushText(msg, clientName) {
   } else if (/^Zgłoszenie bólu/.test(raw)) {
     // Zgłoszenie bólu z treningu (client-pain.js): na ekranie blokady bez szczegółów zdrowotnych.
     body = '⚠️ Zgłosił(a) ból podczas treningu — otwórz czat';
+  } else if (/^Pytanie z treningu:/.test(raw)) {
+    // „Mam problem” → „Zapytaj trenera” (client-help.js): klient czeka na sali, więc wyraźny tytuł i pilne doręczenie.
+    const q = (/^Pytanie z treningu:\s*([^\n]*)/.exec(raw) || [])[1] || '';
+    const ex = (/\nĆwiczenie:\s*([^\n]+)/.exec(raw) || [])[1] || '';
+    const t = (q.trim() + (ex ? ' · ' + ex.trim() : '')).trim();
+    body = '❓ ' + (t.length > 90 ? t.slice(0, 89) + '…' : (t || 'Klient pyta w trakcie treningu'));
+    return {kind, urgent: true, title: 'Pytanie z treningu · ' + first, body,
+      url: '?tchat=' + String(msg.clientId || '').replace(/[^A-Za-z0-9_.:@-]/g, '').slice(0, 200), tag: 'tq-' + String(msg.clientId || '').slice(0, 60)};
   } else {
     body = clean.length > 80 ? clean.slice(0, 79) + '…' : (clean || 'Nowa wiadomość');
   }
@@ -368,7 +376,7 @@ async function notifyTrainerOfMessage(db, msg, {webpush} = {}) {
     if (!kinds.includes(n.kind)) { out.skipped++; continue; }
     try {
       await webpush.sendNotification({endpoint: sub.endpoint, keys: sub.keys},
-        JSON.stringify({title: n.title, body: n.body, url: n.url, tag: n.tag}), {TTL: 24 * 3600, urgency: 'normal'});
+        JSON.stringify({title: n.title, body: n.body, url: n.url, tag: n.tag}), n.urgent ? {TTL: 3600, urgency: 'high'} : {TTL: 24 * 3600, urgency: 'normal'});
       out.sent++;
     } catch (e) {
       if (e && (e.statusCode === 404 || e.statusCode === 410)) { await s.ref.delete(); out.removed++; } else out.failed++;
