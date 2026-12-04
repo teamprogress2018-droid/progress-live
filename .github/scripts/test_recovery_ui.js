@@ -30,6 +30,7 @@ async function boot(page, opts = {}) {
     window._where = (k, op, v) => ({ k, v });
     window._query = (c, ...w) => ({ col: c.col, w });
     window._get = async (q) => {
+      if (/^recovery/.test(q.col)) window.__q = (window.__q || 0) + 1;
       const docs = Object.keys(fs).filter((key) => key.startsWith(q.col + '/')).map((key) => fs[key]).filter((d) => q.w.every((f) => d[f.k] === f.v));
       return { forEach: (fn) => docs.forEach((d) => fn({ id: d.id, data: () => clone(d) })) };
     };
@@ -94,7 +95,7 @@ const sheetText = (page) => page.evaluate(() => { const s = document.getElementB
   // 4. Rezerwacja na jutro: dzień → termin → przeciwwskazania.
   await page.click('#rc-sheet [data-rc="svc"][data-i="1"]'); // alfabetycznie: Presoterapia, Światło
   await page.waitForSelector('#rc-sheet [data-rc="day"]');
-  await page.click('#rc-sheet [data-rc="day"]:nth-child(2)');
+  await page.click('#rc-sheet [data-rc="day"]:nth-child(3)');
   await page.waitForSelector('#rc-sheet [data-rc="slot"]');
   t = await sheetText(page);
   const slots = await page.evaluate(() => [...document.querySelectorAll('#rc-sheet [data-rc="slot"]')].map((b) => b.innerText.trim()));
@@ -113,18 +114,18 @@ const sheetText = (page) => page.evaluate(() => { const s = document.getElementB
     const sl = Object.keys(fs).filter((k) => k.startsWith('recoverySlots/')).map((k) => fs[k]);
     return { bk: bk.map((b) => ({ id: b.id, status: b.status, flags: b.flags, start: b.start, clientId: b.clientId, minutes: b.minutes, ts: !!(b.startTs && b.startTs.toDate) })), sl: sl.map((s) => ({ id: s.id, keys: Object.keys(s).sort().join(','), clientId: s.clientId })), out: window.__outbox };
   });
-  const tm = new Date(); tm.setDate(tm.getDate() + 1); const p2 = (n) => String(n).padStart(2, '0');
+  const tm = new Date(); tm.setDate(tm.getDate() + 2); // pojutrze: zawsze dalej niż 12 h (odwołanie) const p2 = (n) => String(n).padStart(2, '0');
   const tmYmd = tm.getFullYear() + '-' + p2(tm.getMonth() + 1) + '-' + p2(tm.getDate());
-  ok('slot i rezerwacja zapisane razem, ten sam id, jutro 08:00', saved.bk.length === 1 && saved.sl.length === 1 && saved.bk[0].id === saved.sl[0].id && saved.bk[0].id === 'cs-trainer_rcs_t_red-0_' + tmYmd.replace(/-/g, '') + '0800' && saved.bk[0].start === tmYmd + 'T08:00' && saved.bk[0].ts, JSON.stringify(saved));
+  ok('slot i rezerwacja zapisane razem, ten sam id, pojutrze 08:00', saved.bk.length === 1 && saved.sl.length === 1 && saved.bk[0].id === saved.sl[0].id && saved.bk[0].id === 'cs-trainer_rcs_t_red-0_' + tmYmd.replace(/-/g, '') + '0800' && saved.bk[0].start === tmYmd + 'T08:00' && saved.bk[0].ts, JSON.stringify(saved));
   ok('rezerwacja bez przeciwwskazań = potwierdzona; slot bez danych klienta', saved.bk[0].status === 'booked' && saved.bk[0].flags.length === 0 && saved.bk[0].minutes === 20 && saved.sl[0].keys === 'day,device,id,serviceId,start,startTs,trainerId', JSON.stringify(saved));
-  ok('wiadomość do trenera w kolejce telefonu', saved.out.length === 1 && /^Regeneracja: zarezerwowałem Światło czerwone/.test(saved.out[0].text) && /Jutro, 08:00/.test(saved.out[0].text), JSON.stringify(saved.out));
+  ok('wiadomość do trenera w kolejce telefonu', saved.out.length === 1 && /^Regeneracja: zarezerwowałem Światło czerwone/.test(saved.out[0].text) && /, 08:00\./.test(saved.out[0].text), JSON.stringify(saved.out));
 
   // 5. Zajęty termin znika; przeciwwskazanie → czeka na trenera.
   await page.click('#rc-sheet [data-rc="home"]');
   t = await sheetText(page);
-  ok('Twoje rezerwacje: termin, status i „Odwołaj”', /Twoje rezerwacje/.test(t) && /Jutro, 08:00 · potwierdzone/.test(t) && /Odwołaj/.test(t), t);
+  ok('Twoje rezerwacje: termin, status i „Odwołaj”', /Twoje rezerwacje/.test(t) && /, 08:00 · potwierdzone/.test(t) && /Odwołaj/.test(t), t);
   await page.click('#rc-sheet [data-rc="svc"][data-i="1"]');
-  await page.click('#rc-sheet [data-rc="day"]:nth-child(2)');
+  await page.click('#rc-sheet [data-rc="day"]:nth-child(3)');
   await page.waitForSelector('#rc-sheet [data-rc="slot"]');
   ok('zajęty termin nie jest do wyboru', await page.evaluate(() => [...document.querySelectorAll('#rc-sheet [data-rc="slot"]')][0].innerText === '08:20'));
   await page.click('#rc-sheet [data-rc="slot"][data-i="0"]');
@@ -138,10 +139,10 @@ const sheetText = (page) => page.evaluate(() => { const s = document.getElementB
   // 6. Wyścig: ktoś zajął termin między listą a zapisem.
   await page.click('#rc-sheet [data-rc="home"]');
   await page.click('#rc-sheet [data-rc="svc"][data-i="0"]');
-  await page.click('#rc-sheet [data-rc="day"]:nth-child(2)');
+  await page.click('#rc-sheet [data-rc="day"]:nth-child(3)');
   await page.waitForSelector('#rc-sheet [data-rc="slot"]');
   await page.click('#rc-sheet [data-rc="slot"][data-i="0"]');
-  await page.evaluate(() => { const fs = window.__fs; const d = new Date(); d.setDate(d.getDate() + 1); const p = (n) => String(n).padStart(2, '0');
+  await page.evaluate(() => { const fs = window.__fs; const d = new Date(); d.setDate(d.getDate() + 2); const p = (n) => String(n).padStart(2, '0');
     const id = 'cs-trainer_rcs_t_lymph-0_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '0800'; fs['recoverySlots/' + id] = { id, trainerId: 'cs-trainer', serviceId: 'rcs_t_lymph', day: 'x' }; });
   await page.check('#rc-sheet [data-rc-none]');
   await page.click('#rc-sheet [data-rc="book"]');
@@ -176,8 +177,11 @@ const sheetText = (page) => page.evaluate(() => { const s = document.getElementB
     window._clientAppMode = false; window._uid = 'cs-trainer';
     const host = document.createElement('div'); host.id = 'cp-body'; document.body.appendChild(host);
     const sl = (m) => new Promise((r) => setTimeout(r, m));
-    window.renderCPPlan(window.CL[0]); await sl(100);
-    const out = { first: document.getElementById('rc-card').innerText, disabled: document.querySelector('#rc-card [data-rc-t="on"]').disabled };
+    window.__q = 0; window.renderCPPlan(window.CL[0]); await sl(100);
+    const q0 = window.__q;
+    const out = { first: document.getElementById('rc-card').innerText, q0 };
+    const on0 = document.querySelector('#rc-card [data-rc-t="on"]'); on0.checked = true; on0.dispatchEvent(new Event('change', { bubbles: true })); await sl(150);
+    out.noSvc = (document.querySelector('#rc-card [role="alert"]') || {}).innerText || ''; out.notOn = !(window.__fs['clients/c1'] || {}).recoveryOn;
     document.querySelector('#rc-card [data-act="rc-svc-edit"]').click(); await sl(50);
     out.empty = document.getElementById('rc-card').innerText;
     document.querySelector('#rc-card [data-act="rc-svc-defaults"]').click(); await sl(150);
@@ -204,7 +208,8 @@ const sheetText = (page) => page.evaluate(() => { const s = document.getElementB
     out.after = document.getElementById('rc-card').innerText;
     return out;
   });
-  ok('trener: bez zabiegów przełącznik wyłączony z podpowiedzią', tr.disabled && /Najpierw dodaj zabiegi studia/.test(tr.first), tr.first);
+  ok('trener: karta REGENERACJA, klient bez regeneracji — bez zapytań o regenerację', /REGENERACJA/.test(tr.first) && /Klient może rezerwować zabiegi/.test(tr.first) && tr.q0 === 0, tr.first + ' q=' + tr.q0);
+  ok('trener: włączenie bez zabiegów — podpowiedź, nic nie zapisane', /Najpierw dodaj zabiegi studia/.test(tr.noSvc) && tr.notOn, tr.noSvc);
   ok('trener: opis domyślnych zabiegów przed dodaniem', /światło czerwone 20 min i presoterapia 30 min/.test(tr.empty) && /08:00–21:00/.test(tr.empty), tr.empty);
   ok('trener: domyślne zabiegi zapisane (20/30 min, 08–21, 12 h, przeciwwskazania)', tr.svcs.length === 2 && tr.svcs.some((x) => /^Światło czerwone.*\|20\|08:00-21:00\|12\|5$/.test(x)) && tr.svcs.some((x) => /^Presoterapia.*\|30\|08:00-21:00\|12\|7$/.test(x)), JSON.stringify(tr.svcs));
   ok('trener: walidacja godzin', /wcześniejsza niż „do”/.test(tr.err), tr.err);

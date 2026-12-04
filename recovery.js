@@ -338,11 +338,17 @@
 
   /* ---------- panel trenera (karta w profilu klienta, zakładka Plan) ---------- */
   const T=window.RC_T=window.RC_T||{services:null,byClient:{},edit:null,busy:false,err:''};
+  // Zapytania tylko dla klienta z włączoną regeneracją albo po działaniu trenera — zwykłe otwarcie Planu nic nie czyta.
+  async function tLoadSvc(){
+    if(T.services||!fb()||!window._uid)return T.services;
+    try{T.services=(await q('recoveryServices',[['trainerId',window._uid]])).map(rcSvcNorm);}catch(e){T.err='Nie udało się wczytać zabiegów.';}
+    return T.services;
+  }
   async function tLoad(c){
-    if(!fb()||!window._uid)return;
+    if(!fb()||!window._uid||!rcOn(c))return;
     const uid=window._uid;
     try{
-      if(!T.services)T.services=(await q('recoveryServices',[['trainerId',uid]])).map(rcSvcNorm);
+      await tLoadSvc();
       const [b,d]=await Promise.all([q('recoveryBookings',[['trainerId',uid],['clientId',c.id]]),q('recoveryDoms',[['trainerId',uid],['clientId',c.id]])]);
       T.byClient[c.id]={bookings:b,doms:d};T.err='';
     }catch(e){T.err='Nie udało się wczytać regeneracji.';}
@@ -352,7 +358,8 @@
     const head=`<div class="wu-head"><h3 id="rc-t" class="cp-section-title" style="margin:0;">REGENERACJA</h3>
       <button type="button" class="btn btn-ghost btn-sm" data-act="rc-svc-edit" data-cid="${esc(c.id)}">Zabiegi studia</button></div>`;
     if(T.edit)return `<section class="wu-card rc-card is-editing" id="rc-card" aria-labelledby="rc-t">${head}${tEditHTML()}</section>`;
-    const toggle=`<label class="xp-on"><input type="checkbox" data-rc-t="on" data-cid="${esc(c.id)}"${on?' checked':''}${svcs.length?'':' disabled'}> <span><b>Klient może rezerwować zabiegi</b><br><span class="wu-sub">${svcs.length?'Klient zobaczy Regenerację w Profilu. Wyłączenie nic nie usuwa.':'Najpierw dodaj zabiegi studia.'}</span></span></label>`;
+    const toggle=`<label class="xp-on"><input type="checkbox" data-rc-t="on" data-cid="${esc(c.id)}"${on?' checked':''}> <span><b>Klient może rezerwować zabiegi</b><br><span class="wu-sub">Klient zobaczy Regenerację w Profilu. Wyłączenie nic nie usuwa.</span></span></label>`;
+    if(!on)return `<section class="wu-card rc-card" id="rc-card" aria-labelledby="rc-t">${head}${toggle}${T.err?`<p class="wu-err" role="alert">${esc(T.err)}</p>`:''}</section>`;
     if(!data)return `<section class="wu-card rc-card" id="rc-card" aria-labelledby="rc-t">${head}${toggle}<p class="wu-sub">${T.err?esc(T.err):'Wczytuję…'}</p></section>`;
     const rec=c.recoveryRec||{};
     const recRow=svcs.length?`<div class="rc-t-rec"><label class="wu-sub" for="rc-rec-svc">Poleć klientowi</label>
@@ -394,7 +401,7 @@
     }
     T.cid=c.id;
   }
-  function tRefresh(c){tRender(c);tLoad(c).then(()=>{if(document.getElementById('rc-card'))tRender(c);});}
+  function tRefresh(c){tRender(c);if(!rcOn(c))return;tLoad(c).then(()=>{if(document.getElementById('rc-card')&&T.cid===c.id)tRender(c);});}
   async function tSaveClient(c,patch,msg){
     const prev={recoveryOn:c.recoveryOn,recoveryRec:c.recoveryRec};
     Object.assign(c,patch);
@@ -404,7 +411,7 @@
   }
   document.addEventListener('change',e=>{
     const t=e.target;if(!t||!t.closest||!t.closest('#rc-card'))return;
-    if(t.dataset.rcT==='on'){const c=clientById(t.dataset.cid);if(c)tSaveClient(c,{recoveryOn:t.checked},t.checked?'Regeneracja włączona dla klienta':'Regeneracja wyłączona (dane zostają)');}
+    if(t.dataset.rcT==='on'){const c=clientById(t.dataset.cid);if(c)tToggle(c,t.checked);}
     const k=t.dataset.rcE;
     if(k&&T.edit){const [i,f]=k.split('.');const s=T.edit.list[Number(i)];if(!s)return;
       s[f]=t.type==='checkbox'?t.checked:f==='contra'?t.value.split('\n').map(x=>x.trim()).filter(Boolean):t.type==='number'?Number(t.value):t.value;}
@@ -414,6 +421,14 @@
     const [i,f]=k.split('.');const s=T.edit.list[Number(i)];if(!s)return;
     s[f]=f==='contra'?t.value.split('\n').map(x=>x.trim()).filter(Boolean):t.type==='number'?Number(t.value):t.value;
   },true);
+  async function tToggle(c,on){
+    if(on){
+      const svcs=await tLoadSvc();
+      if(!svcs||!svcs.some(x=>x.active)){T.err=T.err||'Najpierw dodaj zabiegi studia (przycisk „Zabiegi studia”).';tRender(c);return;}
+    }
+    await tSaveClient(c,{recoveryOn:on},on?'Regeneracja włączona dla klienta':'Regeneracja wyłączona (dane zostają)');
+    if(on)tRefresh(c);
+  }
   function tValidate(list){
     for(const s of list){
       if(!String(s.name||'').trim())return 'Każdy zabieg musi mieć nazwę.';
@@ -429,7 +444,7 @@
     return ok;
   }
   if(typeof uiAction==='function'){
-    uiAction('rc-svc-edit',d=>{const c=clientById(d.cid);if(!c)return;T.edit={list:(T.services||[]).map(s=>({...s,contra:s.contra.slice()}))};T.err='';tRender(c);});
+    uiAction('rc-svc-edit',async d=>{const c=clientById(d.cid);if(!c)return;await tLoadSvc();if(!T.services)return tRender(c);T.edit={list:(T.services||[]).map(s=>({...s,contra:s.contra.slice()}))};T.err='';tRender(c);});
     uiAction('rc-svc-cancel',()=>{const c=clientById(T.cid);T.edit=null;T.err='';if(c)tRender(c);});
     uiAction('rc-svc-defaults',async()=>{
       const c=clientById(T.cid);if(!c||T.busy)return;const uid=window._uid;const now=new Date().toISOString();
