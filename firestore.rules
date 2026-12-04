@@ -80,7 +80,8 @@ service cloud.firestore {
         'forms', 'programs', 'checkins', 'clientNotes', 'clientDocs', 'onboardingFlows',
         'planTemplates', 'settings', 'notifications', 'integrationConfigs', 'exerciseMediaImports', 'youtubeCuration', 'forumGroups',
         'forumPosts', 'forumComments', 'odWorkouts', 'odPrograms', 'odProgress',
-        'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases', 'exerciseCues'];
+        'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases', 'exerciseCues',
+        'recoveryServices', 'recoverySlots', 'recoveryBookings', 'recoveryDoms'];
     }
     match /{collection}/{docId} {
       allow read, delete: if ownedCollection(collection) && owner();
@@ -452,6 +453,57 @@ service cloud.firestore {
         && smallText(request.resource.data.endpoint, 1000) && request.resource.data.endpoint.matches('^https://.*')
         && request.resource.data.keys is map && request.resource.data.keys.keys().hasOnly(['p256dh', 'auth'])
         && smallText(request.resource.data.get('device', ''), 120);
+    }
+    // Progress Recovery (recovery.js): zabiegi regeneracyjne studia. Trener zarządza wszystkim (ownedCollection).
+    // Klient widzi zabiegi swojego trenera i zajętość terminów (recoverySlots — bez danych klienta),
+    // rezerwuje termin atomowo: slot + rezerwacja w jednym zapisie; istniejący slot = termin zajęty (brak update dla klienta).
+    function rcSvc(id) { return get(/databases/$(database)/documents/recoveryServices/$(id)).data; }
+    match /recoveryServices/{docId} {
+      allow read: if sameTrainer(resource.data);
+    }
+    match /recoverySlots/{docId} {
+      allow read: if sameTrainer(resource.data);
+      allow create: if sameTrainer(request.resource.data)
+        && request.resource.data.keys().hasOnly(['id', 'trainerId', 'serviceId', 'device', 'day', 'start', 'startTs'])
+        && request.resource.data.id == docId
+        && request.resource.data.startTs is timestamp && request.resource.data.startTs > request.time
+        && smallText(request.resource.data.serviceId, 120) && smallText(request.resource.data.day, 10)
+        && smallText(request.resource.data.start, 20) && request.resource.data.device is int
+        && rcSvc(request.resource.data.serviceId).trainerId == account().trainerId
+        && rcSvc(request.resource.data.serviceId).get('active', true) == true
+        && existsAfter(/databases/$(database)/documents/recoveryBookings/$(docId))
+        && getAfter(/databases/$(database)/documents/recoveryBookings/$(docId)).data.clientId == account().clientId;
+      allow delete: if sameTrainer(resource.data)
+        && get(/databases/$(database)/documents/recoveryBookings/$(docId)).data.clientId == account().clientId
+        && request.time < resource.data.startTs - duration.value(rcSvc(resource.data.serviceId).get('cancelHours', 12), 'h');
+    }
+    match /recoveryBookings/{docId} {
+      function rcBookingValid(d) {
+        return d.keys().hasOnly(['id', 'trainerId', 'clientId', 'serviceId', 'serviceName', 'start', 'startTs', 'minutes', 'status', 'flags', 'createdAt'])
+          && d.id == docId && d.startTs is timestamp && d.startTs > request.time
+          && d.status in ['booked', 'pending'] && d.flags is list && d.flags.size() <= 12
+          && (d.flags.size() == 0 || d.status == 'pending')
+          && smallText(d.serviceName, 120) && smallText(d.start, 20) && smallText(d.createdAt, 40)
+          && d.minutes is int && d.minutes > 0 && d.minutes <= 240
+          && existsAfter(/databases/$(database)/documents/recoverySlots/$(docId))
+          && getAfter(/databases/$(database)/documents/recoverySlots/$(docId)).data.serviceId == d.serviceId
+          && getAfter(/databases/$(database)/documents/recoverySlots/$(docId)).data.startTs == d.startTs;
+      }
+      allow read: if ownClient(resource.data);
+      allow create: if ownClient(request.resource.data) && rcBookingValid(request.resource.data);
+      allow delete: if ownClient(resource.data)
+        && request.time < resource.data.startTs - duration.value(rcSvc(resource.data.serviceId).get('cancelHours', 12), 'h');
+    }
+    match /recoveryDoms/{docId} {
+      function rcDomsValid(d) {
+        return d.keys().hasOnly(['id', 'trainerId', 'clientId', 'date', 'value', 'createdAt'])
+          && d.id == docId && docId == 'doms_' + d.clientId + '_' + d.date
+          && d.value is int && d.value >= 0 && d.value <= 10
+          && smallText(d.date, 10) && smallText(d.createdAt, 40);
+      }
+      allow read: if ownClient(resource.data);
+      allow create, update: if ownClient(request.resource.data) && rcDomsValid(request.resource.data)
+        && (resource == null || ownClient(resource.data));
     }
     // Koniec przerwy na zablokowanym telefonie: jeden dokument na klienta (rp_<clientId>), zapisuje i usuwa
     // tylko ten klient; funkcja restEndPush czeka do fireAt i wysyła push, jeśli dokument nadal istnieje.

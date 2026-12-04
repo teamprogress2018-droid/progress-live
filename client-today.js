@@ -470,6 +470,8 @@
       const done=mt?mt.done:measured;
       rows.push({key:'measure',ico:'tape',title:'Pomiary ciała',sub:mt?'Prośba trenera':'',done,act:'Dodaj',attr:mt&&!mt.done?`data-cs-task-need="${esc(mt.t.id)}"`:'data-cs-tile-measure'});
     }
+    // Progress Recovery (recovery.js): wiersz tylko przy rezerwacji na dziś/jutro albo poleceniu trenera.
+    const rc=typeof rcTodayRow==='function'?rcTodayRow(c):null;if(rc)rows.push(rc);
     const own=rows.map(x=>`<li class="cs-dl${x.done?' is-done':''}" data-cs-today-item="${x.key}"><button type="button" class="cs-dl-row" ${x.attr}>
         <span class="cs-dl-ico" aria-hidden="true">${ico(x.done?'check':x.ico,20)}</span>
         <span class="cs-dl-t"><b>${esc(x.title)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</span>
