@@ -148,6 +148,10 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
     ok(tag + 'po powrocie sieci: wiadomość klienta w czacie', sent.length === 1 && sent[0].out === false, JSON.stringify(sent));
     await page.tap('.cs-sheet [data-ch-act="close"]');
 
+    // Podsumowanie dla trenera: zmiana ciężaru, pytanie, pominięcie z powodem.
+    const nt = await page.evaluate(() => csTrainerNoticeText(window._cw));
+    ok(tag + 'podsumowanie dla trenera: Lżej / Pytanie w trakcie / Pominięte', /Lżej: Wyciskanie hantli 20 → \d+(,\d+)? kg/.test(nt) && /Pytanie w trakcie: /.test(nt) && /Pominięte: Wiosłowanie \(Sprzęt zajęty\)/.test(nt), nt);
+
     // Muszę przerwać → zapis do wznowienia (trening zamknięty, nie zakończony).
     await pick(page, 'pause');
     ok(tag + 'przerwa: „Wznów trening” w opisie', /Wznów trening/.test(await sheetText(page)));
