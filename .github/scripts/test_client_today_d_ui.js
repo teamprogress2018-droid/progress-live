@@ -16,6 +16,8 @@ function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (ex
 const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=today-d';
 const SHOTS = process.env.TODAY_D_SHOTS || '/tmp/today-d-shots';
 fs.mkdirSync(SHOTS, { recursive: true });
+// Zrzuty porównawcze także w logu (base64 JPEG) — do odtworzenia poza CI, gdy artefakt jest niedostępny.
+async function logShot(page, name) { const b = await page.screenshot({ type: 'jpeg', quality: 72 }); console.log('SHOT64 ' + name + ' ' + b.toString('base64')); }
 
 (async () => {
   const browser = await chromium.launch();
@@ -125,6 +127,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     });
     ok('ciemny: ekran „' + name + '” czytelny (kontrast tekstu ≥ 3:1) i bez przewijania w poziomie', r.n === 0 && !r.over, JSON.stringify(r));
     await page.screenshot({ path: path.join(SHOTS, 'ciemny_' + name + '_390.png') });
+    await logShot(page, 'ciemny_' + name + '_390');
   }
   await page.evaluate(() => setClientLiveScreen('home'));
   await page.click('#clive-theme');
@@ -148,6 +151,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   ok('bez historii: „Postęp planu” i „Progres siłowy” z opisem, bez % i kg', /Zobaczysz po pierwszym tygodniu/.test(v.plan) && !/%/.test(v.plan) && /Po 2 treningach/.test(v.str) && !/kg/.test(v.str), v.plan + ' | ' + v.str);
   ok('bez nieopłaconych: brak paska płatności', !v.order.includes('pay') && !/do opłacenia/i.test(v.txt), v.order.join());
   await page.screenshot({ path: path.join(SHOTS, 'today_d_bez_danych_390.png') });
+  await logShot(page, 'bez_danych_390');
   await ctx.close();
 
   // 4. Dzień wolny: stan odpoczynku bez przycisku do treningu.
@@ -155,6 +159,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
   v = await state(page);
   ok('dzień wolny: „Dziś regeneracja”, bez „Rozpocznij trening”', /regeneracj/i.test(v.txt) && !/Rozpocznij trening|Kontynuuj trening/.test(v.txt) && !v.primaries.length, v.txt.slice(0, 160));
   await page.screenshot({ path: path.join(SHOTS, 'today_d_dzien_wolny_390.png') });
+  await logShot(page, 'dzien_wolny_390');
   await ctx.close();
 
   // 5. Trening w toku: start z karty → seria → wyjście → „Kontynuuj trening” → ta sama sesja.
@@ -176,6 +181,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     await page.evaluate((m) => csThemeSet(m), th2);
     await page.waitForTimeout(120);
     await page.screenshot({ path: path.join(SHOTS, 'POROWNANIE_w_toku_' + (th2 === 'light' ? 'jasny' : 'ciemny') + '_390.png') });
+    await logShot(page, 'w_toku_' + (th2 === 'light' ? 'jasny' : 'ciemny') + '_390');
   }
   await page.click('.cs-today-d .cs-train-go');
   await page.waitForSelector('.cs-ex', { timeout: 8000 });
@@ -193,6 +199,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
     const clip = await page.evaluate(() => [...document.querySelectorAll('.cs-dt-val, .cs-dl-t b, .cs-pay-d-t')].filter((e) => e.scrollWidth > e.clientWidth + 1 && !/ellipsis/.test(getComputedStyle(e).textOverflow)).map((e) => e.textContent));
     ok('360 ' + th2 + ': liczby i etykiety nie są ucięte', !clip.length, JSON.stringify(clip));
     await page.screenshot({ path: path.join(SHOTS, 'today_d_' + (th2 === 'light' ? 'jasny' : 'ciemny') + '_360_tekst125.png'), fullPage: true });
+    await logShot(page, 'nieoplacone_' + (th2 === 'light' ? 'jasny' : 'ciemny') + '_360_tekst125');
     await ctx.close();
   }
 
