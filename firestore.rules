@@ -81,7 +81,7 @@ service cloud.firestore {
         'planTemplates', 'settings', 'notifications', 'integrationConfigs', 'exerciseMediaImports', 'youtubeCuration', 'forumGroups',
         'forumPosts', 'forumComments', 'odWorkouts', 'odPrograms', 'odProgress',
         'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases', 'exerciseCues',
-        'recoveryServices', 'recoverySlots', 'recoveryBookings', 'recoveryDoms'];
+        'recoveryServices', 'recoverySlots', 'recoveryBookings', 'recoveryDoms', 'videoNotes', 'mealLogs'];
     }
     match /{collection}/{docId} {
       allow read, delete: if ownedCollection(collection) && owner();
@@ -493,6 +493,27 @@ service cloud.firestore {
       allow create: if ownClient(request.resource.data) && rcBookingValid(request.resource.data);
       allow delete: if ownClient(resource.data)
         && request.time < resource.data.startTs - duration.value(rcSvc(resource.data.serviceId).get('cancelHours', 12), 'h');
+    }
+    // Uwagi trenera do filmu techniki (vision-compare.js): zapisuje tylko trener (ownedCollection), klient czyta swoje.
+    match /videoNotes/{docId} {
+      allow read: if ownClient(resource.data);
+    }
+    // „Zjedzone” (meal-log.js): jeden dokument na klienta i dzień, zapisuje tylko ten klient; trener czyta (ownedCollection).
+    match /mealLogs/{docId} {
+      function mealLogValid(d) {
+        return d.keys().hasOnly(['id', 'trainerId', 'clientId', 'date', 'eaten', 'swapped', 'skipped', 'note', 'total', 'updatedAt'])
+          && d.id == docId && docId == 'ml_' + d.clientId + '_' + d.date
+          && smallText(d.date, 10) && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.eaten is list && d.eaten.size() <= 12
+          && d.swapped is list && d.swapped.size() <= 12
+          && d.skipped is list && d.skipped.size() <= 12
+          && d.total is int && d.total >= 0 && d.total <= 12
+          && (!('note' in d) || smallText(d.note, 300))
+          && smallText(d.updatedAt, 40);
+      }
+      allow read: if ownClient(resource.data);
+      allow create, update: if ownClient(request.resource.data) && mealLogValid(request.resource.data)
+        && (resource == null || ownClient(resource.data));
     }
     match /recoveryDoms/{docId} {
       function rcDomsValid(d) {

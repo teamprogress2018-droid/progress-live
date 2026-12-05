@@ -151,7 +151,7 @@ function capOdProgMsgId(text){
   return m?m[1]:null;
 }
 function capStripOdTags(text){
-  return String(text||'').replace(/\[od(?:prog)?:[^\]]+\]\s*/g,'').replace(/\[film:[^\]]*\]\s*/g,'').trim();
+  return String(text||'').replace(/\[od(?:prog)?:[^\]]+\]\s*/g,'').replace(/\[film:[^\]]*\]\s*/g,'').replace(/\[uwagi:[^\]]*\]\s*/g,'').trim();
 }
 function capSetOdTab(tab){
   window._capOdTab=tab;

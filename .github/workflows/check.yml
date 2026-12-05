@@ -97,6 +97,7 @@ jobs:
           node .github/scripts/test_coach_cues.js
           node .github/scripts/test_express.js
           node .github/scripts/test_recovery.js
+          node .github/scripts/test_ic3_stage3.js
           node .github/scripts/test_journey.js
           node .github/scripts/test_progress_tree.js
           node .github/scripts/test_wrapped.js
@@ -1004,6 +1005,10 @@ jobs:
       - name: 6d3j3e2. Progress Recovery — rezerwacja zabiegów regeneracyjnych, przeciwwskazania, karta trenera
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_recovery_ui.js
+
+      - name: 6d3j3e3. IC 3.0 etap 3 — porównanie filmów z uwagami trenera i „Zjedzone”
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_ic3_stage3_ui.js
 
       - name: 6d3j3f. Vision (pilotaż) — zgoda klienta przy filmie, analiza AI u trenera
         if: ${{ !cancelled() }}

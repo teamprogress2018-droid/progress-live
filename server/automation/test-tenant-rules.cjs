@@ -1074,6 +1074,31 @@ test('recovery: services visible to own clients, atomic booking, no double booki
   denied(await read('recoveryDoms/' + domsId, sibling), 'other client cannot read DOMS');
   ok(await read('recoveryDoms/' + domsId, ownerA), 'trainer reads DOMS');
 });
+
+test('vision notes: trainer writes, own client reads; meal logs: client writes own day only', async () => {
+  const vn = 'vn_' + run + '_v_1.mp4';
+  const note = {id: vn, trainerId: trainerA, clientId: clientA, file: run + '_v_1.mp4', exercise: 'Przysiad', notes: [{t: 4.2, text: 'Kolana na zewnątrz', shapes: [{k: 'arrow', p: [0.1, 0.2, 0.3, 0.4]}]}], updatedAt: new Date().toISOString()};
+  ok(await write('videoNotes/' + vn, note, ownerA), 'trainer saves notes for own client video');
+  ok(await read('videoNotes/' + vn, userA), 'client reads notes on own video');
+  denied(await read('videoNotes/' + vn, sibling), 'other client of the trainer cannot read the notes');
+  denied(await read('videoNotes/' + vn, userB), 'client of another trainer cannot read the notes');
+  denied(await write('videoNotes/' + vn, {...note, notes: []}, userA), 'client cannot change trainer notes');
+  denied(await write('videoNotes/' + vn + 'x', {...note, id: vn + 'x', trainerId: trainerB}, ownerA), 'trainer cannot write notes as another trainer');
+  const date = '2026-12-05', id = 'ml_' + clientA + '_' + date;
+  const ml = (extra = {}) => ({id, trainerId: trainerA, clientId: clientA, date, eaten: ['Śniadanie'], swapped: [], skipped: [], total: 4, updatedAt: new Date().toISOString(), ...extra});
+  ok(await write('mealLogs/' + id, ml(), userA), 'client saves own meal log');
+  ok(await write('mealLogs/' + id, ml({eaten: ['Śniadanie', 'Obiad'], swapped: ['Kolacja']}), userA), 'client updates own meal log');
+  ok(await read('mealLogs/' + id, userA), 'client reads own meal log');
+  ok(await read('mealLogs/' + id, ownerA), 'trainer reads client meal log');
+  ok(await query('mealLogs', ownerA, [['trainerId', 'EQUAL', trainerA], ['clientId', 'EQUAL', clientA]]), 'trainer lists client meal logs');
+  ok(await query('mealLogs', userA, [['trainerId', 'EQUAL', trainerA], ['clientId', 'EQUAL', clientA], ['date', 'EQUAL', date]]), 'client queries own day');
+  denied(await read('mealLogs/' + id, sibling), 'other client cannot read the meal log');
+  denied(await write('mealLogs/' + id, ml({kcal: 2000}), userA), 'extra fields rejected');
+  denied(await write('mealLogs/' + id, ml({total: 40}), userA), 'total capped at 12');
+  denied(await write('mealLogs/' + id, ml({eaten: Array.from({length: 13}, (_, i) => 'p' + i)}), userA), 'list capped at 12');
+  denied(await write('mealLogs/ml_' + clientA + '_2026-12-06', ml(), userA), 'id must match client and date');
+  denied(await write('mealLogs/ml_' + clientSibling + '_' + date, ml({id: 'ml_' + clientSibling + '_' + date, clientId: clientSibling}), userA), 'client cannot write another client log');
+});
 (async () => {
   let failed = 0;
   try {

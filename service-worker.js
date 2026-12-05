@@ -51,7 +51,8 @@
 // Wersja 165: Dzisiaj wariant D + motyw klienta.
 // Wersja 166: Intelligent Coaching 3.0 — etap 1.
 // Wersja 167: Progress Recovery — rezerwacja zabiegów regeneracyjnych (recovery.js).
-const CACHE_NAME='progress-live-shell-v167';
+// Wersja 168: IC 3.0 etap 3 — porównanie filmów z uwagami trenera i „Zjedzone”.
+const CACHE_NAME='progress-live-shell-v168';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
