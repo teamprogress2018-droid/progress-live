@@ -1033,6 +1033,47 @@ test('client notifications accept only known type/action and short title/body', 
   denied(await read('notifications/' + id, userA), 'client cannot read trainer notifications');
 });
 
+test('recovery: services visible to own clients, atomic booking, no double booking, cancel window, contraindications, DOMS', async () => {
+  const svc = run + '-svc-led', svcB = run + '-svc-b';
+  await seed('recoveryServices/' + svc, {id: svc, trainerId: trainerA, name: 'Światło czerwone', minutes: 20, devices: 1, cancelHours: 12, active: true});
+  await seed('recoveryServices/' + svcB, {id: svcB, trainerId: trainerB, name: 'Inny', minutes: 20, devices: 1, cancelHours: 12, active: true});
+  ok(await read('recoveryServices/' + svc, userA), 'client reads own trainer services');
+  denied(await read('recoveryServices/' + svcB, userA), 'client cannot read other trainer services');
+  const at = new Date(Date.now() + 3 * 24 * 3600e3); at.setUTCMinutes(0, 0, 0);
+  const day = at.toISOString().slice(0, 10), start = at.toISOString().slice(0, 16);
+  const id = trainerA + '_' + svc + '-0_' + start.replace(/[-:T]/g, '');
+  const slot = (extra = {}) => ({id, trainerId: trainerA, serviceId: svc, device: 0, day, start, startTs: at, ...extra});
+  const booking = (clientId, extra = {}) => ({id, trainerId: trainerA, clientId, serviceId: svc, serviceName: 'Światło czerwone', start, startTs: at, minutes: 20, status: 'booked', flags: [], createdAt: new Date().toISOString(), ...extra});
+  const commit = (user, writes) => request(':commit', user, 'POST', {writes});
+  const put = (p, data) => ({update: {name: fullName(p), fields: fields(data)}});
+  const del = p => ({delete: fullName(p)});
+  denied(await write('recoveryBookings/' + id, booking(clientA), userA), 'booking without slot is rejected');
+  denied(await write('recoverySlots/' + id, slot(), userA), 'slot without booking is rejected');
+  denied(await commit(userA, [put('recoverySlots/' + id, slot()), put('recoveryBookings/' + id, booking(clientA, {flags: ['Ciąża']}))]), 'contraindication must go to trainer review (pending)');
+  ok(await commit(userA, [put('recoverySlots/' + id, slot()), put('recoveryBookings/' + id, booking(clientA))]), 'client books a free slot atomically');
+  denied(await commit(sibling, [put('recoverySlots/' + id, slot()), put('recoveryBookings/' + id, booking(clientSibling))]), 'second client cannot take the same device at the same time');
+  ok(await read('recoverySlots/' + id, sibling), 'other client of the trainer sees the slot is taken');
+  denied(await read('recoveryBookings/' + id, sibling), 'other client cannot read the booking details');
+  ok(await read('recoveryBookings/' + id, ownerA), 'trainer reads the booking');
+  denied(await read('recoverySlots/' + id, userB), 'another trainer client cannot read slots');
+  denied(await commit(sibling, [del('recoveryBookings/' + id), del('recoverySlots/' + id)]), 'other client cannot cancel someone else booking');
+  ok(await commit(userA, [del('recoveryBookings/' + id), del('recoverySlots/' + id)]), 'client cancels before the deadline');
+  ok(await commit(sibling, [put('recoverySlots/' + id, slot()), put('recoveryBookings/' + id, booking(clientSibling, {status: 'pending', flags: ['Zakrzepica']}))]), 'freed slot can be booked; contraindication goes as pending');
+  denied(await patch('recoveryBookings/' + id, {status: 'booked'}, sibling), 'client cannot approve own pending booking');
+  ok(await patch('recoveryBookings/' + id, {status: 'booked'}, ownerA), 'trainer approves pending booking');
+  const soon = new Date(Date.now() + 2 * 3600e3); soon.setUTCMinutes(0, 0, 0); soon.setUTCHours(soon.getUTCHours() + 1);
+  const s2 = soon.toISOString().slice(0, 16), id2 = trainerA + '_' + svc + '-0_' + s2.replace(/[-:T]/g, '');
+  await seed('recoverySlots/' + id2, {id: id2, trainerId: trainerA, serviceId: svc, device: 0, day: s2.slice(0, 10), start: s2, startTs: soon});
+  await seed('recoveryBookings/' + id2, {id: id2, trainerId: trainerA, clientId: clientA, serviceId: svc, serviceName: 'x', start: s2, startTs: soon, minutes: 20, status: 'booked', flags: [], createdAt: 'x'});
+  denied(await commit(userA, [del('recoveryBookings/' + id2), del('recoverySlots/' + id2)]), 'cancel after the deadline (12 h) is rejected');
+  const past = new Date(Date.now() - 3600e3), idp = trainerA + '_' + svc + '-0_past';
+  denied(await commit(userA, [put('recoverySlots/' + idp, slot({id: idp, startTs: past})), put('recoveryBookings/' + idp, booking(clientA, {id: idp, startTs: past}))]), 'no booking in the past');
+  const domsId = 'doms_' + clientA + '_' + day;
+  ok(await write('recoveryDoms/' + domsId, {id: domsId, trainerId: trainerA, clientId: clientA, date: day, value: 6, createdAt: 'x'}, userA), 'client rates DOMS 0-10');
+  denied(await write('recoveryDoms/' + domsId, {id: domsId, trainerId: trainerA, clientId: clientA, date: day, value: 11, createdAt: 'x'}, userA), 'DOMS above 10 rejected');
+  denied(await read('recoveryDoms/' + domsId, sibling), 'other client cannot read DOMS');
+  ok(await read('recoveryDoms/' + domsId, ownerA), 'trainer reads DOMS');
+});
 (async () => {
   let failed = 0;
   try {
