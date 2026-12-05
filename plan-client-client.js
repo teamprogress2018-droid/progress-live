@@ -126,7 +126,7 @@
   const EXTRA_SCALES={mood:'nastrój',hunger:'głód'};
 
   Object.assign(root,{
-    pkcFoodHTML:foodHTML,pkcShopHTML:shopHTML,pkcTodayCardHTML:todayCardHTML,pkcHasFood:c=>!!planOf(c||me()),pkcHasDiet:c=>hasDiet(c||me()),pkcTextDietHTML:textDietHTML,pkcMe:me,
+    pkcFoodHTML:foodHTML,pkcPlanOf:planOf,pkcTextDietOf:textDietOf,pkcApprovedOf:approvedOf,pkcShopHTML:shopHTML,pkcTodayCardHTML:todayCardHTML,pkcHasFood:c=>!!planOf(c||me()),pkcHasDiet:c=>hasDiet(c||me()),pkcTextDietHTML:textDietHTML,pkcMe:me,
     pkcCheckinExtra:c=>hasClientPlan(c||me()),PKC_EXTRA_SCALES:EXTRA_SCALES,
     pkcDay:i=>{root._pkcFood={day:i};if(typeof root.renderClientLive==='function')root.renderClientLive();else if(typeof root.capGoScreen==='function')root.capGoScreen('food');},
     pkcShopToggle:(id,on)=>{const c=me();const s=new Set(shopDone(c));if(on)s.add(id);else s.delete(id);try{root.localStorage.setItem(shopKey(c),JSON.stringify([...s]));}catch(e){}
