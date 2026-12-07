@@ -42,6 +42,9 @@ const UA = {
     const d = DEVICES[dev];
     const ctx = await browser.newContext({ viewport: d.viewport, isMobile: true, hasTouch: true, userAgent: UA[d.ua], deviceScaleFactor: 2 });
     const page = await ctx.newPage();
+    // Stały dzień (środa w południe): scenariusze zależą od dnia tygodnia — w sobotę cel tygodnia bywał już „osiągnięty”
+    // i karta liczyła bieżący tydzień, a dzień wolny zmieniał kolejność kart. Zegary (setTimeout) działają normalnie.
+    await page.clock.setFixedTime(new Date(process.env.TEST_NOW || '2026-12-09T12:00:00'));
     await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
     page.on('pageerror', (e) => errors.push(dev + ': ' + e.message));
     page.on('dialog', (dl) => dl.dismiss());

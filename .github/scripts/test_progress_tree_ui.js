@@ -20,6 +20,9 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
   const open = async (vp, opts) => {
     const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true, reducedMotion: opts && opts.reduced ? 'reduce' : 'no-preference' });
     const page = await ctx.newPage();
+    // Stały dzień (środa w południe): scenariusze zależą od dnia tygodnia — w sobotę cel tygodnia bywał już „osiągnięty”
+    // i karta liczyła bieżący tydzień, a dzień wolny zmieniał kolejność kart. Zegary (setTimeout) działają normalnie.
+    await page.clock.setFixedTime(new Date(process.env.TEST_NOW || '2026-12-09T12:00:00'));
     await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
