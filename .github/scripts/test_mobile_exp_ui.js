@@ -15,7 +15,7 @@ const path = require('path');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const PORT = process.env.LAYOUT_PORT || '8080';
-const URL = 'http://localhost:' + PORT + '/index.html?today=d&nocache=mx3';
+const URL = 'http://localhost:' + PORT + '/index.html?nocache=mx3';
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 async function setup(browser, vp, opts) {
   const o = opts || {};
@@ -137,7 +137,7 @@ const wl = (page) => page.evaluate(() => Object.assign({}, window.__wl));
   // ── skrót ?cs=train ──
   {
     const { ctx, page, errors } = await setup(browser, [360, 740]);
-    await bootClient(page, { url: 'http://localhost:' + PORT + '/index.html?today=d&nocache=mx3&cs=train' });
+    await bootClient(page, { url: 'http://localhost:' + PORT + '/index.html?nocache=mx3&cs=train' });
     await page.evaluate(() => commsClientLoad({ clientId: 'c1', trainerId: 'sw-trainer' }, {}).catch(() => {}));
     await page.waitForTimeout(800);
     const st = await page.evaluate(() => ({ cw: !!(window._cw && window._cw.active), phase: window._cw && window._cw.phase, url: location.search }));

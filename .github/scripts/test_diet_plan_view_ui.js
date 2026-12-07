@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 let failed = 0;
 const ok = (n, c, x) => { if (!c) { console.error('FAIL ' + n + (x ? ' — ' + x : '')); failed++; } else console.log('OK   ' + n); };
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=dpv';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=dpv';
 
 async function open(browser, viewport) {
   const ctx = await browser.newContext({ viewport });

@@ -14,7 +14,7 @@ const ok = (n, c, x) => { if (!c) { console.error('FAIL ' + n + (x ? ' — ' + x
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
   await page.route('**/anthropic-proxy**', r => r.abort());
   await page.clock.setFixedTime(new Date('2026-10-05T09:00:00'));
-  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof aplSavePlan === 'function' && typeof aplBuildSavedPlan === 'function' && typeof aplPlanChecks === 'function');
 
   const out = await page.evaluate(async () => {

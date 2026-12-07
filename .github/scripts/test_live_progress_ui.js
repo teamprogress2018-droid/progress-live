@@ -22,7 +22,7 @@ function ok(name, cond, extra) {
   page.setDefaultTimeout(20000);
   // Isolate the fixture from a real auth observer and every production write.
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://localhost:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
 
   // Postęp (Ostatnio / Dzisiaj / Sugestia) jest w rozwijanym bloku „Szczegóły ćwiczenia”.

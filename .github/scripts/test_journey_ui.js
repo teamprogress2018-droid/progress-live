@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=client-journey';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-journey';
 
 async function boot(page, opts = {}) {
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());

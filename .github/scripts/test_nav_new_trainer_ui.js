@@ -11,7 +11,7 @@ function ok(name, cond, extra) {
 async function open(browser, clients, viewport) {
   const page = await browser.newPage({ viewport: viewport || { width: 1280, height: 800 } });
   page.setDefaultTimeout(20000);
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   await page.evaluate((list) => {
     try { localStorage.removeItem('pl_sidebar_collapsed'); } catch (e) {}

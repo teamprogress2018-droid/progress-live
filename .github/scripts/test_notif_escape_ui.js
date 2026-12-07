@@ -13,7 +13,7 @@ const XSS = '<img src=x onerror="window.__xss=(window.__xss||0)+1">';
   const errors = []; page.on('pageerror', e => errors.push(String(e && e.message || e)));
   const dialogs = []; page.on('dialog', d => { dialogs.push(d.message()); d.dismiss().catch(() => {}); });
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
-  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof renderNotifs === 'function' && typeof renderCIAnswers === 'function' && typeof psyAskAI === 'function');
 
   const notif = await page.evaluate(async (xss) => {

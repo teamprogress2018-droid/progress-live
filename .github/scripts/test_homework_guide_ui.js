@@ -23,7 +23,7 @@ function ok(name, cond, extra) {
   // This feature test supplies authenticated storage below. A real auth observer
   // must not replace the fixture session or send test records to production.
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://localhost:' + port + '/index.html?today=d&nocache=hwguide', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?nocache=hwguide', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
 
   await page.evaluate(() => {

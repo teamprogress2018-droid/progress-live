@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
   for(const [width,height] of [[1366,768],[1024,768],[390,844]]){
    await page.setViewportSize({width,height});
    await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-   await page.goto('http://127.0.0.1:'+(process.env.LAYOUT_PORT||8080)+'/index.html?today=d',{waitUntil:'domcontentloaded'});
+   await page.goto('http://127.0.0.1:'+(process.env.LAYOUT_PORT||8080)+'/index.html',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>typeof renderLiveExercises==='function');
    await page.evaluate(()=>{
     // Signed-in tenant fixture; no production Firebase connection.

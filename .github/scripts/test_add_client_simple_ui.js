@@ -15,7 +15,7 @@ async function open(browser, viewport) {
   page.setDefaultTimeout(20000);
   await page.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort());
   await page.route('**://firestore.googleapis.com/**', (route) => route.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.saveClient === 'function' && typeof window.openClientModal === 'function' && typeof window.assignmentSession === 'function');
   await page.waitForTimeout(500);
   await page.evaluate(() => {

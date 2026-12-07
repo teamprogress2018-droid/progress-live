@@ -26,7 +26,7 @@ function ok(name, cond, extra) {
   else console.log('OK   ' + name);
 }
 const PORT = process.env.LAYOUT_PORT || '8080';
-const URL = 'http://localhost:' + PORT + '/index.html?today=d&nocache=swipe';
+const URL = 'http://localhost:' + PORT + '/index.html?nocache=swipe';
 const SHOTS = process.env.SWIPE_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'swipe-'));
 fs.mkdirSync(SHOTS, { recursive: true });
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

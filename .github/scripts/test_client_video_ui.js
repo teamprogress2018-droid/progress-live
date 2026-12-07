@@ -15,7 +15,7 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=client-video';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-video';
 
 (async () => {
   const browser = await chromium.launch();

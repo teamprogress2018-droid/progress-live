@@ -50,7 +50,7 @@ ok('theme.css cache param', html.includes('ux-contrast=1'));
   if (chromium) {
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
     await page.evaluate(() => {
       window.persistById = async (_c, o) => o;

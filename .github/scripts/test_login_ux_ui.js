@@ -15,7 +15,7 @@ function ok(name, cond, extra) {
     const tag = vp.width + 'px';
     const page = await browser.newPage({ viewport: vp });
     page.setDefaultTimeout(20000);
-    await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(400);
 
     await page.fill('#pl-land-email', 'ania@example.com');

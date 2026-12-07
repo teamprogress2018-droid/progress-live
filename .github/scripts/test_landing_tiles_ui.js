@@ -15,7 +15,7 @@ async function open(browser, width, opts) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width, height: width < 500 ? 844 : 800 } }, opts || {}));
   const page = await ctx.newPage();
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=land-tiles', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=land-tiles', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#auth-screen .pl-land-track .pl-land-stat');
   await page.waitForTimeout(300);
   return { ctx, page };

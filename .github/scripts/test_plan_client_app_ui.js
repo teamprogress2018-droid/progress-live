@@ -13,7 +13,7 @@ async function open(browser, withPlan) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=pk-client', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=pk-client', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
   await page.evaluate((withPlan) => {
     window._uid = 'pk-client'; window._trainerId = 'pk-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

@@ -7,7 +7,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   const page=await browser.newPage({viewport:{width:1440,height:1000},timezoneId:'Europe/Warsaw'});page.setDefaultTimeout(20000);
   let liveRequests=0;await page.route('https://www.gstatic.com/firebasejs/**',r=>r.abort());
   await page.route('**://firestore.googleapis.com/**',r=>{liveRequests++;return r.abort();});
-  await page.goto('http://'+(process.env.LAYOUT_HOST||'127.0.0.1')+':'+(process.env.LAYOUT_PORT||'8080')+'/index.html?today=d',{waitUntil:'domcontentloaded'});
+  await page.goto('http://'+(process.env.LAYOUT_HOST||'127.0.0.1')+':'+(process.env.LAYOUT_PORT||'8080')+'/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>typeof savePackageConfirmed==='function'&&typeof clearPackageSaveDrafts==='function');
   await page.evaluate(()=>{
    const clone=v=>JSON.parse(JSON.stringify(v));

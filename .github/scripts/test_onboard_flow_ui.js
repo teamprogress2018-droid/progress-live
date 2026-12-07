@@ -24,7 +24,7 @@ function ok(name, cond, extra) {
   let liveRequests = 0;
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
   await page.route('**://firestore.googleapis.com/**', route => { liveRequests++; return route.abort(); });
-  await page.goto('http://' + host + ':' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://' + host + ':' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
 
   await page.evaluate(() => {

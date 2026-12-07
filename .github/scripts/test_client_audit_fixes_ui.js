@@ -15,7 +15,7 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=audit-fixes';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=audit-fixes';
 
 async function boot(page, o) {
   await page.goto(URL, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
