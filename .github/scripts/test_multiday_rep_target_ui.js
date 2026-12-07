@@ -11,7 +11,7 @@ const ok = (n, c, x) => { if (!c) { console.error('FAIL ' + n + (x ? ' — ' + x
   const errors = []; page.on('pageerror', e => errors.push(String(e && e.message || e)));
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
   await page.clock.setFixedTime(new Date('2026-10-06T09:00:00'));
-  await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof composeClientNextSessionBrief === 'function' && typeof progressRecOptsForItem === 'function');
   const out = await page.evaluate(() => {
     window._uid = 'md-trainer'; window._clientAppMode = false; window._tenantDataReady = true; window._db = { fixture: 1 };

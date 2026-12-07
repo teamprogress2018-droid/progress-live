@@ -25,7 +25,7 @@ async function open(browser, opts) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   await page.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=c&nocache=client-nav', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&today=c&nocache=client-nav', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
   await page.evaluate((o) => {
     window._uid = 'cn-client'; window._trainerId = 'cn-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

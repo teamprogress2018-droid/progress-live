@@ -22,7 +22,7 @@ function ok(name, condition, detail) {
     let liveRequests = 0;
     await page.route('**://firestore.googleapis.com/**', route => { liveRequests++; return route.abort(); });
     page.on('dialog', dialog => dialog.accept());
-    await page.goto('http://' + (process.env.LAYOUT_HOST || '127.0.0.1') + ':' + (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://' + (process.env.LAYOUT_HOST || '127.0.0.1') + ':' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.refillCalendarConfirmed === 'function' && typeof window.renderCalendarRefillState === 'function');
     await page.waitForTimeout(600);
 

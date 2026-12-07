@@ -13,7 +13,7 @@ const ok = (n, c, x) => { if (!c) { console.error('FAIL ' + n + (x ? ' — ' + x
   const errors = []; page.on('pageerror', e => errors.push(String(e && e.message || e)));
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
   await page.clock.setFixedTime(new Date('2026-10-06T05:30:00'));
-  await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof renderDashToday === 'function' && typeof dashClientBrief === 'function');
   const rows = await page.evaluate(() => {
     window._uid = 'dash-trainer'; window._clientAppMode = false; window._tenantDataReady = true; window.tenantSessionGeneration = 1; window._db = { fixture: 1 };

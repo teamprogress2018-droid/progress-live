@@ -17,7 +17,7 @@ fs.mkdirSync(shotDir, { recursive: true });
     await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
     await page.route('**://firestore.googleapis.com/**', route => { liveRequests++; return route.abort(); });
     await page.goto('http://' + (process.env.LAYOUT_HOST || '127.0.0.1') + ':' +
-      (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
+      (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.saveClientCardConfirmed === 'function' &&
       typeof window.saveCPEdit === 'function' && typeof window.assignmentSession === 'function');
     await page.waitForTimeout(600);

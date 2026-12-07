@@ -21,7 +21,7 @@ function ok(name, cond, extra) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 1400 } });
   page.setDefaultTimeout(20000);
   await page.addInitScript(() => { window.print = () => {}; });
-  await page.goto('http://localhost:' + port + '/index.html?nocache=planpdf', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?today=d&nocache=planpdf', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
   await page.evaluate(() => {
     window.persistById = async (_c, o) => o;

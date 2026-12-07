@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
   try{
     const page=await browser.newPage({viewport:{width:1360,height:1000},serviceWorkers:'block'});
     await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:')?route.continue():route.abort());
-    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'load'});
+    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html?today=d',{waitUntil:'load'});
     await page.waitForFunction(()=>typeof gwbAdapt==='function');
     await page.evaluate(()=>{
       document.getElementById('auth-screen').style.display='none';

@@ -30,7 +30,7 @@ function ok(name, cond, extra) {
       static now() { return fixedNow; }
     };
   });
-  await page.goto('http://' + host + ':' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://' + host + ':' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
 
   await page.evaluate(() => {
