@@ -45,78 +45,13 @@
 .cs-g-row-end { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
 .cs-g-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
-/* ═════════ Trening ═════════ */
-.cs-g-ex { --g-gap: 12px; }
+/* ═════════ Ukończenie ═════════ */
 .cw-ex-mode .cs-g-top { gap: 6px; padding-bottom: 8px; }
 .cs-g-back { min-width: 48px; min-height: 48px; display: grid; place-items: center; }
-.cs-g-head { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; }
-.cs-g-wname { margin: 0; max-width: 100%; font-size: 1.0625rem; font-weight: 750; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cs-g-pos { margin: 0; color: var(--text-secondary); font-size: .9375rem; font-weight: 600; }
-.cs-g-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 2px; min-width: 48px; justify-content: flex-end; }
-.cs-g-tools .pv-mute, .cs-g-tools button { min-width: 48px; min-height: 48px; }
-.cs-g-bar { flex: 0 0 auto; height: 6px; margin: 0 calc(16px + var(--cs-sar, 0px)) 4px calc(16px + var(--cs-sal, 0px)); border-radius: 999px; background: var(--bg-subtle, #eef0f3); overflow: hidden; }
-.cs-g-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .35s ease; }
-
-.cs-g-body { display: flex; flex-direction: column; gap: var(--g-gap); }
-.cs-g-ex .cs-g-media { border-radius: 18px; }
-.cs-g-ex .cs-g-media:not([style*="height"]) .cs-video-frame { aspect-ratio: 16 / 9; max-height: 30vh; }
-.cs-g-ex .cs-g-media.is-playing:not([style*="height"]) .cs-video-frame { max-height: 42vh; }
-.cs-g-ex .cs-g-name { margin: 2px 0 0; text-align: center; font-size: 1.375rem; font-weight: 800; line-height: 1.2; -webkit-line-clamp: unset; display: block; overflow: visible; }
-.cs-g-ex .cs-g-name .cs-ex-extra { display: block; margin-top: 2px; color: var(--text-secondary); font-size: .9375rem; font-weight: 600; }
-.cs-g-tip { margin: -4px 0 0; text-align: center; color: var(--text-secondary); font-size: 1rem; line-height: 1.4; }
-
-.cs-g-set { display: flex; flex-direction: column; gap: 10px; }
-.cs-g-set-head { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.cs-g-setno { margin: 0; padding: 6px 16px; border-radius: 999px; background: var(--accent-soft, #fce8e8); color: var(--accent-text, var(--accent)); font-size: 1.0625rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.cs-g-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.cs-g-dots button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cs-g-dots button span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--border-strong, #8b8b94); color: var(--text-secondary); font-size: .875rem; font-weight: 750; }
-.cs-g-dots button.is-done span { border-color: var(--success, #15803d); background: var(--success, #15803d); color: #fff; }
-.cs-g-dots button.is-now span { border-color: var(--accent); background: var(--accent); color: var(--on-accent, #fff); }
-.cs-g-dots button:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; border-radius: 50%; }
-.cs-g-prev { margin: 0; text-align: center; color: var(--text-secondary); font-size: 1rem; }
-.cs-g-prev b { color: var(--text-primary); font-weight: 750; }
-
-.cs-g-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.cs-g-grid.is-one { grid-template-columns: minmax(0, 1fr); }
-.cs-g-box { gap: 6px; }
-.cs-g-box-l { padding-left: 2px; color: var(--text-primary) !important; font-size: .9375rem !important; font-weight: 700; }
-.cs-g-box-l em { font-style: normal; font-weight: 600; color: var(--text-secondary); }
-.cs-g-box-in { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "v v" "m p"; gap: 8px; }
-.cs-g-box-in > .cs-step:first-child { grid-area: m; }
-.cs-g-box-in > .cs-step:last-child { grid-area: p; }
-.cs-g-box-in .cs-step { height: 48px; border-radius: 12px; font-size: 1.625rem; }
-.cs-g-val { grid-area: v; position: relative; display: block; padding: 0 !important; }
-.cs-g-ex .cs-g-val input { width: 100%; min-height: 64px; padding: 4px 46px 4px 12px !important; text-align: center; font-size: 2rem; font-weight: 800; }
-.cs-g-ex .cs-g-val input.is-bare { padding-right: 12px !important; }
-.cs-g-val small { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: .9375rem; font-weight: 650; pointer-events: none; }
-.cs-g-rir { padding: 12px; border-radius: 16px; background: var(--bg-subtle, #eef0f3); }
-.cs-g-rir-h { margin: 0 0 8px; font-size: .9375rem; line-height: 1.35; }
-.cs-g-rir-link { align-self: center; min-height: 44px; font-size: .9375rem; }
-.cs-g-rir-link span { color: var(--text-secondary); }
-.cs-g-exdone { text-align: center; }
-.cs-g-sync { text-align: center; }
-
+.cs-g-head { flex: 1 1 auto; }
 .cs-g-foot { gap: 8px; }
 .cs-g-foot .cs-g-cta { min-height: 62px; }
-.cs-g-rest { display: flex; align-items: center; gap: 10px; min-height: 56px; margin: 0; padding: 4px 6px 4px 14px; border-radius: 16px; background: var(--bg-subtle, #eef0f3); color: var(--text-primary); }
-.cs-g-rest-l { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; font-size: 1rem; font-weight: 700; }
-.cs-g-rest-l .cs-ico { color: var(--accent); }
-.cs-g-rest-num { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
-.cs-g-rest-btn { flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--border-strong, #8b8b94); border-radius: 50%; background: var(--bg-card); color: var(--text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cs-g-rest-btn.is-skip { border-color: var(--accent); background: var(--accent); color: var(--on-accent, #fff); }
-.cs-g-rest-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.cs-g-rest.is-paused .cs-g-rest-num { color: var(--text-secondary); }
-.cs-g-rest.is-final .cs-g-rest-num { color: var(--accent-text, var(--accent)); }
-.cs-g-rest.is-idle { min-height: 44px; justify-content: center; padding: 4px 12px; background: transparent; color: var(--text-secondary); font-size: .9375rem; }
-.cs-g-rest.is-idle .cs-ico { color: var(--text-secondary); }
-.cs-g-rest.is-idle span { display: inline; }
-.cs-g-rest.is-idle b { color: var(--text-primary); }
-.cs-g-links { display: flex; justify-content: center; gap: 8px; }
-.cs-g-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; color: var(--text-primary); font-size: 1rem; font-weight: 650; }
-.cs-g-link .cs-ico { color: var(--text-secondary); }
-
-/* ═════════ Ukończenie ═════════ */
+.cs-g-sync { text-align: center; }
 .cs-g-fin-body { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-top: 6px; }
 .cs-g-fin-check { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 10px 26px rgba(var(--accent-rgb, 198,40,40), .25); }
 .cs-g-fin-check .cs-ico { stroke-width: 3; }
@@ -143,17 +78,10 @@
 
 /* ═════════ Ciemny motyw klienta ═════════ */
 html[data-theme="dark"] body.client-app-mode .cs-g-train { box-shadow: 0 0 0 1px var(--border-subtle); }
-html[data-theme="dark"] body.client-app-mode .cs-g-dots button.is-done span { color: #fff; }
 
-/* Mały telefon (360 × 640) i powiększony tekst: ciaśniej, ale bez zmniejszania tekstu. */
-@media (max-height: 700px) {
-  .cs-g-ex { --g-gap: 8px; }
-  .cs-g-ex .cs-g-media:not([style*="height"]) .cs-video-frame { max-height: 24vh; }
-  .cs-g-foot .cs-g-cta { min-height: 56px; }
-}
 @media (max-width: 380px) {
   .cs-g-cta, .cs-g-cta2 { letter-spacing: .02em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cs-g-ring .fg, .cs-g-bar > span { transition: none; }
+  .cs-g-ring .fg { transition: none; }
 }

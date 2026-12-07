@@ -4,8 +4,7 @@
  * Panel klienta „Prowadzony” (client-guided.js / client-guided.css) — wizualizacja Piotra 7.12.
  *  1) Dzisiaj: „Dzień dobry, [imię]”, JEDNA karta treningu (nazwa, partie, czas, „0/6”, „Rozpocznij trening”),
  *     tylko dwa małe wiersze (Wiadomość od trenera, Seria treningów), bez płatności i kafelków; pasek Dzisiaj · Plan · Postępy · Więcej.
- *  2) Trening: nazwa treningu, „Ćwiczenie k z n”, pasek postępu, wyciszenie; „Seria k z n”, „Poprzednio: …”, pola Ciężar | Powtórzenia,
- *     jeden „Zatwierdź serię”, przerwa pod przyciskiem z pauzą / wznowieniem / pominięciem, link „Historia” (bez „⋯”).
+ *  2) Trening: bez zmian — ekran z dużym filmem i dotychczasowy ekran przerwy (karta Piotra 7.12).
  *  3) Ukończenie: „Świetna robota, [imię]!”, czas / serie / rekordy, wiadomość trenera, „Zobacz postępy” + „Wróć do Dzisiaj”.
  *  Offline: serie zapisują się w telefonie, trening kończy się bez sieci. Więcej: płatności i zadania w „Na dziś”.
  *  Ekrany: 390 × 844, 360 × 640, tekst 125%, ciemny motyw. Zrzuty: GUIDED_SHOTS (domyślnie /tmp/guided-shots).
@@ -70,11 +69,10 @@ const small = (page, sel) => page.evaluate((sel) => [...document.querySelectorAl
 const shot = async (page, name) => { await page.screenshot({ path: path.join(SHOTS, name + '.png') }); const b = await page.screenshot({ type: 'jpeg', quality: 70 }); console.log('SHOT64 ' + name + ' ' + b.toString('base64')); };
 const inner = (page) => page.evaluate(() => (document.getElementById('clive-player-inner') || {}).innerText || '');
 const exState = (page) => page.evaluate(() => {
-  const r = document.querySelector('#clive-player-inner .cs-g-ex'); if (!r) return null;
-  const foot = r.querySelector('.cs-ex-foot').getBoundingClientRect(), grid = r.querySelector('.cs-g-grid'), cta = r.querySelector('[data-cs-primary]').getBoundingClientRect();
-  return { txt: r.innerText, primaries: [...r.querySelectorAll('.cs-btn-primary')].filter((b) => b.offsetParent).map((b) => b.innerText.trim()),
-    gridBottom: grid ? grid.getBoundingClientRect().bottom : 0, footTop: foot.top, ctaBottom: cta.bottom, vh: innerHeight, dots: !!r.querySelector('.cs-help-btn'),
-    over: document.documentElement.scrollWidth > innerWidth + 1, rest: !!r.querySelector('[data-cs-g-rest]:not(.is-idle)') };
+  const r = document.querySelector('#clive-player-inner .cs-ex-film'); if (!r) return null;
+  const foot = r.querySelector('.cs-ex-foot').getBoundingClientRect(), box = r.querySelector('[data-cs-box]'), cta = r.querySelector('[data-cs-primary]').getBoundingClientRect();
+  return { txt: r.innerText, ctaBottom: cta.bottom, vh: innerHeight, boxBottom: box ? box.getBoundingClientRect().bottom : 0, footTop: foot.top,
+    over: document.documentElement.scrollWidth > innerWidth + 1 };
 });
 
 (async () => {
@@ -121,49 +119,23 @@ const exState = (page) => page.evaluate(() => {
   await page.click('#clive-bn-home');
   await page.waitForTimeout(200);
 
-  /* ═════════ 2. Trening ═════════ */
+  /* ═════════ 2. Trening — ekran z karty Piotra (duży film) bez zmian ═════════ */
   await page.click('[data-cs-g-start]');
-  await page.waitForSelector('#clive-player-inner .cs-g-ex');
+  await page.waitForSelector('#clive-player-inner .cs-ex-film');
   await page.waitForTimeout(300);
   let s = await exState(page);
-  ok('trening: nazwa treningu i „Ćwiczenie 1 z 6”', /Trening PUSH/.test(s.txt) && /Ćwiczenie 1 z 6/.test(s.txt), s.txt.slice(0, 120));
-  ok('trening: pasek postępu i przycisk wyciszenia głosu', await page.evaluate(() => !!document.querySelector('.cs-g-ex [role="progressbar"]') && !!document.querySelector('.cs-g-ex [data-pv-mute]')));
-  ok('trening: nazwa ćwiczenia i jedna wskazówka trenera', /Wyciskanie hantli na ławce skośnej/.test(s.txt) && await page.evaluate(() => /Łopatki ściągnięte/.test((document.querySelector('[data-cs-g-tip]') || {}).textContent || '')));
-  ok('trening: „Seria 1 z 3” i „Poprzednio: 20 kg × 10”', await page.evaluate(() => /Seria 1 z 3/i.test(document.querySelector('[data-cs-g-setno]').textContent)) && /Poprzednio:\s*20 kg × 10/.test(s.txt), s.txt);
-  ok('trening: pola Ciężar | Powtórzenia', await page.evaluate(() => !!document.querySelector('.cs-g-ex [data-cs-field="kg"]') && !!document.querySelector('.cs-g-ex [data-cs-field="reps"]')));
-  ok('trening: jeden czerwony „Zatwierdź serię”', s.primaries.length === 1 && /zatwierdź serię/i.test(s.primaries[0]), JSON.stringify(s.primaries));
-  ok('trening: link „Historia” zamiast menu „⋯”', /Historia/.test(s.txt) && !s.dots);
-  ok('trening 390: pola i przycisk widoczne bez przewijania', s.gridBottom <= s.footTop + 1 && s.ctaBottom <= s.vh, JSON.stringify(s));
-  ok('trening 390: bez przewijania w poziomie, cele ≥ 44 px', !s.over && !(await small(page, '.cs-g-ex button')).length, JSON.stringify(await small(page, '.cs-g-ex button')));
+  ok('trening: ekran z dużym filmem (bez nowego układu cs-g-ex)', !!s && !(await page.$('.cs-g-ex')));
+  ok('trening: nazwa ćwiczenia, „Seria 1 z 3”, „Zapisz serię”', /Wyciskanie hantli na ławce skośnej/.test(s.txt) && /Seria 1 z 3/.test(s.txt) && /Zapisz serię/i.test(s.txt), s.txt.slice(0, 200));
+  ok('trening 390: pola i „Zapisz serię” widoczne', s.ctaBottom <= s.vh + 1 && s.boxBottom <= s.footTop + 1 && !s.over, JSON.stringify(s));
   await shot(page, 'guided_trening_390');
-
-  // Zapis serii → przerwa pod przyciskiem (ten sam ekran), pauza / wznowienie / pominięcie.
-  await page.fill('.cs-g-ex [data-cs-field="kg"]', '22,5');
   await page.click('[data-cs-primary="save"]');
-  await page.waitForTimeout(300);
-  s = await exState(page);
-  ok('po zapisie: przerwa na ekranie ćwiczenia, „Seria 2 z 3”', s && s.rest && /Seria 2 z 3/i.test(s.txt), s && s.txt.slice(0, 300));
-  ok('po zapisie: zmieniony ciężar przechodzi na kolejną serię', await page.evaluate(() => document.querySelector('[data-cs-field="kg"]').value === '22,5'));
+  await page.waitForTimeout(400);
+  ok('po zapisie: dotychczasowy ekran przerwy', await page.evaluate(() => window._cw && window._cw.phase === 'rest'));
   ok('seria zapisana w telefonie (szkic)', await page.evaluate(() => { const d = cwReadLocal(); return !!(d && d.state && d.state.exercises[0].sets[0].done); }));
-  await shot(page, 'guided_przerwa_390');
-  await page.click('[data-cs-g-pause]');
-  await page.waitForTimeout(150);
-  const p1 = await page.evaluate(() => ({ t: document.getElementById('cw-rest-num').textContent, pressed: document.querySelector('[data-cs-g-pause]').getAttribute('aria-pressed'), paused: !!window._cw.restPaused }));
-  await page.waitForTimeout(2200);
-  const p2 = await page.evaluate(() => document.getElementById('cw-rest-num').textContent);
-  ok('pauza: czas stoi, przycisk „Wznów” (aria-pressed=true)', p1.paused && p1.pressed === 'true' && p1.t === p2, JSON.stringify([p1, p2]));
-  await page.click('[data-cs-g-pause]');
-  await page.waitForTimeout(2300);
-  const p3 = await page.evaluate(() => ({ t: document.getElementById('cw-rest-num').textContent, paused: !!window._cw.restPaused }));
-  ok('wznowienie: czas znów leci', !p3.paused && p3.t !== p2, JSON.stringify([p2, p3]));
-  await page.click('[data-cs-g-skip]');
+  await page.evaluate(() => cwSkipRest());
   await page.waitForTimeout(800);
-  s = await exState(page);
-  ok('pominięcie przerwy: pasek przerwy znika, zostaje „Zatwierdź serię”', !s.rest && /zatwierdź serię/i.test(s.primaries[0] || ''), JSON.stringify(s.primaries));
-
   // Bez sieci: seria zapisuje się w telefonie.
-  await page.evaluate(() => { window.__offline = true; });
-  await page.waitForTimeout(750);
+  await page.evaluate(() => { window.__offline = true; window._cw._tapLockUntil = 0; });
   await page.click('[data-cs-primary="save"]');
   await page.waitForTimeout(300);
   ok('bez sieci: seria 2 zapisana w telefonie', await page.evaluate(() => { const d = cwReadLocal(); return !!(d && d.state && d.state.exercises[0].sets[1].done); }));
@@ -172,13 +144,13 @@ const exState = (page) => page.evaluate(() => {
   await page.evaluate(() => {
     const cw = window._cw;
     if (window._cwRestTimer) { clearTimeout(window._cwRestTimer); window._cwRestTimer = null; }
-    cw.restOnEx = false; cw.phase = 'exercise';
+    cw.restOnEx = false; cw.phase = 'exercise'; cw.exercises.forEach((e) => e.sets.forEach((x) => { if (!x.kg) x.kg = '10'; }));
     cw.exercises.forEach((e, i) => e.sets.forEach((x, j) => { if (!(i === cw.exercises.length - 1 && j === e.sets.length - 1)) { x.done = true; if (!x.reps) x.reps = '10'; } }));
     cw.exercises[0].sets.forEach((x) => { x.kg = '22,5'; x.reps = '10'; });
     cw.exIdx = cw.exercises.length - 1; cw._tapLockUntil = 0; cwRender();
   });
   await page.waitForTimeout(200);
-  await page.fill('.cs-g-ex [data-cs-field="reps"]', '12');
+  await page.fill('#clive-player-inner [data-cs-field="reps"]', '12');
   await page.click('[data-cs-primary="save"]');
   await page.waitForTimeout(800);
   await page.evaluate(() => { const c = window._cw; c._tapLockUntil = 0; });
@@ -210,10 +182,10 @@ const exState = (page) => page.evaluate(() => {
   ok('360 / 125% / ciemny: Dzisiaj bez przewijania w poziomie', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.getAttribute('data-theme') === 'dark'));
   await shot(page, 'guided_dzisiaj_360_ciemny');
   await page.click('[data-cs-g-start]');
-  await page.waitForSelector('#clive-player-inner .cs-g-ex');
+  await page.waitForSelector('#clive-player-inner .cs-ex-film');
   await page.waitForTimeout(400);
   s = await exState(page);
-  ok('360 / 125%: pola wyniku i „Zatwierdź serię” osiągalne', s.ctaBottom <= s.vh + 1 && s.gridBottom <= s.footTop + 1, JSON.stringify(s));
+  ok('360 / 125%: „Zapisz serię” osiągalne', s.ctaBottom <= s.vh + 1, JSON.stringify(s));
   ok('360 / 125%: bez przewijania w poziomie', !s.over);
   await shot(page, 'guided_trening_360_ciemny');
   await ctx.close();
