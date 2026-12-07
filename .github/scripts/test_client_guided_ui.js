@@ -91,7 +91,7 @@ const exState = (page) => page.evaluate(() => {
     const r = document.querySelector('.cs-g-today'); if (!r) return null;
     return { txt: r.innerText, kids: [...r.children].map((e) => e.className), rows: r.querySelectorAll('.cs-g-row').length,
       primaries: [...r.querySelectorAll('.cs-btn-primary')].filter((b) => b.offsetParent).map((b) => b.innerText.trim()),
-      nav: [...document.querySelectorAll('#clive-nav .clive-nav-btn')].map((b) => b.innerText.trim()),
+      nav: [...document.querySelectorAll('#clive-nav .clive-nav-btn')].map((b) => b.innerText.replace(/,\s*nowe/, '').trim()),
       pay: !!r.querySelector('[data-cs-pay-row], [data-cs-pay-open], .cs-pay-d'), tiles: !!r.querySelector('.cs-dtiles, .cs-tiles, [data-cs-tasks]'),
       ring: (r.querySelector('.cs-g-ring b') || {}).textContent, over: document.documentElement.scrollWidth > innerWidth + 1,
       rowsBottom: Math.max(...[...r.querySelectorAll('.cs-g-row')].map((x) => x.getBoundingClientRect().bottom)), navTop: document.getElementById('clive-nav').getBoundingClientRect().top };
@@ -112,12 +112,12 @@ const exState = (page) => page.evaluate(() => {
   await page.click('#clive-bn-trainer');
   await page.waitForTimeout(250);
   v = await page.evaluate(() => { const r = document.querySelector('.cs-g-more'); return r && { txt: r.innerText, pay: !!r.querySelector('[data-cs-pay-row]'), task: !!r.querySelector('[data-cs-task="k1"]'), plan: !!r.querySelector('[data-cs-hub-row="plan"]'),
-    active: [...document.querySelectorAll('#clive-nav .clive-nav-btn.active')].map((b) => b.innerText.trim()) }; });
+    active: [...document.querySelectorAll('#clive-nav .clive-nav-btn.active')].map((b) => b.innerText.replace(/,\s*nowe/, '').trim()) }; });
   ok('Więcej: nagłówek „Więcej”, płatności i zadanie trenera w „Na dziś”', v && /^Więcej/.test(v.txt.trim()) && v.pay && v.task, v && v.txt.slice(0, 200));
   ok('Więcej: bez wiersza „Plan” (jest na pasku), podświetlona tylko „Więcej”', v && !v.plan && v.active.join() === 'Więcej', v && JSON.stringify(v.active));
   await page.click('#clive-bn-plan');
   await page.waitForTimeout(200);
-  ok('Plan: podświetlony tylko „Plan”, bez „‹ Profil”', await page.evaluate(() => [...document.querySelectorAll('#clive-nav .clive-nav-btn.active')].map((b) => b.innerText.trim()).join() === 'Plan' && !document.querySelector('[data-cs-back-trainer]')));
+  ok('Plan: podświetlony tylko „Plan”, bez „‹ Profil”', await page.evaluate(() => [...document.querySelectorAll('#clive-nav .clive-nav-btn.active')].map((b) => b.innerText.replace(/,\s*nowe/, '').trim()).join() === 'Plan' && !document.querySelector('[data-cs-back-trainer]')));
   await page.click('#clive-bn-home');
   await page.waitForTimeout(200);
 

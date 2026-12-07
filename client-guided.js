@@ -108,10 +108,10 @@
         <div class="cs-g-train-main">
           <p class="cs-g-kicker">${ico('g_dumbbell',18)}<span>${ip?'Trening w toku':'Dzisiejszy trening'}</span></p>
           <h2 class="cs-g-train-h" id="cs-g-train-h">${esc(title)}</h2>
-          ${parts||min?`<p class="cs-g-train-meta">${parts?`<span>${esc(parts)}</span>`:''}${parts&&min?'<i aria-hidden="true">·</i>':''}${min?`<span>ok. ${min} min</span>`:''}</p>`:''}
         </div>
         ${pr.total?cgdRing(pr.done,pr.total):''}
       </div>
+      ${parts||min?`<p class="cs-g-train-meta">${parts?`<span>${esc(parts)}</span>`:''}${min?`<span class="cs-g-min">${parts?'<i aria-hidden="true">·</i> ':''}ok. ${min} min</span>`:''}</p>`:''}
       <button type="button" class="cs-btn cs-btn-primary cs-g-cta" data-cs-g-start onclick="${start}">${ip?'Kontynuuj trening':'Rozpocznij trening'}</button>
       ${xp?`<div class="cs-g-train-xp">${xp}</div>`:''}
     </section>`;
@@ -119,7 +119,10 @@
   /** Mały wiersz „Wiadomość od trenera”: ostatnia wiadomość (nowa = kropka i słowo „Nowa”), bez wiadomości — zachęta do pytania. */
   function cgdCoachRow(c){
     if(typeof csChatVisible==='function'&&!csChatVisible())return '';
-    const msgs=(((typeof MSGS!=='undefined'?MSGS:window.MSGS)||{})[c.id]||[]).filter(m=>m&&m.out===true)
+    // MSGS to const z 01-core.js; część kodu (i testy) trzyma wiadomości w window.MSGS — bierzemy oba źródła, bez powtórek.
+    const pools=[typeof MSGS!=='undefined'?MSGS:null,window.MSGS].filter((x,i,a)=>x&&a.indexOf(x)===i);
+    const seen=new Set();
+    const msgs=pools.flatMap(p=>p[c.id]||[]).filter(m=>m&&m.out===true&&!seen.has(m.id||m.createdAt)&&seen.add(m.id||m.createdAt))
       .sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')));
     const last=msgs[msgs.length-1];
     const unread=!!(typeof clientHasUnreadFromTrainer==='function'&&clientHasUnreadFromTrainer(c.id));
@@ -293,7 +296,7 @@
       const lbl=timed?'Czas':s&&s.kind==='amrap'?'Powtórzenia (max)':'Powtórzenia';
       return `<div class="cs-num cs-box cs-g-box" data-cs-box="reps"><span class="cs-g-box-l" id="cs-reps-lbl">${esc(lbl)}${planReps?` <em>plan ${esc(planReps)}</em>`:''}</span>
         <div class="cs-g-box-in"><button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} mniej o ${repStep}" onclick="cwStepReps(${fi},-${repStep})">−</button>
-        <span class="cs-g-val"><input type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" data-cs-field="reps" aria-label="Seria ${esc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${errAttr('reps')} value="${esc(s?s.reps:'')}" placeholder="${s&&s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${fi},'reps',this.value)" onkeydown="cwFieldKey(event,1)"><small aria-hidden="true">${timed?'s':'powt.'}</small></span>
+        <span class="cs-g-val"><input type="text"${timed?'':' class="is-bare"'} inputmode="numeric" enterkeyhint="done" autocomplete="off" data-cs-field="reps" aria-label="Seria ${esc(setNo)}: ${timed?'sekundy':'powtórzenia'}"${errAttr('reps')} value="${esc(s?s.reps:'')}" placeholder="${s&&s.kind==='amrap'?'max':'0'}" onfocus="cwFieldFocus(this)" oninput="cwPatchSet(${fi},'reps',this.value)" onkeydown="cwFieldKey(event,1)">${timed?'<small aria-hidden="true">s</small>':''}</span>
         <button type="button" class="cs-step" aria-label="${timed?'Sekundy':'Powtórzenia'} więcej o ${repStep}" onclick="cwStepReps(${fi},${repStep})">+</button></div></div>`;
     };
     // Ciężar tylko gdy ma sens (sekundy / masa ciała bez obciążenia — samo pole czasu / powtórzeń).
