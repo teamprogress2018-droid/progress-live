@@ -13,7 +13,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
-const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=today-d';
+const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=today-d';
 const SHOTS = process.env.TODAY_D_SHOTS || '/tmp/today-d-shots';
 fs.mkdirSync(SHOTS, { recursive: true });
 // Zrzuty porównawcze także w logu (base64 JPEG) — do odtworzenia poza CI, gdy artefakt jest niedostępny.

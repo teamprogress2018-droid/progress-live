@@ -25,7 +25,7 @@ const noOverflow = page => page.evaluate(() => {
   page.on('dialog', d => d.dismiss());
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
   await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, r => r.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=muscle-map', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=muscle-map', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   const picked = await page.evaluate(() => {
     window._uid = 'cs-client'; window._trainerId = 'cs-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

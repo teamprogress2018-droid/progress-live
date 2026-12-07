@@ -46,7 +46,7 @@ const FEED = {
     ]);
     await r.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ content: [{ type: 'text', text }] }) });
   });
-  await page.goto('http://' + host + ':' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://' + host + ':' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
   await page.evaluate(() => {
     try { localStorage.removeItem('pl_kb_feed_pl_v1'); localStorage.removeItem('pl_kb_feed_dismissed_v1'); } catch (e) {}

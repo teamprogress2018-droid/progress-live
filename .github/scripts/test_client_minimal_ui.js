@@ -30,7 +30,7 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=minimal';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=minimal';
 const SHOTS = process.env.MINIMAL_SHOTS || process.env.VARIANT_A_SHOTS || fs.mkdtempSync(path.join(os.tmpdir(), 'minimal-'));
 fs.mkdirSync(SHOTS, { recursive: true });
 const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

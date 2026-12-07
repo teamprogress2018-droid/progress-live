@@ -18,7 +18,7 @@
 const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
-const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=today-b&today=b';
+const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=today-b&today=b';
 const SHOTS = process.env.TODAY_B_SHOTS || '';
 
 const DEVICES = {
@@ -42,6 +42,9 @@ const UA = {
     const d = DEVICES[dev];
     const ctx = await browser.newContext({ viewport: d.viewport, isMobile: true, hasTouch: true, userAgent: UA[d.ua], deviceScaleFactor: 2 });
     const page = await ctx.newPage();
+    // Stały dzień (środa w południe): scenariusze zależą od dnia tygodnia — w sobotę cel tygodnia bywał już „osiągnięty”
+    // i karta liczyła bieżący tydzień, a dzień wolny zmieniał kolejność kart. Zegary (setTimeout) działają normalnie.
+    await page.clock.setFixedTime(new Date(process.env.TEST_NOW || '2026-12-09T12:00:00'));
     await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
     page.on('pageerror', (e) => errors.push(dev + ': ' + e.message));
     page.on('dialog', (dl) => dl.dismiss());

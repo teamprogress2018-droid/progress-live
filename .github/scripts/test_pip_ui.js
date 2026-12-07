@@ -16,7 +16,7 @@ const path = require('path');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const PORT = process.env.LAYOUT_PORT || '8080';
-const URL = 'http://localhost:' + PORT + '/index.html?nocache=pip';
+const URL = 'http://localhost:' + PORT + '/index.html?today=d&nocache=pip';
 const FIX = path.join(__dirname, 'fixtures');
 const VID_A = 'http://localhost:' + PORT + '/__pip/a.webm', VID_B = 'http://localhost:' + PORT + '/__pip/b.webm';
 

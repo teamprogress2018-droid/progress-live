@@ -53,7 +53,7 @@ async function openApp(browser, viewport) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort());
-  await page.goto('http://localhost:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
   await page.evaluate(() => {
     window._uid = 'ui-trainer';

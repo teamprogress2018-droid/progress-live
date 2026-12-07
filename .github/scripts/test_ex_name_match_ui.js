@@ -7,7 +7,7 @@ const ok = (n, c, x) => { if (!c) { console.error('FAIL ' + n + (x ? ' — ' + x
   const b = await chromium.launch();
   const p = await b.newPage();
   await p.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
-  await p.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=ex-name', { waitUntil: 'domcontentloaded' });
+  await p.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=ex-name', { waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(600);
   const r = await p.evaluate(() => {
     const f = n => { const l = libExerciseByName(n); const m = resolveCoachMedia({ name: n }); return { lib: l && l.name, film: !!(m.gif || m.video) }; };

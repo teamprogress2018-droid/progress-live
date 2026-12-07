@@ -44,7 +44,7 @@ async function setup(page, clientMode) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.dismiss());
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-  await page.goto('http://localhost:' + port + '/index.html?nocache=forum-escape', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?today=d&nocache=forum-escape', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
 
   // --- Klient: lista → wpis → reakcja → komentarz

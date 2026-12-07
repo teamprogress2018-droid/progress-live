@@ -23,7 +23,7 @@ function ok(name, cond, extra) {
   page.setDefaultTimeout(20000);
   page.on('dialog', d => d.accept());
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://' + host + ':' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://' + host + ':' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
 
   await page.evaluate(() => {
