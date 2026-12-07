@@ -9,7 +9,7 @@ async function open(browser, viewport, empty) {
   page._errors = [];
   page.on('pageerror', e => page._errors.push(e.message));
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=coach', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=coach', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   await page.evaluate((empty) => {
     try { localStorage.clear(); } catch (e) {}

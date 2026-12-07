@@ -130,7 +130,7 @@ const SAMPLE_PLAN = {
   const browser = await chromium.launch({ headless: process.env.PLAN_PREVIEW_HEADED !== '1' });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.setDefaultTimeout(20000);
-  await page.goto('http://localhost:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);
 
   await page.evaluate((plan) => {

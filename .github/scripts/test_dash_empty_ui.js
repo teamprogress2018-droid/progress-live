@@ -12,7 +12,7 @@ function ok(name, cond, extra) {
 async function openDash(browser, viewport, clients) {
   const page = await browser.newPage({ viewport });
   page.setDefaultTimeout(20000);
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   await page.evaluate((list) => {
     window.persistById = async (_c, o) => o;

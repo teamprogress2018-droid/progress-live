@@ -90,7 +90,7 @@ const noHScroll = (page) => page.evaluate(() => document.scrollingElement.scroll
     await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
     // Zdjęcia techniki z GitHuba „nie wczytują się” (jak offline).
     await page.route(/raw\.githubusercontent\.com|githubusercontent|jsdelivr/, (r) => r.abort());
-    await page.goto('http://localhost:' + port + '/index.html?today=d&nocache=mobile-fixes-' + w, { waitUntil: 'domcontentloaded' });
+    await page.goto('http://localhost:' + port + '/index.html?nocache=mobile-fixes-' + w, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
     await fixture(page);
 

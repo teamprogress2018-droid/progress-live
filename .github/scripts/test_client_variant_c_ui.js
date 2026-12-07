@@ -21,7 +21,7 @@ async function openWorkout(browser, w, h) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('dialog', d => d.dismiss());
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=variant-c', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=variant-c', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
   await page.evaluate(() => {
     window._uid = 'vc-client'; window._trainerId = 'vc-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

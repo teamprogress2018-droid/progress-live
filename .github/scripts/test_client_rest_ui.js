@@ -15,7 +15,7 @@ function ok(name, cond, extra) {
   page.setDefaultTimeout(20000);
   page.on('dialog', (d) => d.dismiss());
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=client-rest', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-rest', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(600);
   await page.evaluate(() => {
     window._uid = 'cs-client'; window._trainerId = 'cs-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

@@ -13,7 +13,7 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=client-motivation';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-motivation';
 
 async function boot(page, o = {}) {
   await page.goto('about:blank');

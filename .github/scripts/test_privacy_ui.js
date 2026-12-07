@@ -21,7 +21,7 @@ const ORIGIN = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080');
   const pol = await page.evaluate(() => document.body.innerText);
   ok('polityka: administrator, dane o zdrowiu (art. 9), prawa, PUODO', /P&P Progress/.test(pol) && /art\. 9 ust\. 2 lit\. a/.test(pol) && /Twoje prawa/.test(pol) && /Urzędu Ochrony Danych Osobowych/.test(pol));
 
-  await page.goto(ORIGIN + '/index.html?today=d&nocache=privacy', { waitUntil: 'domcontentloaded' });
+  await page.goto(ORIGIN + '/index.html?nocache=privacy', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   // Rejestracja: bez zaznaczenia polityki konto nie powstaje.
   const reg = await page.evaluate(async () => {

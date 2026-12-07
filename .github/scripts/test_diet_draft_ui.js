@@ -18,7 +18,7 @@ function ok(name, cond, extra) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-  await page.goto('http://localhost:' + port + '/index.html?today=d&nocache=diet-draft', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?nocache=diet-draft', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
 
   const r = await page.evaluate(async () => {

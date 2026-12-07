@@ -23,7 +23,7 @@ function ok(name, cond, extra) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-    await page.goto('http://localhost:' + port + '/index.html?today=d&nocache=ex-hist-' + w, { waitUntil: 'domcontentloaded' });
+    await page.goto('http://localhost:' + port + '/index.html?nocache=ex-hist-' + w, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
     await page.evaluate(() => {
       window._uid = 'eh-client'; window._trainerId = 'eh-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

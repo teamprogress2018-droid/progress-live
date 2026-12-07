@@ -16,7 +16,7 @@ const path = require('path');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const PORT = process.env.LAYOUT_PORT || '8080';
-const URL = 'http://localhost:' + PORT + '/index.html?today=d&nocache=offline';
+const URL = 'http://localhost:' + PORT + '/index.html?nocache=offline';
 
 async function setup(browser) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'pl-PL', serviceWorkers: 'block' });

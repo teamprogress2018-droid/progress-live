@@ -25,7 +25,7 @@ function ok(name, cond, extra) {
   await page.clock.setFixedTime(new Date('2026-09-23T12:00:00.000Z'));
   page.setDefaultTimeout(20000);
   page.on('dialog', d => d.accept());
-  await page.goto('http://' + host + ':' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://' + host + ':' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
 
   await page.evaluate(() => {

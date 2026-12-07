@@ -53,7 +53,7 @@ const CLIENTS = [
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
   await page.route('**://firestore.googleapis.com/**', r => r.abort());
   await page.clock.setFixedTime(new Date('2026-09-07T09:00:00'));
-  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof liveSelectPlan === 'function' && typeof renderLiveExercises === 'function');
 
   // Postęp (Ostatnio / Dzisiaj / Sugestia) jest od 21.10 (d681203) w panelu „⋯ → Historia i progres”.

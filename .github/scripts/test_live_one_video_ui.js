@@ -18,7 +18,7 @@ function ok(name, cond, extra) {
   await page.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort());
   // Bez sieci: odtwarzacze nie muszą się załadować, liczymy elementy na karcie.
   await page.route(/youtube|example\.test/, (route) => route.fulfill({ status: 204, body: '' }));
-  await page.goto('http://localhost:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
 
   const r = await page.evaluate(() => {

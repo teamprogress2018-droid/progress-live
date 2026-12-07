@@ -22,7 +22,7 @@ function ok(name, cond, extra) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.setDefaultTimeout(20000);
   await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
-  await page.goto('http://' + host + ':' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://' + host + ':' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
 
   const boot = await page.evaluate(() => {

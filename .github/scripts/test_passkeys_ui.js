@@ -19,7 +19,7 @@ const P = require('../../server/automation/passkeys.cjs');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const PORT = process.env.LAYOUT_PORT || '8080';
-const URL = 'http://localhost:' + PORT + '/index.html?today=d&nocache=pk';
+const URL = 'http://localhost:' + PORT + '/index.html?nocache=pk';
 const rp = { id: 'localhost', origins: ['http://localhost:' + PORT] };
 
 // „Serwer” w Node: ta sama logika co funkcje Firebase.
