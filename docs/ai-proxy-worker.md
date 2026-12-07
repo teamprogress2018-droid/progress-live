@@ -53,8 +53,12 @@ to ostatnia bariera, niezależna od Workera.
   Prompt systemowy (`CLIENT_SYSTEM`), model i `max_tokens = 700` ustala Worker — klient nie może ich zmienić.
 - Limity w tym samym KV `RATE`: `aiCoach.limit` pytań na klienta na dobę (domyślnie 10, maks. 30)
   oraz 300 pytań wszystkich klientów jednego trenera na dobę. Błąd dostawcy nie zużywa limitu.
+- **Ustalenia trenera (AI Coach):** Worker czyta `aiCoach.rules` z karty klienta (`clientRulesFrom`: ton `warm|motivating|concise`,
+  `kgPct` 0/2,5/5/10, `avoid` ≤ 20 × 60 znaków, `custom` ≤ 600 znaków) i dokłada blok „USTALENIA TRENERA” między
+  `CLIENT_SYSTEM` a dane klienta (`clientRulesText`). Klient nie przesyła ustaleń — pole w zapytaniu jest ignorowane.
 - **Wdrożenie:** wklej nową zawartość `server/ai-proxy/worker.mjs` w Cloudflare → Deploy (krok 5 wyżej). Bez tego
   klient zobaczy „Progress AI nie odpowiedziało”, a funkcje trenera działają jak dotąd.
+  Stary Worker bez ustaleń działa dalej (AI odpowiada wg zasad ogólnych), więc kolejność wdrożenia jest dowolna.
 
 ## Ograniczenia limitu
 

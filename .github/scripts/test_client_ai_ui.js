@@ -121,6 +121,8 @@ async function boot(page, opts = {}) {
     const cb = document.querySelector('#pai-card [data-pai-field="on"]'); cb.checked = true; cb.dispatchEvent(new Event('change'));
     const sel = document.querySelector('#pai-card [data-pai-field="limit"]'); sel.value = '20'; sel.dispatchEvent(new Event('change'));
     out.edit = document.getElementById('pai-card').innerText;
+    const set = (f, v) => { const el = document.querySelector('#pai-card [data-pai-field="' + f + '"]'); if (el.type === 'checkbox') el.checked = v; else el.value = v; el.dispatchEvent(new Event(el.tagName === 'TEXTAREA' ? 'input' : 'change')); };
+    set('tone', 'concise'); set('kgPct', '2.5'); set('avoid', 'Martwy ciąg\n  Wykroki \nMartwy ciąg'); set('custom', ' Nie polecaj biegania — kolano. '); set('forward', true);
     document.querySelector('#pai-card [data-act="pai-save"]').click();
     await new Promise((r) => setTimeout(r, 100));
     out.saved = window.__fs['clients/c1'] && window.__fs['clients/c1'].aiCoach;
@@ -130,6 +132,25 @@ async function boot(page, opts = {}) {
   ok('karta trenera: domyślnie wyłączone', /Wyłączone/.test(card.view), card.view);
   ok('karta trenera: informacja o koszcie i zasadach', /płatne zapytanie/.test(card.edit) && /nie diagnozuje/.test(card.edit), card.edit);
   ok('karta trenera: zapis aiCoach {on:true, limit:20}', card.saved && card.saved.on === true && card.saved.limit === 20 && /do 20 pytań dziennie/.test(card.after), JSON.stringify(card));
+  ok('AI Coach: formularz ustaleń (ton, ciężar, ćwiczenia, zasady, bezpieczeństwo)', /Twoje ustalenia dla AI/.test(card.edit) && /Ton odpowiedzi/.test(card.edit) && /Nie proponuje zmian ciężaru/.test(card.edit) && /Bezpieczeństwa nie wyłączysz/.test(card.edit), card.edit);
+  const rl = card.saved && card.saved.rules;
+  ok('AI Coach: zapis ustaleń (przycięte, bez duplikatów)', rl && rl.tone === 'concise' && rl.kgPct === 2.5 && JSON.stringify(rl.avoid) === '["Martwy ciąg","Wykroki"]' && rl.custom === 'Nie polecaj biegania — kolano.' && rl.forward === true, JSON.stringify(rl));
+  ok('AI Coach: podsumowanie na karcie', /Twoje ustalenia: Krótko i konkretnie · ciężar: sugestia do \+2,5% · omija: 2 ćw\. · własne zasady · klient może wysłać odpowiedź do Ciebie/.test(card.after), card.after);
+
+  // Klient: „Wyślij trenerowi do sprawdzenia”, gdy trener na to pozwolił; ustalenia nie idą w zapytaniu.
+  mode = 'ok';
+  const fwd = await page.evaluate(async () => {
+    window.CL[0].aiCoach = window.__fs['clients/c1'].aiCoach; window.__out = [];
+    window.csOutboxQueue = async (id, text) => { window.__out.push({ id, text }); return 'sent'; };
+    window.PAI.msgs = []; window.PAI.remaining = null; window.PAI.error = '';
+    paiOpen(); document.getElementById('pai-in').value = 'Czy mogę dodać ciężaru w przysiadzie?'; await paiAsk();
+    const b = document.querySelector('#pai-sheet [data-pai-fwd]'); const had = !!b && !document.querySelector('#pai-sheet [data-pai-trainer]');
+    b.click(); await new Promise((r) => setTimeout(r, 50));
+    return { had, out: window.__out, status: (document.querySelector('#pai-sheet .pai-sent') || {}).innerText || '' };
+  });
+  ok('klient: przycisk „Wyślij trenerowi do sprawdzenia” zamiast „Napisz do trenera”', fwd.had);
+  ok('klient: pytanie i odpowiedź AI w wiadomości do trenera', fwd.out.length === 1 && /^msg_ai_/.test(fwd.out[0].id) && /Pytanie: Czy mogę dodać ciężaru/.test(fwd.out[0].text) && /Odpowiedź AI: /.test(fwd.out[0].text) && /Wysłano trenerowi/.test(fwd.status), JSON.stringify(fwd));
+  ok('ustalenia trenera nie idą od klienta (czyta je serwer)', Object.keys(sent[sent.length - 1]).sort().join() === 'context,history,question' && !JSON.stringify(sent[sent.length - 1]).includes('Martwy'), JSON.stringify(Object.keys(sent[sent.length - 1])));
   ok('bez błędów JS', !errors.length, errors.join(' | '));
   await browser.close();
   if (failed) { console.error(failed + ' failed'); process.exit(1); }
