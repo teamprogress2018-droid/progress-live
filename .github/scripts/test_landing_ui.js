@@ -8,7 +8,7 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const base = 'http://localhost:' + (process.env.LANDING_PORT || '8080') + '/index.html?today=d';
+const base = 'http://localhost:' + (process.env.LANDING_PORT || '8080') + '/index.html';
 
 async function open(browser, opts, query) {
   const ctx = await browser.newContext({ viewport: opts.viewport, reducedMotion: opts.reducedMotion || 'no-preference' });
