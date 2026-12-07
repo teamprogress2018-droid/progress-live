@@ -31,7 +31,7 @@ function bypassAuth() {
   const browser = await chromium.launch({ headless: process.env.LAYOUT_HEADED !== '1' });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.setDefaultTimeout(20000);
-  await page.goto('http://localhost:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
   await page.evaluate(bypassAuth());
 
@@ -139,7 +139,7 @@ function bypassAuth() {
   ok('disabled skips idle show', skipped === false);
 
   const page2 = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page2.goto('http://localhost:' + port + '/index.html?ss=1', { waitUntil: 'domcontentloaded' });
+  await page2.goto('http://localhost:' + port + '/index.html?today=d&ss=1', { waitUntil: 'domcontentloaded' });
   await page2.waitForTimeout(900);
   const kiosk = await page2.evaluate(() => {
     const el = document.getElementById('pl-screensaver');

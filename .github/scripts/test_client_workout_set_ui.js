@@ -14,7 +14,7 @@ let fails=0;let W=0;const ok=(n,c,x)=>{console.log((c?'OK   ':'FAIL ')+W+' px: '
   let page;const errs=[];
   const boot=async(clear,tag)=>{page=await ctx.newPage();page.on('pageerror',e=>errs.push(e.message));page.on('dialog',d=>d.dismiss());
    await page.route('https://www.gstatic.com/firebasejs/**',r=>r.abort());
-   await page.goto('http://localhost:'+PORT+'/index.html?nocache=cw-set'+tag,{waitUntil:'domcontentloaded'});await page.waitForTimeout(500);
+   await page.goto('http://localhost:'+PORT+'/index.html?today=d&nocache=cw-set'+tag,{waitUntil:'domcontentloaded'});await page.waitForTimeout(500);
    await page.evaluate(clear=>{document.documentElement.style.setProperty('--cs-sat','47px');document.documentElement.style.setProperty('--cs-sab','34px');
     window._uid='demo-client';window._trainerId='demo-trainer';window._clientId='demo1';window._clientAppMode=true;
     window.tenantSessionGeneration=1;window._tenantDataReady=true;window._db={fixture:'flow'};window.persistById=async(_c,o)=>o;window._notes=[];window.notify=m=>window._notes.push(m);

@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
     await page.route('**://firestore.googleapis.com/**', route => route.abort());
     await page.goto('http://' + (process.env.LAYOUT_HOST || '127.0.0.1') + ':' +
-      (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
+      (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.saveClient === 'function' &&
       typeof window.assignClientPipeline === 'function' &&
       typeof window.openClientOnboardChecklist === 'function' &&

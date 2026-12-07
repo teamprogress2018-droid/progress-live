@@ -14,7 +14,7 @@ const SHOT = process.env.APL_FREQ_SHOT || '';
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = []; page.on('pageerror', e => errors.push(String(e && e.message || e)));
   await page.route('https://www.gstatic.com/firebasejs/**', r => r.abort());
-  await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof aplGenerate === 'function');
   const run = async (mode) => page.evaluate(async (mode) => {
     window._uid = 'gen-trainer'; window._clientAppMode = false; window._tenantDataReady = true; window._db = { fixture: 1 };

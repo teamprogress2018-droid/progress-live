@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const ORIGIN = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080');
-const URL = ORIGIN + '/index.html?nocache=ic3e3';
+const URL = ORIGIN + '/index.html?today=d&nocache=ic3e3';
 
 async function boot(page) {
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());

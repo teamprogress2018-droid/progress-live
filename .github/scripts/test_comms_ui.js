@@ -9,7 +9,7 @@ const shotDir = process.env.CLIENT_SIMPLE_SHOT_DIR || path.join(require('os').tm
 fs.mkdirSync(shotDir, { recursive: true });
 let failed = 0;
 const ok = (n, c, x) => { if (!c) { console.error('FAIL ' + n + (x ? ' — ' + x : '')); failed++; } else console.log('OK   ' + n); };
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=c&nocache=comms';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&today=c&nocache=comms';
 
 async function clientPage(browser, rulesOk) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

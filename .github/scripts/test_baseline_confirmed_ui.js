@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     let liveRequests = 0;
     await page.route('**://firestore.googleapis.com/**', route => { liveRequests++; return route.abort(); });
     await page.goto('http://' + (process.env.LAYOUT_HOST || '127.0.0.1') + ':' +
-      (process.env.LAYOUT_PORT || '8080') + '/index.html', { waitUntil: 'domcontentloaded' });
+      (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.saveClientBaselineConfirmed === 'function' &&
       typeof window.openClientBaselineModal === 'function' && typeof window.saveClientBaselineModal === 'function');
     await page.evaluate(() => {

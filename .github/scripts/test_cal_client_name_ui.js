@@ -20,7 +20,7 @@ const contrast = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Mat
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.dismiss());
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-  await page.goto('http://127.0.0.1:' + port + '/index.html?nocache=cal-name', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:' + port + '/index.html?today=d&nocache=cal-name', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   try {
     await page.evaluate(() => {

@@ -14,7 +14,7 @@ function ok(name, cond, extra) {
   if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; }
   else console.log('OK   ' + name);
 }
-const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-sync';
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d&nocache=client-sync';
 
 // Atrapa Firestore: magazyn w localStorage (przetrwa „zamknięcie aplikacji” = przeładowanie strony),
 // tryby awarii sterowane z testu. Żadnych prawdziwych danych ani sieci.

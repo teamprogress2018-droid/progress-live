@@ -1056,6 +1056,20 @@ jobs:
           path: /tmp/today-d-shots
           if-no-files-found: ignore
 
+      - name: 6d3j5g. Panel klienta „Prowadzony” — Dzisiaj, trening z przerwą pod przyciskiem, „Świetna robota!”, pasek 4 pozycji
+        if: ${{ !cancelled() }}
+        env:
+          GUIDED_SHOTS: /tmp/guided-shots
+        run: node .github/scripts/test_client_guided_ui.js
+
+      - name: 6d3j5h. Zrzuty „Panel prowadzony” (artefakt)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: guided-shots
+          path: /tmp/guided-shots
+          if-no-files-found: ignore
+
       - name: 6d3j6. Progress Wrapped — podsumowanie okresu, grafika, wiadomość trenera
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_wrapped_ui.js

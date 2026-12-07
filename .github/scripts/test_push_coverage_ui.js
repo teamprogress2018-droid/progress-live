@@ -9,7 +9,7 @@
 const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
-const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html';
+const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?today=d';
 
 (async () => {
   const browser = await chromium.launch();

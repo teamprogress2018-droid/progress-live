@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const PORT = process.env.LAYOUT_PORT || '8080';
-const URL = 'http://localhost:' + PORT + '/index.html?nocache=restcd';
+const URL = 'http://localhost:' + PORT + '/index.html?today=d&nocache=restcd';
 
 /** WAV 16-bit mono 8 kHz: `silence` s ciszy, potem 0,2 s tonu. */
 function wav(silence) {
