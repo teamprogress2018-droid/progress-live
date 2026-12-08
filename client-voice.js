@@ -442,16 +442,39 @@ function pvCountdownPreload(){
 function pvCdPlay(item,s){
   const url=pvCdUrl(item.text);const e=url&&PV.cd[url];
   if(!e||!e.buf)return false;
-  const ctx=pvCdCtx();if(!ctx||ctx.state!=='running')return false;
+  const ctx=pvCdCtx();if(!ctx)return false;
+  // iPhone usypia dźwięk (stan „suspended”) po chwili ciszy albo po powrocie do aplikacji. Wtedy NIE przechodzimy na
+  // <audio> (plik wczytuje się z opóźnieniem i następna cyfra ucinała poprzednią — „kaszlenie”), tylko budzimy
+  // kontekst i gramy tę samą cyfrę z pamięci, gdy się obudzi.
+  if(ctx.state!=='running'&&ctx.state!=='suspended')return false;
+  const vol=Math.max(0,Math.min(1,Number(s.volume)||1));
+  const dur=Math.max(0.1,e.dur||PV_CD_MAX);
+  const play=()=>{
+    if(PV.speaking!==item)return;
+    try{
+      const src=ctx.createBufferSource();src.buffer=e.buf;
+      const g=ctx.createGain();
+      // Łagodne wejście (8 ms) i wyjście (40 ms): bez trzasków na początku i końcu wyciętego słowa.
+      const t0=ctx.currentTime;
+      g.gain.setValueAtTime(0,t0);
+      g.gain.linearRampToValueAtTime(vol,t0+0.008);
+      g.gain.setValueAtTime(vol,t0+Math.max(0.01,dur-0.04));
+      g.gain.linearRampToValueAtTime(0,t0+dur);
+      src.connect(g);g.connect(ctx.destination);
+      PV.cdSrc=src;
+      src.onended=()=>{if(PV.cdSrc===src)PV.cdSrc=null;pvDone(item);};
+      src.start(t0,e.off,dur);
+    }catch(err){PV.cdErr=String(err&&err.message||err);if(PV.speaking===item)pvDone(item);}
+  };
+  PV.speaking=item;
+  if(ctx.state==='running'){play();return true;}
   try{
-    const src=ctx.createBufferSource();src.buffer=e.buf;
-    const g=ctx.createGain();g.gain.value=Math.max(0,Math.min(1,Number(s.volume)||1));
-    src.connect(g);g.connect(ctx.destination);
-    PV.speaking=item;PV.cdSrc=src;
-    src.onended=()=>{if(PV.cdSrc===src)PV.cdSrc=null;pvDone(item);};
-    src.start(0,e.off,e.dur||PV_CD_MAX);
-    return true;
-  }catch(err){PV.cdErr=String(err&&err.message||err);return false;}
+    const r=ctx.resume();
+    const late=pvNow()+400; // obudzony później niż po 0,4 s — ta cyfra już nieaktualna, nie gramy jej z opóźnieniem
+    if(r&&r.then)r.then(()=>{if(pvNow()<=late)play();else if(PV.speaking===item)pvDone(item);},()=>{if(PV.speaking===item)pvDone(item);});
+    else play();
+  }catch(err){PV.speaking=null;return false;}
+  return true;
 }
 window.pvCountdownPreload=pvCountdownPreload;window.pvCdPlay=pvCdPlay;window.pvCdSpan=pvCdSpan;
 function pvCountdown(left){
