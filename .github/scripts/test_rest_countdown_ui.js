@@ -92,6 +92,7 @@ function wav(silence) {
       const ctx = liveRestAudioCtx(); try { await ctx.resume(); } catch (e) {}
       const started = [];
       const orig = AudioBufferSourceNode.prototype.start;
+      window.__cdStarted = started;
       AudioBufferSourceNode.prototype.start = function (when, off, dur) { started.push({ off: Math.round((off || 0) * 1000), dur: Math.round((dur || 0) * 1000) }); return orig.apply(this, arguments); };
       pvCountdownPreload();
       const wavs = () => Object.keys(window.PV.cd).filter((k) => /__cd\//.test(k) && window.PV.cd[k] && window.PV.cd[k].buf).length;
@@ -111,6 +112,22 @@ function wav(silence) {
     ok('nagranie testowe: długość = słowo (~200 ms + zapas), nie cały plik', r3.started.every((x) => x.dur >= 180 && x.dur <= 300), JSON.stringify(r3.started));
     ok('odliczanie gra z pamięci (bez głosu telefonu)', r3.dbg === true && r3.said.every(Boolean) && r3.started.length === 4 && r3.spokenByPhone === 0, JSON.stringify(r3));
     ok('cisza z początku nagrania pominięta (start od ~230 ms)', r3.started.length === 4 && r3.started.every((x) => x.off >= 200 && x.off <= 260), JSON.stringify(r3.started));
+
+    // 3b) iPhone uśpił dźwięk (AudioContext „suspended”): cyfra gra z pamięci po obudzeniu, bez <audio> (dawne „kaszlenie”)
+    const r35 = await page.evaluate(async () => {
+      const ctx = liveRestAudioCtx(); try { await ctx.suspend(); } catch (e) {}
+      const st0 = ctx.state;
+      // liveRestAudioCtx budzi kontekst sam — na chwilę wyłączamy to, żeby sprawdzić ścieżkę w pvCdPlay
+      const realResume = ctx.resume.bind(ctx); let resumed = 0;
+      ctx.resume = () => { resumed++; return realResume(); };
+      const before = window.__cdStarted.length;
+      const okPlay = pvCountdown(2);
+      const audioEl = !!window.PV.audio;
+      await new Promise((r) => setTimeout(r, 300));
+      ctx.resume = realResume;
+      return { st0, okPlay, audioEl, resumed, started: window.__cdStarted.length - before, state: ctx.state };
+    });
+    ok('uśpiony dźwięk (iPhone): cyfra gra z pamięci po obudzeniu, bez <audio>', r35.okPlay === true && !r35.audioEl && r35.started === 1 && r35.state === 'running', JSON.stringify(r35));
 
     // 4) Bez nagrań: głos telefonu, cancel tylko gdy mówi
     const r4 = await page.evaluate(async () => {
