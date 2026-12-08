@@ -124,7 +124,7 @@
     const wk=Array.isArray(plan.weekKeys)&&plan.weekKeys.length?{k:Math.max(0,plan.weekKeys.indexOf(plan.currentWeek))+1,n:plan.weekKeys.length}:null;
     const list=rows.map((r,i)=>{
       const done=r.status==='done',skipped=r.status==='skipped',next=i===nextI;
-      const chip=done?'<span class="cs-s-chip is-done">Zrobione</span>':skipped?'<span class="cs-s-chip is-skip">Pominięty</span>':next?`<span class="cs-s-chip is-next">${r.today?'Dzisiaj':'Następny'}</span>`:`<span class="cs-s-chev" aria-hidden="true">${ico('chevron',18)}</span>`;
+      const chip=done?'<span class="cs-s-chip is-done">Zrobione</span>':skipped?'<span class="cs-s-chip is-skip">Pominięty</span>':next?'<span class="cs-s-chip is-next">Następny</span>':`<span class="cs-s-chev" aria-hidden="true">${ico('chevron',18)}</span>`;
       const lead=done?`<span class="cs-s-lead is-done" aria-hidden="true">${ico('check',16)}</span>`:`<span class="cs-s-lead" aria-hidden="true">${ico('calendar',18)}</span>`;
       const body=`${lead}<span class="cs-s-row-t"><b>${esc(r.when)} · ${esc(r.title)}</b></span>${chip}`;
       return skipped?`<li><div class="cs-s-row is-static">${body}</div></li>`:`<li><button type="button" class="cs-s-row${next?' is-next':''}" data-cs-s-plan-row="${i}" onclick="csOpenPlanRow(${i})">${body}</button></li>`;
