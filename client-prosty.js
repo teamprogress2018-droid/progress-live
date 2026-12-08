@@ -177,7 +177,7 @@
         <h1 class="cs-h1 cs-s-h1">Na dziś</h1>${list||'<p class="cs-lead">Na dziś nie masz zadań od trenera.</p>'}</div>`;
     }
     const meet=typeof csMeetingCardHTML==='function'?csMeetingCardHTML(c):'';
-    const unpaid=typeof clientUnpaidPackages==='function'?(clientUnpaidPackages(c)||[]).length:0;
+    const unpaid=typeof clientUnpaidPackages==='function'?(clientUnpaidPackages(c.id)||[]).length:0;
     const more=String(orig||'').replace(/<header[\s\S]*?<\/header>/,'').replace(/<h1[^>]*>[\s\S]*?<\/h1>/,'');
     const tasks=(()=>{try{return typeof csDayTasks==='function'?(csDayTasks(c)||[]).filter(t=>!t.done).length:0;}catch(e){return 0;}})();
     return `<div class="cs-screen cs-s cs-s-trainer" data-cs-simple>
@@ -291,7 +291,10 @@
     const r=st.reps!=null&&String(st.reps).trim()!==''?num(st.reps):'';
     return k&&r?k+' × '+r:(r?r+' powt.':k);
   }
+  /** Zegar przerwy jak na makiecie: 00:45 / 01:30. */
+  function mmss(sec){sec=Math.max(0,Math.round(Number(sec)||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
   function restHTML(cw){
+    if(cw.lastSaved&&cw.lastSaved.exIdx!=null)cw._cgsLast={exIdx:cw.lastSaved.exIdx,setIdx:cw.lastSaved.setIdx};
     const last=cw._cgsLast&&((cw.exercises[cw._cgsLast.exIdx]||{}).sets||[])[cw._cgsLast.setIdx];
     const lastEx=cw._cgsLast?cw.exercises[cw._cgsLast.exIdx]:null;
     const saved=last&&last.done?setTxt(lastEx,last):'';
@@ -309,7 +312,7 @@
         ${saved?`<p class="cs-s-saved" data-cs-s-saved role="status">${ico('check',18)}<span>Zapisano serię · ${esc(saved)}</span></p>`:''}
         <div class="cs-rest-ring cs-s-ring${paused?' is-paused':''}" data-cs-rest-ring>
           <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="92" class="cs-ring-bg"/><circle cx="100" cy="100" r="92" class="cs-ring-arc" data-cs-rest-arc stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)"/></svg>
-          <div class="cs-rest-ring-in"><div class="cw-rest-num cs-rest-clock" id="cw-rest-num" role="timer" aria-label="Pozostały czas przerwy">${typeof csRestClock==='function'?csRestClock(cw.restLeft):cw.restLeft}</div>
+          <div class="cs-rest-ring-in"><div class="cw-rest-num cs-rest-clock" id="cw-rest-num" role="timer" aria-label="Pozostały czas przerwy">${mmss(cw.restLeft)}</div>
           ${paused?'<span class="cs-s-paused">Wstrzymano</span>':''}</div>
         </div>
         <div class="cs-s-rest-adj">
@@ -335,7 +338,7 @@
       const left=Math.max(0,Math.ceil(((c.restEndsAt||0)-Date.now())/1000));
       if(left!==last){
         last=left;c.restLeft=left;
-        const n=document.getElementById('cw-rest-num');if(n)n.textContent=typeof csRestClock==='function'?csRestClock(left):left;
+        const n=document.getElementById('cw-rest-num');if(n)n.textContent=document.querySelector('.cs-s-rest')?mmss(left):(typeof csRestClock==='function'?csRestClock(left):left);
         if(typeof csRestRingUpdate==='function')csRestRingUpdate(left);
         if(typeof csRestFinalTick==='function')csRestFinalTick(left);
         if(typeof cwRestAnnounce==='function')cwRestAnnounce(left);
@@ -378,11 +381,12 @@
     if(cw.restPaused){
       cw.restPausedMs=Math.min(900000,(cw.restPausedMs||0)+d*1000);cw.restLeft=Math.ceil(cw.restPausedMs/1000);
       cw.restTotal=Math.max(cw.restTotal|0,cw.restLeft);
-      const n=document.getElementById('cw-rest-num');if(n)n.textContent=typeof csRestClock==='function'?csRestClock(cw.restLeft):cw.restLeft;
+      const n=document.getElementById('cw-rest-num');if(n)n.textContent=mmss(cw.restLeft);
       if(typeof csRestRingUpdate==='function')csRestRingUpdate(cw.restLeft);
       return;
     }
     if(typeof cwRestAdd==='function')cwRestAdd(d);
+    const n=document.getElementById('cw-rest-num');if(n&&document.querySelector('.cs-s-rest'))n.textContent=mmss(cw.restLeft);
     if(typeof csRestRingUpdate==='function')csRestRingUpdate(cw.restLeft);
   }
   function cgsReady(){
@@ -599,6 +603,8 @@
       if(html&&html.includes('data-cg-prep'))return html;
       try{return exerciseHTML(cw,ex);}catch(e){return html;}
     });
+    // Zegar przerwy (tyknięcia z cwStartRest, cwRestAdd) na ekranie przerwy trybu prostego: 00:45 zamiast „45 s”.
+    w('csRestClock',o=>function(sec){return cgsOn()&&document.querySelector('#clive-player-inner .cs-s-rest')?mmss(sec):o.apply(this,arguments);});
     w('csRestHTML',o=>function(cw){if(!cw||!cgsOn())return o.apply(this,arguments);try{return restHTML(cw);}catch(e){return o.apply(this,arguments);}});
     w('csExFit',o=>function(){
       if(!document.querySelector('#clive-player-inner .cs-s-ex'))return o.apply(this,arguments);

@@ -60,7 +60,7 @@
 .cw-ex-mode .cs-s-top { gap: 4px; padding-bottom: 6px; }
 .cs-s-iconbtn { min-width: 48px; min-height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--text-primary); cursor: pointer; }
 .cs-s-iconbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; border-radius: 12px; }
-.cs-s-pos { flex: 1 1 auto; margin: 0; text-align: center; font-size: 1.1875rem; font-weight: 800; color: var(--text-primary); }
+.cw-ex-mode .cs-s-ex .cs-s-pos { flex: 1 1 auto; margin: 0; text-align: center; font-size: 1.1875rem; font-weight: 800; color: var(--text-primary); }
 .cs-s-tools { display: flex; align-items: center; }
 .cs-s-tools .pv-mute { min-width: 48px; min-height: 48px; }
 .cs-s-body { display: flex; flex-direction: column; gap: 12px; }
@@ -90,6 +90,7 @@
 .cs-s-rest-h { margin: 0; font-size: 2.25rem; font-weight: 850; color: var(--accent-text, var(--accent)); }
 .cs-s-saved { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 999px; background: var(--accent-soft, #fce8e8); color: var(--accent-text, var(--accent)); font-size: 1rem; font-weight: 700; }
 .cs-s-ring { width: min(62vw, 230px); }
+.cs-s-ring .cs-rest-clock { font-size: clamp(2.5rem, 13vw, 3.5rem); font-weight: 850; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--accent-text, var(--accent)); }
 .cs-s-ring.is-paused .cs-rest-clock { color: var(--text-secondary); }
 .cs-s-paused { display: block; margin-top: 2px; color: var(--text-secondary); font-size: .9375rem; font-weight: 700; }
 .cs-s-rest-adj { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 360px; }
