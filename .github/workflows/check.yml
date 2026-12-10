@@ -525,6 +525,8 @@ jobs:
         run: node .github/scripts/test_lib_porzadki.js
       - name: 1n31b10. Testy Bloków 4–16 tyg. (wszystkie tygodnie, kreator programu)
         run: node .github/scripts/test_lib_bloki.js
+      - name: 1n31b10a. Testy programu Silna od Podstaw (12 tygodni w planie klientki)
+        run: node .github/scripts/test_silna_od_podstaw.js
       - name: 1n31b11. Testy nowych funkcji Biblioteki (ulubione, ostatnio używane, duplikuj plan)
         run: node .github/scripts/test_lib_nowe_funkcje.js
       - name: 1n31c. Testy podsumowania start + monitoring klienta
