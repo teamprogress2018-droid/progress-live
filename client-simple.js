@@ -1719,7 +1719,10 @@ window.csInlineVideoKind=csInlineVideoKind;window.csInlineVideoHTML=csInlineVide
 window.cwSimpleExerciseHTML=cwSimpleExerciseHTML;
 /** Przerwa: dłużej / krócej o 15 s (bez wychodzenia z ekranu). */
 function cwRestAdd(d){
-  const cw=window._cw;if(!cw||!window._cwRestTimer)return;
+  const cw=window._cw;
+  // Pauza (wspólna z trybem prostym, client-prosty.js): zmienia się tylko zapamiętany pozostały czas.
+  if(cw&&cw.restPaused&&typeof cgsRestAdd==='function'){cgsRestAdd(d);if(!document.querySelector('.cs-s-rest')){const n=document.getElementById('cw-rest-num');if(n)n.textContent=csRestClock(cw.restLeft);}return;}
+  if(!cw||!window._cwRestTimer)return;
   const before=cw.restLeft|0;
   cw.restLeft=Math.max(5,Math.min(900,before+d));
   cw.restTotal=Math.max(cw.restTotal|0,cw.restLeft);
@@ -1934,7 +1937,7 @@ function csRestHTML(cw){
   const prevEx=cw.lastSaved?cw.exercises[cw.lastSaved.exIdx]:null;
   const change=prevEx&&prevEx!==nxt;
   const fin=cw.restLeft>0&&cw.restLeft<=5;
-  return `<div class="cs-ex cs-rest-scr">
+  return `<div class="cs-ex cs-rest-scr${cw.restPaused?' is-paused':''}">
     <div class="cs-ex-top"><span class="cs-ex-pos">${emom?'EMOM: czekaj na pełną minutę':(nxt.ssLabel?'Przerwa · super-seria':'Przerwa')}</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span>${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}</div>
     <div class="cs-ex-scroll"><div class="cw-rest cs-rest">
       <span class="cs-rest-lbl">Do końca przerwy</span>
@@ -1943,11 +1946,11 @@ function csRestHTML(cw){
         <div class="cs-rest-ring-in">
           <div class="cw-rest-num cs-rest-clock${fin?' is-final':''}" id="cw-rest-num" role="timer" aria-label="Pozostały czas przerwy">${csRestClock(cw.restLeft)}</div>
           <div class="cs-rest-final" data-cs-rest-final aria-hidden="true"${fin?'':' hidden'}>${fin?cw.restLeft:''}</div>
-          <span class="cs-rest-ring-lbl" aria-hidden="true">PRZERWA</span>
+          <span class="cs-rest-ring-lbl" aria-hidden="true">${cw.restPaused?'PAUZA':'PRZERWA'}</span>
         </div>
       </div>
       <p class="cs-rest-ready" data-cs-rest-ready${fin?'':' hidden'}>Przygotuj się do serii</p>
-      <div class="cs-rest-adj" role="group" aria-label="Zmień czas przerwy"><button type="button" class="cs-btn cs-btn-ghost" aria-label="Przerwa krócej o 15 sekund" onclick="cwRestAdd(-15)">−15 s</button><button type="button" class="cs-btn cs-btn-ghost" aria-label="Przerwa dłużej o 15 sekund" onclick="cwRestAdd(15)">+15 s</button></div>
+      <div class="cs-rest-adj" role="group" aria-label="Zmień czas przerwy"><button type="button" class="cs-btn cs-btn-ghost" aria-label="Przerwa krócej o 15 sekund" onclick="cwRestAdd(-15)">−15 s</button>${typeof cgsRestPause==='function'?`<button type="button" class="cs-btn cs-btn-ghost cs-rest-pause" data-cs-rest-pause aria-pressed="${cw.restPaused?'true':'false'}" onclick="${cw.restPaused?'cgsRestResume()':'cgsRestPause()'}">${cw.restPaused?'Wznów':'Pauza'}</button>`:''}<button type="button" class="cs-btn cs-btn-ghost" aria-label="Przerwa dłużej o 15 sekund" onclick="cwRestAdd(15)">+15 s</button></div>
       <button type="button" class="cs-rest-signal" data-cs-rest-signal aria-pressed="${csRestSignalOn()?'true':'false'}" onclick="csRestSignalToggle()">${csRestSignalLabel(csRestSignalOn())}</button>
       <div class="sr-only" id="cw-rest-live" aria-live="polite"></div>
       ${ns?`<div class="cs-rest-next">

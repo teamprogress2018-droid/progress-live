@@ -504,6 +504,46 @@
       <span class="cs-pay-d-t">${unpaid.length===1?'Pakiet do opłacenia':'Pakiety do opłacenia'}: <b>${unpaid.length}</b></span>
       <span class="cs-pay-d-btn" aria-hidden="true">Sprawdź${ico('chevron',14)}</span></button>`;
   }
+  /* UX 3.0 (P1 #16, Progress Journey): karta programu wielotygodniowego — gdzie klientka jest („Tydzień 3 z 12 · Fundament”)
+   * i co ją czeka (etapy z faz planu). Tydzień = ten sam licznik co trening klientki i Trening Live trenera (cwPlanWeek).
+   * Plan 1-tygodniowy albo bez faz: brak karty. */
+  function csProgramStages(plan){
+    const keys=plan.weekKeys||[];const out=[];
+    keys.forEach((k,i)=>{
+      const st=String((plan.phases||{})[k]||'').split(/\s+[—–-]\s+/)[0].trim();
+      if(!st||/^tydzie/i.test(st)||/deload/i.test(st))return;
+      const last=out[out.length-1];
+      if(last&&last.name===st)last.to=i;else out.push({name:st,from:i,to:i});
+    });
+    // Ten sam etap może wrócić (deload w środku) — łączymy sąsiednie, a powtórki etapu traktujemy jako brak podziału.
+    return out.length>=2&&out.length<=4&&new Set(out.map(x=>x.name)).size===out.length?out:[];
+  }
+  function csProgramCardD(c,st){
+    const plan=st&&st.slot&&st.slot.plan||(typeof capClientPlan==='function'?capClientPlan(c):null);
+    const pw=plan&&typeof cwPlanWeek==='function'?cwPlanWeek(plan):null;
+    if(!pw)return '';
+    const stages=csProgramStages(plan);
+    const cur=stages.find(x=>pw.idx>=x.from&&pw.idx<=x.to);
+    const stageNo=cur?stages.indexOf(cur)+1:0;
+    const pct=Math.round((pw.idx+1)/pw.n*100);
+    const planOk=typeof capClientSectionVisible!=='function'||capClientSectionVisible('plan');
+    const sub=cur?`Etap ${stageNo} z ${stages.length}: ${cur.name}`:(pw.phase&&!/^tydzie/i.test(pw.phase)?pw.phase:'');
+    const segs=Array.from({length:pw.n},(_,i)=>`<i class="${i<pw.idx?'is-done':i===pw.idx?'is-cur':''}"></i>`).join('');
+    const chips=stages.length?`<ol class="cs-prg-stages" aria-label="Etapy programu">${stages.map((x,i)=>`<li class="${x===cur?'is-cur':i<stageNo-1?'is-done':''}"${x===cur?' aria-current="step"':''}><b>${esc(x.name)}</b><span>tyg. ${x.from+1}–${x.to+1}</span></li>`).join('')}</ol>`:'';
+    return `<button type="button" class="cs-card cs-prg" data-cs-program onclick="setClientLiveScreen('${planOk?'plan':'progress'}')" aria-label="Twój program ${esc(plan.name||'')}: tydzień ${pw.idx+1} z ${pw.n}${sub?', '+esc(sub):''}. Otwórz plan">
+      <span class="cs-prg-k">${ico('calendar',18)}<span>Twój program</span></span>
+      <span class="cs-prg-name">${esc(plan.name||'Plan treningowy')}</span>
+      <span class="cs-prg-week"><b data-cs-program-week>Tydzień ${pw.idx+1} z ${pw.n}</b>${sub?`<span> · ${esc(sub)}</span>`:''}</span>
+      <span class="cs-prg-bar" style="grid-template-columns:repeat(${pw.n},minmax(0,1fr))" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Postęp programu">${segs}</span>
+      ${chips}
+    </button>`;
+  }
+  window.csProgramCardD=csProgramCardD;
+  /** Kafelki statystyk: tylko te z danymi (początkująca nie widzi pustych „Zobaczysz po…”). */
+  function csTilesD(c){
+    const tiles=[csPlanTileD(c),csStrengthTileD(c)].filter(t=>t&&!/data-cs-dt-empty/.test(t));
+    return tiles.length?`<div class="cs-dtiles${tiles.length===1?' cs-dtiles-1':''}">${tiles.join('')}</div>`:'';
+  }
   function csTodayHTMLD(c){
     const st=csTodayState(c);
     const first=String(c.name||'').trim().split(/\s+/)[0]||'';
@@ -512,9 +552,10 @@
     const date=csTodayDateLabel();
     return `<div class="cs-screen cs-today cs-today-c cs-today-d">
       <header class="cs-hello cs-hello-c"><span class="cs-hello-av" aria-hidden="true">${clientAvatar(c)}</span><span><h1 class="cs-h1">Cześć${first?', '+esc(first):''}!</h1><p class="cs-today-date">${esc(date.charAt(0).toUpperCase()+date.slice(1))}${st.slot&&st.slot.kind==='rest'&&!st.slot.weekComplete&&typeof csMissedRecent==='function'&&csMissedRecent(c)?' · możesz nadrobić trening, jeśli masz ochotę':''}</p></span></header>
+      ${csProgramCardD(c,st)}
       ${csTrainCardC(c,st)}
       ${typeof xpTodayHTML==='function'?xpTodayHTML(c,st):''}
-      <div class="cs-dtiles">${csPlanTileD(c)}${csStrengthTileD(c)}</div>
+      ${csTilesD(c)}
       ${coach}
       ${csTodayListD(c,st)}
       ${typeof csMeetingCardHTML==='function'?csMeetingCardHTML(c):''}

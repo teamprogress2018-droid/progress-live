@@ -182,9 +182,13 @@ function pvExName(name){
 }
 
 /* ---------- 3. Ustawienia (per klient, na tym telefonie) ---------- */
-const PV_DEFAULTS={enabled:true,voice:'trainer',style:'support',freq:'standard',volume:1,countdown:true,info:true,motivation:true,records:true,summary:true};
+const PV_DEFAULTS={enabled:true,voice:'trainer',style:'support',freq:'standard',volume:1,rate:1,countdown:true,info:true,motivation:true,records:true,summary:true};
 const PV_STYLES={calm:{label:'Progress Calm — spokojny',rate:0.95,pitch:0.95},support:{label:'Progress Support — wspierający',rate:1,pitch:1},energy:{label:'Progress Energy — energiczny',rate:1.08,pitch:1.05}};
-const PV_FREQS={minimal:{label:'Minimalna',motivGap:0},standard:{label:'Standardowa',motivGap:240},extended:{label:'Rozszerzona',motivGap:180}};
+// UX 3.0: trzy poziomy prowadzenia (kolejność w ustawieniach: pełne → najważniejsze → tylko odliczanie). Klucze bez zmian
+// (zapisane ustawienia klientów działają dalej). „Tylko odliczanie”: odliczanie 5…1, nazwa następnego ćwiczenia i komunikat
+// bezpieczeństwa przy bólu — nic więcej (PV_MINIMAL_EVENTS w pvEmit).
+const PV_FREQS={extended:{label:'Pełne prowadzenie',motivGap:180},standard:{label:'Najważniejsze komunikaty',motivGap:240},minimal:{label:'Tylko odliczanie i zmiana ćwiczenia',motivGap:0}};
+const PV_RATE_MIN=0.8,PV_RATE_MAX=1.3;
 function pvKey(){return 'pl_pv_v1:'+(window._clientId||'guest');}
 function pvSettings(){
   let s={};
@@ -193,6 +197,7 @@ function pvSettings(){
   if(!PV_STYLES[out.style])out.style='support';
   if(!PV_FREQS[out.freq])out.freq='standard';
   out.volume=Math.max(0,Math.min(1,Number(out.volume)));if(!Number.isFinite(out.volume))out.volume=1;
+  out.rate=Number(out.rate);if(!Number.isFinite(out.rate)||out.rate<=0)out.rate=1;out.rate=Math.max(PV_RATE_MIN,Math.min(PV_RATE_MAX,out.rate));
   return out;
 }
 function pvSaveSettings(patch){
@@ -356,7 +361,7 @@ function pvPlay(item){
       if(i>=urls.length){a.onended=a.onerror=null;PV.audio=null;pvDone(item);return;}
       try{
         a.onended=()=>{i++;next();};a.onerror=fallback;
-        a.src=urls[i];a.volume=s.volume;PV.audio=a;
+        a.src=urls[i];a.volume=s.volume;try{a.preservesPitch=true;a.playbackRate=s.rate||1;}catch(e){}PV.audio=a;
         const p=a.play();if(p&&p.catch)p.catch(fallback);
       }catch(e){fallback();}
     };
@@ -380,7 +385,7 @@ function pvSpeak(item,s){
     if(!syn||typeof syn.speak!=='function'||typeof SpeechSynthesisUtterance==='undefined'){pvDone(item);return;}
     const u=new SpeechSynthesisUtterance(pvStyleText(item.text));
     const st=PV_STYLES[s.style]||PV_STYLES.support;
-    u.lang='pl-PL';u.rate=item.kind==='countdown'?1.05:st.rate;u.pitch=st.pitch;u.volume=s.volume;
+    u.lang='pl-PL';u.rate=Math.max(0.5,Math.min(2,(item.kind==='countdown'?1.05:st.rate)*(s.rate||1)));u.pitch=st.pitch;u.volume=s.volume;
     const v=pvPlVoice(syn,s.voice==='trainer'||s.voice==='system'?'':s.voice);if(v)u.voice=v;
     u.onend=u.onerror=()=>pvDone(item);
     syn.speak(u);
@@ -649,10 +654,16 @@ const PV_HANDLERS={
     pvEnqueue({text:PV_SUPPORT.pain,prio:95,ttl:10000,kind:'safety'});
   }
 };
+/** Poziom „Tylko odliczanie i zmiana ćwiczenia”: przechodzi zapowiedź ćwiczenia (także po przerwie między ćwiczeniami)
+ *  i komunikat bezpieczeństwa. Odliczanie 5…1 idzie osobno (pvCountdown), więc działa zawsze, gdy jest włączone. */
+const PV_MINIMAL_EVENTS={EXERCISE_START:1,PAIN_REPORTED:1};
+function pvMinimalAllows(ev,data){return !!PV_MINIMAL_EVENTS[ev]||(ev==='REST_COMPLETE'&&!!(data&&data.changeEx));}
 /** Jedyne wejście z treningu. Nigdy nie rzuca — błąd modułu audio nie może zatrzymać zapisu serii. */
 function pvEmit(ev,data){
   try{
-    if(!pvSettings().enabled)return false;
+    const ps=pvSettings();
+    if(!ps.enabled)return false;
+    if(ps.freq==='minimal'&&!pvMinimalAllows(ev,data))return false;
     if(ev!=='WORKOUT_COMPLETE'&&ev!=='WORKOUT_SAVED'&&ev!=='COACH_NOTIFIED'&&!window._cw)return false;
     const h=PV_HANDLERS[ev];if(!h)return false;
     h(data||{});
@@ -754,8 +765,9 @@ function pvSettingsCardHTML(){
     ${sw('enabled','Asystent głosowy','Na ekranie treningu możesz go szybko wyciszyć ikoną głośnika.')}
     ${sel('voice','Głos',pvVoiceOptions(s.voice))}
     ${sel('style','Styl',Object.entries(PV_STYLES).map(([k,v])=>`<option value="${k}"${s.style===k?' selected':''}>${pvEsc(v.label)}</option>`).join(''))}
-    ${sel('freq','Częstotliwość komunikatów',Object.entries(PV_FREQS).map(([k,v])=>`<option value="${k}"${s.freq===k?' selected':''}>${pvEsc(v.label)}</option>`).join(''))}
+    ${sel('freq','Poziom prowadzenia',Object.entries(PV_FREQS).map(([k,v])=>`<option value="${k}"${s.freq===k?' selected':''}>${pvEsc(v.label)}</option>`).join(''))}
     <label class="pv-row pv-row-sel"><span><b>Głośność</b></span><input type="range" min="0.2" max="1" step="0.1" value="${s.volume}" data-pv-set="volume" aria-label="Głośność asystenta" onchange="pvSetFromUI(this)"></label>
+    <label class="pv-row pv-row-sel"><span><b>Tempo mówienia</b><small data-pv-rate-lbl>${pvRateLabel(s.rate)}</small></span><input type="range" min="${PV_RATE_MIN}" max="${PV_RATE_MAX}" step="0.05" value="${s.rate}" data-pv-set="rate" aria-label="Tempo mówienia asystenta" aria-valuetext="${pvRateLabel(s.rate)}" onchange="pvSetFromUI(this)"></label>
     ${sw('countdown','Odliczanie przerw','Ostatnie 5 sekund przerwy.')}
     ${sw('info','Informacje treningowe','Ćwiczenie, serie, obciążenie.')}
     ${sw('motivation','Komunikaty motywacyjne','Najwyżej raz na kilka minut.')}
@@ -765,14 +777,16 @@ function pvSettingsCardHTML(){
     <p class="pv-note">Ustawienia zapisują się na tym telefonie. Głos działa, gdy aplikacja jest otwarta; po zablokowaniu ekranu telefon może go wyciszyć.</p>
   </section>`;
 }
+function pvRateLabel(r){r=Number(r)||1;return r<0.93?'Wolniej':r>1.07?'Szybciej':'Normalnie';}
 function pvSetFromUI(el){
   if(!el||!el.dataset)return;
   const k=el.dataset.pvSet;let v;
   if(el.type==='checkbox')v=!!el.checked;
-  else if(k==='volume')v=Number(el.value);
+  else if(k==='volume'||k==='rate')v=Number(el.value);
   else v=String(el.value||'');
   const s=pvSaveSettings({[k]:v});
   if(k==='enabled'&&!s.enabled)pvStop();
+  if(k==='rate'){const l=pvRateLabel(s.rate);el.setAttribute('aria-valuetext',l);const t=document.querySelector('[data-pv-rate-lbl]');if(t)t.textContent=l;}
 }
 /** Przykład: działa poza treningiem (dotknięcie = odblokowanie głosu na iPhonie). */
 function pvTest(){
@@ -797,6 +811,6 @@ if(typeof document!=='undefined'&&document.addEventListener){
 window.PV=PV;window.PV_LIB=PV_LIB;window.PV_POOL=PV_POOL;window.PV_SUPPORT=PV_SUPPORT;window.PV_DEFAULTS=PV_DEFAULTS;
 window.pvNum=pvNum;window.pvNumF=pvNumF;window.pvNumGen=pvNumGen;window.pvOrd=pvOrd;window.pvPlural=pvPlural;window.pvKg=pvKg;window.pvSeconds=pvSeconds;window.pvMinutes=pvMinutes;window.pvReps=pvReps;window.pvExName=pvExName;window.PV_NAME_LINES=PV_NAME_LINES;window.pvVocative=pvVocative;window.pvNameOk=pvNameOk;window.pvNameLine=pvNameLine;window.pvClientName=pvClientName;window.pvLoadClientPack=pvLoadClientPack;
 if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)pvLoadClientPack();}catch(e){}},4000));window.pvRestRound=pvRestRound;window.pvMinRound=pvMinRound;
-window.pvSettings=pvSettings;window.pvSaveSettings=pvSaveSettings;window.pvEmit=pvEmit;window.pvEnqueue=pvEnqueue;window.pvStop=pvStop;window.pvCountdown=pvCountdown;window.pvRegisterSource=pvRegisterSource;
+window.pvSettings=pvSettings;window.pvRateLabel=pvRateLabel;window.pvMinimalAllows=pvMinimalAllows;window.PV_FREQS=PV_FREQS;window.pvSaveSettings=pvSaveSettings;window.pvEmit=pvEmit;window.pvEnqueue=pvEnqueue;window.pvStop=pvStop;window.pvCountdown=pvCountdown;window.pvRegisterSource=pvRegisterSource;
 window.pvUnlockAudio=pvUnlockAudio;window.pvLoadPack=pvLoadPack;window.pvPackSource=pvPackSource;window.pvAfterSet=pvAfterSet;window.pvExStartData=pvExStartData;window.pvRestCompleteData=pvRestCompleteData;window.pvWorkoutStats=pvWorkoutStats;window.pvReturning=pvReturning;
 window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;

@@ -1466,6 +1466,22 @@ if(typeof document!=='undefined'&&document.addEventListener){
 }
 window.cwWakeLock=cwWakeLock;window.cwResumeSync=cwResumeSync;window.cwSaveOnHide=cwSaveOnHide;
 
+/** Bieżący tydzień planu wielotygodniowego dla klienta: {idx, n, key, phase, stage} albo null (plan 1-tygodniowy).
+ *  Licznik jak w Treningu Live trenera (od startu planu, cyklicznie), chyba że trener ręcznie ustawił currentWeek > tydz. 1. */
+function cwPlanWeek(plan){
+  const keys=plan&&Array.isArray(plan.weekKeys)?plan.weekKeys:[];
+  if(keys.length<2||typeof planPeriodWeekIndex!=='function'||typeof exerciseForPlanWeek!=='function')return null;
+  // Trener przestawił „bieżący tydzień” w kreatorze (currentWeek ≠ pierwszy) — jego wybór wygrywa; inaczej licznik od startu planu.
+  const manual=plan.currentWeek?keys.indexOf(plan.currentWeek):-1;
+  let idx=0;
+  if(manual>0)idx=manual;
+  else try{idx=Number(planPeriodWeekIndex(window._clientId,plan))||0;}catch(e){idx=0;}
+  idx=Math.max(0,Math.min(keys.length-1,idx));
+  const phase=String((plan.phases||{})[keys[idx]]||'').trim();
+  const stage=phase.split(/\s+[—–-]\s+/)[0].trim();
+  return {idx,n:keys.length,key:keys[idx],phase,stage:/^tydzie/i.test(stage)?'':stage};
+}
+window.cwPlanWeek=cwPlanWeek;
 function cwOpen(planId,dayIdx){
   if(!window._clientAppMode){
     if(typeof notify==='function')notify('Podgląd — klient startuje trening w swojej apce');
@@ -1475,7 +1491,11 @@ function cwOpen(planId,dayIdx){
   if(!plan){if(typeof notify==='function')notify('Nie znaleziono planu');return;}
   const day=(plan.days||[])[dayIdx];
   if(!day||day.rest||!(day.exercises||[]).length){if(typeof notify==='function')notify('Ten dzień nie ma ćwiczeń');return;}
-  const exercises=mapPlanExercisesForClient(day.exercises,window._clientId,plan,day);
+  // UX 3.0: plan wielotygodniowy (Bloki 4–16 tyg.) — serie, powtórzenia i RPE z bieżącego tygodnia programu,
+  // liczonego tak samo jak w Treningu Live trenera (planPeriodWeekIndex). Dotąd klient zawsze dostawał tydzień 1.
+  const pw=cwPlanWeek(plan);
+  const rawEx=pw?(day.exercises||[]).map(ex=>exerciseForPlanWeek(ex,plan,pw.idx)):day.exercises;
+  const exercises=mapPlanExercisesForClient(rawEx,window._clientId,plan,day);
   if(!exercises.length){if(typeof notify==='function')notify('Brak ćwiczeń w tym dniu');return;}
   cwClearTimers();
   const cached=cwReadLocal()?.state;
@@ -1494,7 +1514,8 @@ function cwOpen(planId,dayIdx){
       planName:plan.name||'Plan',exercises,planSnapshot:cwPlanSnapshot(exercises),
       exIdx:0,restLeft:0,rating:0,note:'',issues:[],date:todayYmd(),
       time:now.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'}),createdAt:now.toISOString(),startedAtIso:now.toISOString(),
-      startedAt:Date.now(),elapsed:0,syncState:'local',syncQueue:Promise.resolve()
+      startedAt:Date.now(),elapsed:0,syncState:'local',syncQueue:Promise.resolve(),
+      ...(pw?{planWeek:{idx:pw.idx,n:pw.n,key:pw.key,phase:pw.phase}}:{})
     };
   }
   const wrap=document.getElementById('clive-player');
@@ -1771,7 +1792,7 @@ function cwCheckSet(setIdx){
 function cwSkipRest(){
   const cw=window._cw;if(!cw)return;
   if(window._cwRestTimer){clearInterval(window._cwRestTimer);window._cwRestTimer=null;}
-  cw.phase='exercise';cw.restOnEx=false;cw.restEndsAt=0;
+  cw.phase='exercise';cw.restOnEx=false;cw.restEndsAt=0;cw.restPaused=false;cw.restPausedMs=0;
   const startEx=cw._exStartPending===cw.exIdx;cw._exStartPending=null;
   cwWriteLocal(cw);
   cwRender();

@@ -174,7 +174,7 @@
   function cgSay(lines,key,prio){
     if(typeof pvEnqueue!=='function'||typeof pvSettings!=='function')return false;
     const s=cgSettings();const pv=pvSettings();
-    if(!s.voice||!pv.enabled||!pv.info)return false;
+    if(!s.voice||!pv.enabled||!pv.info||pv.freq==='minimal')return false;
     const ls=(lines||[]).map(cgDot).filter(Boolean);if(!ls.length)return false;
     return pvEnqueue({text:ls.join(' '),cgLines:ls,prio:prio||40,ttl:12000,kind:'info',key});
   }

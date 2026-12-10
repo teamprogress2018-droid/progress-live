@@ -150,7 +150,8 @@ async function logShot(page, name) { const b = await page.screenshot({ type: 'jp
   // 3. Brak danych i brak płatności: czytelny stan zamiast liczb.
   ({ ctx, page } = await open({ width: 390, height: 844 }, { noData: true }));
   v = await state(page);
-  ok('bez historii: „Postęp planu” i „Progres siłowy” z opisem, bez % i kg', /Zobaczysz po pierwszym tygodniu/.test(v.plan) && !/%/.test(v.plan) && /Po 2 treningach/.test(v.str) && !/kg/.test(v.str), v.plan + ' | ' + v.str);
+  // UX 3.0 (P2 #20): bez danych kafelki statystyk się nie pokazują (dawniej opis „Zobaczysz po…” / „Po 2 treningach…”).
+  ok('bez historii: bez pustych kafelków „Postęp planu” / „Progres siłowy”', !v.plan && !v.str && !(await page.$('.cs-dtiles')), v.plan + ' | ' + v.str);
   ok('bez nieopłaconych: brak paska płatności', !v.order.includes('pay') && !/do opłacenia/i.test(v.txt), v.order.join());
   await page.screenshot({ path: path.join(SHOTS, 'today_d_bez_danych_390.png') });
   await logShot(page, 'bez_danych_390');

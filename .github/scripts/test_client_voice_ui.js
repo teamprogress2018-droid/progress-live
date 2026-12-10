@@ -95,9 +95,9 @@ async function run(browser, W) {
   await page.evaluate(() => setClientLiveScreen('profile'));
   await page.waitForSelector('[data-pv-settings]');
   const set = await page.evaluate(() => { const c = document.querySelector('[data-pv-settings]');
-    return { t: c.innerText, sw: c.querySelectorAll('input[type="checkbox"]').length, sel: c.querySelectorAll('select').length, range: !!c.querySelector('input[type="range"]'),
+    return { t: c.innerText, sw: c.querySelectorAll('input[type="checkbox"]').length, sel: c.querySelectorAll('select').length, range: !!c.querySelector('input[type="range"]'), ranges: c.querySelectorAll('input[type="range"]').length,
       small: [...c.querySelectorAll('select,button,.pv-row')].filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.outerHTML.slice(0, 60)) }; });
-  ok(W + ' px: Profil — Progress Voice: włącznik, głos, styl, częstotliwość, głośność, 5 przełączników, test', /Progress Voice/.test(set.t) && set.sw === 6 && set.sel === 3 && set.range && /Odsłuchaj przykładowy komunikat/.test(set.t) && /Progress Support/.test(set.t) && /Głos Twojego trenera/.test(set.t) && /Standardowa/.test(set.t), JSON.stringify(set));
+  ok(W + ' px: Profil — Progress Voice: włącznik, głos, styl, częstotliwość, głośność, 5 przełączników, test', /Progress Voice/.test(set.t) && set.sw === 6 && set.sel === 3 && set.range && /Odsłuchaj przykładowy komunikat/.test(set.t) && /Progress Support/.test(set.t) && /Głos Twojego trenera/.test(set.t) && /Najważniejsze komunikaty/.test(set.t) && /Pełne prowadzenie/.test(set.t) && /Tylko odliczanie/.test(set.t) && /Tempo mówienia/.test(set.t) && set.ranges === 2, JSON.stringify(set));
   ok(W + ' px: cele dotykowe ≥ 44 px', !set.small.length, JSON.stringify(set.small));
   await page.selectOption('[data-pv-set="style"]', 'calm');
   await page.selectOption('[data-pv-set="freq"]', 'extended');

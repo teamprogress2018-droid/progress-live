@@ -121,7 +121,9 @@
     if(!plan||(open&&open.planId===plan.id)||typeof csPlanRows!=='function')return orig;
     const rows=csPlanRows(c,plan);
     const nextI=rows.findIndex(r=>r.status==='planned');
-    const wk=Array.isArray(plan.weekKeys)&&plan.weekKeys.length?{k:Math.max(0,plan.weekKeys.indexOf(plan.currentWeek))+1,n:plan.weekKeys.length}:null;
+    // UX 3.0: tydzień programu jak w treningu klienta i Treningu Live (od startu planu), nie stałe plan.currentWeek.
+    const pw=typeof cwPlanWeek==='function'?cwPlanWeek(plan):null;
+    const wk=pw?{k:pw.idx+1,n:pw.n}:Array.isArray(plan.weekKeys)&&plan.weekKeys.length?{k:Math.max(0,plan.weekKeys.indexOf(plan.currentWeek))+1,n:plan.weekKeys.length}:null;
     const list=rows.map((r,i)=>{
       const done=r.status==='done',skipped=r.status==='skipped',next=i===nextI;
       const chip=done?'<span class="cs-s-chip is-done">Zrobione</span>':skipped?'<span class="cs-s-chip is-skip">Pominięty</span>':next?'<span class="cs-s-chip is-next">Następny</span>':`<span class="cs-s-chev" aria-hidden="true">${ico('chevron',18)}</span>`;

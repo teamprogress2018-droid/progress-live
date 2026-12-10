@@ -95,6 +95,26 @@ ok('brak powtórzenia 5 ostatnich motywacji', (()=>{for(let i=5;i<t.spoken.lengt
 t=makeCtx();withWorkout(t);t.W.pvSaveSettings({freq:'minimal'});t.W.pvEmit('REST_START',{seconds:120,restKey:'x'});
 ok('minimalna: bez motywacji', t.spoken.length===0);
 
+// UX 3.0: poziom „Tylko odliczanie i zmiana ćwiczenia” — nic poza zapowiedzią ćwiczenia, zmianą ćwiczenia po przerwie i bólem.
+t=makeCtx();withWorkout(t);t.W.pvSaveSettings({freq:'minimal'});
+t.W.pvEmit('WORKOUT_START',{});t.finish();
+t.W.pvEmit('SET_COMPLETE',{exIdx:0,setIdx:0,setsTotal:4,setsLeft:3});t.finish();
+t.W.pvEmit('REST_COMPLETE',{restKey:'m1',setNo:2,setsTotal:4,changeEx:false});t.finish();
+t.W.pvEmit('EXERCISE_COMPLETE',{exIdx:0,left:1,total:2,done:1});t.finish();
+t.W.pvEmit('WORKOUT_COMPLETE',{exDone:2,minutes:30});t.finish();
+ok('tylko odliczanie: cisza przy starcie, serii, zwykłej przerwie, końcu ćwiczenia i treningu', t.spoken.length===0, t.spoken);
+t.W.pvEmit('REST_COMPLETE',{restKey:'m2',setNo:1,setsTotal:2,changeEx:true,name:'Wiosłowanie',exIdx:1});t.finish();
+t.W.pvEmit('PAIN_REPORTED');t.finish();
+ok('tylko odliczanie: zmiana ćwiczenia i ból są mówione', t.spoken.length===2&&/Następne ćwiczenie: Wiosłowanie/.test(t.spoken[0]), t.spoken);
+ok('poziomy w kolejności: pełne → najważniejsze → tylko odliczanie', Object.keys(t.W.PV_FREQS).join(',')==='extended,standard,minimal'&&t.W.PV_FREQS.extended.label==='Pełne prowadzenie'&&t.W.PV_FREQS.minimal.label==='Tylko odliczanie i zmiana ćwiczenia');
+// Tempo mówienia: mnożnik do stylu, granice 0,8–1,3, stare ustawienia bez pola = 1.
+t=makeCtx();withWorkout(t);
+ok('tempo: domyślnie 1 (stare ustawienia)', t.W.pvSettings().rate===1);
+t.W.pvSaveSettings({rate:1.2,style:'support'});t.W.pvEmit('EXERCISE_START',t.W.pvExStartData(t.W._cw,0,true));
+ok('tempo 1,2 → utterance.rate 1,2', Math.abs(t.ctx.__last.rate-1.2)<1e-9, t.ctx.__last&&t.ctx.__last.rate);
+t.W.pvSaveSettings({rate:5});ok('tempo przycięte do 1,3', t.W.pvSettings().rate===1.3);
+ok('tempo: etykieta', t.W.pvRateLabel(0.85)==='Wolniej'&&t.W.pvRateLabel(1)==='Normalnie'&&t.W.pvRateLabel(1.2)==='Szybciej');
+
 // próg czasowy: jeden na przerwę
 t=makeCtx();withWorkout(t);t.W._cw.phase='rest';t.W.pvSaveSettings({freq:'extended'});
 [45,30,15,10].forEach(l=>{t.W.pvEmit('REST_TICK',{left:l,total:120,restKey:'q'});t.finish();});

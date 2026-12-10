@@ -73,7 +73,7 @@ function ok(name, cond, extra) {
   ok('rest: announces at 10 s only', ann[0] === '' && /10 sekund/.test(ann[1]), JSON.stringify(ann));
   // Cel trenera oddzielony od wyniku, poprzedni wynik nad polami (gdy jest historia), przerwa ±15 s i pasek przerwy na ekranie ćwiczenia.
   const adj = await page.evaluate(() => { const before = window._cw.restLeft; window._cwRestTimer = setInterval(() => {}, 1e6); cwRestAdd(15); const up = window._cw.restLeft; cwRestAdd(-15); cwRestAdd(-999); return { before, up, min: window._cw.restLeft, txt: document.getElementById('cw-rest-num').textContent, btns: [...document.querySelectorAll('.cs-rest-adj button')].map(b => b.innerText) }; });
-  ok('rest: −15 s / +15 s change the countdown (min 5 s)', adj.up === adj.before + 15 && adj.min === 5 && adj.txt === '5 s' && adj.btns.join('|') === '−15 s|+15 s', JSON.stringify(adj));
+  ok('rest: −15 s / +15 s change the countdown (min 5 s)', adj.up === adj.before + 15 && adj.min === 5 && adj.txt === '5 s' && adj.btns.filter((b) => b !== 'Pauza').join('|') === '−15 s|+15 s', JSON.stringify(adj));
   await page.click('.cs-rest-edit');
   const bar = await page.evaluate(() => { const b = document.querySelector('.cs-restbar'); return { phase: window._cw.phase, bar: !!b, text: b && b.innerText.replace(/\s+/g, ' '), input: !!document.querySelector('input[aria-label="Seria 2: ciężar"]'), result: (document.querySelector('.cs-result-h') || {}).textContent || '' }; });
   ok('rest → edit next set: exercise screen with rest bar, fields editable', bar.phase === 'exercise' && bar.bar && /Przerwa 5 s/.test(bar.text) && bar.input, JSON.stringify(bar));
