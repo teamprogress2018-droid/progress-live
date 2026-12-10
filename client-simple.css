@@ -1879,3 +1879,6 @@ html[data-theme="dark"] .cs-prg-stages li.is-cur { background: rgba(230,57,57,.1
 .cs-rest-adj .cs-rest-pause { min-width: 96px; font-weight: 800; }
 .cs-rest-scr.is-paused .cs-ring-arc { opacity: .35; }
 .cs-rest-scr.is-paused .cs-rest-clock { color: var(--text-secondary); }
+/* UX 3.0: najwęższe telefony (< 360 px) z włączonymi komendami głosowymi — w nagłówku nie mieści się 5 ikon.
+ * Wtedy ⚠ „Zgłoś problem” chowa się z paska; zostaje w „⋯” → „Mam problem” i „Zgłoś ból lub problem”. */
+@media (max-width: 359px) { .cs-ex-film .cs-a-tools:has(.vc-mic) .cs-problem-btn { display: none; } }
