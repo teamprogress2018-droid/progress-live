@@ -826,7 +826,7 @@ html[data-theme="light"] .clive-brand span { color: var(--accent-text, var(--acc
 .cs-pay-part { display: flex; flex-direction: column; gap: 6px; }
 .cs-pay-part + .cs-pay-part { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
 .cs-pay-label { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--text-secondary); }
-.cs-pay-part.is-due .cs-pay-label { color: var(--warning, #b45309) !important; }
+.cs-pay-part.is-due .cs-pay-label { color: var(--warning, #b45309); }
 .cs-pay-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cs-pay-row { display: flex; align-items: center; gap: 10px; }
 .cs-pay-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -1600,10 +1600,10 @@ html[data-theme="light"] #screen-clientlive .clive-nav-btn { min-height: 48px; p
    do wolnego miejsca (csExFit, maks. kwadrat); „Seria k z n”, pasek serii; Ciężar | Powtórzenia; reszta na żądanie. */
 .cw-ex-mode .cs-ex-film .cs-ex-top { border-bottom: 0; box-shadow: none; display: flex; align-items: center; gap: 0; min-height: 48px; padding: calc(2px + var(--cs-sat)) calc(4px + var(--cs-sar)) 0 calc(2px + var(--cs-sal)); border: 0; }
 .cs-ex-film .cs-ex-top .cs-back-btn { flex: 0 0 44px; }
-.cs-ex-film .cs-ex-top .cs-a-prog { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 2px; white-space: nowrap; overflow: hidden; }
+.cs-ex-film .cs-ex-top .cs-a-prog { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 2px; white-space: nowrap; overflow: hidden; flex-wrap: nowrap; max-height: 44px; }
 .cs-ex-film .cs-ex-top .cs-a-prog .cs-ex-pos, .cs-ex-film .cs-ex-top .cs-a-prog .cs-ex-clock { font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); }
-.cs-ex-film .cs-ex-top .cs-a-tools { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 0; }
-.cs-ex-film .cs-a-tools .cs-help-btn, .cs-ex-film .cs-a-tools .cs-a-hist, .cs-ex-film .cs-a-tools .pv-mute, .cs-ex-film .cs-a-tools .vc-mic { width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); box-shadow: none; }
+.cs-ex-film .cs-ex-top .cs-a-tools { flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; gap: 0; height: 44px; }
+.cs-ex-film .cs-a-tools .cs-help-btn, .cs-ex-film .cs-a-tools .cs-problem-btn, .cs-ex-film .cs-a-tools .cs-a-hist, .cs-ex-film .cs-a-tools .pv-mute, .cs-ex-film .cs-a-tools .vc-mic { width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); box-shadow: none; }
 .cs-ex-film .cs-a-tools .cs-a-hist .cs-ico { color: var(--text-primary); }
 .cs-ex-film .cs-a-tools .cs-a-hist::after { display: none; }
 .cs-ex-film .cs-a-tools .vc-mic.is-on { color: var(--accent); }
@@ -1848,3 +1848,7 @@ html[data-theme="dark"] body.client-app-mode #screen-clientlive .clive-nav-btn.a
 .ml-b:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .ml-note { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.8125rem; }
 .ml-tcard .ml-tlist { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; }
+
+/* UX 3.0 (P0 #5): „Zgłoś problem” (trójkąt ostrzegawczy) zawsze w pasku u góry ekranu ćwiczenia — jeden dotyk do arkusza
+ * „Mam problem” (ból, ciężar, nie umiem, sprzęt zajęty, przerwa). Stopka nadal ma jeden duży przycisk. */
+.cs-ex-film .cs-a-tools .cs-problem-btn .cs-ico, .cs-problem-btn .cs-ico { color: var(--warning, #b45309); }

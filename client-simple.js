@@ -40,6 +40,7 @@ const CS_ICONS={
   book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19V5"></path>',
   users:'<circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path>',
   user:'<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
 };
 function csIcon(name,size){
@@ -1600,7 +1601,7 @@ function cwSimpleExerciseHTML(cw,ex){
     <div class="cs-ex-top">
       <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${csIcon('back',24)}</button>
       <span class="cs-a-prog cs-ex-sub"><span class="cs-ex-pos" aria-hidden="true">${idx+1}/${n}</span><span class="sr-only">Ćwiczenie ${idx+1} z ${n}</span><span class="cs-a-dot" aria-hidden="true">·</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span></span>
-      <span class="cs-a-tools"><button type="button" class="cs-icon-btn cs-help-btn" data-cs-help aria-label="Pomoc i opcje" aria-haspopup="dialog" onclick="cwMenu()">${csIcon('more',22)}</button>${mute}<button type="button" class="cs-hist-btn cs-a-hist" data-cs-history aria-label="Historia tego ćwiczenia" onclick="cwOpenSheet('history')">${csIcon('chart',22)}<span class="sr-only">Historia</span></button></span>
+      <span class="cs-a-tools">${allDone?'':csProblemBtnHTML()}<button type="button" class="cs-icon-btn cs-help-btn" data-cs-help aria-label="Pomoc i opcje" aria-haspopup="dialog" onclick="cwMenu()">${csIcon('more',22)}</button>${mute}<button type="button" class="cs-hist-btn cs-a-hist" data-cs-history aria-label="Historia tego ćwiczenia" onclick="cwOpenSheet('history')">${csIcon('chart',22)}<span class="sr-only">Historia</span></button></span>
     </div>
     <div class="cs-ex-segs" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-hidden="true">${segs}</div>
     <div class="cs-ex-scroll" data-cs-swipe>
@@ -1628,6 +1629,12 @@ function cwSimpleExerciseHTML(cw,ex){
       ${primary}
     </div>
   </div>`;
+}
+/** UX 3.0 (P0 #5): „Zgłoś problem” zawsze widoczne w pasku u góry ekranu ćwiczenia (stopka zostaje z jednym przyciskiem,
+ *  film nie maleje). Otwiera arkusz „Mam problem” (ból, ciężar, nie umiem, sprzęt zajęty, muszę przerwać); bez niego panel bólu. */
+function csProblemBtnHTML(){
+  const act=typeof csHelpSheet==='function'?"cwOpenSheet('help')":'cwReportProblem()';
+  return `<button type="button" class="cs-icon-btn cs-problem-btn" data-cs-problem aria-haspopup="dialog" aria-label="Zgłoś problem: ból, za ciężko, sprzęt zajęty" title="Zgłoś problem" onclick="${act}">${csIcon('alert',22)}</button>`;
 }
 /** Zalecany zapas krótko („2”, „2–3”) — do zwiniętego wiersza. */
 function csRirShort(v){const r=String(v==null?'':v).replace(/^\s*RIR\s*/i,'').trim().replace(/\s*-\s*/,'–');return r?csNum(r)+' powt.':'';}

@@ -74,7 +74,7 @@ async function openWorkout(browser, w, h) {
     };
   });
   await page.screenshot({ path: path.join(shotDir, 'variant_c_390.png') });
-  ok('nagłówek (film): ‹ · „k/n · czas” · ikony ⋯ głośnik historia', lay.order[0] === 'back' && /cs-a-prog/.test(String(lay.order[1])) && /cs-a-tools/.test(String(lay.order[2])) && JSON.stringify(lay.tools) === JSON.stringify(['help', 'voice', 'history']), JSON.stringify([lay.order, lay.tools]));
+  ok('nagłówek (film): ‹ · „k/n · czas” · ikony ⚠ (Zgłoś problem, UX 3.0) ⋯ głośnik historia', lay.order[0] === 'back' && /cs-a-prog/.test(String(lay.order[1])) && /cs-a-tools/.test(String(lay.order[2])) && JSON.stringify(lay.tools.filter((t) => !/cs-problem-btn/.test(t))) === JSON.stringify(['help', 'voice', 'history']) && /cs-problem-btn/.test(String(lay.tools[0])), JSON.stringify([lay.order, lay.tools]));
   ok('nazwa ćwiczenia nad filmem', /Wyciskanie sztangi na ławce płaskiej/.test(lay.name), lay.name);
   ok('bez „…” na ekranie ćwiczenia', !lay.more);
   ok('bez małej miniatury ćwiczenia', !lay.thumb);

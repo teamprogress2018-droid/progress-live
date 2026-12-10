@@ -79,6 +79,15 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
     await page.click('.cs-today .cs-btn-primary');
     await page.waitForSelector('.cs-ex');
 
+    // UX 3.0: „Zgłoś problem” widoczne na ekranie ćwiczenia (bez szukania w „⋯”), ≥ 44 px, otwiera „Mam problem”.
+    // Podpowiedź „przesuń palcem” (pierwszy trening) zajmuje miejsce — po „Rozumiem” link musi się mieścić.
+    if (await page.$('[data-cs-swipe-tip]')) { await page.evaluate(() => csSwipeHintDone()); await page.waitForTimeout(150); }
+    const pl = await page.evaluate(() => { const b = document.querySelector('[data-cs-problem]'); if (!b || !b.offsetParent) return null; const r = b.getBoundingClientRect(); return { h: r.height, w: r.width, t: b.innerText.trim(), label: b.getAttribute('title') }; });
+    ok(tag + '„Zgłoś problem” w pasku u góry, ≥ 44 px', pl && pl.h >= 44 && pl.w >= 44 && pl.t === '' && pl.label === 'Zgłoś problem', JSON.stringify(pl));
+    await page.tap('[data-cs-problem]');
+    ok(tag + '„Zgłoś problem” → arkusz Mam problem', (await sheetKind(page)) === 'help');
+    await page.evaluate(() => cwSheetClose());
+
     await openHelp(page);
     const list = await sheetText(page);
     ok(tag + 'lista 9 sytuacji', (await page.$$('.cs-sheet [data-ch]')).length === 9 && /jakiego ciężaru/.test(list) && /pomocy trenera/.test(list) && /bez internetu|internetu/.test(list), list);
