@@ -90,7 +90,7 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
 
     await openHelp(page);
     const list = await sheetText(page);
-    ok(tag + 'lista 10 sytuacji (ból pierwszy, dłuższa przerwa)', (await page.$$('.cs-sheet [data-ch]')).length === 10 && (await page.$eval('.cs-sheet [data-ch]', (b) => b.getAttribute('data-ch'))) === 'pain' && /dłuższej przerwy/.test(list) && /jakiego ciężaru/.test(list) && /pomocy trenera/.test(list) && /bez internetu|internetu/.test(list), list);
+    ok(tag + 'lista 11 sytuacji (ból pierwszy, zmęczenie, dłuższa przerwa)', (await page.$$('.cs-sheet [data-ch]')).length === 11 && (await page.$eval('.cs-sheet [data-ch]', (b) => b.getAttribute('data-ch'))) === 'pain' && /dłuższej przerwy/.test(list) && /jakiego ciężaru/.test(list) && /pomocy trenera/.test(list) && /bez internetu|internetu/.test(list), list);
     const small = await page.evaluate(() => [...document.querySelectorAll('.cs-sheet button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.innerText));
     ok(tag + 'przyciski ≥ 44 px', !small.length, JSON.stringify(small));
 

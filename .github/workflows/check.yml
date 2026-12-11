@@ -991,6 +991,9 @@ jobs:
       - name: UX 3.0 pakiet 1 — Prosty domyślnie dla początkujących, −15 s, „Powtórz” (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_ux3_pakiet1_ui.js
+      - name: „Jestem bardzo zmęczona” w „Mam problem” (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_tired_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}

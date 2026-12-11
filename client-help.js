@@ -10,6 +10,7 @@
 // UX 3.0 (Progress Safe): ból na górze listy; „Potrzebuję dłuższej przerwy” = +1 min do trwającej przerwy albo 1 min odpoczynku teraz.
 const CH_ITEMS=[
   ['pain','Ćwiczenie powoduje ból'],
+  ['tired','Jestem bardzo zmęczona / zmęczony'],
   ['how','Nie wiem, jak wykonać ćwiczenie'],
   ['weight','Nie wiem, jakiego ciężaru użyć'],
   ['hard','Ćwiczenie jest za trudne'],
@@ -31,6 +32,18 @@ function chIsWeight(ex){const u=chUnit(ex);return typeof isWeightLoadUnit==='fun
 function chNum(v){return typeof csNum==='function'?csNum(v):String(v);}
 function chKg(v){const n=Number.parseFloat(String(v==null?'':v).replace(',','.'));return Number.isFinite(n)?n:0;}
 function chSwapCount(cw,ex){try{return typeof csSwapOptions==='function'?csSwapOptions(cw,ex).list.length:0;}catch(e){return 0;}}
+function chGender(){
+  try{const c=(window.CL||[]).find(x=>x&&x.id===window._clientId)||{};const g=String(c.gender||c.sex||'').toLowerCase();
+    if(/^(k|f|female|kobieta|w)/.test(g))return 'f';if(/^(m|male|mężczyzna|mezczyzna)/.test(g))return 'm';}catch(e){}
+  return '';
+}
+/** Ile niezrobionych serii z ciężarem zostało od bieżącego ćwiczenia do końca (dla „Lżej do końca treningu”). */
+function chTiredLabel(){const g=chGender();return g==='f'?'Jestem bardzo zmęczona':g==='m'?'Jestem bardzo zmęczony':'Jestem bardzo zmęczona / zmęczony';}
+function chTiredLighterCount(cw){
+  let n=0;(cw&&cw.exercises||[]).forEach((ex,i)=>{if(i<cw.exIdx||!ex||ex.skipped||!chIsWeight(ex))return;
+    (ex.sets||[]).forEach(s=>{if(!s.done&&chKg(s.kg)>0)n++;});});
+  return n;
+}
 function chOnline(){return typeof navigator==='undefined'||navigator.onLine!==false;}
 
 /** Ostatni wynik tego ćwiczenia (ta sama seria, a bez niej pierwsza) — fakt z historii, bez zgadywania. */
@@ -52,7 +65,18 @@ function csHelpSheet(sh,cw,ex){
   const ask=topic=>btn(`data-ch="ask" data-ch-topic="${chEsc(topic||'')}"`,'Zapytaj trenera');
   if(sh.kind==='help'){
     return {title:'Mam problem',body:`<p class="cs-sheet-text">Wybierz, co się dzieje. Pomożemy krok po kroku.</p>
-      <div class="ch-list" role="list">${CH_ITEMS.map(([k,l],i)=>`<button type="button" role="listitem" class="cs-btn cs-btn-ghost ch-item${k==='pain'?' cs-warn':''}" data-ch="${k}"${i===0?' data-cs-sheet-first':''}>${chEsc(l)}<span aria-hidden="true">›</span></button>`).join('')}</div>`};
+      <div class="ch-list" role="list">${CH_ITEMS.map(([k,l],i)=>(k==='tired'?[k,chTiredLabel()]:[k,l])).map(([k,l],i)=>`<button type="button" role="listitem" class="cs-btn cs-btn-ghost ch-item${k==='pain'?' cs-warn':''}" data-ch="${k}"${i===0?' data-cs-sheet-first':''}>${chEsc(l)}<span aria-hidden="true">›</span></button>`).join('')}</div>`};
+  }
+  if(sh.kind==='help-tired'){
+    const g=chGender();const zm=g==='f'?'zmęczona':g==='m'?'zmęczony':'zmęczona / zmęczony';
+    const left=chTiredLighterCount(cw);
+    return {title:'Bardzo '+zm+'?',body:`<p class="cs-sheet-text">Zatrzymaliśmy lektora${cw.phase==='rest'?' i przerwę':''}. Zmęczenie to ważny sygnał — wybierz, co dziś zrobić. Trener zobaczy to w podsumowaniu treningu.</p>
+      <p class="cs-sheet-text ch-note cs-warn" data-ch-tired-safety role="note">Zawroty głowy, duszność, ból w klatce piersiowej albo kołatanie serca? Przerwij trening i odpocznij. W nagłym przypadku dzwoń pod 112.</p>
+      ${left?btn('data-ch-act="tired-lighter"','Lżej do końca treningu','cs-btn-primary',true):''}
+      ${btn('data-ch-act="tired-rest"','Dłuższa przerwa (+1 min)',left?'cs-btn-ghost':'cs-btn-primary',!left)}
+      ${btn('data-ch-act="tired-finish"','Zakończ trening na dziś','cs-btn-ghost cs-warn')}
+      ${btn('data-ch-act="tired-on"','Dam radę — trenuję dalej','cs-btn-ghost')}
+      ${back}`};
   }
   if(sh.kind==='help-weight'){
     const si=chSetIdx(ex);const st=(ex.sets||[])[si]||{};
@@ -143,6 +167,7 @@ function chGo(k,topic){
   if(k==='pain'){if(typeof cwSheetClose==='function')cwSheetClose();if(typeof cwReportProblem==='function')cwReportProblem();return;}
   if(k==='ask'){window._chAsk={text:topic||''};return chOpen('help-ask',{topic:topic||''});}
   if(k==='rest')return chMoreRest();
+  if(k==='tired')return chTired();
   if(k==='busy'&&!chSwapCount(cw,ex)&&cw.exIdx>=cw.exercises.length-1)return chOpen('help-busy');
   chOpen('help-'+k);
 }
@@ -158,6 +183,41 @@ function chMoreRest(){
   if(typeof notify==='function')notify(resting?'Przerwa dłuższa o 1 minutę':'Odpocznij minutę — potem wrócisz do tej samej serii');
 }
 window.chMoreRest=chMoreRest;
+/* „Jestem bardzo zmęczona / zmęczony”: lektor milknie, trwająca przerwa staje (jak przy bólu), panel z wyborem.
+ * Bez diagnoz. Wybór trafia do cw.helpLog → linia „Zmęczenie: …” w wiadomości dla trenera po treningu. */
+function chTired(){
+  const cw=chCw();if(!cw)return;
+  if(typeof pvStop==='function')try{pvStop();}catch(e){}
+  if(cw.phase==='rest'&&window._cwRestTimer&&!cw.restPaused&&typeof cgsRestPause==='function'){try{cgsRestPause();cw._chTiredPaused=true;}catch(e){}}
+  chOpen('help-tired');
+}
+function chTiredLog(choice,extra){
+  const cw=chCw();if(!cw)return;
+  cw.helpLog=(cw.helpLog||[]).concat([Object.assign({kind:'tired',choice,exerciseName:(chEx(cw)||{}).name||'',at:new Date().toISOString()},extra||{})]);
+  if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw);}catch(e){}
+}
+function chTiredResume(){
+  const cw=chCw();if(!cw)return;
+  if(cw._chTiredPaused&&cw.restPaused&&typeof cgsRestResume==='function')try{cgsRestResume();}catch(e){}
+  cw._chTiredPaused=false;
+}
+/** Lżej do końca treningu: każda niezrobiona seria z ciężarem (od bieżącego ćwiczenia) o jeden skok sprzętu w dół. */
+function chTiredLighter(){
+  const cw=chCw();if(!cw)return;let n=0;
+  (cw.exercises||[]).forEach((ex,i)=>{
+    if(i<cw.exIdx||!ex||ex.skipped||!chIsWeight(ex))return;
+    (ex.sets||[]).forEach(s=>{if(s.done)return;const kg=chKg(s.kg);if(!(kg>0))return;
+      const nv=typeof csKgNext==='function'?csKgNext(ex,kg,-1):Math.max(0,kg-2.5);
+      if(!(nv<kg))return;
+      if(!s._orig)s._orig={reps:s.reps==null?'':s.reps,kg:s.kg==null?'':s.kg,rir:s.rir==null?'':s.rir};
+      s.kg=String(nv);n++;});
+  });
+  chTiredLog('lighter',{sets:n});
+  if(typeof cwSheetClose==='function')cwSheetClose();
+  chTiredResume();
+  if(typeof cwRender==='function')cwRender();
+  if(typeof notify==='function')notify(n?'Lżej do końca treningu — ciężar niższy w '+n+' '+(n===1?'serii':'seriach'):'Brak serii do odciążenia');
+}
 function chLighter(all){
   const cw=chCw();if(!cw)return;const ex=chEx(cw);
   const sets=ex.sets||[];const si=chSetIdx(ex);if(si<0)return;
@@ -203,6 +263,10 @@ function chAct(a,el){
     case 'edit':{const i=+el.getAttribute('data-ch-set');close();if(typeof cwPickSet==='function'&&Number.isInteger(i))cwPickSet(i);return;}
     case 'pause':close();if(typeof cwClose==='function')cwClose();return;
     case 'finish':if(typeof cwEndWorkout==='function')cwEndWorkout();return;
+    case 'tired-lighter':return chTiredLighter();
+    case 'tired-rest':chTiredLog('rest');chTiredResume();return chMoreRest();
+    case 'tired-finish':chTiredLog('finish');cw._chTiredPaused=false;if(typeof cwEndWorkout==='function')cwEndWorkout();return;
+    case 'tired-on':chTiredLog('continue');close();chTiredResume();return;
     case 'send':return chSend();
     case 'close':window._chAsk=null;return close();
   }
@@ -233,6 +297,8 @@ function csHelpNoticeLines(cw){
     else{cur.to=x.to;cur.hard=cur.hard||x.kind==='hard-lighter';}
   });
   load.forEach((v,k)=>out.push('Lżej: '+(k||'ćwiczenie')+' '+chNum(v.from)+' → '+chNum(v.to)+' kg'+(v.hard?' (za trudne)':' (niepewność co do ciężaru)')));
+  const TIRED={lighter:'lżej do końca treningu',rest:'dłuższa przerwa',finish:'zakończenie treningu',continue:'trenuje dalej'};
+  log.filter(x=>x&&x.kind==='tired').forEach(x=>out.push('Zmęczenie: bardzo duże przy „'+(x.exerciseName||'ćwiczenie')+'” — wybór: '+(TIRED[x.choice]||x.choice||'')));
   const asked=[...new Set(log.filter(x=>x&&x.kind==='ask').map(x=>x.exerciseName||'ćwiczenie'))];
   if(asked.length)out.push('Pytanie w trakcie: '+asked.join(', ')+' (osobna wiadomość)');
   (cw.exercises||[]).filter(e=>e&&e.skipped).forEach(e=>out.push('Pominięte: '+(e.name||'ćwiczenie')+(e.skipReason?' ('+e.skipReason+')':'')));
@@ -303,4 +369,4 @@ if(typeof window!=='undefined'&&!window._chNudgeBound){
     if(t.hasAttribute('data-ch-nudge-yes'))chOpen('help');
   });
 }
-window.csHelpSheet=csHelpSheet;window.chNudgeShow=chNudgeShow;window.chNudgeTick=chNudgeTick;window.chGo=chGo;window.chAct=chAct;window.CH_ITEMS=CH_ITEMS;
+window.csHelpSheet=csHelpSheet;window.chTired=chTired;window.chNudgeShow=chNudgeShow;window.chNudgeTick=chNudgeTick;window.chGo=chGo;window.chAct=chAct;window.CH_ITEMS=CH_ITEMS;
