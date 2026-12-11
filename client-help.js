@@ -7,12 +7,14 @@
  * kontynuowania. Kliknięcia przez data-ch-* (nazwy ćwiczeń nie trafiają do onclick). */
 'use strict';
 
+// UX 3.0 (Progress Safe): ból na górze listy; „Potrzebuję dłuższej przerwy” = +1 min do trwającej przerwy albo 1 min odpoczynku teraz.
 const CH_ITEMS=[
+  ['pain','Ćwiczenie powoduje ból'],
   ['how','Nie wiem, jak wykonać ćwiczenie'],
   ['weight','Nie wiem, jakiego ciężaru użyć'],
-  ['busy','Sprzęt jest zajęty'],
   ['hard','Ćwiczenie jest za trudne'],
-  ['pain','Ćwiczenie powoduje ból'],
+  ['busy','Sprzęt jest zajęty'],
+  ['rest','Potrzebuję dłuższej przerwy'],
   ['fix','Pomyliłem się przy zapisie serii'],
   ['pause','Muszę przerwać trening'],
   ['offline','Nie mam internetu'],
@@ -140,9 +142,22 @@ function chGo(k,topic){
   if(k==='how')return chOpen('tech');
   if(k==='pain'){if(typeof cwSheetClose==='function')cwSheetClose();if(typeof cwReportProblem==='function')cwReportProblem();return;}
   if(k==='ask'){window._chAsk={text:topic||''};return chOpen('help-ask',{topic:topic||''});}
+  if(k==='rest')return chMoreRest();
   if(k==='busy'&&!chSwapCount(cw,ex)&&cw.exIdx>=cw.exercises.length-1)return chOpen('help-busy');
   chOpen('help-'+k);
 }
+const CH_MORE_REST=60;
+function chMoreRest(){
+  const cw=chCw();if(!cw)return;
+  if(typeof cwSheetClose==='function')try{cwSheetClose();}catch(e){}
+  const resting=cw.phase==='rest'&&(window._cwRestTimer||cw.restPaused);
+  if(resting&&typeof cwRestAdd==='function')cwRestAdd(CH_MORE_REST);
+  else if(typeof cwStartRest==='function')cwStartRest(CH_MORE_REST,'extra');
+  cw.helpLog=(cw.helpLog||[]).concat([{kind:'rest',exerciseName:(chEx(cw)||{}).name||'',sec:CH_MORE_REST,at:new Date().toISOString()}]);
+  if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw);}catch(e){}
+  if(typeof notify==='function')notify(resting?'Przerwa dłuższa o 1 minutę':'Odpocznij minutę — potem wrócisz do tej samej serii');
+}
+window.chMoreRest=chMoreRest;
 function chLighter(all){
   const cw=chCw();if(!cw)return;const ex=chEx(cw);
   const sets=ex.sets||[];const si=chSetIdx(ex);if(si<0)return;

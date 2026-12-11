@@ -90,11 +90,22 @@ async function pick(page, k) { await openHelp(page); await page.tap(`.cs-sheet [
 
     await openHelp(page);
     const list = await sheetText(page);
-    ok(tag + 'lista 9 sytuacji', (await page.$$('.cs-sheet [data-ch]')).length === 9 && /jakiego ciężaru/.test(list) && /pomocy trenera/.test(list) && /bez internetu|internetu/.test(list), list);
+    ok(tag + 'lista 10 sytuacji (ból pierwszy, dłuższa przerwa)', (await page.$$('.cs-sheet [data-ch]')).length === 10 && (await page.$eval('.cs-sheet [data-ch]', (b) => b.getAttribute('data-ch'))) === 'pain' && /dłuższej przerwy/.test(list) && /jakiego ciężaru/.test(list) && /pomocy trenera/.test(list) && /bez internetu|internetu/.test(list), list);
     const small = await page.evaluate(() => [...document.querySelectorAll('.cs-sheet button')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.innerText));
     ok(tag + 'przyciski ≥ 44 px', !small.length, JSON.stringify(small));
 
     // Jak wykonać → arkusz techniki.
+    // „Potrzebuję dłuższej przerwy”: na ekranie ćwiczenia = 1 min odpoczynku, seria nadal niezrobiona.
+    await page.tap('.cs-sheet [data-ch="rest"]');
+    await page.waitForTimeout(150);
+    const mr = await page.evaluate(() => ({ phase: window._cw.phase, left: window._cw.restLeft, done: window._cw.exercises[window._cw.exIdx].sets.filter((x) => x.done).length, log: (window._cw.helpLog || []).some((x) => x.kind === 'rest') }));
+    ok(tag + '„dłuższa przerwa” → minuta odpoczynku bez zapisu serii', mr.phase === 'rest' && mr.left >= 58 && mr.left <= 60 && mr.done === 0 && mr.log, JSON.stringify(mr));
+    await page.evaluate(() => { const l = window._cw.restLeft; chMoreRest(); window.__mr = [l, window._cw.restLeft]; });
+    const mr2 = await page.evaluate(() => window.__mr);
+    ok(tag + '„dłuższa przerwa” w trakcie przerwy → +1 min', mr2[1] - mr2[0] === 60, JSON.stringify(mr2));
+    await page.evaluate(() => (typeof cwSkipRestTap === 'function' ? cwSkipRestTap() : cwSkipRest()));
+    await page.waitForSelector('.cs-ex');
+    await openHelp(page);
     await page.tap('.cs-sheet [data-ch="how"]');
     ok(tag + '„nie wiem jak” → Technika', (await sheetKind(page)) === 'tech');
 

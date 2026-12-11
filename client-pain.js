@@ -44,6 +44,10 @@ function cwPainOpen(){
   if(!window._cw)return;
   window._csPain={area:'',level:'',note:'',err:''};
   if(typeof cwSheetClose==='function')try{cwSheetClose();}catch(e){}
+  // UX 3.0 (Progress Safe): zgłoszenie bólu zatrzymuje prowadzenie — lektor milknie, trwająca przerwa staje (Wznów po decyzji).
+  if(typeof pvStop==='function')try{pvStop();}catch(e){}
+  try{if(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel();}catch(e){}
+  if(window._cw.phase==='rest'&&window._cwRestTimer&&!window._cw.restPaused&&typeof cgsRestPause==='function')try{cgsRestPause();}catch(e){}
   painRender();
   setTimeout(()=>{const h=document.getElementById('cs-pain-h');if(h){h.tabIndex=-1;h.focus();}},0);
 }

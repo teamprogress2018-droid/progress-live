@@ -64,6 +64,15 @@ async function saveSet(page) {
   await boot(page);
   await page.click('.cs-today .cs-btn-primary');
   await page.waitForSelector('.cs-ex');
+  // UX 3.0: ból zgłoszony w trakcie przerwy zatrzymuje prowadzenie — lektor milknie, przerwa staje (pauza).
+  const stop = await page.evaluate(() => {
+    let stopped = 0; const orig = window.pvStop; window.pvStop = function () { stopped++; return orig && orig.apply(this, arguments); };
+    cwStartRest(60); const before = window._cw.restPaused; cwReportProblem();
+    const r = { before: !!before, paused: !!window._cw.restPaused, stopped, panel: !!document.getElementById('cs-pain') };
+    window.pvStop = orig; cwPainClose(); cgsRestResume(); cwSkipRest(); return r;
+  });
+  ok('ból w przerwie: lektor zatrzymany, przerwa wstrzymana', !stop.before && stop.paused && stop.stopped >= 1 && stop.panel, JSON.stringify(stop));
+  await page.waitForSelector('.cs-ex');
   await page.evaluate(() => cwReportProblem());
   await page.waitForSelector('#cs-pain');
   const t = await page.innerText('#cs-pain');
