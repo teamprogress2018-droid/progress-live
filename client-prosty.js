@@ -31,7 +31,50 @@
     if(window.CS_SIMPLE_OFF)return false;
     if(URL_MODE)return URL_MODE==='prosty';
     c=c||client();
-    return !!(c&&c.appMode==='simple');
+    return !!c&&cgsMode(c)==='simple';
+  }
+  /* UX 3.0 (GUIDED / PRO): klientka może sama przełączyć wygląd. Wygrywa NOWSZA decyzja: trenera (client.appMode +
+   * appModeAt) albo klientki (appModePref z konta albo z telefonu). client.appModeLock = tylko wybór trenera.
+   * Plan, historia, postępy i trwający trening są wspólne — zmienia się tylko wygląd. */
+  const PREF_KEY=id=>'pl_app_mode_v1:'+id;
+  function cgsPref(c){
+    let loc=null;try{loc=JSON.parse(localStorage.getItem(PREF_KEY(c.id))||'null');}catch(e){loc=null;}
+    const ok=p=>p&&typeof p==='object'&&(p.mode==='simple'||p.mode==='full')&&typeof p.at==='string';
+    const acc=ok(c.appModePref)?c.appModePref:null;loc=ok(loc)?loc:null;
+    if(acc&&loc)return acc.at>=loc.at?acc:loc;
+    return acc||loc;
+  }
+  function cgsMode(c){
+    const tr=c.appMode==='simple'?'simple':'full';
+    if(c.appModeLock===true)return tr;
+    const p=cgsPref(c);
+    return p&&p.at>String(c.appModeAt||'')?p.mode:tr;
+  }
+  async function cgsSelfSet(mode){
+    const c=client();if(!c||!window._clientAppMode)return;
+    mode=mode==='simple'?'simple':'full';
+    if(c.appModeLock===true){if(typeof notify==='function')notify('Wygląd aplikacji ustawił Twój trener.');return;}
+    if(cgsMode(c)===mode)return;
+    const rec={mode,at:new Date().toISOString()};
+    try{localStorage.setItem(PREF_KEY(c.id),JSON.stringify(rec));}catch(e){}
+    const prev=c.appModePref;c.appModePref=rec;
+    window._cgsSub=null;
+    document.documentElement.classList.toggle('cs-simple-on',mode==='simple');
+    if(typeof setClientLiveScreen==='function')try{setClientLiveScreen('trainer');}catch(e){renderSame();}else renderSame();
+    let saved=false;
+    try{if(window._setDoc&&window._doc&&window._db){await window._setDoc(window._doc(window._db,'clients',c.id),{appModePref:rec},{merge:true});saved=true;}}catch(e){saved=false;}
+    if(!saved&&prev&&prev.at>rec.at)c.appModePref=prev;
+    if(typeof notify==='function')notify((mode==='simple'?'Prosty wygląd włączony':'Pełny wygląd włączony')+(saved?'':' na tym telefonie')+' — plan i postępy bez zmian.');
+  }
+  function selfCardHTML(c){
+    if(!c||!window._clientAppMode||document.body.classList.contains('client-preview-mode'))return '';
+    const m=cgsMode(c),lock=c.appModeLock===true;
+    const btn=(k,t,d)=>`<button type="button" role="radio" aria-checked="${m===k?'true':'false'}" class="cgs-mode${m===k?' is-on':''}" data-cgs-self="${k}"${lock?' disabled':''}><b>${t}</b><small>${d}</small></button>`;
+    return `<section class="cs-card cgs-self" data-cgs-self-card aria-labelledby="cgs-self-h">
+      <h2 id="cgs-self-h" class="cs-hub-h">Wygląd aplikacji</h2>
+      <div class="cgs-modes" role="radiogroup" aria-labelledby="cgs-self-h">${btn('simple','Prosty','Prowadzi krok po kroku: jeden trening na dziś, duże przyciski.')}${btn('full','Pełny','Wszystkie opcje, statystyki i szczegóły serii.')}</div>
+      <p class="cgs-self-note">${lock?'Wygląd ustawił Twój trener. Jeśli chcesz inny — napisz do niego.':'Plan, historia treningów i postępy zostają bez zmian.'}</p>
+    </section>`;
   }
 
   if(typeof CS_ICONS==='object')Object.assign(CS_ICONS,{
@@ -488,7 +531,8 @@
   /* ══════════════════════════ TRENER: wygląd aplikacji + zdanie po treningu ══════════════════════════ */
   const byId=id=>typeof clientById==='function'?clientById(id):(window.CL||[]).find(x=>x&&x.id===id);
   function trainerCardHTML(c){
-    const simple=c.appMode==='simple';
+    const simple=cgsMode(c)==='simple';
+    const pref=c.appModeLock!==true?cgsPref(c):null;const byClient=!!(pref&&pref.at>String(c.appModeAt||''));
     const ed=window._cgsMsgEdit&&window._cgsMsgEdit.clientId===c.id?window._cgsMsgEdit:null;
     const msg=String(c.finishMsg&&c.finishMsg.text||'');
     const busy=window._cgsSaving===c.id;
@@ -498,6 +542,8 @@
         <button type="button" role="radio" aria-checked="${simple?'true':'false'}" class="cgs-mode${simple?' is-on':''}" data-act="cgs-mode" data-cid="${esc(c.id)}" data-mode="simple"${busy?' disabled':''}><b>Prosty</b><small>Dla początkujących: jeden trening na dziś, duże przyciski, przerwa z pauzą.</small></button>
         <button type="button" role="radio" aria-checked="${simple?'false':'true'}" class="cgs-mode${simple?'':' is-on'}" data-act="cgs-mode" data-cid="${esc(c.id)}" data-mode="full"${busy?' disabled':''}><b>Pełny</b><small>Dla zaawansowanych: wszystkie kafelki, statystyki i opcje.</small></button>
       </div>
+      ${byClient?`<p class="wu-sub" data-cgs-by-client>Klient sam wybrał ten wygląd${pref.at?' ('+esc(pref.at.slice(8,10)+'.'+pref.at.slice(5,7))+')':''}. Twój wybór powyżej go zmieni.</p>`:''}
+      <label class="cgs-lock"><input type="checkbox" data-act="cgs-lock" data-cid="${esc(c.id)}"${c.appModeLock===true?'':' checked'}${busy?' disabled':''}> Klient może sam zmienić wygląd (Profil → Wygląd aplikacji)</label>
       ${simple?(ed?`<label class="wu-search"><span>Zdanie od Ciebie po treningu (maks. 160 znaków)</span>
           <input type="text" class="form-input" id="cgs-msg-in" maxlength="160" placeholder="np. Brawo za konsekwencję. Jutro regeneracja." value="${esc(ed.text)}"></label>
           ${ed.error?`<p class="wu-err" role="alert">${esc(ed.error)}</p>`:''}
@@ -520,11 +566,22 @@
   if(typeof uiAction==='function'){
     uiAction('cgs-mode',async d=>{
       const c=byId(d.cid);if(!c||window._cgsSaving)return;
-      const mode=d.mode==='simple'?'simple':'full';if((c.appMode==='simple'?'simple':'full')===mode)return;
+      const mode=d.mode==='simple'?'simple':'full';if(cgsMode(c)===mode&&(c.appMode==='simple'?'simple':'full')===mode)return;
       const prev=c.appMode;window._cgsSaving=c.id;trainerCardRender(c);
-      const ok=await saveClient(c,()=>{c.appMode=mode;},()=>{c.appMode=prev;});
+      const prevAt=c.appModeAt;
+      const ok=await saveClient(c,()=>{c.appMode=mode;c.appModeAt=new Date().toISOString();},()=>{c.appMode=prev;c.appModeAt=prevAt;});
       window._cgsSaving=null;trainerCardRender(c);
       if(typeof notify==='function')notify(ok?(mode==='simple'?'Klient zobaczy prostą aplikację':'Klient zobaczy pełną aplikację'):'Nie udało się zapisać. Sprawdź połączenie.');
+    });
+    uiAction('cgs-lock',async d=>{
+      const c=byId(d.cid);if(!c||window._cgsSaving)return;
+      const prev=c.appModeLock,prevAt=c.appModeAt,lock=prev!==true;
+      window._cgsSaving=c.id;trainerCardRender(c);
+      // Blokada = obowiązuje wygląd wybrany przez trenera; zapisujemy też, co klient widzi teraz, żeby nic mu nie „przeskoczyło”.
+      const eff=cgsMode(c);
+      const ok=await saveClient(c,()=>{c.appModeLock=lock;if(lock){c.appMode=eff;c.appModeAt=new Date().toISOString();}},()=>{c.appModeLock=prev;c.appModeAt=prevAt;});
+      window._cgsSaving=null;trainerCardRender(c);
+      if(typeof notify==='function')notify(ok?(lock?'Klient nie zmieni już wyglądu sam':'Klient może sam zmienić wygląd'):'Nie udało się zapisać. Sprawdź połączenie.');
     });
     uiAction('cgs-msg-edit',d=>{const c=byId(d.cid);if(!c)return;window._cgsMsgEdit={clientId:c.id,text:String(c.finishMsg&&c.finishMsg.text||'')};trainerCardRender(c);const i=document.getElementById('cgs-msg-in');if(i)i.focus();});
     uiAction('cgs-msg-cancel',()=>{const st=window._cgsMsgEdit;const c=st&&byId(st.clientId);window._cgsMsgEdit=null;if(c)trainerCardRender(c);});
@@ -539,6 +596,10 @@
     });
   }
 
+  document.addEventListener('click',ev=>{
+    const t=ev.target&&ev.target.closest&&ev.target.closest('[data-cgs-self]');
+    if(!t||t.disabled)return;ev.preventDefault();cgsSelfSet(t.getAttribute('data-cgs-self'));
+  });
   /* ══════════════════════════ KLIKNIĘCIA W TRYBIE PROSTYM ══════════════════════════ */
   document.addEventListener('click',ev=>{
     const t=ev.target&&ev.target.closest&&ev.target.closest('[data-cs-s-prog],[data-cs-s-back],[data-cs-s-pay],[data-cs-s-tasks]');
@@ -573,7 +634,7 @@
       if(sub&&sub.screen==='progress')return progressSubHTML(c,o.apply(this,arguments),sub.view);
       return progressHTML(c);
     });
-    w('csTrainerHubHTML',o=>function(c){const h=o.apply(this,arguments);return c&&cgsOn(c)?trainerHTML(c,h):h;});
+    w('csTrainerHubHTML',o=>function(c){const h=o.apply(this,arguments);const card=c?selfCardHTML(c):'';return c&&cgsOn(c)?trainerHTML(c,h)+card:h+card;});
     w('capLiveNavScreens',o=>function(){
       if(!cgsOn())return o.apply(this,arguments);
       const vis=id=>typeof capClientSectionVisible!=='function'||capClientSectionVisible(id);
@@ -647,5 +708,5 @@
   install();
 
   Object.assign(window,{cgsOn,cgsTodayHTML:todayHTML,cgsExerciseHTML:exerciseHTML,cgsRestHTML:restHTML,cgsFinishHTML:finishHTML,cgsFinish,
-    cgsRestPause,cgsRestResume,cgsRestAdd,cgsReady,cgsEditLast,cgsBackToRest:backToRest,cgsRecords:records,cgsTrainerCardHTML:trainerCardHTML,cgsTrainerGen:trainerGen});
+    cgsRestPause,cgsRestResume,cgsRestAdd,cgsMode,cgsPref,cgsSelfSet,cgsSelfCardHTML:selfCardHTML,cgsReady,cgsEditLast,cgsBackToRest:backToRest,cgsRecords:records,cgsTrainerCardHTML:trainerCardHTML,cgsTrainerGen:trainerGen});
 })();

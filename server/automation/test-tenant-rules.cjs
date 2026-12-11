@@ -338,6 +338,18 @@ test('linked clients see only their records and explicitly shared libraries', as
   ok(await patch('clients/' + clientA, {weight: 76}, userA), 'locked guide mode does not block other client fields');
   await db.doc('clients/' + clientA).set({guideLock: false}, {merge: true});
   ok(await patch('clients/' + clientA, {guidePrefs: {mode: 'self', at}}, userA), 'unlocked again: client can change guide mode');
+  // UX 3.0: klient wybiera wygląd aplikacji (appModePref), trener może zablokować (appModeLock).
+  ok(await patch('clients/' + clientA, {appModePref: {mode: 'simple', at}}, userA), 'client picks simple app look');
+  ok(await patch('clients/' + clientA, {appModePref: {mode: 'full', at}}, userA), 'client picks full app look');
+  denied(await patch('clients/' + clientA, {appModePref: {mode: 'pro', at}}, userA), 'app look only simple/full');
+  denied(await patch('clients/' + clientA, {appModePref: {mode: 'full', at, admin: true}}, userA), 'app look only known keys');
+  denied(await patch('clients/' + clientA, {appMode: 'full'}, userA), 'client cannot change trainer app look');
+  denied(await patch('clients/' + clientA, {appModeLock: false}, userA), 'client cannot unlock app look');
+  denied(await patch('clients/' + clientSibling, {appModePref: {mode: 'full', at}}, userA), 'no app look on sibling profile');
+  await db.doc('clients/' + clientA).set({appModeLock: true}, {merge: true});
+  denied(await patch('clients/' + clientA, {appModePref: {mode: 'simple', at}}, userA), 'app look locked by trainer');
+  ok(await patch('clients/' + clientA, {weight: 77}, userA), 'locked app look does not block other client fields');
+  await db.doc('clients/' + clientA).set({appModeLock: false}, {merge: true});
 });
 test('account binding cannot be rebound or forged by any trainer', async () => {
   const p = 'clientAccounts/' + userA.uid;

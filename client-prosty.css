@@ -135,3 +135,11 @@
   .cs-s-ring { width: min(48vw, 170px); }
   .cs-s-rest-h { font-size: 1.75rem; }
 }
+
+/* UX 3.0: klientka sama wybiera wygląd (Profil / Trener → „Wygląd aplikacji”), trener może zablokować. */
+.cgs-self { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; margin-top: 12px; }
+.cgs-self .cgs-mode { min-height: 64px; }
+.cgs-self .cgs-mode:disabled { opacity: .6; cursor: not-allowed; }
+.cgs-self-note { margin: 0; color: var(--text-secondary); font-size: .875rem; line-height: 1.4; }
+.cgs-lock { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 8px; font-size: .875rem; color: var(--text-primary); cursor: pointer; }
+.cgs-lock input { width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 auto; }

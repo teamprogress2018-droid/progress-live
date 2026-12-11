@@ -982,6 +982,9 @@ jobs:
       - name: UX 3.0 sprint 2 — tydzień programu, karta programu, pauza przerwy (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_ux3_sprint2_ui.js
+      - name: UX 3.0 sprint 5 — klientka sama przełącza wygląd prosty / pełny (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_ux3_modes_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}

@@ -47,6 +47,11 @@ service cloud.firestore {
     }
     // Prowadzenie w treningu (coach-guide.js): wybór klienta zapisany na koncie, żeby działał na każdym telefonie.
     function guideOpt(m, k) { return !(k in m) || m[k] is bool; }
+    // UX 3.0: klient sam wybiera wygląd aplikacji (prosty / pełny), o ile trener nie zablokował (client.appModeLock).
+    function appModePrefValid(d) {
+      return !('appModePref' in d) || (d.appModePref is map && d.appModePref.keys().hasOnly(['mode', 'at'])
+        && d.appModePref.get('mode', '') in ['simple', 'full'] && smallText(d.appModePref.get('at', ''), 40));
+    }
     function guidePrefsValid(d) {
       return !('guidePrefs' in d) || (d.guidePrefs is map && d.guidePrefs.keys().hasOnly(['mode', 'over', 'at'])
         && d.guidePrefs.get('mode', 'guide') in ['guide', 'key', 'self']
@@ -224,8 +229,11 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'appJoined', 'appJoinedAt', 'inviteAcceptedAt', 'inviteSent', 'appInvited',
           'goal', 'goalDesc', 'level', 'injuries', 'trainingFreq', 'preferredWeekdays',
-          'preferredTrainTime', 'weight', 'baselineDone', 'baselineAt', 'consents', 'guidePrefs'])
+          'preferredTrainTime', 'weight', 'baselineDone', 'baselineAt', 'consents', 'guidePrefs', 'appModePref'])
         && consentsValid(request.resource.data) && guidePrefsValid(request.resource.data)
+        && appModePrefValid(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['appModePref'])
+          || resource.data.get('appModeLock', false) != true)
         // Progress Adaptive: trener może zablokować zmianę trybu prowadzenia przez klienta (client.guideLock).
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['guidePrefs'])
           || resource.data.get('guideLock', false) != true);
