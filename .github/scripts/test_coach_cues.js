@@ -122,7 +122,7 @@ const calls=[];const fetchImpl=async(url,o)=>{calls.push(JSON.parse(o.body).text
   ok('funkcja voiceCueClips: eksport, wdrożenie pilot.sh voice, kopia przy wdrożeniu',/exports\.voiceCueClips/.test(read('server/automation/index.cjs'))&&/functions:autoflow-pending:voiceCueClips/.test(read('server/automation/pilot.sh'))&&/'voice-cues\.cjs'/.test(read('server/automation/prepare-deploy.cjs')));
   ok('aplikacja woła voiceCueClips przez httpsCallable',/window\._voiceCuesCall=httpsCallable\(functions,'voiceCueClips'/.test(idx));
   ok('klucz ElevenLabs tylko w sekrecie (brak klucza w kodzie)',!/sk_[a-z0-9]{20,}/i.test(read('server/automation/voice-cues.cjs')+read('coach-cues.js')+read('coach-guide.js')));
-  ok('firestore.rules: klient zapisuje tylko guidePrefs z listy trybów i opcji',/'consents', 'guidePrefs'\]\)\s*&& consentsValid\(request\.resource\.data\) && guidePrefsValid\(request\.resource\.data\)/.test(fr)&&/\['guide', 'key', 'self'\]/.test(fr));
+  ok('firestore.rules: klient zapisuje tylko guidePrefs z listy trybów i opcji',/'consents', 'guidePrefs'(?:, 'appModePref')?\]\)\s*&& consentsValid\(request\.resource\.data\) && guidePrefsValid\(request\.resource\.data\)/.test(fr)&&/\['guide', 'key', 'self'\]/.test(fr));
   ok('Biblioteka → „⋯” → Wskazówki do ćwiczeń',/id="lib-cues-btn"[^>]*ccOpen\(\)/.test(idx));
   if(failed){console.error(failed+' failed');process.exit(1);}
   console.log('Prowadzenie treningu — OK');
