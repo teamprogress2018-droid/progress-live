@@ -1351,7 +1351,11 @@ function cwWriteLocal(cw,preserveSyncState){
   if(!preserveSyncState)cw.syncState='local';
   try{
     if(!window.localStorage)throw new Error('local-storage-unavailable');
-    localStorage.setItem(cwDraftKey(),JSON.stringify({version:2,state:{...cw,restLeft:0,phase:cw.phase==='rest'?'exercise':cw.phase},savedAt:new Date().toISOString()}));
+    // Przerwa w toku: zapisujemy jej koniec (albo pozostały czas pauzy), żeby po ponownym otwarciu aplikacji wróciła z właściwym czasem.
+    // Kopia szkicu synchronizowana w tle (nie trwający trening) zachowuje zapisaną przerwę.
+    const rr=cw.phase==='rest'&&(cw.restEndsAt||cw.restPaused)?{endsAt:cw.restEndsAt||0,total:cw.restTotal|0,kind:cw.restKind||'',paused:!!cw.restPaused,pausedMs:cw.restPausedMs|0}
+      :(cw!==window._cw?(cw.restResume||null):null);
+    localStorage.setItem(cwDraftKey(),JSON.stringify({version:2,state:{...cw,restLeft:0,phase:cw.phase==='rest'?'exercise':cw.phase,restResume:rr},savedAt:new Date().toISOString()}));
     return true;
   }catch(e){if(!preserveSyncState)cw.syncState='error';return false;}
 }
@@ -1504,7 +1508,8 @@ function cwOpen(planId,dayIdx){
     return;
   }
   if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&cached.sessionId&&cached.phase!=='finish'){
-    window._cw={...cached,active:true,restLeft:0,phase:cached.phase==='rest'?'exercise':cached.phase,syncQueue:Promise.resolve()};
+    window._cw={...cached,active:true,restLeft:0,phase:cached.phase==='rest'?'exercise':cached.phase,syncQueue:Promise.resolve(),
+      restPaused:false,restPausedMs:0,restEndsAt:0,restResume:null,_resumeRest:cached.restResume||null};
     if(typeof notify==='function')notify(cwSyncStateText(window._cw)+' · wznowiono trening');
   }else{
     const now=new Date();
@@ -1521,6 +1526,7 @@ function cwOpen(planId,dayIdx){
   const wrap=document.getElementById('clive-player');
   if(wrap)wrap.hidden=false;
   document.body.classList.add('cw-playing');
+  if(window._cw&&window._cw.phase!=='overview'&&cwResumeRest(window._cw))return;
   cwRender();
 }
 
@@ -1545,6 +1551,23 @@ function cwClose(force){
   renderClientLive();
 }
 
+/** Wznowienie przerwy zapisanej w szkicu (restResume): true = przerwa wróciła z pozostałym czasem albo jako pauza. */
+function cwResumeRest(cw){
+  const rr=cw&&cw._resumeRest;if(!rr)return false;
+  cw._resumeRest=null;
+  if(!cw.exercises||!cw.exercises[cw.exIdx])return false;
+  const ms=rr.paused?(rr.pausedMs|0):((Number(rr.endsAt)||0)-Date.now());
+  if(ms<1500)return false;
+  cw._restResumed=true;
+  cwStartRest(Math.ceil(ms/1000),rr.kind);
+  cw._restResumed=false;
+  cw.restEndsAt=Date.now()+ms;cw.restTotal=Math.max(cw.restTotal|0,rr.total|0);
+  if(rr.paused&&typeof cgsRestPause==='function')try{cgsRestPause();}catch(e){}
+  cwWriteLocal(cw,true);
+  cwRender();
+  return true;
+}
+window.cwResumeRest=cwResumeRest;
 function cwBegin(){
   const cw=window._cw;if(!cw)return;
   cw.phase='exercise';
@@ -1562,6 +1585,9 @@ function cwBegin(){
   },1000);
   cwEnsureEmomClock();
   cwQueuePersist(cw,'in_progress');
+  // Wznowienie po zamknięciu / odświeżeniu w trakcie przerwy: przerwa wraca z pozostałym czasem (liczonym od jej końca),
+  // pauza zostaje pauzą. Gdy czas minął (< 1,5 s) — zwykły ekran serii.
+  if(cwResumeRest(cw))return;
   cwRender();
   if(typeof pvEmit==='function'&&typeof pvExStartData==='function')pvEmit('EXERCISE_START',pvExStartData(cw,cw.exIdx,true));
 }
@@ -1632,8 +1658,10 @@ function cwStartRest(seconds,kind){
   window._cwRestTimer=setTimeout(restTick,cwRestNextDelay(cw));
   // Nagrania odliczania 5…1 do pamięci zawczasu (głos trenera) — start bez opóźnienia.
   if(typeof pvCountdownPreload==='function')try{pvCountdownPreload();}catch(e){}
+  // Szkic z końcem przerwy od razu w telefonie — odświeżenie lub zabicie aplikacji nie gubi przerwy.
+  cwWriteLocal(cw,true);
   cwRender();
-  if(typeof pvEmit==='function'){
+  if(typeof pvEmit==='function'&&!cw._restResumed){
     const open=(cw.exercises||[]).filter(e=>e&&!e.skipped&&(e.sets||[]).some(s=>!s.done)).length;
     pvEmit('REST_START',{seconds:cw.restLeft,restKey:cw.restId,late:open<=2});
   }

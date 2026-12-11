@@ -985,6 +985,9 @@ jobs:
       - name: UX 3.0 sprint 5 — klientka sama przełącza wygląd prosty / pełny (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_ux3_modes_ui.js
+      - name: Przerwa wraca po ponownym otwarciu aplikacji (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_rest_resume_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}

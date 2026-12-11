@@ -65,6 +65,22 @@ ok('ćwiczenie: nazwa, liczba serii, plan słownie', t.spoken[0]==='Pierwsze ćw
 t.W.pvEmit('EXERCISE_START',t.W.pvExStartData(t.W._cw,0,true));t.finish();
 ok('po odświeżeniu ten sam komunikat się nie powtarza (cw.pvSaid)', t.spoken.length===1&&t.W._cw.pvSaid['ex:0']===1);
 
+// UX 3.0: zmiana ćwiczenia unieważnia stare komunikaty (kolejka + trwająca wypowiedź), bezpieczeństwo zostaje.
+t=makeCtx();withWorkout(t);t.W._cw.exercises.push({name:'Wyciskanie hantli',sets:[{reps:'10',kg:'12'}]});
+t.W.pvEnqueue({text:'Stary komunikat',prio:50,ttl:8000,kind:'info'});
+t.W.pvEnqueue({text:'Motywacja w kolejce',prio:20,ttl:8000,kind:'motiv'});
+t.W.pvEnqueue({text:'Bezpieczeństwo w kolejce',prio:10,ttl:8000,kind:'safety'});
+let c0=t.ctx.__cancels||0;
+t.W._cw.exIdx=1;t.W.pvEmit('EXERCISE_START',t.W.pvExStartData(t.W._cw,1,false));
+ok('zmiana ćwiczenia: trwający komunikat przerwany, zapowiedź od razu', (t.ctx.__cancels||0)-c0>=1&&/Następne ćwiczenie: Wiosłowanie/.test(t.spoken.slice(-1)[0]),t.spoken);
+t.W._cw.exIdx=2;t.W.pvEmit('EXERCISE_START',t.W.pvExStartData(t.W._cw,2,false));
+for(let i=0;i<4;i++)t.finish();
+ok('szybka zmiana dwóch ćwiczeń: ostatnia zapowiedź = bieżące ćwiczenie, motywacja wypada, bezpieczeństwo zostaje',
+  /Następne ćwiczenie: Wyciskanie hantli/.test(t.spoken[t.spoken.indexOf('Bezpieczeństwo w kolejce')-1]||'')&&t.spoken.includes('Bezpieczeństwo w kolejce')&&!t.spoken.includes('Motywacja w kolejce')&&t.spoken.filter(x=>/Wiosłowanie/.test(x)).length===1,t.spoken);
+t=makeCtx();withWorkout(t);t.W.pvEnqueue({text:'Witaj',prio:50,ttl:8000,kind:'info'});
+t.W.pvEmit('EXERCISE_START',t.W.pvExStartData(t.W._cw,0,true));t.finish();
+ok('pierwsze ćwiczenie nie przerywa powitania', t.spoken[0]==='Witaj'&&/Pierwsze ćwiczenie/.test(t.spoken[1]||''),t.spoken);
+
 // kolejka: jeden naraz
 t=makeCtx();withWorkout(t);
 t.W.pvEnqueue({text:'A',prio:40});t.W.pvEnqueue({text:'B',prio:60});

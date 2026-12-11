@@ -394,6 +394,19 @@ function pvSpeak(item,s){
   }catch(e){pvDone(item);}
 }
 /** Zatrzymuje wszystko (wyjście z treningu, wyciszenie, powrót do aplikacji). */
+/** Zmiana ćwiczenia: komunikaty o poprzednim ćwiczeniu są nieaktualne — wypadają z kolejki, a trwający (poza bezpieczeństwem,
+ *  odliczaniem i podsumowaniem) zostaje przerwany. Następna zapowiedź gra od razu. */
+const PV_KEEP_ON_CHANGE={safety:1,countdown:1,summary:1};
+function pvDropStale(){
+  PV.queue=PV.queue.filter(x=>PV_KEEP_ON_CHANGE[x.kind]);
+  const cur=PV.speaking;
+  if(cur&&!PV_KEEP_ON_CHANGE[cur.kind]){
+    PV.speaking=null;clearTimeout(PV.timer);PV.timer=null;
+    try{if(PV.audio){PV.audio.onended=PV.audio.onerror=null;PV.audio.pause();PV.audio=null;}}catch(e){}
+    try{const ss=window.speechSynthesis;if(ss&&(ss.speaking||ss.pending))ss.cancel();}catch(e){}
+  }
+}
+window.pvDropStale=pvDropStale;
 function pvStop(){
   PV.queue=[];PV.countdownUntil=0;
   clearTimeout(PV.timer);PV.timer=null;PV.speaking=null;
@@ -549,6 +562,7 @@ const PV_HANDLERS={
     pvEnqueue({...pvLib('warmupDone'),prio:55,kind:'info',key:'wud'});
   },
   EXERCISE_START(d){
+    if(d&&!d.first)pvDropStale();
     const s=pvSettings();if(!s.info||!d||d.exIdx==null)return;
     const name=pvExName(d.name);
     const lines=[];
