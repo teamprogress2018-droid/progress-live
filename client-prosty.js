@@ -634,7 +634,9 @@
       if(sub&&sub.screen==='progress')return progressSubHTML(c,o.apply(this,arguments),sub.view);
       return progressHTML(c);
     });
-    w('csTrainerHubHTML',o=>function(c){const h=o.apply(this,arguments);const card=c?selfCardHTML(c):'';return c&&cgsOn(c)?trainerHTML(c,h)+card:h+card;});
+    // Karta wyboru wyglądu: w pełnym przed sekcją „Konto” (nad „Wyloguj się”), w prostym na dole zakładki Trener.
+    w('csTrainerHubHTML',o=>function(c){const h=o.apply(this,arguments);const card=c?selfCardHTML(c):'';if(c&&cgsOn(c))return trainerHTML(c,h)+card;
+      const at=h.indexOf('<h2 class="cs-hub-h">Konto</h2>');return card&&at>=0?h.slice(0,at)+card+h.slice(at):h+card;});
     w('capLiveNavScreens',o=>function(){
       if(!cgsOn())return o.apply(this,arguments);
       const vis=id=>typeof capClientSectionVisible!=='function'||capClientSectionVisible(id);
