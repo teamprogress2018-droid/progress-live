@@ -94,6 +94,7 @@
 .cs-s-ring.is-paused .cs-rest-clock { color: var(--text-secondary); }
 .cs-s-paused { display: block; margin-top: 2px; color: var(--text-secondary); font-size: .9375rem; font-weight: 700; }
 .cs-s-rest-adj { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 360px; }
+.cs-s-rest-adj [data-cs-s-pause] { grid-column: 1 / -1; }
 .cs-s-rest-adj .cs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; font-size: 1.0625rem; font-weight: 750; border-color: var(--accent); color: var(--accent-text, var(--accent)); }
 .cs-s-next { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 360px; padding: 14px 16px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-subtle); text-align: left; }
 .cs-s-next-ico { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft, #fce8e8); color: var(--accent); }

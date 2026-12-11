@@ -1034,6 +1034,7 @@ function csSheetHTML(cw){
     const exDone=!ex.skipped&&(ex.sets||[]).length&&(ex.sets||[]).every(x=>x.done);
     body=`${inEx&&typeof csHelpSheet==='function'?`<button type="button" class="cs-btn cs-btn-secondary" data-cs-menu-help onclick="cwOpenSheet('help')">Mam problem — pomóż mi</button>`:''}
       ${inEx?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first data-cs-menu-tech onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie — opis i film</button>`:''}
+      ${typeof pvCanRepeat==='function'&&pvCanRepeat()?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-repeat onclick="cwSheetClose();pvRepeatLast()">Powtórz, co powiedział asystent</button>`:''}
       ${inEx&&cw.exIdx>0?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwNavGo(-1)">← Poprzednie ćwiczenie</button>`:''}
       ${inEx&&csSwapOptions(cw,ex).list.length?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwOpenSheet('swap')">Zamień ćwiczenie (np. sprzęt zajęty)</button>`:''}
       ${inEx&&!exDone&&!ex.skipped?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-skip onclick="cwSkipAsk()">Pomiń ćwiczenie…</button>`:''}

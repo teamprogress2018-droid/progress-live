@@ -44,8 +44,21 @@
     if(acc&&loc)return acc.at>=loc.at?acc:loc;
     return acc||loc;
   }
+  /* Początkująca (poziom na karcie albo program „Silna od Podstaw”) bez wyboru trenera dostaje domyślnie Prosty.
+   * Gdy trener wybrał wygląd (client.appMode) albo klientka sama — liczy się ich wybór, jak dotąd. */
+  const CGS_BEGINNER_PROGRAMS={dp31:1};
+  function cgsBeginnerDefault(c){
+    if(!c)return false;
+    if(String(c.level||'')==='poczatkujacy')return true;
+    try{const p=typeof capClientPlan==='function'?capClientPlan(c):null;if(p&&CGS_BEGINNER_PROGRAMS[p.programId])return true;}catch(e){}
+    return false;
+  }
+  function cgsTrainerMode(c){
+    if(c.appMode==='simple'||c.appMode==='full')return c.appMode;
+    return cgsBeginnerDefault(c)?'simple':'full';
+  }
   function cgsMode(c){
-    const tr=c.appMode==='simple'?'simple':'full';
+    const tr=cgsTrainerMode(c);
     if(c.appModeLock===true)return tr;
     const p=cgsPref(c);
     return p&&p.at>String(c.appModeAt||'')?p.mode:tr;
@@ -238,6 +251,29 @@
   }
 
   /* ══════════════════════════ ĆWICZENIE ══════════════════════════ */
+  /* Wskazówka „W ruchu” z prowadzenia (coach-guide.js, [data-cg-cue]) i notatka trenera z dotychczasowego ekranu
+   * przechodzą do prostego ekranu nad „Seria k z n” — Prosty nie wyłącza prowadzenia krok po kroku. */
+  function cgsCutBlock(html,startTag){
+    const i=html.indexOf(startTag);if(i<0)return '';
+    const re=/<\/?div\b[^>]*>/g;re.lastIndex=i;let depth=0,m;
+    while((m=re.exec(html))){depth+=m[0][1]==='/'?-1:1;if(depth===0)return html.slice(i,re.lastIndex);}
+    return '';
+  }
+  function cgsKeepCue(orig,html){
+    if(!orig||!html||html.includes('data-cg-cue')||html.includes('data-cg-last'))return html;
+    // „Duży podgląd filmu” wyłączony przez prowadzenie: ramka bez miniatury (film dalej po dotknięciu ▶ / w „Technice”).
+    if(orig.includes('cg-novid')&&html.includes('cs-s-media')){
+      html=html.replace(/(<div class="cs-a-video cs-s-media)([^"]*)"/,(m,a,b)=>a+(b.includes('no-media')?b:b+' no-media')+' cg-novid"');
+      const k=html.indexOf('cs-s-media');const j=html.indexOf('<img ',k);const e=j>=0?html.indexOf('>',j):-1;
+      if(j>=0&&e>j&&j-k<600)html=html.slice(0,j)+html.slice(e+1);
+    }
+    const cue=cgsCutBlock(orig,'<div class="cg-cue');
+    const last=cgsCutBlock(orig,'<div class="cg-last"');
+    const note=(orig.match(/<p class="cg-note"[^>]*>[\s\S]*?<\/p>/)||[''])[0];
+    const mark='<p class="cs-s-setno"';
+    if((!cue&&!note&&!last)||!html.includes(mark))return html;
+    return html.replace(mark,note+last+cue+mark);
+  }
   function exerciseHTML(cw,ex){
     const n=cw.exercises.length,idx=cw.exIdx;
     const sets=ex.sets||[];
@@ -362,6 +398,7 @@
         </div>
         <div class="cs-s-rest-adj">
           <button type="button" class="cs-btn cs-btn-secondary" data-cs-s-pause aria-pressed="${paused?'true':'false'}" onclick="${paused?'cgsRestResume()':'cgsRestPause()'}">${ico(paused?'s_play':'s_pause',18)}<span>${paused?'Wznów':'Wstrzymaj'}</span></button>
+          <button type="button" class="cs-btn cs-btn-secondary" data-cs-s-sub aria-label="Przerwa krócej o 15 sekund" onclick="cgsRestAdd(-15)">−15 s</button>
           <button type="button" class="cs-btn cs-btn-secondary" data-cs-s-add aria-label="Przerwa dłużej o 15 sekund" onclick="cgsRestAdd(15)">+15 s</button>
         </div>
         <div class="sr-only" id="cw-rest-live" aria-live="polite"></div>
@@ -424,7 +461,7 @@
   function cgsRestAdd(d){
     const cw=window._cw;if(!cw)return;
     if(cw.restPaused){
-      cw.restPausedMs=Math.min(900000,(cw.restPausedMs||0)+d*1000);cw.restLeft=Math.ceil(cw.restPausedMs/1000);
+      cw.restPausedMs=Math.max(5000,Math.min(900000,(cw.restPausedMs||0)+d*1000));cw.restLeft=Math.ceil(cw.restPausedMs/1000);
       cw.restTotal=Math.max(cw.restTotal|0,cw.restLeft);
       const n=document.getElementById('cw-rest-num');if(n)n.textContent=mmss(cw.restLeft);
       if(typeof csRestRingUpdate==='function')csRestRingUpdate(cw.restLeft);
@@ -542,6 +579,7 @@
         <button type="button" role="radio" aria-checked="${simple?'true':'false'}" class="cgs-mode${simple?' is-on':''}" data-act="cgs-mode" data-cid="${esc(c.id)}" data-mode="simple"${busy?' disabled':''}><b>Prosty</b><small>Dla początkujących: jeden trening na dziś, duże przyciski, przerwa z pauzą.</small></button>
         <button type="button" role="radio" aria-checked="${simple?'false':'true'}" class="cgs-mode${simple?'':' is-on'}" data-act="cgs-mode" data-cid="${esc(c.id)}" data-mode="full"${busy?' disabled':''}><b>Pełny</b><small>Dla zaawansowanych: wszystkie kafelki, statystyki i opcje.</small></button>
       </div>
+      ${!byClient&&c.appMode!=='simple'&&c.appMode!=='full'&&cgsBeginnerDefault(c)?`<p class="wu-sub" data-cgs-default>Domyślnie Prosty: klient początkujący${(()=>{try{const p=capClientPlan(c);return p&&CGS_BEGINNER_PROGRAMS[p.programId]?' (program Silna od Podstaw)':'';}catch(e){return '';}})()}. Twój wybór powyżej go zmieni.</p>`:''}
       ${byClient?`<p class="wu-sub" data-cgs-by-client>Klient sam wybrał ten wygląd${pref.at?' ('+esc(pref.at.slice(8,10)+'.'+pref.at.slice(5,7))+')':''}. Twój wybór powyżej go zmieni.</p>`:''}
       <label class="cgs-lock"><input type="checkbox" data-act="cgs-lock" data-cid="${esc(c.id)}"${c.appModeLock===true?'':' checked'}${busy?' disabled':''}> Klient może sam zmienić wygląd (Profil → Wygląd aplikacji)</label>
       ${simple?(ed?`<label class="wu-search"><span>Zdanie od Ciebie po treningu (maks. 160 znaków)</span>
@@ -666,7 +704,7 @@
       if(!cw||!ex||!cgsOn())return o.apply(this,arguments);
       const html=o.apply(this,arguments);
       if(html&&html.includes('data-cg-prep'))return html;
-      try{return exerciseHTML(cw,ex);}catch(e){return html;}
+      try{return cgsKeepCue(html,exerciseHTML(cw,ex));}catch(e){return html;}
     });
     // Zegar przerwy (tyknięcia z cwStartRest, cwRestAdd) na ekranie przerwy trybu prostego: 00:45 zamiast „45 s”.
     w('csRestClock',o=>function(sec){return cgsOn()&&document.querySelector('#clive-player-inner .cs-s-rest')?mmss(sec):o.apply(this,arguments);});
@@ -709,6 +747,6 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);
   install();
 
-  Object.assign(window,{cgsOn,cgsTodayHTML:todayHTML,cgsExerciseHTML:exerciseHTML,cgsRestHTML:restHTML,cgsFinishHTML:finishHTML,cgsFinish,
+  Object.assign(window,{cgsBeginnerDefault,cgsOn,cgsTodayHTML:todayHTML,cgsExerciseHTML:exerciseHTML,cgsRestHTML:restHTML,cgsFinishHTML:finishHTML,cgsFinish,
     cgsRestPause,cgsRestResume,cgsRestAdd,cgsMode,cgsPref,cgsSelfSet,cgsSelfCardHTML:selfCardHTML,cgsReady,cgsEditLast,cgsBackToRest:backToRest,cgsRecords:records,cgsTrainerCardHTML:trainerCardHTML,cgsTrainerGen:trainerGen});
 })();

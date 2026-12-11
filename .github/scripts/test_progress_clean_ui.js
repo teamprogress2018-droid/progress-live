@@ -30,7 +30,7 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
       window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = {}; window.notify = () => {}; window.persistById = async (c, x) => x;
       try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
       const d = (k) => { const x = new Date(todayYmd() + 'T12:00:00'); x.setDate(x.getDate() - k); return x.toISOString().slice(0, 10); };
-      window.CL = [{ id: 'c1', trainerId: 't', name: 'Klient', status: 'active', goal: o.goal || '', level: o.level || '', preferredWeekdays: [1, 3, 5], journeyGoal: o.goalText ? { text: o.goalText } : null }];
+      window.CL = [{ id: 'c1', trainerId: 't', name: 'Klient', status: 'active', goal: o.goal || '', level: o.level || '', appMode: 'full', preferredWeekdays: [1, 3, 5], journeyGoal: o.goalText ? { text: o.goalText } : null }];
       window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 't', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: d(400),
         days: [{ day: 'A', exercises: [{ name: 'Przysiad', sets: '3', reps: '8' }] }, { day: 'B', exercises: [{ name: 'Wiosłowanie', sets: '3', reps: '10' }] }, { day: 'C', exercises: [{ name: 'Pompki', sets: '3', reps: '10' }] }] }];
       const n = o.offs.length;

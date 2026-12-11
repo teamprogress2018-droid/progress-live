@@ -347,6 +347,8 @@ function pvDone(item){
 function pvPlay(item){
   PV.speaking=item;
   PV.log.push({t:item.text,kind:item.kind,at:pvNow()});if(PV.log.length>50)PV.log.shift();
+  // Ostatnia wypowiedź do „Powtórz” (bez odliczania i bez samych powtórek).
+  if(item.kind!=='countdown'&&item.kind!=='repeat')PV.lastSpoken={...item};
   const s=pvSettings();
   let url=null;
   try{for(const fn of PV.sources){url=fn(item);if(url)break;}}catch(e){url=null;}
@@ -753,6 +755,17 @@ function pvMuteBtnHTML(){
   const on=pvSettings().enabled;
   return `<button type="button" class="pv-mute" data-pv-mute aria-pressed="${on?'false':'true'}" aria-label="${on?'Wycisz asystenta głosowego':'Włącz asystenta głosowego'}" onclick="pvToggleMute()">${pvIcon(on)}</button>`;
 }
+/** „Powtórz”: lektor jeszcze raz mówi ostatni komunikat (tym samym nagraniem). Przerywa to, co mówi teraz. */
+function pvRepeatLast(){
+  const last=PV.lastSpoken;
+  if(!pvSettings().enabled)return false;
+  if(!last||!last.text){if(typeof notify==='function')notify('Asystent nie powiedział jeszcze nic do powtórzenia.');return false;}
+  pvDropStale();
+  const {key,at,ttl,...rest}=last;
+  return pvEnqueue({...rest,kind:'repeat',prio:95,ttl:10000});
+}
+/** Czy jest co powtórzyć (asystent włączony i już coś powiedział w tym treningu). */
+function pvCanRepeat(){return !!(pvSettings().enabled&&PV.lastSpoken&&PV.lastSpoken.text);}
 function pvToggleMute(){
   const s=pvSaveSettings({enabled:!pvSettings().enabled});
   if(!s.enabled)pvStop();
@@ -827,4 +840,4 @@ window.pvNum=pvNum;window.pvNumF=pvNumF;window.pvNumGen=pvNumGen;window.pvOrd=pv
 if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)pvLoadClientPack();}catch(e){}},4000));window.pvRestRound=pvRestRound;window.pvMinRound=pvMinRound;
 window.pvSettings=pvSettings;window.pvRateLabel=pvRateLabel;window.pvMinimalAllows=pvMinimalAllows;window.PV_FREQS=PV_FREQS;window.pvSaveSettings=pvSaveSettings;window.pvEmit=pvEmit;window.pvEnqueue=pvEnqueue;window.pvStop=pvStop;window.pvCountdown=pvCountdown;window.pvRegisterSource=pvRegisterSource;
 window.pvUnlockAudio=pvUnlockAudio;window.pvLoadPack=pvLoadPack;window.pvPackSource=pvPackSource;window.pvAfterSet=pvAfterSet;window.pvExStartData=pvExStartData;window.pvRestCompleteData=pvRestCompleteData;window.pvWorkoutStats=pvWorkoutStats;window.pvReturning=pvReturning;
-window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;
+window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvRepeatLast=pvRepeatLast;window.pvCanRepeat=pvCanRepeat;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;
