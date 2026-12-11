@@ -1,0 +1,59 @@
+/* Progress Guide 1.0 — kroki przewodnika (klient) i Guide Studio (trener). Kolory z tokenów motywu (jasny / ciemny). */
+.pg-step .cs-ex-name { font-size: 1.125rem; }
+.pg-sub { display: flex; justify-content: space-between; gap: 8px; }
+.pg-stepno { font-weight: 700; color: var(--text-secondary); }
+.pg-h { margin: 6px 0 10px; font-size: 1.375rem; font-weight: 800; color: var(--text-primary); }
+.pg-photo { margin: 0 0 12px; border-radius: 16px; overflow: hidden; background: var(--bg-elev, var(--bg-card)); border: 1px solid var(--border); }
+.pg-photo img { display: block; width: 100%; max-height: 42vh; object-fit: contain; background: var(--bg-card); }
+.pg-photo figcaption { padding: 6px 12px; font-size: 0.8125rem; color: var(--text-secondary); }
+.pg-photo.is-none, .pg-photo.is-broken, .pg-video.is-none { padding: 18px 14px; text-align: center; color: var(--text-secondary); font-size: 0.9375rem; border-style: dashed; }
+.pg-photo.is-none p, .pg-video.is-none p { margin: 0; }
+.pg-video { margin: 0 0 12px; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 16 / 9; border: 1px solid var(--border); }
+.pg-video.is-none { background: var(--bg-card); aspect-ratio: auto; }
+.pg-video video, .pg-video iframe, .pg-video img, .pg-video .cs-a-inline { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; }
+.pg-equip, .pg-loc, .pg-dose { margin: 0 0 8px; font-size: 0.9375rem; color: var(--text-primary); }
+.pg-text { margin: 0 0 10px; font-size: 1.0625rem; line-height: 1.5; color: var(--text-primary); }
+.pg-text.is-flash { animation: pg-flash 1.4s ease; }
+@keyframes pg-flash { 0%, 60% { background: var(--accent-soft, rgba(198, 40, 40, .12)); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .pg-text.is-flash { animation: none; outline: 2px solid var(--accent); } }
+.pg-breath { border-left: 3px solid var(--info, #1d6fd1); padding-left: 10px; }
+.pg-errors { border-left: 3px solid var(--warning, #b45309); padding-left: 10px; }
+.pg-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.pg-row .cs-btn { flex: 1 1 140px; min-height: 48px; }
+.pg-rep { min-height: 44px; }
+.pg-honest { margin-top: 4px; }
+.pg-sh-h { margin: 12px 0 4px; font-size: 0.9375rem; }
+.pg-pref { margin: 14px 0 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.pg-pref legend { font-weight: 700; padding: 0 4px; }
+.pg-pref label { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 6px 0; font-size: 0.9375rem; }
+.pg-pref input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+/* Anatomia w 4 rolach (muscle-map.js muscleRolesHTML). Legenda tekstowa zawsze obok kolorów. */
+.mm-roles-wrap { --mm-r1: #d92d20; --mm-r2: #f08c00; --mm-r3: #1d6fd1; --mm-r4: #7c3aed; }
+.mm-m.mm-r-primary { fill: var(--mm-r1); }
+.mm-m.mm-r-synergist { fill: var(--mm-r2); }
+.mm-m.mm-r-stabilizer { fill: var(--mm-r3); }
+.mm-m.mm-r-antagonist { fill: var(--mm-r4); fill-opacity: .55; }
+.mm-dot-primary { background: var(--mm-r1, #d92d20); }
+.mm-dot-synergist { background: var(--mm-r2, #f08c00); }
+.mm-dot-stabilizer { background: var(--mm-r3, #1d6fd1); }
+.mm-dot-antagonist { background: var(--mm-r4, #7c3aed); }
+.mm-roles li { margin: 4px 0; }
+.pg-studio .mm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; --mm-r1: #d92d20; --mm-r2: #f08c00; --mm-r3: #1d6fd1; --mm-r4: #7c3aed; }
+.mm-roles-wrap.mm-compact .mm-svg { max-width: 220px; }
+
+/* Guide Studio (panel trenera) */
+.pg-studio { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.pg-studio h4 { margin: 0 0 6px; font-size: 1rem; }
+.pg-check { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 4px; font-size: 0.875rem; }
+.pg-check li::before { content: "○ "; color: var(--text-secondary); }
+.pg-check li.is-ok::before { content: "✓ "; color: var(--success, #15803d); font-weight: 700; }
+.pg-photo-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.pg-thumb { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.pg-upload { cursor: pointer; }
+.pg-anat { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.pg-anat legend { font-weight: 700; padding: 0 4px; }
+.pg-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.pg-chip { margin-left: 6px; }
+.pg-chip.is-published { background: color-mix(in srgb, var(--success, #15803d) 16%, transparent); color: var(--success, #15803d); }
+.pg-chip.is-approved, .pg-chip.is-review { background: color-mix(in srgb, var(--info, #1d6fd1) 14%, transparent); }

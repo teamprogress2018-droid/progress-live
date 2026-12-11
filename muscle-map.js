@@ -178,7 +178,41 @@
     if(pick)pick.textContent=(MUSCLE_LABELS[d.m]||d.m)+(d.role?' — '+d.role:'');
   });
 
-  const api={MUSCLE_IDS,MUSCLE_LABELS,MUSCLE_RULES,parseMuscles,muscleMapHTML,muscleMapData,muscleMapExHTML,mmNorm};
+  /* Progress Guide — anatomia funkcjonalna w 4 rolach (czerwony główne, pomarańczowy synergiści, niebieski
+   * stabilizacja, fioletowy antagoniści — tylko edukacyjnie). Wejście: teksty ról jak w opisie trenera.
+   * Każdy mięsień trafia do jednej roli (pierwszeństwo: główne → synergiści → stabilizacja → antagoniści).
+   * Legenda tekstowa zawsze (kolor nie jest jedynym nośnikiem informacji). */
+  const MM_ROLES=[['primary','Główne','główny'],['synergist','Synergiści','synergista'],['stabilizer','Stabilizacja','stabilizator'],['antagonist','Antagoniści (tylko dla wiedzy)','antagonista']];
+  function muscleRoleIds(roles){
+    const out={},used=new Set();
+    MM_ROLES.forEach(([k])=>{
+      const ids=[];mmSplit(mmNorm((roles&&roles[k])||'')).forEach(seg=>{const r=MUSCLE_RULES.find(x=>x[0].test(seg));if(r)r[1].forEach(id=>{if(!used.has(id)){used.add(id);ids.push(id);}});});
+      out[k]=ids;
+    });
+    return out;
+  }
+  function muscleRolesHTML(roles,opts){
+    const ids=muscleRoleIds(roles);const o=opts||{};
+    const roleOf=id=>{const r=MM_ROLES.find(([k])=>ids[k].includes(id));return r||null;};
+    const shapes=list=>list.map(([id,tag,attrs,single])=>{
+      const r=roleOf(id);const cls='mm-m'+(r?' mm-r-'+r[0]:'');
+      const title=`<title>${mmEsc(MUSCLE_LABELS[id])}${r?' — '+r[2]:''}</title>`;
+      const one=`<${tag} class="${cls}" ${attrs}>${title}</${tag}>`;
+      return single?one:one+`<g transform="matrix(-1 0 0 1 110 0)">${one}</g>`;
+    }).join('');
+    const any=MM_ROLES.some(([k])=>ids[k].length);
+    const aria=MM_ROLES.filter(([k])=>roles&&roles[k]).map(([k,l])=>l+': '+roles[k]).join('. ');
+    const svg=any?`<svg class="mm-svg" viewBox="0 0 230 236" role="img" aria-label="${mmEsc(aria)}" focusable="false">
+      <g class="mm-fig"><g class="mm-body">${BODY}</g>${shapes(FRONT)}</g>
+      <g class="mm-fig" transform="translate(120 0)"><g class="mm-body">${BODY}</g>${shapes(BACK)}</g></svg>
+      <div class="mm-caps" aria-hidden="true"><span>Przód</span><span>Tył</span></div>`:'';
+    const legend=`<ul class="mm-legend mm-roles">${MM_ROLES.filter(([k])=>roles&&String(roles[k]||'').trim()).map(([k,l])=>
+      `<li data-mm-role="${k}"><span class="mm-dot mm-dot-${k}" aria-hidden="true"></span><b>${mmEsc(l)}:</b> ${mmEsc(roles[k])}</li>`).join('')}</ul>`;
+    if(!any&&!/<li/.test(legend))return '';
+    return `<div class="mm mm-roles-wrap${o.compact?' mm-compact':''}" data-muscle-roles>${svg}${legend}</div>`;
+  }
+
+  const api={MUSCLE_IDS,MUSCLE_LABELS,MUSCLE_RULES,parseMuscles,muscleMapHTML,muscleMapData,muscleMapExHTML,mmNorm,muscleRoleIds,muscleRolesHTML,MM_ROLES};
   Object.assign(root,api);
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

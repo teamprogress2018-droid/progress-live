@@ -100,7 +100,9 @@
     if(typeof window.queryByTrainerId!=='function')return null;
     CG.loadedFor=tid;
     CG.loading=(async()=>{
-      try{const rows=await window.queryByTrainerId('exerciseCues',tid);window.EX_CUES=(rows||[]).filter(x=>x&&x.status==='approved');}
+      try{const rows=await window.queryByTrainerId('exerciseCues',tid);window.EX_CUES=(rows||[]).filter(x=>x&&x.status==='approved');
+        // Progress Guide: tylko opublikowane przewodniki (status wskazówek bez znaczenia; szkice wskazówek nie trafiają do EX_CUES).
+        window.EX_GUIDES=(rows||[]).filter(x=>x&&x.guide&&x.guide.status==='published').map(x=>({id:x.id,name:x.name,guide:x.guide}));}
       catch(e){if(!Array.isArray(window.EX_CUES))window.EX_CUES=[];}
       await cgLoadVoice();
       if(window._cw){cgPrefetch(window._cw);cgRerender();}

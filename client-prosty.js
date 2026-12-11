@@ -703,7 +703,7 @@
     w('cwSimpleExerciseHTML',o=>function(cw,ex){
       if(!cw||!ex||!cgsOn())return o.apply(this,arguments);
       const html=o.apply(this,arguments);
-      if(html&&html.includes('data-cg-prep'))return html;
+      if(html&&(html.includes('data-cg-prep')||html.includes('data-pg-step')))return html;
       try{return cgsKeepCue(html,exerciseHTML(cw,ex));}catch(e){return html;}
     });
     // Zegar przerwy (tyknięcia z cwStartRest, cwRestAdd) na ekranie przerwy trybu prostego: 00:45 zamiast „45 s”.

@@ -146,7 +146,7 @@
       ${CC.err?`<p class="cc-err" role="alert">${esc(CC.err)}</p>`:''}
       <ul class="cc-list">${shown.map(r=>`<li><button type="button" class="cc-row" data-act="cc-edit" data-name="${esc(r.name)}">
         <span class="cc-row-name">${esc(r.name)}${r.base?' <em>Baza Progress</em>':''}</span>
-        <span class="cc-chip is-${r.state}">${esc(ccStateLabel(r))}</span></button></li>`).join('')||'<li class="cc-empty">Nic tu nie ma.</li>'}</ul>`;
+        <span class="cc-chip is-${r.state}">${esc(ccStateLabel(r))}</span>${typeof pgsChip==='function'?pgsChip(r.name):''}</button></li>`).join('')||'<li class="cc-empty">Nic tu nie ma.</li>'}</ul>`;
   }
   let ccListTimer=null;
   function ccRenderListSoon(){clearTimeout(ccListTimer);ccListTimer=setTimeout(()=>{const body=document.getElementById('cc-body');if(!body||CC.open)return;
@@ -175,7 +175,8 @@
         <button type="button" class="btn btn-ghost btn-sm" data-act="cc-save" data-status="draft"${busy?' disabled':''}>${approved?'Cofnij zatwierdzenie':'Zapisz szkic'}</button>
         <button type="button" class="btn btn-primary btn-sm" data-act="cc-save" data-status="approved"${busy?' disabled':''}>${busy==='save'?'Zapisuję…':'✓ Zatwierdź'}</button>
         ${approved?`<button type="button" class="btn btn-ghost btn-sm" data-act="cc-record" data-name="${esc(e.name)}"${busy?' disabled':''}>${busy==='rec'?'Nagrywam… (do 30 s)':ccRecorded(cue)?'Nagrane Twoim głosem ✓':'🎙 Nagraj moim głosem'}</button>`:''}
-      </div>`;
+      </div>
+      ${typeof pgsStudioHTML==='function'?pgsStudioHTML(e.name):''}`;
   }
   function ccPatch(f,v){if(!CC.edit)return;CC.edit[f]=f==='care'?String(v||''):String(v||'').split('\n');CC.edit.source=CC.edit.source==='ai'?'ai-edited':CC.edit.source;}
   async function ccSave(status){
