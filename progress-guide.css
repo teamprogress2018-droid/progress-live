@@ -57,3 +57,51 @@
 .pg-chip { margin-left: 6px; }
 .pg-chip.is-published { background: color-mix(in srgb, var(--success, #15803d) 16%, transparent); color: var(--success, #15803d); }
 .pg-chip.is-approved, .pg-chip.is-review { background: color-mix(in srgb, var(--info, #1d6fd1) 14%, transparent); }
+
+/* ---- Wygląd kroków wg makiety Piotra (11.12): grafitowe karty „KROK k/n”, duże zdjęcie, podpis z głośnikiem ---- */
+#clive-player-inner:has(> .pg-step), .pg-step { background: #0f0f11; color: #f5f5f7; }
+.pg-step { --pg-card: #1c1c1f; --pg-line: #2c2c31; --pg-muted: #a8a8b0; --pg-red: #ff4d4d; min-height: 100%; }
+.pg-step .cs-ex-top { background: #0f0f11; border-bottom: 1px solid var(--pg-line); color: #f5f5f7; }
+.pg-step .cs-ex-top .cs-back-btn, .pg-step .cs-ex-top .cs-help-btn, .pg-step .cs-ex-top .pv-mute { color: #f5f5f7; background: transparent; border-color: transparent; }
+.pg-brand { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 4px; font-size: 0.875rem; min-width: 0; }
+.pg-brand b { color: var(--pg-red); letter-spacing: .02em; font-weight: 800; }
+.pg-brand span { color: #f5f5f7; white-space: nowrap; }
+.pg-step .cs-ex-body { padding-top: 8px; }
+.pg-exname { margin: 2px 0 10px; font-size: 0.9375rem; font-weight: 700; color: var(--pg-muted); }
+.pg-card { background: var(--pg-card); border: 1px solid var(--pg-line); border-radius: 18px; padding: 14px 12px 12px; touch-action: pan-y; will-change: transform; }
+.pg-kicker { margin: 0 0 4px; font-size: 0.8125rem; font-weight: 700; letter-spacing: .04em; color: var(--pg-muted); }
+.pg-step .pg-h { margin: 0 0 12px; font-size: 1.75rem; line-height: 1.15; font-weight: 800; color: #fff; }
+.pg-media { position: relative; margin: 0 0 12px; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid var(--pg-line); }
+.pg-media img { display: block; width: 100%; max-height: 46vh; min-height: 180px; object-fit: contain; background: #fff; }
+.pg-media figcaption { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 8px; background: rgba(20, 20, 22, .78); color: #fff; font-size: 0.75rem; font-weight: 600; }
+.pg-media.is-none, .pg-media.is-broken { display: grid; place-items: center; gap: 4px; min-height: 200px; background: #26262b; border: 1px dashed #4a4a52; color: #d5d5dc; text-align: center; padding: 16px; }
+.pg-media.is-none span { font-weight: 700; }
+.pg-media.is-none small { color: var(--pg-muted); }
+.pg-media.pg-video { background: #000; aspect-ratio: 16 / 10; }
+.pg-media.pg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #fff; }
+.pg-media.pg-pair figure { position: relative; margin: 0; }
+.pg-media.pg-pair img { min-height: 160px; }
+.pg-say { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; font-size: 1.0625rem; line-height: 1.45; color: #fff; }
+.pg-say-btn { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -8px 0 -8px -8px; border: 0; border-radius: 12px; background: transparent; color: var(--pg-red); cursor: pointer; }
+.pg-say-btn:focus-visible { outline: 3px solid var(--pg-red); outline-offset: 1px; }
+.pg-say.is-flash span, .pg-say span.is-flash { animation: pg-flash 1.4s ease; }
+.pg-note { margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.45; color: #e6e6ea; }
+.pg-note b { color: #fff; }
+.pg-step .pg-breath { border-left: 3px solid #4c8dff; padding-left: 10px; }
+.pg-step .pg-errors { border-left: 3px solid #f0a23a; padding-left: 10px; }
+.pg-chip-btn { flex: 1 1 140px; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid #3a3a41; background: #26262b; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pg-chip-btn:focus-visible { outline: 3px solid var(--pg-red); outline-offset: 2px; }
+.pg-honest { margin: 6px 0 0; font-size: 0.8125rem; color: var(--pg-muted); }
+.pg-dots { display: flex; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+.pg-dots span { width: 8px; height: 8px; border-radius: 50%; background: #3a3a41; }
+.pg-dots span.is-done { background: #8a8a93; }
+.pg-dots span.is-on { width: 22px; border-radius: 6px; background: var(--pg-red); }
+.pg-swipe-tip { margin: 0 0 4px; text-align: center; font-size: 0.8125rem; color: var(--pg-muted); }
+.pg-step .cs-ex-foot { background: #0f0f11; border-top: 1px solid var(--pg-line); }
+@media (max-width: 340px) { .pg-step .pg-h { font-size: 1.5rem; } .pg-brand { font-size: 0.8125rem; } }
+
+/* Guide Studio — sloty zdjęć */
+.pg-photos { display: grid; gap: 6px; margin: 8px 0; }
+.pg-photos .pg-photo-edit { margin: 0; }
+.pg-thumb.is-none { display: inline-block; background: var(--bg-elev, #f1f2f4); border: 1px dashed var(--border); }
+.pg-slot-l { flex: 1; min-width: 140px; font-size: 0.875rem; }

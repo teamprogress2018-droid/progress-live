@@ -94,15 +94,16 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     await setup(page, {});
     ok(tag + 'start ćwiczenia z przewodnikiem: krok „Znajdź sprzęt”', (await step(page)) === 'find', await step(page));
     let t = await txt(page);
-    ok(tag + 'Znajdź sprzęt: opis, sprzęt, „Krok 1 z 3”, brak zdjęcia oznaczony uczciwie', /Znajdź sprzęt/.test(t) && /Hantel lub kettlebell/.test(t) && /Krok 1 z 3/.test(t) && (/w przygotowaniu/.test(t) || await page.$('[data-pg-photo="library"]')), t.slice(0, 400));
-    const sizes = await page.$$eval('[data-pg-primary], [data-pg-nofind], [data-pg-busy], [data-pg-repeat]', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.right)]; }));
+    ok(tag + 'Znajdź sprzęt: KROK 1/3, tytuł, zdjęcie lub uczciwy brak, sprzęt, podpis z głośnikiem', /KROK 1\/3/.test(t) && /Znajdź sprzęt/.test(t) && /Hantel lub kettlebell/.test(t) && /PROGRESS LIVE/.test(t) && /Ćwiczenie 1\/5/.test(t) && !!(await page.$('.pg-media')) && !!(await page.$('.pg-say [data-pg-repeat]')), t.slice(0, 400));
+    const sizes = await page.$$eval('[data-pg-primary], [data-pg-nofind], [data-pg-busy], .pg-say [data-pg-repeat]', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.right)]; }));
     ok(tag + '4 przyciski ≥ 44 px i w ekranie', sizes.length === 4 && sizes.every(([w, h, r]) => w >= 44 && h >= 44 && r <= vp.width + 1), JSON.stringify(sizes));
     ok(tag + 'jeden główny przycisk „Znalazłam sprzęt”', (await page.$$('#clive-player-inner .cs-btn-primary')).length === 1 && /Znalazłam sprzęt/.test(await page.$eval('[data-pg-primary]', (b) => b.innerText)));
+    ok(tag + 'karta ciemna (makieta), kropki kroków', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.pg-card')).backgroundColor; return c === 'rgb(28, 28, 31)' && document.querySelectorAll('.pg-dots span').length === 3; }));
     await page.waitForTimeout(600);
     ok(tag + 'głos: „Twoje kolejne ćwiczenie to przysiad goblet…” (Progress Voice)', await page.evaluate(() => window.__said.some((s) => /Twoje kolejne ćwiczenie to przysiad goblet\. Znajdź stojak/.test(s))), JSON.stringify(await page.evaluate(() => window.__said)));
     // Powtórz instrukcję
     const n0 = await page.evaluate(() => window.__said.length);
-    await page.tap('[data-pg-repeat]'); await page.waitForTimeout(500);
+    await page.tap('.pg-say [data-pg-repeat]'); await page.waitForTimeout(500);
     ok(tag + '„Powtórz instrukcję” mówi jeszcze raz', await page.evaluate((n) => window.__said.length > n && /Znajdź stojak/.test(window.__said[window.__said.length - 1]), n0));
     // Nie mogę znaleźć
     await page.tap('[data-pg-nofind]'); await page.waitForTimeout(100);
@@ -114,13 +115,27 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     ok(tag + '„Sprzęt jest zajęty” → istniejący panel „Mam problem / sprzęt zajęty”', await page.evaluate(() => /^help-busy|^swap/.test(window._cw.sheet && window._cw.sheet.kind || '')), await page.evaluate(() => window._cw.sheet && window._cw.sheet.kind));
     await page.evaluate(() => cwSheetClose()); await page.waitForTimeout(60);
     ok(tag + 'stan przewodnika w szkicu treningu (wznowienie)', await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('progress-live-client-workout-v2:')); return !!k && /"pg":\{"0":"find"\}/.test(localStorage.getItem(k)) || window._cw.pg[0] === 'find'; }));
+    // Swipe (prawdziwe zdarzenia dotyku): w lewo = dalej, w prawo = wstecz.
+    {
+      const cdp = await ctx.newCDPSession(page);
+      const sw = async (x0, x1) => { const y = Math.round(vp.height * 0.45);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+        for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 8, y }] }); await page.waitForTimeout(25); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(350); };
+      await sw(Math.round(vp.width * 0.8), Math.round(vp.width * 0.2));
+      ok(tag + 'swipe w lewo: „Znajdź sprzęt” → „Przygotuj się”', (await step(page)) === 'setup', await step(page));
+      await sw(Math.round(vp.width * 0.2), Math.round(vp.width * 0.8));
+      ok(tag + 'swipe w prawo: z powrotem do „Znajdź sprzęt”', (await step(page)) === 'find', await step(page));
+      await sw(Math.round(vp.width * 0.2), Math.round(vp.width * 0.8));
+      ok(tag + 'swipe w prawo na pierwszym kroku: nic się nie dzieje', (await step(page)) === 'find');
+    }
     // Znalazłam → stanowisko
     await page.tap('[data-pg-primary="found"]'); await page.waitForTimeout(150);
     t = await txt(page);
-    ok(tag + 'Przygotuj stanowisko: tekst, ciężar z planu 16 kg, „Stanowisko gotowe”', (await step(page)) === 'setup' && /Trzymaj ciężar przed klatką/.test(t) && /Ciężar z planu: 16 kg/.test(t) && /Stanowisko gotowe/.test(t) && /Krok 2 z 3/.test(t), t.slice(0, 300));
+    ok(tag + 'Przygotuj się: KROK 2/3, tekst, ciężar z planu 16 kg, brak zdjęcia oznaczony, „Stanowisko gotowe”', (await step(page)) === 'setup' && /Przygotuj się/.test(t) && /Trzymaj ciężar przed klatką/.test(t) && /Ciężar z planu: 16 kg/.test(t) && /Stanowisko gotowe/.test(t) && /KROK 2\/3/.test(t) && /Materiał w przygotowaniu/.test(t), t.slice(0, 300));
     await page.tap('[data-pg-primary="setup"]'); await page.waitForTimeout(150);
     t = await txt(page);
-    ok(tag + 'Technika: opis, oddychanie, błędy, plan serii, film oznaczony jako w przygotowaniu', (await step(page)) === 'technique' && /Zginaj biodra/.test(t) && /Oddychanie:/.test(t) && /Unikaj:/.test(t) && /Plan: 2 serie po 10 powtórzeń, ciężar 16 kg/.test(t) && /Film techniki jest w przygotowaniu/.test(t) && /nie ocenia Twojej techniki/.test(t), t.slice(0, 500));
+    ok(tag + 'Technika: opis, oddychanie, błędy, plan serii, film oznaczony jako w przygotowaniu', (await step(page)) === 'technique' && /Zginaj biodra/.test(t) && /Oddychanie:/.test(t) && /Unikaj:/.test(t) && /Plan: 2 serie po 10 powtórzeń, ciężar 16 kg/.test(t) && /Wykonaj ćwiczenie/.test(t) && /Materiał w przygotowaniu/.test(t) && /nie ocenia Twojej techniki/.test(t), t.slice(0, 500));
     // Anatomia
     await page.tap('[data-pg-muscles]'); await page.waitForTimeout(100);
     const an = await page.evaluate(() => { const s = document.querySelector('.cs-sheet'); return { t: s ? s.innerText : '', red: s ? s.querySelectorAll('.mm-r-primary').length : 0, roles: s ? [...s.querySelectorAll('[data-mm-role]')].map((x) => x.getAttribute('data-mm-role')).join() : '' }; });
@@ -146,7 +161,7 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
 
     // 2. Skrócone prowadzenie + ćwiczenie robione wcześniej → zaczyna od stanowiska.
     await setup(page, { short: true, doneBefore: true });
-    ok(tag + 'skrócone prowadzenie i ćwiczenie znane: start od „Przygotuj stanowisko” (Krok 1 z 2)', (await step(page)) === 'setup' && /Krok 1 z 2/.test(await txt(page)), await step(page));
+    ok(tag + 'skrócone prowadzenie i ćwiczenie znane: start od „Przygotuj się” (KROK 1/2)', (await step(page)) === 'setup' && /KROK 1\/2/.test(await txt(page)), await step(page));
 
     // 3. Przewodnik nieopublikowany (zatwierdzony) → klient go nie widzi.
     await setup(page, { status: 'approved' });

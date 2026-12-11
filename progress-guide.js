@@ -91,10 +91,19 @@
       anatomy:{primary:'mięśnie skośne brzucha i pozostałe mięśnie stabilizujące tułów przeciwko rotacji',synergist:'',stabilizer:'mięsień poprzeczny brzucha, stabilizatory bioder i obręczy barkowej',antagonist:''},
       anatomyNote:'Główne zadanie to przeciwdziałanie rotacji — bez klasycznego podziału na agonistę i antagonistę.'}
   ];
+  PG_PILOT.unshift({ref:'EX-LEG',name:'Wyprosty nóg maszyna',title:'Prostowanie nóg na maszynie',equipment:'Maszyna do prostowania nóg (siedzisko, oparcie, wałek przy podudziach)',
+    find:'Znajdź maszynę z siedziskiem, oparciem i ruchomym wałkiem na wysokości dolnej części podudzi.',
+    setup:'Usiądź, oprzyj plecy, ustaw kolana na wysokości osi obrotu maszyny i umieść wałek nad kostkami.',
+    technique:'Powoli prostuj nogi, a następnie kontroluj ich opuszczanie. Nie szarp ciężarem.',
+    breath:'Wykonaj wydech podczas prostowania nóg i wdech podczas opuszczania.',
+    errors:'Nie odrywaj pośladków od siedziska, nie szarp ciężarem i nie prostuj kolan gwałtownie do końca.',
+    anatomy:{primary:'czworogłowy uda',synergist:'',stabilizer:'mięśnie brzucha',antagonist:'dwugłowy uda (tył uda)'},
+    anatomyNote:'Tył uda jest tu antagonistą — pokazany tylko dla wiedzy, nie pracuje jako główny mięsień.'});
   const PG_STATUSES=[['none','Brak materiału'],['prep','W przygotowaniu'],['review','Do weryfikacji'],['approved','Zatwierdzony'],['published','Opublikowany']];
   const PG_TEXTS=[['find','Znajdź sprzęt','Jak rozpoznać sprzęt (bez lokalizacji, chyba że ją znasz).'],['setup','Przygotuj stanowisko','Ustawienie i pozycja.'],
     ['technique','Technika','Jak wykonać ruch.'],['breath','Oddychanie','Kiedy wdech, kiedy wydech.'],['errors','Najczęstsze błędy','Czego unikać.']];
   const PG_PHOTO_MAX=1280;
+  const PG_IMG_SLOTS=[['studioImg','1. Maszyna / sprzęt (Twoje studio)'],['setupImg','2. Przygotowanie stanowiska'],['startImg','3. Pozycja START'],['endImg','3. Pozycja KONIEC']];
   function pgPilotFor(name){const k=key(name);return PG_PILOT.find(p=>key(p.name)===k)||null;}
 
   /* ---------- Dane ---------- */
@@ -186,76 +195,107 @@
 
   /* ---------- Widoki ---------- */
   function icon(k,s){return typeof csIcon==='function'?csIcon(k,s):'';}
-  function pgShell(cw,ex,stepNo,stepOf,title,inner,primary){
+  /* Wygląd kroków (makieta Piotra 11.12): ciemna karta „KROK k/n”, duży tytuł, duże zdjęcie, podpis z głośnikiem.
+   * Przesunięcie palcem w lewo = dalej (jak główny przycisk), w prawo = poprzedni krok. Ostatni krok → ekran serii. */
+  function pgTitle(st,g){
+    if(st==='find')return /maszyn|wyciąg|wyciag|suwnic/i.test(g.equipment||'')?'Znajdź maszynę':'Znajdź sprzęt';
+    if(st==='setup')return 'Przygotuj się';
+    return 'Wykonaj ćwiczenie';
+  }
+  function pgMissing(label){return `<div class="pg-media is-none" data-pg-media="none" role="note"><span>${esc(label)}</span><small>Materiał w przygotowaniu</small></div>`;}
+  function pgImg(src,alt,cap){return `<figure class="pg-media" data-pg-media="img"><img src="${esc(src)}" alt="${esc(alt)}" onerror="this.closest('.pg-media').classList.add('is-broken');this.remove()">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;}
+  function pgMediaHTML(st,ex,g){
+    if(st==='find'){
+      const im=pgEquipImage(ex,g);
+      if(!im)return pgMissing('Zdjęcie sprzętu');
+      return pgImg(im.src,g.equipment||ex.name,im.kind==='studio'?'Sprzęt w Twoim studiu':im.kind==='universal'?'Przykładowy sprzęt':'Ilustracja ćwiczenia');
+    }
+    if(st==='setup')return g.setupImg?pgImg(g.setupImg,'Przygotowanie stanowiska',''):pgMissing('Zdjęcie przygotowania stanowiska');
+    const vk=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
+    if(vk&&typeof csInlineVideoHTML==='function')return `<div class="pg-media pg-video" data-pg-video="${vk}">${csInlineVideoHTML(ex).replace(/\scontrols autoplay/,' controls autoplay muted loop')}</div>`;
+    if(g.startImg||g.endImg)return `<div class="pg-media pg-pair" data-pg-media="pair">${g.startImg?`<figure><img src="${esc(g.startImg)}" alt="Pozycja początkowa"><figcaption>START</figcaption></figure>`:''}${g.endImg?`<figure><img src="${esc(g.endImg)}" alt="Pozycja końcowa"><figcaption>KONIEC</figcaption></figure>`:''}</div>`;
+    return pgMissing('Film lub ilustracja START / KONIEC');
+  }
+  function pgStepHTML(cw,ex,st,g){
+    const steps=pgStepsOf(cw,cw.exIdx,g);const no=Math.max(1,steps.indexOf(st)+1);const of=steps.length;
     const n=cw.exercises.length;
-    return `<div class="cs-ex pg-step" data-pg-step="${esc(cw.pg[cw.exIdx])}">
-      <div class="cs-ex-top">
+    const sayTxt=st==='find'?g.find:st==='setup'?g.setup:g.technique;
+    const say=`<p class="pg-say" data-pg-${st==='find'?'find':st==='setup'?'setup':'tech'}><button type="button" class="pg-say-btn" data-pg-repeat aria-label="Odsłuchaj instrukcję" onclick="pgRepeat()">${pgSpeakerSVG()}</button><span>${esc(sayTxt)}</span></p>`;
+    let extra='',primary='';
+    if(st==='find'){
+      extra=`${g.equipment?`<p class="pg-note" data-pg-equip><b>Sprzęt:</b> ${esc(g.equipment)}</p>`:''}${g.location?`<p class="pg-note" data-pg-loc><b>W studiu:</b> ${esc(g.location)}</p>`:''}
+        <div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">Nie mogę znaleźć</button><button type="button" class="pg-chip-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button></div>`;
+      primary=pgG('Znalazłam maszynę','Znalazłem maszynę','Mam sprzęt');
+      if(!/maszyn/i.test(pgTitle(st,g)))primary=pgG('Znalazłam sprzęt','Znalazłem sprzęt','Mam sprzęt');
+    }else if(st==='setup'){
+      const s=(ex.sets||[]).find(x=>!x.done)||{};const kg=String(s.kg==null?'':s.kg).trim();const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';
+      extra=kg&&kg!=='0'?`<p class="pg-note" data-pg-load><b>Ciężar z planu:</b> ${esc(typeof csNum==='function'?csNum(kg):kg)} ${esc(unit||'kg')}</p>`:'';
+      primary='Stanowisko gotowe';
+    }else{
+      extra=`${g.breath?`<p class="pg-note pg-breath" data-pg-breath><b>Oddychanie:</b> ${esc(g.breath)}</p>`:''}
+        ${g.errors?`<p class="pg-note pg-errors" data-pg-errors><b>Unikaj:</b> ${esc(g.errors)}</p>`:''}
+        <p class="pg-note" data-pg-dose>${esc(pgDoseText(ex))}</p>
+        ${pgHasAnatomy(g)?`<div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-muscles onclick="cwOpenSheet('help-pg-muscles')">Jakie mięśnie pracują?</button></div>`:''}
+        <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>`;
+      primary=pgG('Jestem gotowa','Jestem gotowy','Jestem gotowy/a');
+    }
+    const dots=steps.map((x,i)=>`<span class="${i+1===no?'is-on':i+1<no?'is-done':''}"></span>`).join('');
+    const pk={find:'found',setup:'setup',technique:'ready'}[st];
+    return `<div class="cs-ex pg-step" data-pg-step="${esc(st)}">
+      <div class="cs-ex-top pg-top">
         <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${icon('back',24)}</button>
-        <h2 class="cs-ex-name" title="${esc(ex.name)}">${esc(ex.name)}</h2>
+        <p class="pg-brand"><b>PROGRESS LIVE</b><span>Ćwiczenie ${cw.exIdx+1}/${n}</span></p>
         ${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}
         <button type="button" class="cs-help-btn" data-cs-help aria-label="Pomoc i opcje" onclick="cwMenu()">?</button>
       </div>
-      <div class="cs-ex-scroll"><div class="cs-ex-body">
-        <p class="cs-ex-sub pg-sub"><span>Ćwiczenie ${cw.exIdx+1} z ${n}</span><span class="pg-stepno" data-pg-stepno>Krok ${stepNo} z ${stepOf}</span></p>
-        <h3 class="pg-h">${esc(title)}</h3>
-        ${inner}
+      <div class="cs-ex-scroll pg-scroll" data-pg-swipe><div class="cs-ex-body">
+        <p class="pg-exname" title="${esc(ex.name)}">${esc(g.title||ex.name)}</p>
+        <section class="pg-card" aria-labelledby="pg-h">
+          <p class="pg-kicker" data-pg-stepno>KROK ${no}/${of}</p>
+          <h3 class="pg-h" id="pg-h">${esc(pgTitle(st,g))}</h3>
+          ${pgMediaHTML(st,ex,g)}
+          ${say}
+          ${extra}
+        </section>
+        <div class="pg-dots" aria-hidden="true">${dots}</div>
+        <p class="pg-swipe-tip">Przesuń palcem w lewo, aby przejść dalej</p>
       </div></div>
-      <div class="cs-ex-foot">${primary}</div>
+      <div class="cs-ex-foot"><button type="button" class="cs-btn cs-btn-primary" data-pg-primary="${pk}" onclick="pgAdvance()">${icon('check',22)}<span>${esc(primary)}</span></button></div>
     </div>`;
   }
-  function pgPhotoHTML(ex,g){
-    const im=pgEquipImage(ex,g);
-    if(!im)return `<div class="pg-photo is-none" data-pg-photo="none" role="note"><p>Zdjęcie tego sprzętu jest w przygotowaniu. Szukaj po opisie poniżej albo zapytaj trenera.</p></div>`;
-    const cap=im.kind==='studio'?'Sprzęt w Twoim studiu':im.kind==='universal'?'Przykładowy sprzęt':'Ilustracja ćwiczenia';
-    return `<figure class="pg-photo" data-pg-photo="${im.kind}"><img src="${esc(im.src)}" alt="${esc(g.equipment||ex.name)}" loading="eager" onerror="this.closest('.pg-photo').classList.add('is-broken');this.remove()"><figcaption>${cap}</figcaption></figure>`;
-  }
+  function pgPhotoHTML(ex,g){return pgMediaHTML('find',ex,g);}
+  function pgSpeakerSVG(){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';}
   function pgStepsOf(cw,idx,g){
-    // Ile kroków ma to ćwiczenie dziś (do „Krok k z n”).
     const ex=cw.exercises[idx];const done=typeof cgTimesDone==='function'?cgTimesDone(ex.name):0;
     const list=[];if(g.find&&!(pgPref()==='short'&&done>0))list.push('find');if(g.setup)list.push('setup');list.push('technique');
     return list;
   }
-  function pgStepHTML(cw,ex,st,g){
-    const steps=pgStepsOf(cw,cw.exIdx,g);const no=Math.max(1,steps.indexOf(st)+1);const of=steps.length;
-    const rep=`<button type="button" class="cs-btn cs-btn-ghost pg-rep" data-pg-repeat onclick="pgRepeat()">↻ Powtórz instrukcję</button>`;
-    if(st==='find'){
-      const found=pgG('Znalazłam sprzęt','Znalazłem sprzęt','Mam sprzęt');
-      const inner=`${pgPhotoHTML(ex,g)}
-        ${g.equipment?`<p class="pg-equip" data-pg-equip><b>Sprzęt:</b> ${esc(g.equipment)}</p>`:''}
-        <p class="pg-text" data-pg-find>${esc(g.find)}</p>
-        ${g.location?`<p class="pg-loc" data-pg-loc><b>W studiu:</b> ${esc(g.location)}</p>`:''}
-        <div class="pg-row">
-          <button type="button" class="cs-btn cs-btn-ghost" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">${pgG('Nie mogę znaleźć','Nie mogę znaleźć','Nie mogę znaleźć')}</button>
-          <button type="button" class="cs-btn cs-btn-ghost" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button>
-        </div>${rep}`;
-      return pgShell(cw,ex,no,of,'Znajdź sprzęt',inner,`<button type="button" class="cs-btn cs-btn-primary" data-pg-primary="found" onclick="pgAdvance()">${icon('check',22)}<span>${found}</span></button>`);
-    }
-    if(st==='setup'){
-      const s=(ex.sets||[]).find(x=>!x.done)||{};const kg=String(s.kg==null?'':s.kg).trim();
-      const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';
-      const inner=`${g.setupImg?`<figure class="pg-photo" data-pg-photo="setup"><img src="${esc(g.setupImg)}" alt="Przygotowane stanowisko" onerror="this.closest('.pg-photo').remove()"></figure>`:''}
-        <p class="pg-text" data-pg-setup>${esc(g.setup)}</p>
-        ${kg&&kg!=='0'?`<p class="pg-dose" data-pg-load><b>Ciężar z planu:</b> ${esc(typeof csNum==='function'?csNum(kg):kg)} ${esc(unit||'kg')}</p>`:''}
-        ${rep}`;
-      return pgShell(cw,ex,no,of,'Przygotuj stanowisko',inner,`<button type="button" class="cs-btn cs-btn-primary" data-pg-primary="setup" onclick="pgAdvance()">${icon('check',22)}<span>Stanowisko gotowe</span></button>`);
-    }
-    // technique
-    const vk=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
-    const video=vk&&typeof csInlineVideoHTML==='function'
-      ?`<div class="pg-video" data-pg-video="${vk}">${csInlineVideoHTML(ex).replace(/\scontrols autoplay/,' controls autoplay muted loop')}</div>`
-      :`<div class="pg-video is-none" data-pg-video="none" role="note"><p>Film techniki jest w przygotowaniu. Poniżej masz opis ruchu.</p></div>`;
-    const ready=pgG('Jestem gotowa','Jestem gotowy','Jestem gotowy/a');
-    const inner=`${video}
-      <p class="pg-text" data-pg-tech>${esc(g.technique)}</p>
-      ${g.breath?`<p class="pg-text pg-breath" data-pg-breath><b>Oddychanie:</b> ${esc(g.breath)}</p>`:''}
-      ${g.errors?`<p class="pg-text pg-errors" data-pg-errors><b>Unikaj:</b> ${esc(g.errors)}</p>`:''}
-      <p class="pg-dose" data-pg-dose>${esc(pgDoseText(ex))}</p>
-      <div class="pg-row">
-        ${pgHasAnatomy(g)?`<button type="button" class="cs-btn cs-btn-ghost" data-pg-muscles onclick="cwOpenSheet('help-pg-muscles')">Jakie mięśnie pracują?</button>`:''}
-        ${rep}
-      </div>
-      <p class="cg-honest pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>`;
-    return pgShell(cw,ex,no,of,'Technika',inner,`<button type="button" class="cs-btn cs-btn-primary" data-pg-primary="ready" onclick="pgAdvance()">${icon('check',22)}<span>${ready}</span></button>`);
+  /** Krok wstecz (przesunięcie w prawo). */
+  function pgBack(){
+    const cw=window._cw;if(!cw)return false;const ex=cw.exercises[cw.exIdx];const g=ex&&pgPublished(ex.name);if(!g)return false;
+    const st=pgStage(cw,cw.exIdx);const steps=pgStepsOf(cw,cw.exIdx,g);const i=steps.indexOf(st);
+    if(i<=0)return false;
+    if(typeof pvStop==='function'&&window.PV&&window.PV.speaking&&String(window.PV.speaking.key||'').startsWith('pg:'))try{pvStop();}catch(e){}
+    cw.pg[cw.exIdx]=steps[i-1];
+    if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw);}catch(e){}
+    if(typeof cwRender==='function')cwRender();
+    return true;
+  }
+  function pgBindSwipe(){
+    const area=document.querySelector('#clive-player-inner .pg-scroll[data-pg-swipe]');
+    if(!area||typeof plSwipe!=='function')return;
+    const card=()=>area.querySelector('.pg-card');
+    plSwipe(area,{
+      ignore:'.pg-video,.pg-row,.cs-sheet,iframe,video',
+      canGo:dir=>{const cw=window._cw;if(!cw||cw.sheet)return false;if(dir==='next')return true;
+        const ex=cw.exercises[cw.exIdx];const g=ex&&pgPublished(ex.name);const st=pgStage(cw,cw.exIdx);return !!(g&&pgStepsOf(cw,cw.exIdx,g).indexOf(st)>0);},
+      onMove:(dx,dir,ok)=>{if(typeof plSwipeFollow==='function')plSwipeFollow(card(),ok?dx:dx*0.3);},
+      onCancel:()=>{if(typeof plSwipeFollow==='function')plSwipeFollow(card(),null);},
+      onSwipe:dir=>{if(typeof plSwipeFollow==='function')plSwipeFollow(card(),null);
+        if(typeof plHaptic==='function')try{plHaptic();}catch(e){}
+        if(dir==='next')pgAdvance();else pgBack();
+        const c=document.querySelector('#clive-player-inner .pg-card');if(c&&typeof plSwipeAnimate==='function')plSwipeAnimate(c,dir);}
+    });
   }
   function pgHasAnatomy(g){const a=g&&g.anatomy;return !!(a&&['primary','synergist','stabilizer','antagonist'].some(k=>String(a[k]||'').trim()));}
 
@@ -352,6 +392,12 @@
       };
       w._pg=true;window.cwSimpleExerciseHTML=w;
     }
+    // Swipe między krokami: po każdym przerysowaniu treningu.
+    const oRender=window.cwRender;
+    if(typeof oRender==='function'&&!oRender._pg){
+      const w=function(){const r=oRender.apply(this,arguments);try{pgBindSwipe();}catch(e){}return r;};
+      w._pg=true;window.cwRender=w;
+    }
     // Arkusze „help-pg-…” obok „Mam problem”.
     const oHelp=window.csHelpSheet;
     if(typeof oHelp==='function'&&!oHelp._pg){
@@ -401,7 +447,7 @@
     return `<span class="cc-chip pg-chip is-${esc(s)}" data-pg-chip="${esc(s)}">Przewodnik: ${esc(pgsStatusLabel(s))}${!g&&p?' (pilotaż)':''}</span>`;}
   function pgsComplete(g){
     if(!g)return {texts:0,photo:false,video:false,anatomy:false};
-    return {texts:PG_TEXTS.filter(([f])=>String(g[f]||'').trim()).length,photo:!!(g.studioImg||g.img),anatomy:pgHasAnatomy(g)};
+    return {texts:PG_TEXTS.filter(([f])=>String(g[f]||'').trim()).length,photo:!!(g.studioImg||g.img),photos:PG_IMG_SLOTS.filter(([f])=>g[f]).length,anatomy:pgHasAnatomy(g)};
   }
   function pgsStudioHTML(name){
     const cur=pgGuide(name);const pilot=pgPilotFor(name);
@@ -417,21 +463,24 @@
       <p class="cc-intro">Klient w wyglądzie Prostym przejdzie: znajdź sprzęt → przygotuj stanowisko → technika. Widzi przewodnik dopiero po statusie „Opublikowany”.</p>
       <ul class="pg-check" data-pg-complete>
         <li class="${c.texts===5?'is-ok':''}">Instrukcje: ${c.texts} z 5</li>
-        <li class="${c.photo?'is-ok':''}">Zdjęcie sprzętu: ${c.photo?'jest':'brak'}${!c.photo&&typeof exThumbUrl==='function'&&exThumbUrl(name)?' (pokażemy ilustrację z biblioteki)':''}</li>
+        <li class="${c.photos===4?'is-ok':''}">Zdjęcia: ${c.photos||0} z 4 — sprzęt: ${c.photo?'jest':'brak'}${!c.photo&&typeof exThumbUrl==='function'&&exThumbUrl(name)?' (pokażemy ilustrację z biblioteki)':''}</li>
         <li class="${hasVideo?'is-ok':''}">Film techniki: ${hasVideo?'jest w bibliotece':'brak — dodaj w Bibliotece'}</li>
         <li class="${c.anatomy?'is-ok':''}">Anatomia: ${c.anatomy?'opisana':'brak'}</li>
         <li>Nagrania głosem: synteza telefonu (nagrania ElevenLabs — po Twojej decyzji o kosztach)</li>
       </ul>
       ${pilot&&!cur?`<button type="button" class="btn btn-ghost btn-sm" data-act="pg-pilot" data-name="${esc(name)}">Wczytaj teksty pilotażu (${esc(pilot.ref)})</button>`:''}
       ${pilot&&pilot.variantNote?`<p class="cc-warn">${esc(pilot.variantNote)}</p>`:''}
+      <label class="cc-field"><span>Nazwa dla klienta <em>opcjonalnie</em></span><input type="text" data-pg-f="title" value="${esc(e.title||'')}" placeholder="${esc(name)}" oninput="pgsPatch('title',this.value)"></label>
       <label class="cc-field"><span>Sprzęt</span><input type="text" data-pg-f="equipment" value="${esc(e.equipment||'')}" oninput="pgsPatch('equipment',this.value)"></label>
       ${PG_TEXTS.map(([f,l,h])=>field(f,l,h)).join('')}
       <label class="cc-field"><span>Gdzie w studiu <em>opcjonalnie</em></span><small>Tylko gdy znasz miejsce (np. „przy oknie, druga maszyna”). Bez tego aplikacja nie podaje lokalizacji.</small><input type="text" data-pg-f="location" value="${esc(e.location||'')}" oninput="pgsPatch('location',this.value)"></label>
-      <div class="pg-photo-edit">
-        ${e.studioImg?`<img src="${esc(e.studioImg)}" alt="Zdjęcie sprzętu w studiu" class="pg-thumb">`:''}
-        <label class="btn btn-ghost btn-sm pg-upload">${e.studioImg?'Zmień zdjęcie sprzętu (studio)':'Dodaj zdjęcie sprzętu ze studia'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="pgsUpload(this.files&&this.files[0])"></label>
-        ${e.studioImg?`<button type="button" class="btn btn-ghost btn-sm" data-act="pg-photo-del">Usuń zdjęcie</button>`:''}
-      </div>
+      <div class="pg-photos" data-pg-photos>${PG_IMG_SLOTS.map(([f,l])=>`<div class="pg-photo-edit" data-pg-slot="${f}">
+        ${e[f]?`<img src="${esc(e[f])}" alt="${esc(l)}" class="pg-thumb">`:`<span class="pg-thumb is-none" aria-hidden="true"></span>`}
+        <span class="pg-slot-l">${esc(l)}</span>
+        <label class="btn btn-ghost btn-sm pg-upload">${e[f]?'Zmień':'Dodaj zdjęcie'}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="pgsUpload(this.files&&this.files[0],'${f}')"></label>
+        ${e[f]?`<button type="button" class="btn btn-ghost btn-sm" data-act="pg-photo-del" data-f="${f}">Usuń</button>`:''}
+      </div>`).join('')}</div>
+      <p class="cc-rules">Tylko własne zdjęcia studia albo materiały z licencją. Zdjęcia z internetu bez zgody autora nie mogą trafić do aplikacji.</p>
       <fieldset class="pg-anat"><legend>Anatomia (słowami, jak na treningu)</legend>
         ${af('primary','Główne')}${af('synergist','Synergiści')}${af('stabilizer','Stabilizacja')}${af('antagonist','Antagoniści — tylko edukacyjnie')}
         <div class="pg-anat-prev">${typeof muscleRolesHTML==='function'?muscleRolesHTML(e.anatomy,{compact:true}):''}</div>
@@ -473,7 +522,7 @@
     const guide={equipment:String(e.equipment||'').trim(),location:String(e.location||'').trim(),
       find:String(e.find||'').trim(),setup:String(e.setup||'').trim(),technique:String(e.technique||'').trim(),breath:String(e.breath||'').trim(),errors:String(e.errors||'').trim(),
       anatomy:{primary:String(e.anatomy&&e.anatomy.primary||'').trim(),synergist:String(e.anatomy&&e.anatomy.synergist||'').trim(),stabilizer:String(e.anatomy&&e.anatomy.stabilizer||'').trim(),antagonist:String(e.anatomy&&e.anatomy.antagonist||'').trim()},
-      anatomyNote:String(e.anatomyNote||'').trim(),studioImg:String(e.studioImg||''),img:String(e.img||''),setupImg:String(e.setupImg||''),
+      anatomyNote:String(e.anatomyNote||'').trim(),studioImg:String(e.studioImg||''),img:String(e.img||''),setupImg:String(e.setupImg||''),startImg:String(e.startImg||''),endImg:String(e.endImg||''),title:String(e.title||'').trim(),
       source:String(e.source||'').trim(),license:String(e.license||'').trim(),ref:String(e.ref||prev.ref||''),
       status,version:(Number(prev.version)||0)+1,updatedAt:now,
       reviewedAt:status==='approved'||status==='published'?now:(prev.reviewedAt||''),reviewedBy:status==='approved'||status==='published'?(window._uid||''):(prev.reviewedBy||'')};
@@ -502,7 +551,8 @@
       return jpg?{blob:jpg,ext:'jpg',type:'image/jpeg'}:null;
     }catch(e){return null;}
   }
-  async function pgsUpload(file){
+  async function pgsUpload(file,field){
+    field=PG_IMG_SLOTS.some(x=>x[0]===field)?field:'studioImg';
     if(!file||!PGS.edit)return;
     if(!/^image\/(jpeg|png|webp)$/.test(file.type)){PGS.err='Wybierz zdjęcie JPG, PNG albo WebP.';pgsRerender();return;}
     if(typeof window._uploadBytes!=='function'||typeof window._storageRef!=='function'||!window._storage||!window._uid){PGS.err='Wgrywanie zdjęć jest teraz niedostępne. Odśwież aplikację.';pgsRerender();return;}
@@ -510,10 +560,10 @@
     try{
       const small=await pgsShrink(file)||{blob:file,ext:(file.type.split('/')[1]||'jpg').replace('jpeg','jpg'),type:file.type};
       const slug=typeof exerciseSlug==='function'?exerciseSlug(PGS.edit._name):key(PGS.edit._name).replace(/[^a-z0-9]+/g,'-');
-      const path='exercise-media/'+window._uid+'/guide/'+slug+'-'+Date.now().toString(36)+'.'+small.ext;
+      const path='exercise-media/'+window._uid+'/guide/'+slug+'-'+field.replace('Img','')+'-'+Date.now().toString(36)+'.'+small.ext;
       const ref=window._storageRef(window._storage,path);
       await window._uploadBytes(ref,small.blob,{contentType:small.type});
-      PGS.edit.studioImg=await window._getDownloadURL(ref);
+      PGS.edit[field]=await window._getDownloadURL(ref);
       if(!PGS.edit.license)PGS.edit.license='Własne zdjęcie studia';
     }catch(e){PGS.err='Nie udało się wgrać zdjęcia. Sprawdź połączenie i spróbuj ponownie.';}
     PGS.busy=false;pgsRerender();
@@ -526,10 +576,10 @@
   if(typeof uiAction==='function'){
     uiAction('pg-save',d=>pgsSave(d.status));
     uiAction('pg-pilot',d=>pgsPilot(d.name));
-    uiAction('pg-photo-del',()=>{if(PGS.edit){PGS.edit.studioImg='';pgsRerender();}});
+    uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgRepeat,pgOpenSheet,pgPref,pgSetPref,pgSheet,pgDoseText,
+  Object.assign(window,{PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
   pgInstallClient();
 })();
