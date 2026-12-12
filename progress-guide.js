@@ -99,6 +99,46 @@
     errors:'Nie odrywaj pośladków od siedziska, nie szarp ciężarem i nie prostuj kolan gwałtownie do końca.',
     anatomy:{primary:'czworogłowy uda',synergist:'',stabilizer:'mięśnie brzucha',antagonist:'dwugłowy uda (tył uda)'},
     anatomyNote:'Tył uda jest tu antagonistą — pokazany tylko dla wiedzy, nie pracuje jako główny mięsień.'});
+  /* Pilotaż maszyn (Progress Equipment): szkice tekstów do zatwierdzenia przez trenera (status przy wczytaniu = szkic). */
+  PG_PILOT.push(
+    {ref:'EQ002',name:'Uginanie nóg siedząc',equipment:'Maszyna do uginania nóg siedząc',
+      find:'Znajdź maszynę z siedziskiem, oparciem, wałkiem nad udami i drugim wałkiem pod łydkami.',
+      setup:'Usiądź, oprzyj plecy i ustaw kolana na wysokości osi obrotu maszyny. Opuść górny wałek na uda, a łydki połóż na dolnym wałku.',
+      technique:'Zginaj kolana, przyciągając wałek pod siedzisko. Powoli wróć do wyprostu.',
+      breath:'Wykonaj wydech podczas zginania kolan i wdech podczas powrotu.',
+      errors:'Nie unoś bioder z siedziska i nie pozwalaj, aby ciężar gwałtownie wracał.',
+      anatomy:{primary:'mięśnie kulszowo-goleniowe (tył uda)',synergist:'mięsień brzuchaty łydki',stabilizer:'mięśnie tułowia',antagonist:'czworogłowy uda'}},
+    {ref:'EQ003',name:'Wyciskanie nogami',equipment:'Suwnica 45° (platforma na stopy, oparcie, obciążenie na prowadnicach)',
+      find:'Znajdź suwnicę ustawioną pod kątem, z dużą platformą na stopy, oparciem i obciążeniem na prowadnicach.',
+      setup:'Usiądź, oprzyj plecy i głowę, postaw stopy na platformie na szerokość bioder. Zwolnij blokady dopiero w stabilnej pozycji.',
+      technique:'Uginaj kolana, opuszczając platformę w kontrolowany sposób, a następnie wypchnij ją, nie blokując kolan do końca.',
+      breath:'Wykonaj wdech podczas opuszczania platformy i wydech podczas wypychania.',
+      errors:'Nie odrywaj pośladków od oparcia, nie prostuj kolan gwałtownie do końca i nie schodź poza komfortowy zakres.',
+      anatomy:{primary:'czworogłowy uda, pośladkowy wielki',synergist:'przywodziciel wielki',stabilizer:'mięśnie brzucha',antagonist:''}},
+    {ref:'EQ009',name:'Wyciskanie na maszynie',equipment:'Maszyna do wyciskania na klatkę (chest press)',
+      find:'Znajdź maszynę z siedziskiem, wysokim oparciem i dwoma uchwytami na wysokości klatki piersiowej.',
+      setup:'Ustaw siedzisko tak, aby uchwyty były na wysokości środka klatki piersiowej. Oprzyj plecy i stopy.',
+      technique:'Wypchnij uchwyty przed siebie, nie prostując łokci gwałtownie do końca, a następnie powoli wróć.',
+      breath:'Wykonaj wydech podczas wypychania i wdech podczas powrotu.',
+      errors:'Nie odrywaj pleców od oparcia i nie unoś barków w kierunku uszu.',
+      anatomy:{primary:'mięsień piersiowy większy',synergist:'przednia część mięśnia naramiennego, triceps',stabilizer:'stabilizatory łopatki',antagonist:''}},
+    {ref:'EQ010',name:'Wyciskanie barków maszyna',equipment:'Maszyna do wyciskania nad głowę (shoulder press)',
+      find:'Znajdź maszynę z pionowym oparciem i uchwytami na wysokości barków, które wypycha się nad głowę.',
+      setup:'Ustaw siedzisko tak, aby uchwyty były mniej więcej na wysokości barków. Oprzyj plecy i stopy.',
+      technique:'Wypchnij uchwyty nad głowę, nie prostując łokci gwałtownie do końca. Powoli wróć do pozycji początkowej.',
+      breath:'Wykonaj wydech podczas wypychania i wdech podczas opuszczania.',
+      errors:'Nie wyginaj mocno dolnej części pleców i nie opuszczaj uchwytów poza komfortowy zakres.',
+      anatomy:{primary:'przednia i środkowa część mięśnia naramiennego',synergist:'triceps',stabilizer:'mięśnie tułowia i stabilizatory łopatki',antagonist:''}},
+    {ref:'EQ008',name:'Butterfly (peck deck)',equipment:'Butterfly (pec deck) — siedzisko, oparcie i dwa ruchome ramiona',
+      find:'Znajdź maszynę z siedziskiem, oparciem i dwoma ruchomymi ramionami z uchwytami po bokach.',
+      setup:'Ustaw siedzisko tak, aby uchwyty były na wysokości klatki piersiowej. Oprzyj plecy i lekko ugnij łokcie.',
+      technique:'Złącz ramiona przed sobą łukiem, a następnie powoli rozsuń je do komfortowego rozciągnięcia.',
+      breath:'Wykonaj wydech podczas złączania ramion i wdech podczas rozsuwania.',
+      errors:'Nie odrywaj pleców od oparcia i nie rozsuwaj ramion poza komfortowy zakres.',
+      anatomy:{primary:'mięsień piersiowy większy',synergist:'przednia część mięśnia naramiennego',stabilizer:'stabilizatory łopatki',antagonist:''}}
+  );
+  /** 10 ćwiczeń pilotażowych z grafiką maszyny (start Progress Guide na maszynach). */
+  const PG_PILOT_MACHINES=['Wyprosty nóg maszyna','Uginanie nóg siedząc','Wyciskanie nogami','Ściąganie drążka wyciąg','Wiosłowanie wyciągiem siedząc','Wyciskanie na maszynie','Wyciskanie barków maszyna','Butterfly (peck deck)','Prostowanie tricepsa wyciąg','Wyciskanie Pallofa'];
   /* Progress Equipment 1.0 — własne grafiki maszyn (AI, styl Progress), assets/guide/equipment/EQxxx.webp.
    * Każda wymaga weryfikacji trenera: trafia do klienta tylko jako `guide.img` opublikowanego przewodnika. */
   const PG_EQ_DIR='assets/guide/equipment/';
@@ -150,8 +190,12 @@
 
   /* ---------- Ustawienia klienta: pełne / skrócone prowadzenie ---------- */
   function pgPrefKey(){return 'pl_pg_mode_v1:'+(window._clientId||'guest');}
-  function pgPref(){try{return localStorage.getItem(pgPrefKey())==='short'?'short':'full';}catch(e){return 'full';}}
-  function pgSetPref(m){try{localStorage.setItem(pgPrefKey(),m==='short'?'short':'full');}catch(e){}const cw=window._cw;if(cw&&typeof cwRender==='function')cwRender();}
+  /* Warianty: A „full” — krok po kroku; B „one” — wszystko na jednym ekranie; C „auto” — adaptacyjnie
+   * (nowe ćwiczenie = A, robione 1–2 razy = bez „Znajdź sprzęt”, robione 3+ razy = jeden ekran). Dawne „short” = C. */
+  const PG_MODES={full:'A — krok po kroku',one:'B — wszystko na jednym ekranie',auto:'C — prowadzenie adaptacyjne'};
+  function pgPref(){try{const v=localStorage.getItem(pgPrefKey())||new URLSearchParams(location.search).get('pg')||'';
+    if(v==='short')return 'auto';return PG_MODES[v]?v:'full';}catch(e){return 'full';}}
+  function pgSetPref(m){try{localStorage.setItem(pgPrefKey(),PG_MODES[m]?m:'full');}catch(e){}const cw=window._cw;if(cw&&typeof cwRender==='function')cwRender();}
   function pgGuided(){try{return typeof cgsOn==='function'&&!!cgsOn();}catch(e){return false;}}
   function pgGender(){
     try{const c=(window.CL||[]).find(x=>x&&x.id===window._clientId)||{};const g=String(c.gender||c.sex||'').toLowerCase();
@@ -169,8 +213,7 @@
     cw.pg=cw.pg||{};
     let st=cw.pg[idx];
     if(st==null){
-      const done=typeof cgTimesDone==='function'?cgTimesDone(ex.name):0;
-      st=g.find&&!(pgPref()==='short'&&done>0)?'find':g.setup?'setup':'technique';
+      st=pgStepsOf(cw,idx,g)[0];
       cw.pg[idx]=st;
     }
     if(st==='done')return '';
@@ -178,10 +221,9 @@
     cw.cgPrep=cw.cgPrep||{};cw.cgPrep[idx]=1;
     return st;
   }
-  function pgNext(st,g){
-    if(st==='find')return g.setup?'setup':'technique';
-    if(st==='setup')return 'technique';
-    return 'done';
+  function pgNext(st,g,cw,idx){
+    const steps=cw?pgStepsOf(cw,idx,g):['find','setup','technique'];const i=steps.indexOf(st);
+    return i>=0&&i<steps.length-1?steps[i+1]:'done';
   }
 
   /* ---------- Głos (Progress Voice) ---------- */
@@ -191,6 +233,7 @@
     if(st==='find')return ['Twoje kolejne ćwiczenie to '+name.toLowerCase()+'.',g.find];
     if(st==='setup')return [g.setup];
     if(st==='technique')return [g.technique,g.breath,pgDoseText(ex)];
+    if(st==='one')return ['Twoje kolejne ćwiczenie to '+name.toLowerCase()+'.',g.find,g.setup,g.technique];
     return [];
   }
   function pgSay(st,ex,g,force){
@@ -260,6 +303,38 @@
         <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>`;
       primary=pgG('Jestem gotowa','Jestem gotowy','Jestem gotowy/a');
     }
+    if(st==='one'){
+      const s1=(ex.sets||[]).find(x=>!x.done)||{};const kg=String(s1.kg==null?'':s1.kg).trim();const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';
+      const sec=(f,l)=>g[f]?`<h4 class="pg-one-h">${esc(l)}</h4><p class="pg-note" data-pg-one="${f}">${esc(g[f])}</p>`:'';
+      const one=`<div class="cs-ex pg-step pg-one" data-pg-step="one">
+      <div class="cs-ex-top pg-top">
+        <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${icon('back',24)}</button>
+        <p class="pg-brand"><b>PROGRESS LIVE</b><span>Ćwiczenie ${cw.exIdx+1}/${n}</span></p>
+        ${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}
+        <button type="button" class="cs-help-btn" data-cs-help aria-label="Pomoc i opcje" onclick="cwMenu()">?</button>
+      </div>
+      <div class="cs-ex-scroll pg-scroll"><div class="cs-ex-body">
+        <section class="pg-card" aria-labelledby="pg-h">
+          <p class="pg-kicker" data-pg-stepno>PRZEWODNIK · JEDEN EKRAN</p>
+          <h3 class="pg-h" id="pg-h">${esc(g.title||ex.name)}</h3>
+          ${pgMediaHTML('find',ex,g)}
+          <p class="pg-say" data-pg-find><button type="button" class="pg-say-btn" data-pg-repeat aria-label="Odsłuchaj instrukcję" onclick="pgRepeat()">${pgSpeakerSVG()}</button><span>${esc(g.find||g.equipment||'')}</span></p>
+          ${sec('setup','Ustawienie')}
+          ${kg&&kg!=='0'?`<p class="pg-note" data-pg-load><b>Ciężar z planu:</b> ${esc(typeof csNum==='function'?csNum(kg):kg)} ${esc(unit||'kg')}</p>`:''}
+          ${(()=>{const m=pgMediaHTML('technique',ex,g);return /data-pg-media="none"/.test(m)?'':`<h4 class="pg-one-h">Technika</h4>${m}`;})()}
+          ${g.technique?`<p class="pg-note" data-pg-tech>${esc(g.technique)}</p>`:''}
+          ${g.breath?`<p class="pg-note pg-breath" data-pg-breath><b>Oddychanie:</b> ${esc(g.breath)}</p>`:''}
+          ${g.errors?`<p class="pg-note pg-errors" data-pg-errors><b>Unikaj:</b> ${esc(g.errors)}</p>`:''}
+          <p class="pg-note" data-pg-dose>${esc(pgDoseText(ex))}</p>
+          <div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">Nie mogę znaleźć</button><button type="button" class="pg-chip-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button>
+          ${pgHasAnatomy(g)?`<button type="button" class="pg-chip-btn" data-pg-muscles onclick="cwOpenSheet('help-pg-muscles')">Jakie mięśnie pracują?</button>`:''}</div>
+          <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>
+        </section>
+      </div></div>
+      <div class="cs-ex-foot"><button type="button" class="cs-btn cs-btn-primary" data-pg-primary="ready" onclick="pgAdvance()">${icon('check',22)}<span>${esc(pgG('Jestem gotowa','Jestem gotowy','Jestem gotowy/a'))}</span></button></div>
+    </div>`;
+      return one;
+    }
     const dots=steps.map((x,i)=>`<span class="${i+1===no?'is-on':i+1<no?'is-done':''}"></span>`).join('');
     const pk={find:'found',setup:'setup',technique:'ready'}[st];
     return `<div class="cs-ex pg-step" data-pg-step="${esc(st)}">
@@ -288,7 +363,9 @@
   function pgSpeakerSVG(){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';}
   function pgStepsOf(cw,idx,g){
     const ex=cw.exercises[idx];const done=typeof cgTimesDone==='function'?cgTimesDone(ex.name):0;
-    const list=[];if(g.find&&!(pgPref()==='short'&&done>0))list.push('find');if(g.setup)list.push('setup');list.push('technique');
+    const mode=pgPref();
+    if(mode==='one'||(mode==='auto'&&done>=3))return ['one'];
+    const list=[];if(g.find&&!(mode==='auto'&&done>0))list.push('find');if(g.setup)list.push('setup');list.push('technique');
     return list;
   }
   /** Krok wstecz (przesunięcie w prawo). */
@@ -327,7 +404,7 @@
     const st=pgStage(cw,cw.exIdx);if(!st)return;
     if(typeof pvStop==='function'&&window.PV&&window.PV.speaking&&String(window.PV.speaking.key||'').startsWith('pg:'))try{pvStop();}catch(e){}
     if(typeof pvUnlockAudio==='function')try{pvUnlockAudio();}catch(e){}
-    cw.pg[cw.exIdx]=pgNext(st,g);
+    cw.pg[cw.exIdx]=pgNext(st,g,cw,cw.exIdx);
     cw.pgLog=(cw.pgLog||[]).concat([{exerciseName:ex.name,step:st,at:new Date().toISOString()}]);
     if(cw.pg[cw.exIdx]==='done'&&typeof cgMarkSeen==='function')try{cgMarkSeen(ex.name);}catch(e){}
     if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw);}catch(e){}
@@ -373,9 +450,8 @@
         <p class="cs-sheet-text pg-dose">${esc(pgDoseText(ex))}</p>
         ${pgHasAnatomy(g)?btn('data-pg-act="muscles"','Jakie mięśnie pracują?'):''}
         ${btn('data-pg-act="say"','↻ Odsłuchaj instrukcję')}
-        <fieldset class="pg-pref" data-pg-pref><legend>Przy kolejnym treningu (wygląd Prosty)</legend>
-          <label><input type="radio" name="pg-pref" value="full"${pref==='full'?' checked':''} onchange="pgSetPref('full')"> Pełne prowadzenie (znajdź sprzęt, stanowisko, technika)</label>
-          <label><input type="radio" name="pg-pref" value="short"${pref==='short'?' checked':''} onchange="pgSetPref('short')"> Skrócone (bez „Znajdź sprzęt” dla ćwiczeń już robionych)</label>
+        <fieldset class="pg-pref" data-pg-pref><legend>Jak prowadzić (wygląd Prosty)</legend>
+          ${Object.keys(PG_MODES).map(m=>`<label><input type="radio" name="pg-pref" value="${m}"${pref===m?' checked':''} onchange="pgSetPref('${m}')"> <span><b>${esc(PG_MODES[m])}</b><br><small>${m==='full'?'Znajdź sprzęt → przygotuj się → wykonaj ćwiczenie, z przesuwaniem palcem.':m==='one'?'Zdjęcie maszyny, ustawienie, technika i oddychanie na jednym ekranie.':'Nowe ćwiczenie krok po kroku; znane — krócej; dobrze znane — jeden ekran.'}</small></span></label>`).join('')}
         </fieldset>
         ${btn('data-pg-act="close"','Wróć do treningu','cs-btn-primary',true)}`};
     }
@@ -609,7 +685,7 @@
     uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,pgSheet,pgDoseText,
+  Object.assign(window,{PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
   pgInstallClient();
 })();
