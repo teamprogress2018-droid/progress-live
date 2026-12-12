@@ -190,9 +190,19 @@
 
   /* ---------- Ustawienia klienta: pełne / skrócone prowadzenie ---------- */
   function pgPrefKey(){return 'pl_pg_mode_v1:'+(window._clientId||'guest');}
-  /* Warianty: A „full” — krok po kroku; B „one” — wszystko na jednym ekranie; C „auto” — adaptacyjnie
-   * (nowe ćwiczenie = A, robione 1–2 razy = bez „Znajdź sprzęt”, robione 3+ razy = jeden ekran). Dawne „short” = C. */
+  /* Warianty: A „full” — krok po kroku; B „one” — wszystko na jednym ekranie; C „auto” — adaptacyjnie: krok po kroku,
+   * dopóki klient sam nie zaznaczy „Znam to ćwiczenie” (wtedy jeden ekran). Liczba wykonań NIE oznacza opanowania techniki. Dawne „short” = C. */
   const PG_MODES={full:'A — krok po kroku',one:'B — wszystko na jednym ekranie',auto:'C — prowadzenie adaptacyjne'};
+  function pgKnownKey(){return 'pl_pg_known_v1:'+(window._clientId||'guest');}
+  function pgKnownMap(){try{return JSON.parse(localStorage.getItem(pgKnownKey())||'{}')||{};}catch(e){return {};}}
+  function pgKnown(name){return !!pgKnownMap()[key(name)];}
+  function pgSetKnown(on){
+    const cw=window._cw;const ex=cw&&cw.exercises[cw.exIdx];if(!ex)return;
+    const m=pgKnownMap();if(on)m[key(ex.name)]=new Date().toISOString().slice(0,10);else delete m[key(ex.name)];
+    try{localStorage.setItem(pgKnownKey(),JSON.stringify(m));}catch(e){}
+    if(cw.pg)delete cw.pg[cw.exIdx];if(cw.pgSaid)Object.keys(cw.pgSaid).forEach(k=>{if(k.indexOf('pg:'+cw.exIdx+':')===0)delete cw.pgSaid[k];});
+    if(typeof cwRender==='function')cwRender();
+  }
   function pgPref(){try{const v=localStorage.getItem(pgPrefKey())||new URLSearchParams(location.search).get('pg')||'';
     if(v==='short')return 'auto';return PG_MODES[v]?v:'full';}catch(e){return 'full';}}
   function pgSetPref(m){try{localStorage.setItem(pgPrefKey(),PG_MODES[m]?m:'full');}catch(e){}const cw=window._cw;if(cw&&typeof cwRender==='function')cwRender();}
@@ -228,12 +238,31 @@
 
   /* ---------- Głos (Progress Voice) ---------- */
   function pgVoiceOn(){try{return typeof pvSettings==='function'&&pvSettings().enabled;}catch(e){return false;}}
-  function pgLines(st,ex,g){
-    const name=ex.name||'';
-    if(st==='find')return ['Twoje kolejne ćwiczenie to '+name.toLowerCase()+'.',g.find];
-    if(st==='setup')return [g.setup];
-    if(st==='technique')return [g.technique,g.breath,pgDoseText(ex)];
-    if(st==='one')return ['Twoje kolejne ćwiczenie to '+name.toLowerCase()+'.',g.find,g.setup,g.technique];
+  /* Co mówi przewodnik, zależnie od poziomu prowadzenia (Progress Voice → „Poziom prowadzenia”):
+   *  extended — pełne: + oddychanie, najważniejszy błąd i plan serii; standard — sprzęt, ustawienie, technika;
+   *  short — nazwa i po jednym, pierwszym zdaniu; minimal / countdown — przewodnik milczy (nazwę mówi zapowiedź ćwiczenia). */
+  function pgFirst(t){const m=String(t||'').trim().match(/^.*?[.!?](\s|$)/);return m?m[0].trim():String(t||'').trim();}
+  function pgIntro(cw,ex){
+    const first=cw&&cw.exIdx===0;const nm=typeof pvExName==='function'?pvExName(ex.name):String(ex.name||'');
+    return (first?'Pierwsze ćwiczenie: ':'Następne ćwiczenie: ')+nm+'.';
+  }
+  function pgLevel(force){
+    let f='standard';try{f=pvSettings().freq||'standard';}catch(e){}
+    if(force&&!['extended','standard'].includes(f))return 'standard';
+    return f;
+  }
+  function pgLines(st,ex,g,level){
+    const cw=window._cw;const lv=level||'extended';
+    if(lv==='minimal'||lv==='countdown')return [];
+    let intro=pgIntro(cw,ex);
+    // Zapowiedź ćwiczenia (EXERCISE_START) właśnie mówi / powiedziała nazwę — przewodnik jej nie powtarza.
+    try{if(typeof PV!=='undefined'&&cw&&((PV.speaking&&PV.speaking.key==='ex:'+cw.exIdx)||PV.log.slice(-3).some(x=>String(x.t).indexOf(intro)===0&&Date.now()-x.at<20000)))intro='';}catch(e){}
+    const one=t=>lv==='short'?pgFirst(t):t;
+    const tech=lv==='extended'?[g.technique,g.breath,g.errors?pgFirst(g.errors):'',pgDoseSpoken(ex)]:[one(g.technique)];
+    if(st==='find')return [intro,one(g.find)];
+    if(st==='setup')return [one(g.setup)];
+    if(st==='technique')return tech;
+    if(st==='one')return lv==='short'?[intro,pgFirst(g.find)]:[intro,g.find,g.setup].concat(tech);
     return [];
   }
   function pgSay(st,ex,g,force){
@@ -242,11 +271,24 @@
     cw.pgSaid=cw.pgSaid||{};
     if(cw.pgSaid[k]&&!force)return false;
     cw.pgSaid[k]=1;
-    const text=pgLines(st,ex,g).map(t=>String(t||'').trim()).filter(Boolean).join(' ');
+    const text=pgLines(st,ex,g,pgLevel(force)).map(t=>String(t||'').trim()).filter(Boolean).join(' ');
     if(!text)return false;
     const first=cw.exIdx===0&&!(cw.exercises||[]).some(e=>(e.sets||[]).some(s=>s.done));
     if(!first&&typeof pvDropStale==='function')try{pvDropStale();}catch(e){}
-    return pvEnqueue({text,kind:'info',prio:force?70:45,ttl:30000,key:force?'':k});
+    // Zapowiedź ćwiczenia (EXERCISE_START) czekająca w kolejce mówi to samo co wstęp przewodnika — wypada.
+    if((st==='find'||st==='one')&&typeof PV!=='undefined')try{PV.queue=PV.queue.filter(x=>x.key!=='ex:'+cw.exIdx);}catch(e){}
+    return pvEnqueue({text,kind:'guide',prio:force?70:45,ttl:30000,key:force?'':k});
+  }
+  /** Plan do czytania na głos: liczebniki słowami („dwie serie po dziesięć powtórzeń, dwanaście kilogramów”). */
+  function pgDoseSpoken(ex){
+    try{
+      const s=(ex.sets||[]).find(x=>!x.done)||(ex.sets||[])[0];if(!s||typeof pvNumF!=='function')return pgDoseText(ex);
+      const n=(ex.sets||[]).length;const reps=String(s.reps==null?'':s.reps).trim();
+      const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';const weight=typeof isWeightLoadUnit==='function'?isWeightLoadUnit(unit):unit==='kg';
+      const r=/[-–]/.test(reps)?reps.replace(/\s*[-–]\s*/,' do ')+' powtórzeń':pvReps(reps);
+      const kg=weight?pvKg(s.kg):'';
+      return 'Plan: '+pvNumF(n)+' '+pvPlural(n,'seria','serie','serii')+(r?' po '+r:'')+(kg?', '+kg:'')+'.';
+    }catch(e){return pgDoseText(ex);}
   }
   function pgDoseText(ex){
     const s=(ex.sets||[]).find(x=>!x.done)||(ex.sets||[])[0];if(!s)return '';
@@ -289,6 +331,7 @@
     if(st==='find'){
       extra=`${g.equipment?`<p class="pg-note" data-pg-equip><b>Sprzęt:</b> ${esc(g.equipment)}</p>`:''}${g.location?`<p class="pg-note" data-pg-loc><b>W studiu:</b> ${esc(g.location)}</p>`:''}
         <div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">Nie mogę znaleźć</button><button type="button" class="pg-chip-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button></div>`;
+      if(pgPref()==='auto')extra+=`<button type="button" class="pg-link-btn" data-pg-known="1" onclick="pgSetKnown(true)">Znam to ćwiczenie — pokaż wszystko na jednym ekranie</button>`;
       primary=pgG('Znalazłam maszynę','Znalazłem maszynę','Mam sprzęt');
       if(!/maszyn/i.test(pgTitle(st,g)))primary=pgG('Znalazłam sprzęt','Znalazłem sprzęt','Mam sprzęt');
     }else if(st==='setup'){
@@ -328,6 +371,7 @@
           <p class="pg-note" data-pg-dose>${esc(pgDoseText(ex))}</p>
           <div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">Nie mogę znaleźć</button><button type="button" class="pg-chip-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button>
           ${pgHasAnatomy(g)?`<button type="button" class="pg-chip-btn" data-pg-muscles onclick="cwOpenSheet('help-pg-muscles')">Jakie mięśnie pracują?</button>`:''}</div>
+          ${pgPref()==='auto'?`<button type="button" class="pg-link-btn" data-pg-known="0" onclick="pgSetKnown(false)">Pokaż krok po kroku</button>`:''}
           <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>
         </section>
       </div></div>
@@ -362,10 +406,9 @@
   function pgPhotoHTML(ex,g){return pgMediaHTML('find',ex,g);}
   function pgSpeakerSVG(){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';}
   function pgStepsOf(cw,idx,g){
-    const ex=cw.exercises[idx];const done=typeof cgTimesDone==='function'?cgTimesDone(ex.name):0;
-    const mode=pgPref();
-    if(mode==='one'||(mode==='auto'&&done>=3))return ['one'];
-    const list=[];if(g.find&&!(mode==='auto'&&done>0))list.push('find');if(g.setup)list.push('setup');list.push('technique');
+    const ex=cw.exercises[idx];const mode=pgPref();
+    if(mode==='one'||(mode==='auto'&&pgKnown(ex.name)))return ['one'];
+    const list=[];if(g.find)list.push('find');if(g.setup)list.push('setup');list.push('technique');
     return list;
   }
   /** Krok wstecz (przesunięcie w prawo). */
@@ -373,7 +416,7 @@
     const cw=window._cw;if(!cw)return false;const ex=cw.exercises[cw.exIdx];const g=ex&&pgPublished(ex.name);if(!g)return false;
     const st=pgStage(cw,cw.exIdx);const steps=pgStepsOf(cw,cw.exIdx,g);const i=steps.indexOf(st);
     if(i<=0)return false;
-    if(typeof pvStop==='function'&&window.PV&&window.PV.speaking&&String(window.PV.speaking.key||'').startsWith('pg:'))try{pvStop();}catch(e){}
+    try{if(typeof PV!=='undefined'&&PV.speaking&&PV.speaking.kind==='guide'&&typeof pvDropStale==='function')pvDropStale();}catch(e){}
     cw.pg[cw.exIdx]=steps[i-1];
     if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw);}catch(e){}
     if(typeof cwRender==='function')cwRender();
@@ -451,7 +494,7 @@
         ${pgHasAnatomy(g)?btn('data-pg-act="muscles"','Jakie mięśnie pracują?'):''}
         ${btn('data-pg-act="say"','↻ Odsłuchaj instrukcję')}
         <fieldset class="pg-pref" data-pg-pref><legend>Jak prowadzić (wygląd Prosty)</legend>
-          ${Object.keys(PG_MODES).map(m=>`<label><input type="radio" name="pg-pref" value="${m}"${pref===m?' checked':''} onchange="pgSetPref('${m}')"> <span><b>${esc(PG_MODES[m])}</b><br><small>${m==='full'?'Znajdź sprzęt → przygotuj się → wykonaj ćwiczenie, z przesuwaniem palcem.':m==='one'?'Zdjęcie maszyny, ustawienie, technika i oddychanie na jednym ekranie.':'Nowe ćwiczenie krok po kroku; znane — krócej; dobrze znane — jeden ekran.'}</small></span></label>`).join('')}
+          ${Object.keys(PG_MODES).map(m=>`<label><input type="radio" name="pg-pref" value="${m}"${pref===m?' checked':''} onchange="pgSetPref('${m}')"> <span><b>${esc(PG_MODES[m])}</b><br><small>${m==='full'?'Znajdź sprzęt → przygotuj się → wykonaj ćwiczenie, z przesuwaniem palcem.':m==='one'?'Zdjęcie maszyny, ustawienie, technika i oddychanie na jednym ekranie.':'Krok po kroku, dopóki nie zaznaczysz „Znam to ćwiczenie” — wtedy jeden ekran.'}</small></span></label>`).join('')}
         </fieldset>
         ${btn('data-pg-act="close"','Wróć do treningu','cs-btn-primary',true)}`};
     }
@@ -467,8 +510,8 @@
     if(a==='say'){const g=ex&&pgPublished(ex.name);if(!g)return;
       if(!pgVoiceOn()){if(typeof notify==='function')notify('Asystent głosowy jest wyciszony — włącz głośnik u góry ekranu.');return;}
       if(typeof pvUnlockAudio==='function')try{pvUnlockAudio();}catch(e){}
-      const t=['find','setup','technique'].map(s=>pgLines(s,ex,g).join(' ')).join(' ');
-      if(typeof pvEnqueue==='function')pvEnqueue({text:t,kind:'info',prio:70,ttl:60000});return;}
+      const t=['find','setup','technique'].map(s=>pgLines(s,ex,g,'extended').filter(Boolean).join(' ')).join(' ');
+      if(typeof pvEnqueue==='function')pvEnqueue({text:t,kind:'guide',prio:70,ttl:60000});return;}
   }
   if(typeof document!=='undefined'&&!window._pgBound){
     window._pgBound=true;
@@ -535,6 +578,50 @@
     }
   }
 
+  /* ---------- Trening demonstracyjny (index.html?pgdemo=1) ----------
+   * Prawdziwy odtwarzacz treningu klienta (ten sam kod, ten sam głos, te same przerwy) na danych tylko w pamięci:
+   * 6 ćwiczeń z teksami pilotażu, bez logowania i bez zapisu — każdy zapis do bazy jest tu atrapą, a szkic lokalny
+   * ma osobny klucz „pg-demo”. Nie dotyka kont, klientów ani historii. Teksty to szkice do zatwierdzenia przez trenera. */
+  const PG_DEMO_EX=[['Przysiad Goblet',10,12],['Ściąganie drążka wyciąg',12,30],['Wyciskanie hantli na ławce skośnej',10,10],['Martwy ciąg RDL',10,14],['Mostek biodrowy',12,0],['Wyciskanie Pallofa',10,5]];
+  function pgDemoOn(){try{return new URLSearchParams(location.search).get('pgdemo')==='1';}catch(e){return false;}}
+  function pgDemoRows(){
+    return PG_DEMO_EX.map(([n])=>{const p=pgPilotFor(n)||{};const eq=pgEquipFor(n);
+      return {id:'pg-demo__'+key(n),trainerId:'pg-demo-trainer',name:n,prep:[],move:[],status:'draft',
+        guide:Object.assign({},p,{img:eq?pgEquipSrc(eq):'',status:'published',version:1,demo:true})};});
+  }
+  function pgDemoBoot(){
+    if(window._pgDemoBooted)return;window._pgDemoBooted=true;
+    try{Object.keys(localStorage).filter(k=>/pg-demo/.test(k)&&/draft|cw/i.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
+    const noop=async(c,obj)=>obj&&typeof obj==='object'?Object.assign({},obj,{_fbId:obj.id||('demo-'+Date.now())}):obj;
+    window.persistById=noop;window.clientConfirmWrite=async(col,entry)=>Object.assign({},entry,{_fbId:entry&&entry.id});
+    window._setDoc=async()=>{};window._updateDoc=async()=>{};window._add=async()=>({id:'demo'});window._del=async()=>{};
+    window._doc=(_db,col,id)=>({col,id});window._getDoc=async()=>({exists:()=>false,data:()=>null});
+    window._uid='pg-demo';window._trainerId='pg-demo-trainer';window._clientId='pg-demo-client';window._clientAppMode=true;
+    window.tenantSessionGeneration=(window.tenantSessionGeneration||0)+1;window._tenantDataReady=true;window._db={fixture:'pg-demo'};
+    const rows=pgDemoRows();
+    window.queryByTrainerId=async(col)=>col==='exerciseCues'?rows:[];
+    window.EX_GUIDES=rows;
+    const today=typeof todayYmd==='function'?todayYmd():new Date().toISOString().slice(0,10);
+    window.CL=[{id:'pg-demo-client',trainerId:'pg-demo-trainer',name:'Demo',status:'active',appMode:'simple',appModeAt:new Date().toISOString(),level:'poczatkujacy',preferredWeekdays:[new Date().getDay()]}];
+    window.PL=[{id:'pg-demo-plan',clientId:'pg-demo-client',trainerId:'pg-demo-trainer',name:'Trening demonstracyjny',weekKeys:['w1'],currentWeek:'w1',startDate:today,
+      days:[{day:'Progress Guide — demo',muscles:'Całe ciało',exercises:PG_DEMO_EX.map(([n,r,kg])=>({name:n,sets:'2',reps:String(r),kg:String(kg),rest:'30s',rir:'2-3'}))}]}];
+    window.SE=[];window.TASKS=[];window.PACKAGES=[];window.MSGS={'pg-demo-client':[]};window.METRIC_ENTRIES=[];
+    window.SETTINGS={profile:{name:'Progress Studio'},brand:{},clientApp:{visibleSections:{}},contact:{}};
+    if(typeof enterClientLiveShell==='function')enterClientLiveShell();
+    if(!document.getElementById('pg-demo-banner')){
+      const b=document.createElement('div');b.id='pg-demo-banner';b.setAttribute('role','status');
+      b.textContent='DEMO · nic nie jest zapisywane';b.title='Trening demonstracyjny — nic nie jest zapisywane. Teksty to szkice do zatwierdzenia przez trenera. Dotknij, aby ukryć.';
+      b.onclick=()=>b.remove();
+      document.body.appendChild(b);
+    }
+  }
+  if(typeof window!=='undefined'&&pgDemoOn()){
+    window._pgDemo=true;
+    // Po modułach Firebase (ładują się z opóźnieniem): atrapy zapisu muszą zastąpić prawdziwe funkcje.
+    const go=()=>setTimeout(pgDemoBoot,300);
+    if(document.readyState==='complete')go();else window.addEventListener('load',go);
+  }
+
   /* ---------- Guide Studio (panel trenera, w „Wskazówkach do ćwiczeń”) ---------- */
   const PGS={edit:null,busy:false,err:'',msg:''};
   function pgsStatusLabel(s){const r=PG_STATUSES.find(x=>x[0]===s);return r?r[1]:'Brak materiału';}
@@ -558,12 +645,13 @@
     return `<section class="pg-studio" data-pg-studio aria-labelledby="pg-studio-h">
       <h4 id="pg-studio-h">Progress Guide — przewodnik po siłowni</h4>
       <p class="cc-intro">Klient w wyglądzie Prostym przejdzie: znajdź sprzęt → przygotuj stanowisko → technika. Widzi przewodnik dopiero po statusie „Opublikowany”.</p>
+      <p class="cc-intro"><a href="index.html?pgdemo=1" target="_blank" rel="noopener" data-pg-demo-link>Uruchom trening demonstracyjny (6 ćwiczeń, nic nie jest zapisywane) ↗</a></p>
       <ul class="pg-check" data-pg-complete>
         <li class="${c.texts===5?'is-ok':''}">Instrukcje: ${c.texts} z 5</li>
         <li class="${c.photos===4?'is-ok':''}">Zdjęcia: ${c.photos||0} z 4 — sprzęt: ${c.photo?'jest':'brak'}${!c.photo&&typeof exThumbUrl==='function'&&exThumbUrl(name)?' (pokażemy ilustrację z biblioteki)':''}</li>
         <li class="${hasVideo?'is-ok':''}">Film techniki: ${hasVideo?'jest w bibliotece':'brak — dodaj w Bibliotece'}</li>
         <li class="${c.anatomy?'is-ok':''}">Anatomia: ${c.anatomy?'opisana':'brak'}</li>
-        <li>Nagrania głosem: synteza telefonu (nagrania ElevenLabs — po Twojej decyzji o kosztach)</li>
+        <li>Nagrania głosem: instrukcje czyta głos telefonu (nagrania ElevenLabs — po Twojej decyzji o kosztach)</li>
       </ul>
       ${pilot&&!cur?`<button type="button" class="btn btn-ghost btn-sm" data-act="pg-pilot" data-name="${esc(name)}">Wczytaj teksty pilotażu (${esc(pilot.ref)})</button>`:''}
       ${pilot&&pilot.variantNote?`<p class="cc-warn">${esc(pilot.variantNote)}</p>`:''}
@@ -685,7 +773,7 @@
     uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
+  Object.assign(window,{pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
   pgInstallClient();
 })();

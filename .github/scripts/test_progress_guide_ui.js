@@ -102,7 +102,7 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     ok(tag + 'jeden główny przycisk „Znalazłam sprzęt”', (await page.$$('#clive-player-inner .cs-btn-primary')).length === 1 && /Znalazłam sprzęt/.test(await page.$eval('[data-pg-primary]', (b) => b.innerText)));
     ok(tag + 'karta ciemna (makieta), kropki kroków', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.pg-card')).backgroundColor; return c === 'rgb(28, 28, 31)' && document.querySelectorAll('.pg-dots span').length === 3; }));
     await page.waitForTimeout(600);
-    ok(tag + 'głos: „Twoje kolejne ćwiczenie to przysiad goblet…” (Progress Voice)', await page.evaluate(() => window.__said.some((s) => /Twoje kolejne ćwiczenie to przysiad goblet\. Znajdź stojak/.test(s))), JSON.stringify(await page.evaluate(() => window.__said)));
+    ok(tag + 'głos: „Pierwsze ćwiczenie: Przysiad goblet. Znajdź stojak…” (Progress Voice)', await page.evaluate(() => window.__said.some((s) => /Pierwsze ćwiczenie: Przysiad goblet\. Znajdź stojak/i.test(s))), JSON.stringify(await page.evaluate(() => window.__said)));
     // Powtórz instrukcję
     const n0 = await page.evaluate(() => window.__said.length);
     await page.tap('.pg-say [data-pg-repeat]'); await page.waitForTimeout(500);
@@ -161,9 +161,9 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     ok(tag + 'raport dla trenera: „Z przewodnikiem: Przysiad Goblet”', await page.evaluate(() => csHelpNoticeLines(window._cw).includes('Z przewodnikiem: Przysiad Goblet')));
     ok(tag + 'bez błędów JS (Prosty)', errors.length === 0, errors.join(' | '));
 
-    // 2. Skrócone prowadzenie + ćwiczenie robione wcześniej → zaczyna od stanowiska.
+    // 2. Dawne „skrócone” (= C) + ćwiczenie robione wcześniej → nadal pełne prowadzenie (wykonanie ≠ opanowanie techniki).
     await setup(page, { short: true, doneBefore: true });
-    ok(tag + 'skrócone prowadzenie i ćwiczenie znane: start od „Przygotuj się” (KROK 1/2)', (await step(page)) === 'setup' && /KROK 1\/2/.test(await txt(page)), await step(page));
+    ok(tag + 'dawne „skrócone” i ćwiczenie robione wcześniej: nadal od „Znajdź sprzęt”', (await step(page)) === 'find', await step(page));
 
     // 2b. Wariant B — wszystko na jednym ekranie.
     await setup(page, { pref: 'one' });
@@ -173,13 +173,14 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     ok(tag + 'B: bez przewijania w poziomie', bw);
     await page.tap('[data-pg-primary="ready"]'); await page.waitForTimeout(200);
     ok(tag + 'B: „Jestem gotowa” → ekran serii', !(await step(page)) && !!(await page.$('[data-cs-primary="save"]')));
-    // 2c. Wariant C — adaptacyjny: nowe = A, znane 1–2 razy = bez szukania, 3+ = jeden ekran.
-    await setup(page, { pref: 'auto' });
-    ok(tag + 'C: nowe ćwiczenie → pełne prowadzenie od „Znajdź sprzęt”', (await step(page)) === 'find');
-    await setup(page, { pref: 'auto', doneN: 1 });
-    ok(tag + 'C: ćwiczenie robione raz → od „Przygotuj się”', (await step(page)) === 'setup');
+    // 2c. Wariant C — adaptacyjny: krok po kroku, dopóki klient sam nie zaznaczy „Znam to ćwiczenie” (liczba wykonań nie skraca).
     await setup(page, { pref: 'auto', doneN: 3 });
-    ok(tag + 'C: ćwiczenie robione 3 razy → jeden ekran (B)', (await step(page)) === 'one');
+    ok(tag + 'C: ćwiczenie robione 3 razy → nadal od „Znajdź sprzęt”', (await step(page)) === 'find');
+    await page.tap('[data-pg-known="1"]'); await page.waitForTimeout(200);
+    ok(tag + 'C: „Znam to ćwiczenie” → jeden ekran', (await step(page)) === 'one');
+    ok(tag + 'C: zapamiętane na telefonie', await page.evaluate(() => pgKnown('Przysiad Goblet')));
+    await page.tap('[data-pg-known="0"]'); await page.waitForTimeout(200);
+    ok(tag + 'C: „Pokaż krok po kroku” → od „Znajdź sprzęt”', (await step(page)) === 'find');
     // 3. Przewodnik nieopublikowany (zatwierdzony) → klient go nie widzi.
     await setup(page, { status: 'approved' });
     ok(tag + 'status „Zatwierdzony” (nieopublikowany): klient nie widzi przewodnika', !(await step(page)) && !(await page.evaluate(() => typeof pgPublished === 'function' && pgPublished('Przysiad Goblet'))));

@@ -182,12 +182,14 @@ function pvExName(name){
 }
 
 /* ---------- 3. Ustawienia (per klient, na tym telefonie) ---------- */
-const PV_DEFAULTS={enabled:true,voice:'trainer',style:'support',freq:'standard',volume:1,rate:1,countdown:true,info:true,motivation:true,records:true,summary:true};
+const PV_DEFAULTS={enabled:true,voice:'trainer',style:'support',freq:'standard',volume:1,rate:1,countdown:true,info:true,motivation:true,records:true,summary:true,guideTts:true};
 const PV_STYLES={calm:{label:'Progress Calm — spokojny',rate:0.95,pitch:0.95},support:{label:'Progress Support — wspierający',rate:1,pitch:1},energy:{label:'Progress Energy — energiczny',rate:1.08,pitch:1.05}};
 // UX 3.0: trzy poziomy prowadzenia (kolejność w ustawieniach: pełne → najważniejsze → tylko odliczanie). Klucze bez zmian
 // (zapisane ustawienia klientów działają dalej). „Tylko odliczanie”: odliczanie 5…1, nazwa następnego ćwiczenia i komunikat
 // bezpieczeństwa przy bólu — nic więcej (PV_MINIMAL_EVENTS w pvEmit).
-const PV_FREQS={extended:{label:'Pełne prowadzenie',motivGap:180},standard:{label:'Najważniejsze komunikaty',motivGap:240},minimal:{label:'Tylko odliczanie i zmiana ćwiczenia',motivGap:0}};
+// Progress Guide 2.0: + „Skrócone prowadzenie” (short — jak „najważniejsze”, ale przewodnik mówi tylko nazwę i jedno zdanie)
+// i „Tylko odliczanie przerw” (countdown — wyłącznie odliczanie 5…1 i komunikat bezpieczeństwa przy bólu).
+const PV_FREQS={extended:{label:'Pełne prowadzenie',motivGap:180},short:{label:'Skrócone prowadzenie',motivGap:240},standard:{label:'Najważniejsze komunikaty',motivGap:240},minimal:{label:'Tylko odliczanie i zmiana ćwiczenia',motivGap:0},countdown:{label:'Tylko odliczanie przerw',motivGap:0}};
 const PV_RATE_MIN=0.8,PV_RATE_MAX=1.3;
 function pvKey(){return 'pl_pv_v1:'+(window._clientId||'guest');}
 function pvSettings(){
@@ -268,6 +270,8 @@ function pvPackSource(item){
   // Głos trenera: brakujące zdanie pomijamy, resztę mówimy (zamiast milczeć o całym komunikacie).
   const have=files.filter(Boolean);
   if(!have.length)return null;
+  // Instrukcja przewodnika nagrana tylko częściowo: całość głosem telefonu (zamiast połykać zdania), gdy to dozwolone.
+  if(have.length<files.length&&pvGuideTts(item,s))return null;
   if(have.length<files.length)PV.partial=(PV.partial||0)+1;
   return have;
 }
@@ -317,11 +321,15 @@ function pvStyleText(text){
 function pvEnqueue(item){
   if(!item||!item.text)return false;
   if(item.key){if(pvSaid(item.key))return false;pvMark(item.key);}
+  // Po zgłoszeniu bólu: do końca tego ćwiczenia żadnej motywacji ani pochwał („dawaj”, „ostatnia seria”).
+  if(PV_AFTER_PAIN_DROP[item.kind]&&pvPainActive())return false;
   PV.queue.push({prio:50,ttl:8000,kind:'info',...item,at:pvNow()});
   PV.queue.sort((a,b)=>b.prio-a.prio||a.at-b.at);
   pvProcess();
   return true;
 }
+const PV_AFTER_PAIN_DROP={motiv:1,praise:1,record:1};
+function pvPainActive(){const cw=window._cw;return !!(cw&&PV.painEx!=null&&PV.painOf===cw&&PV.painEx===cw.exIdx);}
 function pvProcess(){
   if(PV.speaking)return;
   const now=pvNow();
@@ -357,7 +365,7 @@ function pvPlay(item){
   if(a){
     let i=0;
     // Głos trenera: gdy nagranie nie zagra, milczymy — nigdy nie przechodzimy na głos telefonu (inny, np. kobiecy).
-    const fallback=()=>{if(PV.speaking!==item)return;a.onended=a.onerror=null;PV.audio=null;if(i===0&&s.voice!=='trainer')pvSpeak(item,s);else pvDone(item);};
+    const fallback=()=>{if(PV.speaking!==item)return;a.onended=a.onerror=null;PV.audio=null;if(i===0&&(s.voice!=='trainer'||pvGuideTts(item,s)))pvSpeak(item,s);else pvDone(item);};
     const next=()=>{
       if(PV.speaking!==item)return;
       if(i>=urls.length){a.onended=a.onerror=null;PV.audio=null;pvDone(item);return;}
@@ -372,8 +380,22 @@ function pvPlay(item){
     return;
   }
   // Głos trenera bez nagrania tego zdania (albo paczka jeszcze się nie wczytała) — pomijamy, bez głosu telefonu.
-  if(s.voice==='trainer'){PV.skipped=(PV.skipped||0)+1;pvDone(item);return;}
+  // Wyjątek: instrukcje przewodnika (kind 'guide') bez nagrania czyta głos telefonu — inaczej klient nie usłyszałby, czego szukać
+  // (ustawienie „Instrukcje bez nagrania czytaj głosem telefonu”, domyślnie włączone; tekst jest zawsze na ekranie).
+  if(s.voice==='trainer'&&!pvGuideTts(item,s)){PV.skipped=(PV.skipped||0)+1;pvDone(item);return;}
   pvSpeak(item,s);
+}
+function pvGuideTts(item,s){return !!(item&&item.kind==='guide'&&s.guideTts!==false);}
+/* Wcześniejsze pobranie nagrań (np. zapowiedzi następnego ćwiczenia): plik trafia do pamięci podręcznej przeglądarki /
+ * service workera, więc gra od razu i bez sieci. Tylko pliki z paczki — nic nie jest generowane, zero kosztów API. */
+const PV_PREFETCHED=new Set();
+function pvPrefetch(text){
+  try{
+    if(!text||typeof fetch!=='function')return 0;
+    const u=pvPackSource({text});const list=u?(Array.isArray(u)?u:[u]):[];let n=0;
+    list.forEach(x=>{if(!x||PV_PREFETCHED.has(x)||/^blob:/.test(x))return;PV_PREFETCHED.add(x);n++;try{fetch(x).catch(()=>PV_PREFETCHED.delete(x));}catch(e){}});
+    return n;
+  }catch(e){return 0;}
 }
 function pvPlVoice(syn,want){
   try{
@@ -574,6 +596,8 @@ const PV_HANDLERS={
     if(s.freq==='extended'){const t=pvPick('exTip');if(t)lines.push(t.text);}
     const text=lines.filter(Boolean).join(' ');
     if(text)pvEnqueue({text,prio:65,ttl:10000,kind:'info',key:'ex:'+d.exIdx});
+    // Zapowiedź następnego ćwiczenia pobrana zawczasu (gra od razu po przerwie, także przy słabym zasięgu).
+    try{const cw=window._cw;const nx=cw&&(cw.exercises||[]).find((e,i)=>i>d.exIdx&&pvExOpen(e));if(nx)pvPrefetch('Następne ćwiczenie: '+pvExName(nx.name)+'.');}catch(e){}
   },
   SET_COMPLETE(d){
     const s=pvSettings();if(!d)return;
@@ -665,7 +689,20 @@ const PV_HANDLERS={
     const closing=s.freq==='minimal'?'':' '+((pvPick('closing')||{}).text||'');
     pvEnqueue({text:pvMsg(96).text+closing,prio:60,ttl:20000,kind:'summary',key:'coach'});
   },
+  LOAD_CHANGED(d){
+    // Zmiana ciężaru przyciskami − / +: sama informacja (bez oceniania i bez zachęty do dokładania). Po serii kliknięć — raz.
+    const s=pvSettings();if(!s.info||!d||['minimal','countdown'].includes(s.freq))return;
+    const kg=pvKg(d.kg);if(!kg)return;
+    clearTimeout(PV.loadT);
+    PV.loadT=setTimeout(()=>{PV.queue=PV.queue.filter(x=>x.kind!=='load');pvEnqueue({text:'Ciężar: '+kg+'.',prio:50,ttl:4000,kind:'load'});},1200);
+  },
+  EQUIPMENT_BUSY(d){
+    const s=pvSettings();if(!s.info||s.freq==='countdown')return;
+    pvEnqueue({text:'Sprzęt jest zajęty. Wybierz na ekranie, co robimy zamiast.',prio:62,ttl:6000,kind:'info',key:'busy:'+((d&&d.exIdx)|0)});
+  },
   PAIN_REPORTED(){
+    const cw=window._cw;if(cw){PV.painEx=cw.exIdx;PV.painOf=cw;}
+    PV.queue=PV.queue.filter(x=>!PV_AFTER_PAIN_DROP[x.kind]);
     // Bezpieczeństwo: zawsze, gdy asystent jest włączony (bez względu na częstotliwość).
     pvEnqueue({text:PV_SUPPORT.pain,prio:95,ttl:10000,kind:'safety'});
   }
@@ -680,6 +717,7 @@ function pvEmit(ev,data){
     const ps=pvSettings();
     if(!ps.enabled)return false;
     if(ps.freq==='minimal'&&!pvMinimalAllows(ev,data))return false;
+    if(ps.freq==='countdown'&&ev!=='PAIN_REPORTED')return false;
     if(ev!=='WORKOUT_COMPLETE'&&ev!=='WORKOUT_SAVED'&&ev!=='COACH_NOTIFIED'&&!window._cw)return false;
     const h=PV_HANDLERS[ev];if(!h)return false;
     h(data||{});
@@ -800,9 +838,33 @@ function pvSettingsCardHTML(){
     ${sw('motivation','Komunikaty motywacyjne','Najwyżej raz na kilka minut.')}
     ${sw('records','Rekordy i osiągnięcia','Tylko prawdziwe rekordy z Twoich wyników.')}
     ${sw('summary','Podsumowanie treningu','')}
+    ${sw('guideTts','Instrukcje bez nagrania czytaj głosem telefonu','Przewodnik po ćwiczeniu: gdy nie ma nagrania głosem trenera.')}
     <button type="button" class="cs-btn cs-btn-ghost pv-test" onclick="pvTest()">Odsłuchaj przykładowy komunikat</button>
     <p class="pv-note">Ustawienia zapisują się na tym telefonie. Głos działa, gdy aplikacja jest otwarta; po zablokowaniu ekranu telefon może go wyciszyć.</p>
   </section>`;
+}
+/* Poziom prowadzenia w trakcie treningu („Pomoc i opcje” → „Prowadzenie głosowe”): zmienia tylko ustawienia na telefonie,
+ * trening trwa dalej bez zmian. */
+const PV_LEVELS=[['extended','Pełne prowadzenie','Dla początkujących: sprzęt, ustawienie, technika, oddychanie.'],['short','Skrócone prowadzenie','Znasz ćwiczenia: nazwa i jedno najważniejsze zdanie.'],
+  ['standard','Najważniejsze komunikaty','Sprzęt, ustawienie i technika, bez dodatków.'],['minimal','Tylko odliczanie i zmiana ćwiczenia',''],['countdown','Tylko odliczanie przerw',''],['off','Bez głosu','Instrukcje zostają na ekranie.']];
+function pvLevel(){const s=pvSettings();return s.enabled?s.freq:'off';}
+function pvSetLevel(v){
+  if(v==='off'){pvSaveSettings({enabled:false});pvStop();}
+  else if(PV_FREQS[v]){pvSaveSettings({enabled:true,freq:v});pvUnlockAudio();}
+  const cw=window._cw;if(cw&&typeof cwRender==='function')cwRender();
+}
+function pvSetRate(r){pvSaveSettings({rate:Math.max(PV_RATE_MIN,Math.min(PV_RATE_MAX,Number(r)||1))});const cw=window._cw;if(cw&&typeof cwRender==='function')cwRender();}
+function pvLevelSheetBody(){
+  const lv=pvLevel(),s=pvSettings();
+  const rates=[[0.85,'Wolniej'],[1,'Normalnie'],[1.15,'Szybciej']];
+  return `<fieldset class="pg-pref pv-level" data-pv-level><legend>Poziom prowadzenia</legend>
+    ${PV_LEVELS.map(([k,l,h])=>`<label><input type="radio" name="pv-level" value="${k}"${lv===k?' checked':''} onchange="pvSetLevel('${k}')"> <span><b>${pvEsc(l)}</b>${h?`<br><small>${pvEsc(h)}</small>`:''}</span></label>`).join('')}
+  </fieldset>
+  <fieldset class="pg-pref pv-rate" data-pv-rate><legend>Tempo mówienia</legend>
+    ${rates.map(([r,l])=>`<label><input type="radio" name="pv-rate" value="${r}"${Math.abs(s.rate-r)<0.07?' checked':''} onchange="pvSetRate(${r})"> <span><b>${l}</b></span></label>`).join('')}
+  </fieldset>
+  <p class="cs-sheet-text ch-note">Zmiana nie przerywa treningu. Ustawienie zapisuje się na tym telefonie.</p>
+  <button type="button" class="cs-btn cs-btn-primary" data-cs-sheet-first onclick="cwSheetClose()">Wróć do treningu</button>`;
 }
 function pvRateLabel(r){r=Number(r)||1;return r<0.93?'Wolniej':r>1.07?'Szybciej':'Normalnie';}
 function pvSetFromUI(el){
@@ -840,4 +902,4 @@ window.pvNum=pvNum;window.pvNumF=pvNumF;window.pvNumGen=pvNumGen;window.pvOrd=pv
 if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)pvLoadClientPack();}catch(e){}},4000));window.pvRestRound=pvRestRound;window.pvMinRound=pvMinRound;
 window.pvSettings=pvSettings;window.pvRateLabel=pvRateLabel;window.pvMinimalAllows=pvMinimalAllows;window.PV_FREQS=PV_FREQS;window.pvSaveSettings=pvSaveSettings;window.pvEmit=pvEmit;window.pvEnqueue=pvEnqueue;window.pvStop=pvStop;window.pvCountdown=pvCountdown;window.pvRegisterSource=pvRegisterSource;
 window.pvUnlockAudio=pvUnlockAudio;window.pvLoadPack=pvLoadPack;window.pvPackSource=pvPackSource;window.pvAfterSet=pvAfterSet;window.pvExStartData=pvExStartData;window.pvRestCompleteData=pvRestCompleteData;window.pvWorkoutStats=pvWorkoutStats;window.pvReturning=pvReturning;
-window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvRepeatLast=pvRepeatLast;window.pvCanRepeat=pvCanRepeat;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;
+window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvRepeatLast=pvRepeatLast;window.pvCanRepeat=pvCanRepeat;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvPrefetch=pvPrefetch;window.pvLevel=pvLevel;window.pvSetLevel=pvSetLevel;window.pvSetRate=pvSetRate;window.pvLevelSheetBody=pvLevelSheetBody;window.PV_LEVELS=PV_LEVELS;window.pvPainActive=pvPainActive;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;

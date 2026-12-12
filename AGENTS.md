@@ -143,3 +143,12 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - Lista kroków liczy `pgStepsOf(cw, idx, g)`; `pgNext` bierze następny element listy.
 - `PG_PILOT_MACHINES`: 10 ćwiczeń pilotażowych z grafiką maszyny (EQ001–EQ010, EQ006 dla wyciągu). 5 nowych szkiców (uginanie nóg siedząc, suwnica, chest press, shoulder press, butterfly) — trener zatwierdza w Guide Studio przed publikacją.
 - Test: test_progress_guide_ui.js (B, C, 10 pilotów).
+
+### Progress Guide 2.0 — głos zsynchronizowany z obrazem (feature/progress-guide-2)
+- Przewodnik mówi sam po pojawieniu się kroku (pgSay, kind `guide`); tekst zależy od poziomu prowadzenia (`pgLines(st,ex,g,level)`): extended — + oddychanie, błąd, plan słowami (`pgDoseSpoken`); standard — sprzęt/ustawienie/technika; short — nazwa + pierwsze zdanie; minimal/countdown — milczy. Wstęp „Pierwsze/Następne ćwiczenie: X.” nie dubluje zapowiedzi EXERCISE_START.
+- client-voice.js: poziomy `PV_FREQS` extended / short / standard / minimal / countdown (+ „Bez głosu” = enabled false); arkusz w treningu „Pomoc i opcje” → „Prowadzenie głosowe” (`pvLevelSheetBody`, `pvSetLevel`, `pvSetRate`) — nie rusza treningu.
+- Głos trenera bez nagrania: instrukcje przewodnika (kind `guide`) czyta głos telefonu, gdy `guideTts` (domyślnie tak, przełącznik w Profilu); krótkie komunikaty dalej tylko nagraniami. Nagranie częściowe instrukcji → całość głosem telefonu.
+- Nowe zdarzenia: LOAD_CHANGED (cwStepKg, „Ciężar: …”, raz po serii kliknięć), EQUIPMENT_BUSY (chGo('busy')). Po PAIN_REPORTED do końca ćwiczenia żadnej motywacji/pochwał (`pvPainActive`).
+- `pvPrefetch(text)`: wcześniejsze pobranie nagrań zapowiedzi następnego ćwiczenia (tylko pliki paczki, bez API).
+- Wariant C: skrócenie tylko po „Znam to ćwiczenie” klienta (`pl_pg_known_v1:<clientId>`), liczba wykonań nie skraca.
+- Trening demonstracyjny: `index.html?pgdemo=1` (link w Guide Studio) — prawdziwy odtwarzacz, 6 ćwiczeń (`PG_DEMO_EX`), dane w pamięci, zapisy atrapami, onAuthStateChanged pomijany (`window._pgDemo`). Test: test_progress_guide_demo_ui.js.
