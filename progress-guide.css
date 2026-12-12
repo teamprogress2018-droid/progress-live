@@ -113,3 +113,8 @@
 .pg-eq-txt small { color: var(--text-secondary); }
 .pg-eq-on { color: var(--success, #15803d); font-weight: 700; }
 @media (max-width: 420px) { .pg-eq { flex-direction: column; align-items: flex-start; } }
+
+/* Wariant B — wszystko na jednym ekranie */
+.pg-one-h { margin: 14px 0 6px; font-size: 1rem; font-weight: 800; color: #fff; }
+.pg-one .pg-card .pg-media + .pg-say { margin-top: 2px; }
+.pg-pref label span small { color: var(--text-secondary); }

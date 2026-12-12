@@ -67,6 +67,8 @@ async function setup(page, o) {
     window.EX_GUIDES = rows.filter((x) => x.guide.status === 'published');
     if (o.doneBefore) SE.push({ id: 'old1', clientId: 'c1', trainerId: 'cs-trainer', date: '2026-11-01', status: 'completed', source: 'client', exercises: [{ name: 'Przysiad Goblet', sets: [{ reps: 10, kg: 16, done: true }] }] });
     if (o.short) localStorage.setItem('pl_pg_mode_v1:c1', 'short');
+    if (o.pref) localStorage.setItem('pl_pg_mode_v1:c1', o.pref);
+    for (let i = 0; i < (o.doneN || 0); i++) SE.push({ id: 'old' + i, clientId: 'c1', trainerId: 'cs-trainer', date: '2026-11-0' + (i + 1), status: 'completed', source: 'client', exercises: [{ name: 'Przysiad Goblet', sets: [{ reps: 10, kg: 16, done: true }] }] });
     window.__said = [];
     if (window.speechSynthesis) { window.speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 20); }; }
     if (typeof pvSaveSettings === 'function') pvSaveSettings({ enabled: true, voice: 'system' });
@@ -163,6 +165,21 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     await setup(page, { short: true, doneBefore: true });
     ok(tag + 'skrócone prowadzenie i ćwiczenie znane: start od „Przygotuj się” (KROK 1/2)', (await step(page)) === 'setup' && /KROK 1\/2/.test(await txt(page)), await step(page));
 
+    // 2b. Wariant B — wszystko na jednym ekranie.
+    await setup(page, { pref: 'one' });
+    t = await txt(page);
+    ok(tag + 'B: jeden ekran — zdjęcie/brak, znajdź, ustawienie, technika, oddychanie, błędy, plan, „Jestem gotowa”', (await step(page)) === 'one' && /JEDEN EKRAN/.test(t) && /Znajdź stojak/.test(t) && /Ustawienie/.test(t) && /Zginaj biodra/.test(t) && /Oddychanie:/.test(t) && /Unikaj:/.test(t) && /Plan: 2 serie/.test(t) && /Jestem gotowa/.test(t), t.slice(0, 500));
+    const bw = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+    ok(tag + 'B: bez przewijania w poziomie', bw);
+    await page.tap('[data-pg-primary="ready"]'); await page.waitForTimeout(200);
+    ok(tag + 'B: „Jestem gotowa” → ekran serii', !(await step(page)) && !!(await page.$('[data-cs-primary="save"]')));
+    // 2c. Wariant C — adaptacyjny: nowe = A, znane 1–2 razy = bez szukania, 3+ = jeden ekran.
+    await setup(page, { pref: 'auto' });
+    ok(tag + 'C: nowe ćwiczenie → pełne prowadzenie od „Znajdź sprzęt”', (await step(page)) === 'find');
+    await setup(page, { pref: 'auto', doneN: 1 });
+    ok(tag + 'C: ćwiczenie robione raz → od „Przygotuj się”', (await step(page)) === 'setup');
+    await setup(page, { pref: 'auto', doneN: 3 });
+    ok(tag + 'C: ćwiczenie robione 3 razy → jeden ekran (B)', (await step(page)) === 'one');
     // 3. Przewodnik nieopublikowany (zatwierdzony) → klient go nie widzi.
     await setup(page, { status: 'approved' });
     ok(tag + 'status „Zatwierdzony” (nieopublikowany): klient nie widzi przewodnika', !(await step(page)) && !(await page.evaluate(() => typeof pgPublished === 'function' && pgPublished('Przysiad Goblet'))));
@@ -174,9 +191,9 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     ok(tag + 'PRO: „Przewodnik po ćwiczeniu” w „Pomoc i opcje”', !!(await page.$('.cs-sheet [data-pg-menu]')));
     await page.tap('.cs-sheet [data-pg-menu]'); await page.waitForTimeout(100);
     t = await page.evaluate(() => (document.querySelector('.cs-sheet') || {}).innerText || '');
-    ok(tag + 'PRO: przewodnik na jednym ekranie (5 części + wybór pełne / skrócone)', ['Znajdź sprzęt', 'Przygotuj stanowisko', 'Technika', 'Oddychanie', 'Najczęstsze błędy'].every((h) => t.includes(h)) && /Skrócone/.test(t), t.slice(0, 400));
-    await page.evaluate(() => { const r = document.querySelector('.cs-sheet input[value="short"]'); r.click(); });
-    ok(tag + 'wybór „Skrócone” zapisany na telefonie', await page.evaluate(() => localStorage.getItem('pl_pg_mode_v1:c1') === 'short'));
+    ok(tag + 'PRO: przewodnik na jednym ekranie (5 części + wybór wariantu A / B / C)', ['Znajdź sprzęt', 'Przygotuj stanowisko', 'Technika', 'Oddychanie', 'Najczęstsze błędy'].every((h) => t.includes(h)) && /A — krok po kroku/.test(t) && /B — wszystko na jednym ekranie/.test(t) && /C — prowadzenie adaptacyjne/.test(t), t.slice(0, 600));
+    await page.evaluate(() => { const r = document.querySelector('.cs-sheet input[value="auto"]'); r.click(); });
+    ok(tag + 'wybór „C — adaptacyjne” zapisany na telefonie', await page.evaluate(() => localStorage.getItem('pl_pg_mode_v1:c1') === 'auto'));
     ok(tag + 'bez błędów JS (wszystko)', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
@@ -224,6 +241,7 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     const loaded = await page.evaluate(async () => { const all = PG_EQUIPMENT.map((e) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 500); i.onerror = () => r(false); i.src = pgEquipSrc(e); })); return (await Promise.all(all)).filter(Boolean).length; });
     ok('Equipment: wszystkie 14 grafik się wczytują', loaded === 14, String(loaded));
     ok('Equipment: każde przypisane ćwiczenie istnieje w bibliotece', await page.evaluate(() => PG_EQUIPMENT.every((e) => e.ex.every((n) => (typeof DEF_EX !== 'undefined' ? DEF_EX : []).concat(typeof PROGRESS_BASE !== 'undefined' ? PROGRESS_BASE : []).some((x) => x && x.name === n)))));
+    ok('Pilotaż: 10 ćwiczeń na maszynach ma teksty (5 części) i grafikę maszyny', await page.evaluate(() => PG_PILOT_MACHINES.length === 10 && PG_PILOT_MACHINES.every((n) => { const p = pgPilotFor(n); return p && ['find', 'setup', 'technique', 'breath', 'errors'].every((f) => p[f]) && pgEquipFor(n); })));
     ok('Studio: bez błędów JS', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }
