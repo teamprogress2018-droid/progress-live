@@ -211,6 +211,19 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     await page.evaluate(() => { document.querySelector('[data-pg-f="find"]').value = ''; pgsPatch('find', ''); });
     await page.click('[data-act="pg-save"][data-status="published"]'); await page.waitForTimeout(100);
     ok('Studio: publikacja bez „Znajdź sprzęt” odrzucona z komunikatem', /Wpisz, jak znaleźć sprzęt/.test(await page.evaluate(() => document.querySelector('[data-pg-studio]').innerText)));
+    ok('Studio: ćwiczenie bez grafiki Progress Equipment — brak bloku', !(await page.$('[data-pg-eq]')));
+    // Progress Equipment: Wyprosty nóg maszyna → EQ001
+    await page.evaluate(() => { ccOpen('Wyprosty nóg maszyna'); });
+    await page.waitForSelector('[data-pg-eq="EQ001"]');
+    ok('Equipment: blok EQ001 z grafiką i „Użyj jako przykładowy sprzęt”', await page.evaluate(() => /Progress Equipment EQ001/.test(document.querySelector('[data-pg-eq]').innerText) && !!document.querySelector('[data-act="pg-eq-use"]')));
+    await page.click('[data-act="pg-pilot"]'); await page.waitForTimeout(100);
+    ok('Equipment: teksty pilotażu ustawiają grafikę EQ001 jako przykładowy sprzęt', !!(await page.$('[data-pg-eq-on]')));
+    await page.click('[data-act="pg-save"][data-status="published"]'); await page.waitForTimeout(200);
+    const sv2 = await page.evaluate(() => window.__saved.slice(-1)[0]);
+    ok('Equipment: zapis guide.img = assets/guide/equipment/EQ001.webp, equipmentRef EQ001', sv2 && sv2[1].guide.img === 'assets/guide/equipment/EQ001.webp' && sv2[1].guide.equipmentRef === 'EQ001', JSON.stringify(sv2 && sv2[1].guide).slice(0, 200));
+    const loaded = await page.evaluate(async () => { const all = PG_EQUIPMENT.map((e) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 500); i.onerror = () => r(false); i.src = pgEquipSrc(e); })); return (await Promise.all(all)).filter(Boolean).length; });
+    ok('Equipment: wszystkie 14 grafik się wczytują', loaded === 14, String(loaded));
+    ok('Equipment: każde przypisane ćwiczenie istnieje w bibliotece', await page.evaluate(() => PG_EQUIPMENT.every((e) => e.ex.every((n) => (typeof DEF_EX !== 'undefined' ? DEF_EX : []).concat(typeof PROGRESS_BASE !== 'undefined' ? PROGRESS_BASE : []).some((x) => x && x.name === n)))));
     ok('Studio: bez błędów JS', errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

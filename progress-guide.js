@@ -99,6 +99,27 @@
     errors:'Nie odrywaj pośladków od siedziska, nie szarp ciężarem i nie prostuj kolan gwałtownie do końca.',
     anatomy:{primary:'czworogłowy uda',synergist:'',stabilizer:'mięśnie brzucha',antagonist:'dwugłowy uda (tył uda)'},
     anatomyNote:'Tył uda jest tu antagonistą — pokazany tylko dla wiedzy, nie pracuje jako główny mięsień.'});
+  /* Progress Equipment 1.0 — własne grafiki maszyn (AI, styl Progress), assets/guide/equipment/EQxxx.webp.
+   * Każda wymaga weryfikacji trenera: trafia do klienta tylko jako `guide.img` opublikowanego przewodnika. */
+  const PG_EQ_DIR='assets/guide/equipment/';
+  const PG_EQUIPMENT=[
+    {id:'EQ001',label:'Maszyna do prostowania nóg',ex:['Wyprosty nóg maszyna','Wyprosty nóg jednonóż']},
+    {id:'EQ002',label:'Maszyna do uginania nóg siedząc',ex:['Uginanie nóg siedząc','Uginanie nóg maszyna'],check:'Sprawdź ułożenie wałków: przy uginaniu nogi leżą na wałku, a drugi wałek jest za łydkami.'},
+    {id:'EQ003',label:'Suwnica 45°',ex:['Wyciskanie nogami','Wyciskanie nogami jednonóż']},
+    {id:'EQ004',label:'Wyciąg górny (ściąganie drążka)',ex:['Ściąganie drążka wyciąg'],check:'Na maszynie jest tabliczka z mięśniami — sprawdź, czy oznaczenia są poprawne.'},
+    {id:'EQ005',label:'Wyciąg dolny (wiosłowanie siedząc)',ex:['Wiosłowanie wyciągiem siedząc'],check:'Na maszynie jest tabliczka z mięśniami — sprawdź, czy oznaczenia są poprawne.'},
+    {id:'EQ006',label:'Brama wielofunkcyjna (dwa wyciągi)',ex:['Prostowanie tricepsa wyciąg','Wyciskanie Pallofa','Ściąganie do twarzy (face pull)','Rozpiętki na wyciągu','Rozpiętki na wyciągu w poziomie','Odwodzenie biodra na wyciągu']},
+    {id:'EQ007',label:'Maszyna Smitha',ex:['Przysiad w bramie Smith','Wyciskanie w bramie Smith','Wyciskanie wąskim chwytem w Smith']},
+    {id:'EQ008',label:'Butterfly (pec deck)',ex:['Butterfly (peck deck)','Odwrotne rozpiętki maszyna']},
+    {id:'EQ009',label:'Maszyna do wyciskania na klatkę (chest press)',ex:['Wyciskanie na maszynie','Wyciskanie na maszynie skos+']},
+    {id:'EQ010',label:'Maszyna do wyciskania nad głowę (shoulder press)',ex:['Wyciskanie barków maszyna']},
+    {id:'EQ011',label:'Maszyna do odwodzenia nóg (abduktor)',ex:['Abdukcja biodra maszyna'],check:'Abduktor i adduktor wyglądają podobnie — sprawdź, czy poduszki są po zewnętrznej stronie ud.'},
+    {id:'EQ012',label:'Maszyna do przywodzenia nóg (adduktor)',ex:['Przywodzenie biodra maszyna'],check:'Sprawdź, czy poduszki są po wewnętrznej stronie ud.'},
+    {id:'EQ013',label:'Maszyna do wypychania bioder (hip thrust)',ex:['Wypychanie bioder (hip thrust)'],check:'W bibliotece hip thrust jest ze sztangą — ta grafika pasuje tylko, jeśli robicie go na maszynie.'},
+    {id:'EQ014',label:'Maszyna do przysiadu hack',ex:['Przysiad hack maszyna']}
+  ];
+  function pgEquipFor(name){const k=key(name);return PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===k))||null;}
+  function pgEquipSrc(eq){return eq?PG_EQ_DIR+eq.id+'.webp':'';}
   const PG_STATUSES=[['none','Brak materiału'],['prep','W przygotowaniu'],['review','Do weryfikacji'],['approved','Zatwierdzony'],['published','Opublikowany']];
   const PG_TEXTS=[['find','Znajdź sprzęt','Jak rozpoznać sprzęt (bez lokalizacji, chyba że ją znasz).'],['setup','Przygotuj stanowisko','Ustawienie i pozycja.'],
     ['technique','Technika','Jak wykonać ruch.'],['breath','Oddychanie','Kiedy wdech, kiedy wydech.'],['errors','Najczęstsze błędy','Czego unikać.']];
@@ -474,6 +495,12 @@
       <label class="cc-field"><span>Sprzęt</span><input type="text" data-pg-f="equipment" value="${esc(e.equipment||'')}" oninput="pgsPatch('equipment',this.value)"></label>
       ${PG_TEXTS.map(([f,l,h])=>field(f,l,h)).join('')}
       <label class="cc-field"><span>Gdzie w studiu <em>opcjonalnie</em></span><small>Tylko gdy znasz miejsce (np. „przy oknie, druga maszyna”). Bez tego aplikacja nie podaje lokalizacji.</small><input type="text" data-pg-f="location" value="${esc(e.location||'')}" oninput="pgsPatch('location',this.value)"></label>
+      ${(()=>{const eq=pgEquipFor(name);if(!eq)return '';const src=pgEquipSrc(eq);const used=e.img===src;
+        return `<div class="pg-eq" data-pg-eq="${eq.id}"><img src="${esc(src)}" alt="${esc(eq.label)}" class="pg-eq-img" loading="lazy">
+          <div class="pg-eq-txt"><b>Progress Equipment ${esc(eq.id)}</b><span>${esc(eq.label)}</span>
+          <small>Grafika własna (AI) — sprawdź budowę maszyny przed publikacją.${eq.check?' '+esc(eq.check):''}</small>
+          ${used?`<span class="pg-eq-on" data-pg-eq-on>✓ Używana jako przykładowy sprzęt</span><button type="button" class="btn btn-ghost btn-sm" data-act="pg-eq-off">Nie używaj</button>`
+            :`<button type="button" class="btn btn-ghost btn-sm" data-act="pg-eq-use" data-eq="${eq.id}">Użyj jako przykładowy sprzęt</button>`}</div></div>`;})()}
       <div class="pg-photos" data-pg-photos>${PG_IMG_SLOTS.map(([f,l])=>`<div class="pg-photo-edit" data-pg-slot="${f}">
         ${e[f]?`<img src="${esc(e[f])}" alt="${esc(l)}" class="pg-thumb">`:`<span class="pg-thumb is-none" aria-hidden="true"></span>`}
         <span class="pg-slot-l">${esc(l)}</span>
@@ -522,7 +549,7 @@
     const guide={equipment:String(e.equipment||'').trim(),location:String(e.location||'').trim(),
       find:String(e.find||'').trim(),setup:String(e.setup||'').trim(),technique:String(e.technique||'').trim(),breath:String(e.breath||'').trim(),errors:String(e.errors||'').trim(),
       anatomy:{primary:String(e.anatomy&&e.anatomy.primary||'').trim(),synergist:String(e.anatomy&&e.anatomy.synergist||'').trim(),stabilizer:String(e.anatomy&&e.anatomy.stabilizer||'').trim(),antagonist:String(e.anatomy&&e.anatomy.antagonist||'').trim()},
-      anatomyNote:String(e.anatomyNote||'').trim(),studioImg:String(e.studioImg||''),img:String(e.img||''),setupImg:String(e.setupImg||''),startImg:String(e.startImg||''),endImg:String(e.endImg||''),title:String(e.title||'').trim(),
+      anatomyNote:String(e.anatomyNote||'').trim(),studioImg:String(e.studioImg||''),img:String(e.img||''),setupImg:String(e.setupImg||''),startImg:String(e.startImg||''),endImg:String(e.endImg||''),title:String(e.title||'').trim(),equipmentRef:String(e.equipmentRef||''),
       source:String(e.source||'').trim(),license:String(e.license||'').trim(),ref:String(e.ref||prev.ref||''),
       status,version:(Number(prev.version)||0)+1,updatedAt:now,
       reviewedAt:status==='approved'||status==='published'?now:(prev.reviewedAt||''),reviewedBy:status==='approved'||status==='published'?(window._uid||''):(prev.reviewedBy||'')};
@@ -538,6 +565,7 @@
   }
   function pgsPilot(name){const p=pgPilotFor(name);if(!p)return;
     PGS.edit={...p,anatomy:{...p.anatomy},source:'Brief Progress Guide 1.0 (Piotr, 11.12.2026)',license:'Teksty własne Team Progress',_name:name};delete PGS.edit.name;
+    const eq=pgEquipFor(name);if(eq&&!PGS.edit.img){PGS.edit.img=pgEquipSrc(eq);PGS.edit.equipmentRef=eq.id;}
     pgsRerender();}
   /** Zdjęcie sprzętu ze studia: zmniejszone w telefonie/przeglądarce do 1280 px (WebP, gdy się da), do mediów ćwiczeń. */
   async function pgsShrink(file){
@@ -576,10 +604,12 @@
   if(typeof uiAction==='function'){
     uiAction('pg-save',d=>pgsSave(d.status));
     uiAction('pg-pilot',d=>pgsPilot(d.name));
+    uiAction('pg-eq-use',d=>{const eq=PG_EQUIPMENT.find(x=>x.id===d.eq);if(PGS.edit&&eq){PGS.edit.img=pgEquipSrc(eq);PGS.edit.equipmentRef=eq.id;if(!PGS.edit.equipment)PGS.edit.equipment=eq.label;if(!PGS.edit.license)PGS.edit.license='Grafika własna Progress Equipment (AI)';pgsRerender();}});
+    uiAction('pg-eq-off',()=>{if(PGS.edit){PGS.edit.img='';PGS.edit.equipmentRef='';pgsRerender();}});
     uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,pgSheet,pgDoseText,
+  Object.assign(window,{PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
   pgInstallClient();
 })();
