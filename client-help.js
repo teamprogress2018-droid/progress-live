@@ -168,6 +168,7 @@ function chGo(k,topic){
   if(k==='ask'){window._chAsk={text:topic||''};return chOpen('help-ask',{topic:topic||''});}
   if(k==='rest')return chMoreRest();
   if(k==='tired')return chTired();
+  if(k==='busy'&&typeof pvEmit==='function')pvEmit('EQUIPMENT_BUSY',{exIdx:cw.exIdx});
   if(k==='busy'&&!chSwapCount(cw,ex)&&cw.exIdx>=cw.exercises.length-1)return chOpen('help-busy');
   chOpen('help-'+k);
 }

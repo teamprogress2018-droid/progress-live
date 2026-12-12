@@ -122,7 +122,7 @@ ok('tylko odliczanie: cisza przy starcie, serii, zwykłej przerwie, końcu ćwic
 t.W.pvEmit('REST_COMPLETE',{restKey:'m2',setNo:1,setsTotal:2,changeEx:true,name:'Wiosłowanie',exIdx:1});t.finish();
 t.W.pvEmit('PAIN_REPORTED');t.finish();
 ok('tylko odliczanie: zmiana ćwiczenia i ból są mówione', t.spoken.length===2&&/Następne ćwiczenie: Wiosłowanie/.test(t.spoken[0]), t.spoken);
-ok('poziomy w kolejności: pełne → najważniejsze → tylko odliczanie', Object.keys(t.W.PV_FREQS).join(',')==='extended,standard,minimal'&&t.W.PV_FREQS.extended.label==='Pełne prowadzenie'&&t.W.PV_FREQS.minimal.label==='Tylko odliczanie i zmiana ćwiczenia');
+ok('poziomy w kolejności: pełne → skrócone → najważniejsze → odliczanie i zmiana → tylko odliczanie', Object.keys(t.W.PV_FREQS).join(',')==='extended,short,standard,minimal,countdown'&&t.W.PV_FREQS.countdown.label==='Tylko odliczanie przerw'&&t.W.PV_FREQS.extended.label==='Pełne prowadzenie'&&t.W.PV_FREQS.minimal.label==='Tylko odliczanie i zmiana ćwiczenia');
 // Tempo mówienia: mnożnik do stylu, granice 0,8–1,3, stare ustawienia bez pola = 1.
 t=makeCtx();withWorkout(t);
 ok('tempo: domyślnie 1 (stare ustawienia)', t.W.pvSettings().rate===1);

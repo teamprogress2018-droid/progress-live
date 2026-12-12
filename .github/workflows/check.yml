@@ -997,6 +997,9 @@ jobs:
       - name: Progress Guide 1.0 — przewodnik po siłowni, Guide Studio (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_ui.js
+      - name: Progress Guide 2.0 — trening demonstracyjny od startu do końca, głos, poziomy prowadzenia (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_guide_demo_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}

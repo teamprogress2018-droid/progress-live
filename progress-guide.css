@@ -118,3 +118,9 @@
 .pg-one-h { margin: 14px 0 6px; font-size: 1rem; font-weight: 800; color: #fff; }
 .pg-one .pg-card .pg-media + .pg-say { margin-top: 2px; }
 .pg-pref label span small { color: var(--text-secondary); }
+
+/* Wariant C: „Znam to ćwiczenie” / „Pokaż krok po kroku” */
+.pg-link-btn { display: block; width: 100%; min-height: 44px; margin-top: 10px; background: none; border: 0; color: #fff; text-decoration: underline; font: inherit; font-size: .95rem; cursor: pointer; }
+
+/* Trening demonstracyjny (?pgdemo=1) */
+#pg-demo-banner { position: fixed; top: calc(env(safe-area-inset-top) + 74px); right: 8px; z-index: 9999; padding: 4px 10px; border-radius: 999px; background: #c62828; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .02em; cursor: pointer; }
