@@ -40,6 +40,7 @@ function lines(){
   ['pięć','cztery','trzy','dwa','jeden'].forEach(t=>out.push({text:t,tone:TONE_COUNT}));
   for(let n=2;n<=8;n++)for(let k=1;k<=n;k++)out.push({text:'Seria '+W.pvOrd(k,true)+' z '+W.pvNumGen(n)+'.',tone:TONE});
   dynamicLines(W).forEach(t=>out.push({text:t,tone:TONE_SHORT}));
+  guideLines().forEach(t=>out.push({text:t,tone:TONE_GUIDE}));
   const seen=new Set();return out.filter(x=>!seen.has(x.text)&&seen.add(x.text));
 }
 /* Zdania z liczbami i nazwami ćwiczeń, które silnik składa z kawałków (client-voice.js pvPackSource dzieli „Nagłówek: reszta.”).
@@ -67,6 +68,18 @@ function dynamicLines(W){
   for(let m=5;m<=120;m+=5)out.push('Twój trening trwał '+W.pvMinutes(m)+'.');
   [25,50,75,100].forEach(n=>out.push('To już '+W.pvOrd(n)+' ukończony trening.'));
   for(let n=2;n<=31;n++)out.push('To Twój '+W.pvOrd(n)+' trening w tym miesiącu.');
+  return out;
+}
+/* Progress Guide: instrukcje ćwiczeń z treningu demonstracyjnego (PG_DEMO_EX), zdanie po zdaniu — tak samo, jak dzieli je
+ * pvPackSource. Ton: czysty model v4 bez wskazówki w nawiasie (Piotr wybrał tę wersję 12.12: „najbardziej zbliżony”). */
+const TONE_GUIDE='';
+function guideLines(){
+  const ctx={console,localStorage:{getItem:()=>null,setItem(){}},location:{search:''},document:undefined};ctx.window=ctx;
+  vm.createContext(ctx);vm.runInContext(fs.readFileSync('progress-guide.js','utf8'),ctx);
+  const out=[];
+  (ctx.PG_DEMO_EX||[]).forEach(([n])=>{const p=ctx.pgPilotFor(n);if(!p)return;
+    const first=t=>{const m=String(t||'').trim().match(/^.*?[.!?](\s|$)/);return m?m[0].trim():String(t||'').trim();};
+    [p.find,p.setup,p.technique,p.breath,first(p.errors)].forEach(t=>String(t||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).forEach(x=>out.push(x)));});
   return out;
 }
 const fileFor=t=>crypto.createHash('sha1').update(t).digest('hex').slice(0,16)+'.mp3';

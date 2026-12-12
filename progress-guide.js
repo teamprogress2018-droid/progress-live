@@ -258,7 +258,8 @@
     // Zapowiedź ćwiczenia (EXERCISE_START) właśnie mówi / powiedziała nazwę — przewodnik jej nie powtarza.
     try{if(typeof PV!=='undefined'&&cw&&((PV.speaking&&PV.speaking.key==='ex:'+cw.exIdx)||PV.log.slice(-3).some(x=>String(x.t).indexOf(intro)===0&&Date.now()-x.at<20000)))intro='';}catch(e){}
     const one=t=>lv==='short'?pgFirst(t):t;
-    const tech=lv==='extended'?[g.technique,g.breath,g.errors?pgFirst(g.errors):'',pgDoseSpoken(ex)]:[one(g.technique)];
+    // Plan serii mówi zapowiedź ćwiczenia (EXERCISE_START) i jest na ekranie — tu go nie powtarzamy (instrukcja gra wtedy w całości z nagrań).
+    const tech=lv==='extended'?[g.technique,g.breath,g.errors?pgFirst(g.errors):'']:[one(g.technique)];
     if(st==='find')return [intro,one(g.find)];
     if(st==='setup')return [one(g.setup)];
     if(st==='technique')return tech;

@@ -358,6 +358,14 @@ function pvPlay(item){
   // Ostatnia wypowiedź do „Powtórz” (bez odliczania i bez samych powtórek).
   if(item.kind!=='countdown'&&item.kind!=='repeat')PV.lastSpoken={...item};
   const s=pvSettings();
+  // Instrukcja przewodnika na samym starcie: spis nagrań jeszcze się wczytuje — czekamy na niego (maks. 3 s), zamiast od razu
+  // czytać głosem telefonu.
+  if(item.kind==='guide'&&s.voice==='trainer'&&!PV.pack&&PV.packLoading&&!item._packWait){
+    item._packWait=true;PV.log.pop();
+    const resume=()=>{if(PV.speaking!==item)return;PV.speaking=null;PV.queue.unshift(item);pvProcess();};
+    Promise.race([PV.packLoading,new Promise(r=>setTimeout(r,3000))]).then(resume,resume);
+    return;
+  }
   let url=null;
   try{for(const fn of PV.sources){url=fn(item);if(url)break;}}catch(e){url=null;}
   const urls=url?(Array.isArray(url)?url:[url]):[];
