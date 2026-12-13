@@ -96,6 +96,12 @@ function denied(status, label) { assert.equal(status, 403, label + ' (status ' +
   denied(await listPrefix(client, 'exercise-media/' + trainer + '/batch-1/'), 'exercise media: client cannot list the trainer folder');
   denied(await listPrefix(fresh, 'exercise-media/' + trainer + '/batch-1/'), 'exercise media: other account cannot list the trainer folder');
   allowed(await listPrefix(trainer, 'exercise-media/' + trainer + '/batch-1/'), 'exercise media: owner trainer lists own folder');
+  // Progress Lab A09-06 (RODO): właściciel może usunąć plik, nikt inny nie.
+  denied(await removeObject(client, media), 'exercise media: client cannot delete');
+  denied(await removeObject(fresh, media), 'exercise media: other account cannot delete');
+  denied(await removeObject(null, media), 'exercise media: anonymous cannot delete');
+  allowed(await removeObject(trainer, media), 'exercise media: owner trainer deletes own file');
+  allowed(await upload(trainer, media), 'exercise media: re-upload after delete (rest of the test uses it)');
   denied(await listPrefix(null, 'exercise-gifs/' + trainer + '/'), 'legacy gifs: anonymous cannot list');
   // Klient (konto klienta bez roli trenera) nie wgrywa nic, a ścieżki spoza mediów ćwiczeń są zamknięte dla wszystkich.
   denied(await upload(client, 'exercise-media/' + client + '/b/x.mp4'), 'client account cannot upload exercise media');

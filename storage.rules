@@ -21,7 +21,9 @@ service firebase.storage {
       allow create: if request.auth != null && request.auth.uid == userId && hasTrainerRole()
         && request.resource.size < 80 * 1024 * 1024
         && request.resource.contentType.matches('^(image/(gif|webp|jpeg|png)|video/(mp4|webm))$');
-      allow update, delete: if false;
+      // Progress Lab A09-06 (RODO): trener-właściciel może usunąć swoje zdjęcie / film (np. zdjęcie stanowiska z osobą).
+      allow delete: if request.auth != null && request.auth.uid == userId && hasTrainerRole();
+      allow update: if false;
     }
     // Compatibility for the already-published application. Remove only after
     // its clients have moved to exercise-media/.

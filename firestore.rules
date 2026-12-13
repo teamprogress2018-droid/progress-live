@@ -37,6 +37,25 @@ service cloud.firestore {
     // (bez apostrofu, cudzysłowu, spacji i nawiasów), żeby nie dało się nim zamknąć literału JS w HTML.
     function safeDocId(value) { return value is string && value.matches('^[A-Za-z0-9_.:@-]{1,200}$'); }
     function smallText(value, max) { return value is string && value.size() <= max; }
+    // Progress Lab A09-03: tekst bez znaczników HTML (< >) — druga warstwa ochrony przed wstrzyknięciem skryptu do panelu trenera.
+    function plainText(value, max) { return value is string && value.size() <= max && value.matches('^[^<>]*$'); }
+    function sameField(n, o, k) { return n.get(k, null) == o.get(k, null); }
+    // Pola profilu, które klient może sam zmienić (ankieta, pomiar startowy): sprawdzane tylko, gdy się zmieniają,
+    // więc wcześniejsze wartości wpisane przez trenera nie blokują innych zapisów klienta.
+    function clientProfileFieldsValid(n, o) {
+      return (sameField(n, o, 'goal') || n.get('goal', '') == null || (n.get('goal', '') is string && n.get('goal', '').matches('^[a-z_]{0,40}$')))
+        && (sameField(n, o, 'level') || n.get('level', '') in ['poczatkujacy', 'sredni', 'zaawansowany', '', null])
+        && (sameField(n, o, 'trainingFreq') || n.get('trainingFreq', null) == null
+          || (n.get('trainingFreq', null) is int && n.get('trainingFreq', null) >= 0 && n.get('trainingFreq', null) <= 14))
+        && (sameField(n, o, 'weight') || n.get('weight', null) == null
+          || (n.get('weight', null) is number && n.get('weight', null) > 0 && n.get('weight', null) < 500)
+          || (n.get('weight', null) is string && n.get('weight', null).matches('^[0-9]{0,3}([.,][0-9]{1,2})?$')))
+        && (sameField(n, o, 'preferredWeekdays') || (n.get('preferredWeekdays', []) is list && n.get('preferredWeekdays', []).size() <= 7))
+        && (sameField(n, o, 'preferredTrainTime') || n.get('preferredTrainTime', null) == null || plainText(n.get('preferredTrainTime', null), 80))
+        && (sameField(n, o, 'goalDesc') || n.get('goalDesc', null) == null || plainText(n.get('goalDesc', null), 600))
+        && (sameField(n, o, 'injuries') || n.get('injuries', null) == null || plainText(n.get('injuries', null), 2000)
+          || (n.get('injuries', null) is list && n.get('injuries', null).size() <= 30));
+    }
     // Zgody RODO klienta na jego karcie (privacy.js): wersja polityki + zgoda na dane o zdrowiu, tylko ten kształt.
     function consentsValid(d) {
       return !('consents' in d) || (d.consents is map && d.consents.keys().hasOnly(['privacy', 'health'])
@@ -232,6 +251,7 @@ service cloud.firestore {
           'preferredTrainTime', 'weight', 'baselineDone', 'baselineAt', 'consents', 'guidePrefs', 'appModePref'])
         && consentsValid(request.resource.data) && guidePrefsValid(request.resource.data)
         && appModePrefValid(request.resource.data)
+        && clientProfileFieldsValid(request.resource.data, resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['appModePref'])
           || resource.data.get('appModeLock', false) != true)
         // Progress Adaptive: trener może zablokować zmianę trybu prowadzenia przez klienta (client.guideLock).
