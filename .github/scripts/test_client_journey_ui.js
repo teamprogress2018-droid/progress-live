@@ -357,6 +357,25 @@ const CLIENTS = [
   });
   ok('etap 5: panel pokazuje gotowość 75/100 ze składowymi i jawnym wzorem', /75\/100/.test(ready) && /sen: dobrze/.test(ready) && /nie pomiar medyczny/.test(ready), ready.slice(0, 300));
   try { const el = await page.$('.cp-pd-panel'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_readiness.png') }); } catch (e) {}
+  // Etap 7: zmęczenie i stagnacja (tylko informacja).
+  const pf = await page.evaluate(() => { const d = document.querySelector('[data-pf-panel]'); return d ? { t: d.textContent.replace(/\s+/g, ' '), head: (d.querySelector('[data-pf-head]') || {}).textContent || '' } : null; });
+  ok('etap 7: panel „Zmęczenie i stagnacja” z nagłówkiem stanu i zastrzeżeniem „nie diagnoza”', pf && /Zmęczenie i stagnacja/.test(pf.t) && pf.head.length > 0 && /nie diagnoza przetrenowania/.test(pf.t) && /Możliwa stagnacja/.test(pf.t), JSON.stringify(pf).slice(0, 400));
+  // Syntetyczne treningi „syn-” (kopia SE przywracana po sprawdzeniu): 2× „bardzo ciężko” i 2× ból w ostatnich 14 dniach + 5 treningów bez poprawy.
+  const pf2 = await page.evaluate(() => {
+    const keep = window.SE.slice();
+    const now = Number(window.PS_NOW) || Date.now(); const d = (n) => { const t = new Date(now - n * 864e5); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+    const mk = (n, i) => ({ id: 'syn-pf-' + i, clientId: 'cA', date: d(n), source: 'live', status: 'completed', createdAt: d(n) + 'T10:00:00',
+      exercises: [{ name: 'Wiosłowanie sztangą syntetyczne', sets: [1, 2, 3].map((k) => ({ kind: 'work', setNo: k, done: true, kg: '40', reps: '8' })), ...(i >= 3 ? { effort: 'hard' } : {}) }],
+      ...(i >= 3 ? { issues: [{ exerciseName: 'Wiosłowanie sztangą syntetyczne', area: 'Bark', level: 'mid' }] } : {}) });
+    window.SE.push(...[27, 20, 13, 8, 3].map(mk));
+    window._pfOpen = 'cA'; setCPTab('progress');
+    const el = document.querySelector('[data-pf-panel]');
+    const r = el ? { head: el.querySelector('[data-pf-head]').textContent, sig: [...el.querySelectorAll('[data-pf-signal]')].map((x) => x.dataset.pfSignal), plat: [...el.querySelectorAll('[data-pf-plateau]')].map((x) => x.dataset.pfPlateau) } : null;
+    window._pfKeep = keep; return r;
+  });
+  ok('etap 7: syntetyczne dane → sygnały „bardzo ciężko” i ból, możliwa stagnacja wiosłowania; plan bez zmian', pf2 && pf2.sig.includes('effort') && pf2.sig.includes('pain') && pf2.plat.includes('Wiosłowanie sztangą syntetyczne') && /warto porozmawiać/.test(pf2.head), JSON.stringify(pf2));
+  try { await page.evaluate(() => { const d = document.querySelector('[data-pf-panel]'); if (d) d.open = true; }); const el = await page.$('[data-pf-panel]'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_fatigue.png') }); } catch (e) {}
+  await page.evaluate(() => { if (window._pfKeep) { window.SE.length = 0; window.SE.push(...window._pfKeep); } window._pfOpen = null; setCPTab('progress'); });
   // Etap 6: objętość tygodniowa i zakresy trenera.
   const vol = await page.evaluate(() => { const d = document.querySelector('[data-pv-panel]'); return d ? d.textContent.replace(/\s+/g, ' ') : ''; });
   ok('etap 6: panel „Objętość tygodniowa” z planem na tydzień i zasadami liczenia', /Objętość tygodniowa/.test(vol) && /Plan \/ tydz\./.test(vol) && /serie robocze bez rozgrzewki/.test(vol), vol.slice(0, 300));
