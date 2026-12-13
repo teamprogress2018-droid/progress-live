@@ -321,6 +321,19 @@ test('linked clients see only their records and explicitly shared libraries', as
   denied(await read('clients/' + clientSibling, userA), 'sibling profile');
   ok(await patch('clients/' + clientA, {weight: 75, baselineDone: true, baselineAt: '2026-09-26'}, userA), 'client measurement sync');
   denied(await patch('clients/' + clientA, {status: 'archived'}, userA), 'client cannot archive itself');
+  // Progress Lab A09-03: wartości pól profilu wpisywanych przez klienta.
+  ok(await patch('clients/' + clientA, {goal: 'masa', level: 'poczatkujacy', trainingFreq: 3, preferredWeekdays: [1, 3, 5], preferredTrainTime: 'Rano, przed pracą', goalDesc: 'Chcę mieć więcej siły i mniej bólu pleców.', injuries: 'Kolano lewe — stara kontuzja'}, userA), 'client intake fields with valid values');
+  ok(await patch('clients/' + clientA, {weight: '72,5'}, userA), 'client weight as text from form');
+  for (const [k, v, why] of [
+    ['goal', '<img src=x onerror=alert(1)>', 'goal with HTML'], ['goal', 'x'.repeat(41), 'goal too long'],
+    ['level', '"><svg onload=1>', 'level outside the list'], ['trainingFreq', '3<script>', 'trainingFreq as text'], ['trainingFreq', 99, 'trainingFreq too high'],
+    ['weight', '<b>80</b>', 'weight with HTML'], ['weight', 5000, 'weight out of range'],
+    ['preferredWeekdays', [1, 2, 3, 4, 5, 6, 7, 8], 'more than 7 weekdays'],
+    ['preferredTrainTime', '<i>rano</i>', 'train time with HTML'], ['goalDesc', 'a'.repeat(601), 'goalDesc too long'],
+    ['injuries', '<img src=x>', 'injuries with HTML']]) {
+    denied(await patch('clients/' + clientA, {[k]: v}, userA), 'client field validation: ' + why);
+  }
+  ok(await patch('clients/' + clientA, {baselineDone: true}, userA), 'other client fields still saved when trainer-set fields are untouched');
   const at = '2026-11-24T19:00:00.000Z';
   ok(await patch('clients/' + clientA, {consents: {privacy: {version: '2026-11-24', at}, health: {granted: true, at}}}, userA), 'client saves RODO consents');
   ok(await patch('clients/' + clientA, {consents: {privacy: {version: '2026-11-24', at}, health: {granted: false, at}}}, userA), 'client withdraws health consent');
