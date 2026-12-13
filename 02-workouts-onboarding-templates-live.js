@@ -3933,6 +3933,7 @@ function liveExSuggestView(rec,todayKg){
     const s=liveExFormatKgDelta(d);
     return s?(' '+s+' KG'):'';
   };
+  if(rec&&rec.action==='KONSULTACJA')return{kind:'consult',label:'! KONSULTACJA'};
   if(!rec||load==='none'||rec.action==='ZA MAŁO DANYCH'){
     return{kind:'none',label:'ZA MAŁO DANYCH'};
   }
@@ -3957,6 +3958,13 @@ function liveExSuggestDetail(rec,ex){
   const step=typeof progressLoadStep==='function'?progressLoadStep(ex):2.5;
   const rir=f.rirKnown&&Number.isFinite(f.lastRir)?' przy RIR '+f.lastRir:'';
   const reps=Number.isFinite(f.lastReps)?f.lastReps+' powt.':'';
+  // Progress Strength AI: bezpieczniki i reguły trenera mają własne, krótkie uzasadnienie.
+  if(rec&&f.strengthGate){
+    const at0=lastKg!=null?fmt(lastKg):'';
+    if(rec.action==='KONSULTACJA')return{detail:at0?'zostań przy '+at0:'',why:f.strengthWhy||''};
+    if(levers.reps==='up')return{detail:(at0?at0+' · ':'')+'spróbuj dodać powtórzenie',why:f.strengthWhy||''};
+    return{detail:at0,why:f.strengthWhy||''};
+  }
   if(!rec||levers.load==='none'||rec.action==='ZA MAŁO DANYCH')
     return{detail:'',why:'potrzebne min. 2 porównywalne treningi tego ćwiczenia w tym planie'};
   if(levers.load==='up'){

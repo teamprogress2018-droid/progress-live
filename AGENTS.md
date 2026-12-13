@@ -174,3 +174,10 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - express.js `xpShortenPlan`/`xpShortenRest`: „Mam mniej czasu — skróć resztę” (`[data-xp-shorten-open]` w „Pomoc i opcje”, arkusz `xp-shorten`) — zostają bieżące, zaczęte, pierwsze `short.ex` i obowiązkowe; reszta pominięta „Brak czasu”.
 - client-pain.js: „kontynuuj ostrożnie” tylko przy „Lekko”. client-voice.js: po bólu EXERCISE_COMPLETE = „Ćwiczenie zakończone.”; bezpiecznik 20 s na każdy plik; „Powtórz” instrukcji przewodnika (`repeatOf:'guide'`) może użyć głosu telefonu.
 - Test: test_progress_lab_p2_ui.js.
+
+### Progress Strength AI — etap 2 (feature/progress-strength-ai)
+- `progress-strength.js` (ładowany po 08) to warstwa NAD silnikiem 7B `recommendExerciseProgress` (01-core.js zamrożony testem `test_live_ex_cue.js` — nie zmieniać). `composeClientNextSessionBrief` (08) przepuszcza rekomendacje przez `progressStrengthRecs(clientId, items, recs)`.
+- Bezpieczniki (`progressSafety` z SE, tylko odczyt): S1 ból przy ćwiczeniu w 14 dniach bez późniejszego treningu bez bólu → akcja `KONSULTACJA`; S2 ostatni trening z `planSnapshot.readiness.level==='consult'`; S3 ostatni trening z ćwiczeniem niepełny; S7 ostatni trening > 28 dni temu; S8 brak ciężaru (masa ciała) → powtórzenia.
+- Reguły trenera (`progressRulesFor`): `client.progressProfile` (`PROGRESS_RULE_PROFILES`: standard / poczatkujacy / silna / mens_physique) + `client.progressRules` {sessionsAtTop 1–6, targetRir 0–5, maxStepPct 0,5–50}; S4 za mało treningów z rzędu w górnym zakresie, S5 skok `progressLoadStep` za duży (%), S6 RIR poniżej wymaganego. Reguły tylko ZAOSTRZAJĄ decyzję („dodaj ciężar” → utrzymaj / powtórzenia), nigdy odwrotnie; bez profilu = zachowanie jak dotąd.
+- Rekomendacja ma `engineAction`, `gate`, `reasons[0]` (= `facts.strengthWhy`), `rules`. UI: `liveExSuggestView` (`! KONSULTACJA`), `liveExSuggestDetail`, pasek profili `progressRulesBarHTML` w „Progres ćwiczeń — decyzje” (`data-act="ps-profile"`, zapis `persistById('clients')`).
+- Test: `test_progress_strength.js` (20 przypadków z briefu na danych syntetycznych `syn-*`).
