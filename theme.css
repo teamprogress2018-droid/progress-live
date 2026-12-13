@@ -2488,7 +2488,7 @@ button.exl-name { display: -webkit-box; width: 100%; padding: 0; border: 0; back
 .pf-st { font-weight: 600; color: var(--text-secondary); }
 .pf-st.is-warn { color: var(--warning); }
 /* Progress Strength AI — etap 8: lżejszy tydzień */
-.cp-dl { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; font-size: 13px; color: var(--text-primary); }
+.cp-dl { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border-subtle); border-radius: 12px; font-size: 13px; color: var(--text-primary); }
 .cp-dl.is-quiet { padding: 0; border: 0; }
 .cp-dl.is-suggest { border-color: var(--warning); }
 .cp-dl.is-set { border-color: var(--info); }
