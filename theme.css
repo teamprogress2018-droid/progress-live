@@ -2458,3 +2458,10 @@ button.exl-name { display: -webkit-box; width: 100%; padding: 0; border: 0; back
 .cp-pd-dec.is-accepted { color: var(--success); font-weight: 700; }
 .cp-pd-dec.is-modified { color: var(--info); font-weight: 700; }
 .cp-pd-dec.is-rejected { color: var(--warning); font-weight: 700; }
+/* Progress Strength AI — etap 5: gotowość 0–100 */
+.cp-ps-ready { flex-basis: 100%; display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border-subtle); font-size: 13px; color: var(--text-primary); }
+.cp-ps-score { font-weight: 800; }
+.cp-ps-score.is-good { color: var(--success); }
+.cp-ps-score.is-mid { color: var(--text-primary); }
+.cp-ps-score.is-low { color: var(--warning); }
+.cp-ps-pain { color: var(--danger); }
