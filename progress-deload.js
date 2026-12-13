@@ -1,4 +1,4 @@
-/* Progress Strength AI — etap 8: lżejszy tydzień (deload) — sugestia dla trenera, wdrożenie tylko przyciskiem trenera.
+/* Progress Strength AI — etap 8 (ładowany po progress-decisions.js, przed express.js): lżejszy tydzień (deload) — sugestia dla trenera, wdrożenie tylko przyciskiem trenera.
    - Sugestia, gdy co najmniej 3 NIEZALEŻNE sygnały zmęczenia z etapu 7 (progressFatigueSignals) występują naraz.
    - Trener wybiera: ciężar −%, limit serii, większy zapas (RIR), termin; dodatkowo informacja dla klienta
      (dodatkowy dzień odpoczynku / mniej treningów w tym tygodniu). Zapis: client.deload {from,to,load,sets,rir,rest,freq,note,reasons,by,at}
@@ -181,6 +181,7 @@
       w._dl=true;window.xpTodayHTML=w;
     }
   }
+  // Ładowany przed express.js (kolejność skryptów) — owijamy po wczytaniu całej strony; wrapClient jest idempotentny.
   wrapClient();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wrapClient);
 
