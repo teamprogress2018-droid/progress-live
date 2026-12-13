@@ -1035,6 +1035,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_deload_ui.js
 
+      - name: Progress Strength AI etap 9 — głos o progresji
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_voice.js
+
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_readiness_ui.js

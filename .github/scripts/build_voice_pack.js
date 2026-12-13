@@ -41,6 +41,7 @@ function lines(){
   for(let n=2;n<=8;n++)for(let k=1;k<=n;k++)out.push({text:'Seria '+W.pvOrd(k,true)+' z '+W.pvNumGen(n)+'.',tone:TONE});
   dynamicLines(W).forEach(t=>out.push({text:t,tone:TONE_SHORT}));
   guideLines().forEach(t=>out.push({text:t,tone:TONE_GUIDE}));
+  progressLines().forEach(t=>out.push({text:t,tone:TONE_GUIDE}));
   const seen=new Set();return out.filter(x=>!seen.has(x.text)&&seen.add(x.text));
 }
 /* Zdania z liczbami i nazwami ćwiczeń, które silnik składa z kawałków (client-voice.js pvPackSource dzieli „Nagłówek: reszta.”).
@@ -80,6 +81,13 @@ function pgCtx(){
 }
 /* Nazwy dla klienta z przewodników pilotażowych (pvExName mówi je zamiast nazwy z bazy, gdy przewodnik jest opublikowany). */
 function guideTitles(){return (pgCtx().PG_PILOT||[]).map(p=>String(p.title||'').replace(/\([^)]*\)/g,'').trim()).filter(Boolean);}
+/* Progress Strength AI etap 9: komunikaty o progresji (progress-voice.js, PV_PROGRESS) — 9 zdań, nagrane po zgodzie Piotra 13.12. */
+function progressLines(){
+  const src=fs.readFileSync('progress-voice.js','utf8');
+  const i=src.indexOf('const PV_PROGRESS=');if(i<0)return [];
+  const body=src.slice(i+'const PV_PROGRESS='.length,src.indexOf('};',i)+1);
+  try{return Object.values(vm.runInNewContext('('+body+')'));}catch(e){return [];}
+}
 function guideLines(){
   const ctx={console,localStorage:{getItem:()=>null,setItem(){}},location:{search:''},document:undefined};ctx.window=ctx;
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('progress-guide.js','utf8'),ctx);

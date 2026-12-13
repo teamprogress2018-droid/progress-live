@@ -330,6 +330,7 @@ const CLIENTS = [
   pdStore = await decs();
   const planA = await page.evaluate(() => JSON.stringify(window.__store.get('plans/plA').days));
   ok('etap 4: „Zmień” ustawia 13 kg w planie i zapisuje decyzję „zmieniona” z powodem', /"kg":"13"/.test(planA) && pdStore.some((d) => d.clientId === 'cA' && d.decision === 'modified' && d.toKg === 13 && d.note === 'najpierw 13 kg'), planA + ' | ' + JSON.stringify(pdStore.filter((d) => d.clientId === 'cA')));
+  ok('etap 9: zmiana ciężaru przez trenera zostawia w planie znacznik prawdziwego zatwierdzenia (kgOk 13 kg, dziś)', /"kgOk":\{"to":"13"/.test(planA), planA.slice(0, 300));
   // Odrzuć: drugie ćwiczenie Anny.
   await openProgress('cA');
   await page.waitForTimeout(200);
@@ -397,6 +398,15 @@ const CLIENTS = [
   ok('etap 8: „Odwołaj” usuwa lżejszy tydzień i zostawia wpis w historii', !dl3.d && dl3.h && dl3.h.cancelled === true, JSON.stringify(dl3));
   await page.evaluate(() => { const c = window.CL.find((x) => x.id === 'cA'); if (c) { delete c.deloadHistory; delete c.deload; } });
   await page.evaluate(() => { if (window._pfKeep) { window.SE.length = 0; window.SE.push(...window._pfKeep); } window._pfOpen = null; setCPTab('progress'); });
+  // Etap 9: przełącznik głosu o progresji (zapis na karcie klienta).
+  const pvx0 = await page.evaluate(() => { const b = document.querySelector('[data-act="pvx-toggle"]'); return b ? b.getAttribute('aria-pressed') : null; });
+  await page.evaluate(() => document.querySelector('[data-act="pvx-toggle"]').click());
+  await page.waitForTimeout(300);
+  const pvx1 = await page.evaluate(() => ({ p: document.querySelector('[data-act="pvx-toggle"]').getAttribute('aria-pressed'), v: (window.CL.find((c) => c.id === 'cA') || {}).progressVoice, db: (window.__store.get('clients/cA') || {}).progressVoice }));
+  await page.evaluate(() => document.querySelector('[data-act="pvx-toggle"]').click());
+  await page.waitForTimeout(300);
+  const pvx2 = await page.evaluate(() => (window.CL.find((c) => c.id === 'cA') || {}).progressVoice || null);
+  ok('etap 9: „Głos o progresji w treningu” — domyślnie włączony, wyłączenie zapisuje kartę, ponowne włączenie usuwa pole', pvx0 === 'true' && pvx1.p === 'false' && pvx1.v === 'off' && pvx1.db === 'off' && pvx2 === null, JSON.stringify([pvx0, pvx1, pvx2]));
   // Etap 6: objętość tygodniowa i zakresy trenera.
   const vol = await page.evaluate(() => { const d = document.querySelector('[data-pv-panel]'); return d ? d.textContent.replace(/\s+/g, ' ') : ''; });
   ok('etap 6: panel „Objętość tygodniowa” z planem na tydzień i zasadami liczenia', /Objętość tygodniowa/.test(vol) && /Plan \/ tydz\./.test(vol) && /serie robocze bez rozgrzewki/.test(vol), vol.slice(0, 300));

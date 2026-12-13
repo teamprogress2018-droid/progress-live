@@ -4808,7 +4808,8 @@ async function cpApplyPlanKg(btn,isUndo){
       changed++;
       const day=copy[r.di];
       if(typeof r.raw==='string'){const p=r.parsed;day.exercises[r.ei]=p.name+' '+p.sets+'x'+p.reps+(kg==null?'':' @ '+fmtKg(kg)+'kg');return;}
-      const obj={...r.raw,kg:fmtKg(kg)};
+      // Etap 9 (progress-voice.js): prawdziwe zatwierdzenie trenera = kgOk w ćwiczeniu planu (cofnięcie je usuwa).
+      const obj={...r.raw,kg:fmtKg(kg)};if(isUndo||kg==null)delete obj.kgOk;else obj.kgOk={to:fmtKg(kg),from:fmtKg(expect),at:new Date().toISOString().slice(0,10)};
       keys.forEach((k,i)=>{
         if(i<startIdx||!obj[k]||typeof obj[k]!=='object')return;
         const wk=cpProgNum(obj[k].kg);
