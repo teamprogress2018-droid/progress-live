@@ -57,6 +57,7 @@ function dynamicLines(W){
   const out=['Pierwsze ćwiczenie:','Następne ćwiczenie:','Zaplanowane obciążenie:','Odpoczynek:'];
   const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
   baseExerciseNames(W).forEach(n=>out.push(n+'.'));
+  guideTitles().forEach(n=>out.push(n+'.'));
   for(let n=1;n<=10;n++)out.push(cap(W.pvNumF(n))+' '+W.pvPlural(n,'seria','serie','serii')+'.');
   for(let n=1;n<=30;n++)out.push('Zaplanowano '+W.pvReps(n)+'.');
   for(let n=10;n<=120;n+=5)out.push('Zaplanowano '+W.pvSeconds(n)+'.');
@@ -73,6 +74,12 @@ function dynamicLines(W){
 /* Progress Guide: instrukcje ćwiczeń z treningu demonstracyjnego (PG_DEMO_EX), zdanie po zdaniu — tak samo, jak dzieli je
  * pvPackSource. Ton: czysty model v4 bez wskazówki w nawiasie (Piotr wybrał tę wersję 12.12: „najbardziej zbliżony”). */
 const TONE_GUIDE='';
+function pgCtx(){
+  const ctx={console,localStorage:{getItem:()=>null,setItem(){}},location:{search:''},document:undefined};ctx.window=ctx;
+  vm.createContext(ctx);vm.runInContext(fs.readFileSync('progress-guide.js','utf8'),ctx);return ctx;
+}
+/* Nazwy dla klienta z przewodników pilotażowych (pvExName mówi je zamiast nazwy z bazy, gdy przewodnik jest opublikowany). */
+function guideTitles(){return (pgCtx().PG_PILOT||[]).map(p=>String(p.title||'').replace(/\([^)]*\)/g,'').trim()).filter(Boolean);}
 function guideLines(){
   const ctx={console,localStorage:{getItem:()=>null,setItem(){}},location:{search:''},document:undefined};ctx.window=ctx;
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('progress-guide.js','utf8'),ctx);
