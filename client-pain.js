@@ -13,6 +13,8 @@ function painState(){return window._csPain||(window._csPain={area:'',level:'',no
 function painSheetHTML(){
   const cw=window._cw||{};const ex=(cw.exercises||[])[cw.exIdx]||{};const st=painState();
   const strong=st.level==='silny';
+  // Progress Lab A04-06: „kontynuuj ostrożnie” tylko przy lekkim bólu (1–3); od „średnio” ćwiczenie się przerywa.
+  const light=st.level==='lekki'||!st.level;
   return `<div class="pv-gate cs-pain" id="cs-pain" role="dialog" aria-modal="true" aria-labelledby="cs-pain-h">
     <div class="pv-gate-card">
       <h2 id="cs-pain-h">Zgłoś ból trenerowi</h2>
@@ -29,7 +31,7 @@ function painSheetHTML(){
       ${strong?`<p class="cs-pain-stop" role="alert">Przy silnym bólu nie kontynuuj tego ćwiczenia.</p>`:''}
       <p class="pv-err" id="cs-pain-err" role="alert"${st.err?'':' hidden'}>${painEsc(st.err)}</p>
       <button type="button" class="cs-btn cs-btn-primary" data-pain-send="skip">Wyślij i pomiń ćwiczenie</button>
-      ${strong?`<button type="button" class="cs-btn cs-btn-secondary" data-pain-send="finish">Wyślij i zakończ trening</button>`:`<button type="button" class="cs-btn cs-btn-secondary" data-pain-send="continue">Wyślij i kontynuuj ostrożnie</button>`}
+      ${!light?`<button type="button" class="cs-btn cs-btn-secondary" data-pain-send="finish">Wyślij i zakończ trening</button>`:`<button type="button" class="cs-btn cs-btn-secondary" data-pain-send="continue">Wyślij i kontynuuj ostrożnie</button>`}
       <button type="button" class="cs-link" data-pain-close>Anuluj</button>
       <p class="cs-pain-priv">Zgłoszenie zobaczy tylko Twój trener.</p>
     </div></div>`;

@@ -334,5 +334,34 @@
     };
     wrapped._xp=true;window.exerciseLoadHistory=wrapped;
   }
-  Object.assign(window,{xpIsEasySession,xpPainToday,xpIsMust,xpEasyKg,XP_KINDS,xpCfg,xpCount,xpEstMin,xpVariantForDay,xpUseful,xpApply,xpApplyPending,xpSummary,xpTodayHTML,xpOpen,xpClose,xpStart,xpCardHTML,xpPreviewHTML,xpSave});
+  /* Progress Lab A03-04: skrócenie W TRAKCIE treningu („Mam mniej czasu — skróć resztę”). Zostają: bieżące ćwiczenie,
+   * ćwiczenia już zaczęte, pierwsze N ćwiczeń wariantu skróconego trenera i ćwiczenia obowiązkowe (must). Reszta
+   * niezaczętych = pominięte z powodem „Brak czasu” (ten sam zapis co ręczne pominięcie, trener widzi powód). */
+  function xpShortenPlan(cw,c){
+    if(!cw||!cw.began)return [];
+    const cfg=xpCfg(c);if(!cfg.on)return [];
+    return (cw.exercises||[]).map((ex,i)=>({ex,i})).filter(({ex,i})=>i>cw.exIdx&&!ex.skipped&&!(ex.sets||[]).some(s=>s.done)
+      &&i>=cfg.short.ex&&!xpIsMust(cfg,ex.plannedName||ex.name));
+  }
+  function xpShortenAvail(){const cw=window._cw;const c=cw&&clientById(window._clientId);return !!(c&&xpShortenPlan(cw,c).length);}
+  function xpShortenSheetBody(){
+    const cw=window._cw;const c=cw&&clientById(window._clientId);const list=c?xpShortenPlan(cw,c):[];
+    const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    if(!list.length)return '<p class="cs-sheet-text">Nie ma już czego skrócić.</p><button type="button" class="cs-btn cs-btn-primary" onclick="cwSheetClose()">Wróć do treningu</button>';
+    return `<p class="cs-sheet-text">Pominiemy ${list.length===1?'to ćwiczenie':'te ćwiczenia'} (trener zobaczy powód „Brak czasu”). Ćwiczenia ważne dla trenera zostają.</p>
+      <ul class="cs-sheet-list" data-xp-shorten-list>${list.map(({ex})=>`<li>${esc(ex.name)}</li>`).join('')}</ul>
+      <button type="button" class="cs-btn cs-btn-primary" data-xp-shorten-go onclick="xpShortenRest()">Skróć trening</button>
+      <button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first onclick="cwSheetClose()">Anuluj</button>`;
+  }
+  function xpShortenRest(){
+    const cw=window._cw;const c=cw&&clientById(window._clientId);if(!c)return false;
+    const list=xpShortenPlan(cw,c);if(!list.length)return false;
+    list.forEach(({ex})=>{ex.skipped=true;ex.skipReason='Brak czasu';});
+    cw.variantShortened={at:new Date().toISOString(),omitted:list.map(({ex})=>ex.name)};
+    cw.sheet=null;if(typeof cwQueuePersist==='function')cwQueuePersist(cw,'in_progress');
+    if(typeof cwRender==='function')cwRender();
+    if(typeof notify==='function')notify('Skrócono trening — zostało '+(cw.exercises||[]).filter(e=>!e.skipped).length+' ćwiczeń.');
+    return true;
+  }
+  Object.assign(window,{xpShortenPlan,xpShortenAvail,xpShortenSheetBody,xpShortenRest,xpIsEasySession,xpPainToday,xpIsMust,xpEasyKg,XP_KINDS,xpCfg,xpCount,xpEstMin,xpVariantForDay,xpUseful,xpApply,xpApplyPending,xpSummary,xpTodayHTML,xpOpen,xpClose,xpStart,xpCardHTML,xpPreviewHTML,xpSave});
 })();

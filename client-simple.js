@@ -77,7 +77,9 @@ function csPendingDone(c){
     if(!c||c.id!==window._clientId||typeof cwReadLocal!=='function')return null;
     const st=(cwReadLocal()||{}).state;
     if(!st||!['completed','partial'].includes(st.status)||!st.sessionId)return null;
-    if((window.SE||[]).some(s=>s&&s.id===st.sessionId))return null;
+    // Progress Lab A06-03: w SE może już być wersja „w toku” tego treningu (zaczętego z siecią) — wtedy szkic zakończony offline
+    // nadal się liczy; pomijamy go tylko, gdy w SE jest wersja zakończona.
+    if((window.SE||[]).some(s=>s&&s.id===st.sessionId&&s.status!=='in_progress'))return null;
     return {id:st.sessionId,date:String(st.completedAt||'').slice(0,10)||csToday()};
   }catch(e){return null;}
 }
@@ -1034,6 +1036,7 @@ function csSheetHTML(cw){
     const exDone=!ex.skipped&&(ex.sets||[]).length&&(ex.sets||[]).every(x=>x.done);
     body=`${inEx&&typeof csHelpSheet==='function'?`<button type="button" class="cs-btn cs-btn-secondary" data-cs-menu-help onclick="cwOpenSheet('help')">Mam problem — pomóż mi</button>`:''}
       ${inEx?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first data-cs-menu-tech onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie — opis i film</button>`:''}
+      ${typeof xpShortenAvail==='function'&&xpShortenAvail()?`<button type="button" class="cs-btn cs-btn-ghost" data-xp-shorten-open onclick="cwOpenSheet('xp-shorten')">Mam mniej czasu — skróć resztę</button>`:''}
       ${typeof pvLevelSheetBody==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-level-open onclick="cwOpenSheet('pv-level')">Prowadzenie głosowe: ${csEsc(((window.PV_LEVELS||[]).find(x=>x[0]===pvLevel())||['','—'])[1])}</button>`:''}
       ${typeof pvCanRepeat==='function'&&pvCanRepeat()?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-repeat onclick="cwSheetClose();pvRepeatLast()">Powtórz, co powiedział asystent</button>`:''}
       ${inEx&&cw.exIdx>0?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwNavGo(-1)">← Poprzednie ćwiczenie</button>`:''}
@@ -1103,6 +1106,9 @@ function csSheetHTML(cw){
   }else if(sh.kind==='history'){
     title='Historia: '+csShortName(ex.name);
     body=csHistorySheetBody(cw,ex);
+  }else if(sh.kind==='xp-shorten'&&typeof xpShortenSheetBody==='function'){
+    title='Mam mniej czasu';
+    body=xpShortenSheetBody();
   }else if(sh.kind==='pv-level'&&typeof pvLevelSheetBody==='function'){
     title='Prowadzenie głosowe';
     body=pvLevelSheetBody();
@@ -1560,7 +1566,7 @@ function cwSimpleExerciseHTML(cw,ex){
         <div class="cs-rir-opts">${CS_RIR_OPTS.map(([v,l])=>`<button type="button" data-rir="${v}" class="${rirPicked===v?'is-on':''}" aria-pressed="${rirPicked===v?'true':'false'}" aria-label="Zapas: ${csEsc(l)}" onclick="cwSetRir(${fi},'${v}')">${csEsc(l)}</button>`).join('')}</div></div>`:''}
     </div>`;
   })();
-  const card=!showFields?`<div class="cs-set-done" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+csIcon('check',20)}</div>
+  const card=!showFields?`<div class="cs-set-done" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+csIcon('check',20)}</div>${ex.skipped?`<button type="button" class="cs-link cs-unskip" data-cs-unskip onclick="cwUnskipEx()">Jednak zrobię to ćwiczenie</button>`:''}
       ${ex.skipped?'':`<p class="cs-done-sum">${sets.filter(x=>x.done).map(x=>csEsc(fmt(x.kg,x.reps)||'—')).join(' · ')}</p>`}`:`
       <p class="cs-result-h sr-only" id="cs-result-h">${editing?'Poprawiasz zapisaną serię':'Twój wynik — wpisana sugestia na dziś, popraw, jeśli było inaczej'}</p>
       ${ex.kgNeeded&&weightUnit&&!editing&&!String(s.kg||'').trim()?`<p class="cs-kg-new" data-cs-kg-new role="note">${csIcon('help',16)} Nowe ćwiczenie: wpisz ciężar na próbę — tak, żeby 2–3 powtórzenia zostały w zapasie.</p>`:''}
@@ -1647,7 +1653,7 @@ function csRirShort(v){const r=String(v==null?'':v).replace(/^\s*RIR\s*/i,'').tr
 function cwPickSet(i){
   const cw=window._cw;if(!cw)return;
   const ex=cw.exercises[cw.exIdx];const st=ex&&ex.sets&&ex.sets[i];if(!st)return;
-  if(st.done&&!(cw.editSet&&cw.editSet.exIdx===cw.exIdx&&cw.editSet.setIdx===i))cw.editSet={exIdx:cw.exIdx,setIdx:i};
+  if(st.done&&!(cw.editSet&&cw.editSet.exIdx===cw.exIdx&&cw.editSet.setIdx===i))cw.editSet={exIdx:cw.exIdx,setIdx:i,oldKg:st.kg==null?"":st.kg};
   else cw.editSet=null;
   cw.setError=null;
   cwRender();
@@ -1657,10 +1663,14 @@ function cwEditSave(){
   const cw=window._cw;if(!cw||!cw.editSet)return;
   const {exIdx,setIdx}=cw.editSet;
   const st=((cw.exercises[exIdx]||{}).sets||[])[setIdx];
+  const oldKg=cw.editSet.oldKg;
   cw.editSet=null;
   if(st){
     const reps=Number.parseFloat(String(st.reps||'').replace(',','.'));
-    if(!(reps>0)){cw.editSet={exIdx,setIdx};cw.setError={exIdx,setIdx,field:'reps',msg:'Wpisz liczbę powtórzeń.'};cwRender();return;}
+    // Progress Lab A02-01: poprawiony ciężar przechodzi na niezrobione serie, które przejęły błędny wpis.
+    const nk=String(st.kg==null?'':st.kg);
+    if(oldKg!=null&&nk!==''&&nk!==String(oldKg))((cw.exercises[exIdx]||{}).sets||[]).forEach((x,i)=>{if(i>setIdx&&!x.done&&String(x.kg==null?'':x.kg)===String(oldKg)&&(x.kind||'work')===(st.kind||'work'))x.kg=nk;});
+    if(!(reps>0)){cw.editSet={exIdx,setIdx,oldKg};cw.setError={exIdx,setIdx,field:'reps',msg:'Wpisz liczbę powtórzeń.'};cwRender();return;}
     if(typeof cwWriteLocal==='function')cwWriteLocal(cw);
     if(typeof cwQueuePersist==='function')cwQueuePersist(cw,'in_progress');
     if(typeof notify==='function')notify('Seria '+(setIdx+1)+' poprawiona');
@@ -1851,8 +1861,12 @@ function cwSaveSet(setIdx){
   cwLockTaps();
   if(origKg!=null&&newKg!==''&&newKg!==origKg){
     let carried=false;
-    (ex.sets||[]).forEach((x,i)=>{if(i>setIdx&&!x.done&&!x._orig&&String(x.kg==null?'':x.kg)===origKg&&(x.kind||'work')===(st.kind||'work')){x.kg=newKg;carried=true;}});
+    // Progress Lab A02-01: plan trenera tej serii zostaje w _orig (inaczej „Plan trenera” pokazywałby wpis klientki).
+    (ex.sets||[]).forEach((x,i)=>{if(i>setIdx&&!x.done&&!x._orig&&String(x.kg==null?'':x.kg)===origKg&&(x.kind||'work')===(st.kind||'work')){x._orig={reps:x.reps==null?'':x.reps,kg:x.kg==null?'':x.kg,rir:x.rir==null?'':x.rir};x.kg=newKg;carried=true;}});
     if(carried){if(typeof cwWriteLocal==='function')cwWriteLocal(cw);if(cw.phase==='rest')cwRender();}
+    // Wpis dużo większy niż plan (np. 120 zamiast 12) — podpowiedź, że to mogła być pomyłka.
+    const pk=Number(String(origKg).replace(',','.')),nk=Number(newKg.replace(',','.'));
+    if(pk>0&&nk>=pk*3&&typeof notify==='function')notify('Zapisano '+newKg+' kg — plan to '+origKg+' kg. Jeśli to pomyłka, popraw serię (Edytuj ostatnią serię).');
   }
 }
 /** Cofnięcie zapisanej serii z „Historii serii”. */

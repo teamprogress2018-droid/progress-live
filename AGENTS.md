@@ -163,3 +163,14 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - progress-guide.js `pgSay`: nie ucina ani nie usuwa zapowiedzi bieżącego ćwiczenia (`ex:`+idx) — gra po niej.
 - Progress Express w Prostym (`xpTodayHTML` w `todayHTML` client-prosty.js); „Jaki ciężar”: „zostań przy ciężarze z planu”; przerwa w Prostym `width:100%`.
 - Test: test_progress_lab_p1_ui.js.
+
+### Progress Lab 1.0 — pakiet 2 napraw (fix/progress-lab-p2)
+- `cwOpen` bez szkicu w telefonie wznawia sesję `in_progress` z SE (ten sam plan i dzień, z ostatnich 2 dni): `cwRestoreRemote` — ta sama sesja, zrobione serie, zamiany, pominięcia, zgłoszenia, `planSnapshot` dokładnie z bazy (niezmienny w regułach).
+- `csPendingDone`: szkic zakończony offline liczy się, gdy w SE jest tylko wersja `in_progress`.
+- `cwFinish`: zapis czeka najwyżej `CW_FINISH_WAIT_MS` (4,5 s), potem „zapisano na urządzeniu” (szkic zostaje, zapis kończy się w tle / przy starcie).
+- service-worker.js (v175) `netFirst`: po `NET_WAIT_MS` (4 s) wiszącej sieci kopia z pamięci, jeśli jest.
+- `cwUnskipEx` + `[data-cs-unskip]` „Jednak zrobię to ćwiczenie” (Prosty i pełny).
+- `cwSaveSet`: przeniesiony ciężar zapisuje plan trenera w `_orig` kolejnych serii; wpis ≥ 3× planu → `notify`. `cwEditSave`: poprawka przechodzi na niezrobione serie z błędną wartością (`editSet.oldKg`).
+- express.js `xpShortenPlan`/`xpShortenRest`: „Mam mniej czasu — skróć resztę” (`[data-xp-shorten-open]` w „Pomoc i opcje”, arkusz `xp-shorten`) — zostają bieżące, zaczęte, pierwsze `short.ex` i obowiązkowe; reszta pominięta „Brak czasu”.
+- client-pain.js: „kontynuuj ostrożnie” tylko przy „Lekko”. client-voice.js: po bólu EXERCISE_COMPLETE = „Ćwiczenie zakończone.”; bezpiecznik 20 s na każdy plik; „Powtórz” instrukcji przewodnika (`repeatOf:'guide'`) może użyć głosu telefonu.
+- Test: test_progress_lab_p2_ui.js.
