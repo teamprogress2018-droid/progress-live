@@ -135,7 +135,7 @@ self.addEventListener('fetch',event=>{
 
   if(request.mode==='navigate'){
     // Strona błędu (404/500) nie może zastąpić aplikacji w pamięci offline (netFirst zapisuje tylko odpowiedzi OK).
-    event.respondWith(netFirst(request,'./index.html','./index.html'));
+    event.respondWith(netFirst(request,'./index.html','./index.html').catch(()=>caches.match('./index.html')));
     return;
   }
 

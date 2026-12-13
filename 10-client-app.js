@@ -1520,7 +1520,7 @@ function cwOpen(planId,dayIdx){
     const remote=(window.SE||[]).find(r=>r&&r.source==='client'&&r.status==='in_progress'&&r.clientId===window._clientId
       &&r.planId===planId&&Number(r.dayIdx)===Number(dayIdx)&&String(r.date||'')>=cwDaysAgo(1));
     window._cw={
-      active:true,phase:'overview',status:'in_progress',sessionId:remote?remote.id:newId('s'),
+      active:true,phase:'overview',status:'in_progress',sessionId:newId('s'),
       planId,dayIdx,dayName:typeof capDayLabel==='function'?capDayLabel(day,dayIdx):('Dzień '+(dayIdx+1)),
       planName:plan.name||'Plan',exercises,planSnapshot:cwPlanSnapshot(exercises),
       exIdx:0,restLeft:0,rating:0,note:'',issues:[],date:todayYmd(),
@@ -1528,7 +1528,7 @@ function cwOpen(planId,dayIdx){
       startedAt:Date.now(),elapsed:0,syncState:'local',syncQueue:Promise.resolve(),
       ...(pw?{planWeek:{idx:pw.idx,n:pw.n,key:pw.key,phase:pw.phase}}:{})
     };
-    if(remote)cwRestoreRemote(window._cw,remote);
+    if(remote){window._cw.sessionId=remote.id;cwRestoreRemote(window._cw,remote);}
   }
   const wrap=document.getElementById('clive-player');
   if(wrap)wrap.hidden=false;
