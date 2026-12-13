@@ -4499,6 +4499,8 @@ function composeClientNextSessionBrief(clientId,opts){
   const recs=[];
   if(typeof recommendExerciseProgress==='function'){
     items.forEach(it=>{recs.push(recommendExerciseProgress(it,progressRecOptsForItem(it,recOpts)));});
+    // Progress Strength AI: bezpieczniki (ból, samopoczucie, niepełny trening) i reguły trenera nad silnikiem 7B (progress-strength.js).
+    if(typeof progressStrengthRecs==='function'){const out=progressStrengthRecs(cid,items,recs);recs.length=0;out.forEach(r=>recs.push(r));}
   }
   const brief=typeof composeNextSessionProgress==='function'
     ?composeNextSessionProgress({clientId:cid,recs:recs,aggregate:aggregate})
@@ -4769,6 +4771,7 @@ function cpProgressDecisionsHtml(clientId){
       <div class="stat-card-title">Progres ćwiczeń — decyzje</div>
       <div class="stat-card-sub">Aplikacja sugeruje, Ty decydujesz. Zmiana w planie dopiero po kliknięciu.</div>
     </div></div>
+    ${typeof progressRulesBarHTML==='function'?progressRulesBarHTML((window.CL||[]).find(x=>x&&x.id===clientId)):''}
     ${rows}
   </div>`;
 }

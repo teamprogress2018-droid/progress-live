@@ -1011,6 +1011,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_lab_p3_ui.js
 
+      - name: Progress Strength AI — etap 2 (bezpieczniki i reguły progresji, 20 przypadków na danych syntetycznych)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_strength.js
+
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_readiness_ui.js

@@ -38,6 +38,8 @@ function sess(id, clientId, date, planId, kg, reps, rir, n) {
   // Od 20–21.10 (3bc11fb, d681203) przed startem karty LIVE są zwinięte, a OSTATNIO / DZISIAJ / SUGESTIA
   // są w panelu „⋯ → Historia i progres”. Test otwiera ten panel tak, jak zrobiłby to trener.
   await page.addInitScript(() => {
+    // Dane testu są z sierpnia–września 2026: „dziś” dla bezpieczników Progress Strength AI (S7 — przerwa > 4 tyg.).
+    window.PS_NOW = Date.parse('2026-09-25T12:00:00');
     window.liveRenderWithHistory = () => {
       (window.liveExercises || []).forEach((e) => { if (e) { e.collapsed = false; if (!e.detailPanel) e.detailPanel = 'history'; } });
       renderLiveExercises(0);

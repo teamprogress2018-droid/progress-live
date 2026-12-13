@@ -2438,3 +2438,9 @@ button.exl-name { display: -webkit-box; width: 100%; padding: 0; border: 0; back
 .cc-field textarea, .cc-field input { width: 100%; box-sizing: border-box; font: inherit; }
 .cc-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .cc-link { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+
+/* Progress Strength AI — reguły progresji w „Progres ćwiczeń — decyzje” */
+.cp-ps-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+.cp-ps-lbl { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-right: 2px; }
+.cp-ps-desc { flex-basis: 100%; font-size: 12px; color: var(--text-secondary); }
+.cp-pd-row[data-pd-action="KONSULTACJA"] .cp-pd-sug b { color: var(--warning); }

@@ -1,0 +1,189 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * TEST: Progress Strength AI — etap 2 (progress-strength.js nad silnikiem 7B).
+ * 20 przypadków z briefu (sekcja 20). DANE SYNTETYCZNE — klienci „syn-*”, nie prawdziwe osoby.
+ * Silnik 7B (01-core.js) i caller (08) ładowane jak w test_ex_progress_e2e.js.
+ */
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const root = path.join(__dirname, '../..');
+const core = fs.readFileSync(path.join(root, '01-core.js'), 'utf8');
+const extras = fs.readFileSync(path.join(root, '08-client-profile-extras.js'), 'utf8');
+const bind = 'window.cpNextSessionBriefHtml=cpNextSessionBriefHtml';
+const callerSrc = extras.slice(extras.indexOf('function composeClientNextSessionBrief'), extras.indexOf(bind) + bind.length);
+const layerSrc = fs.readFileSync(path.join(root, 'progress-strength.js'), 'utf8');
+
+let failed = 0;
+function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
+
+const document = { querySelectorAll: () => [], getElementById: () => null, addEventListener() {} };
+const W = { addEventListener() {}, CL: [], PL: [], SE: [], EX: [], DEF_EX: [], WO: [], METRIC_ENTRIES: [], document };
+W.window = W;
+const ctx = { window: W, document, console, Date, Math, parseInt, parseFloat, Number, String, Array, Object, JSON, Map, Set, setTimeout, clearTimeout, isNaN, Infinity, undefined };
+ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(core, ctx);
+vm.runInContext(callerSrc, ctx);
+vm.runInContext(layerSrc, ctx);
+['progressStrengthRecs', 'progressStrengthApply', 'progressSafety', 'progressRulesFor', 'PROGRESS_RULE_PROFILES'].forEach((k) => { ctx[k] = W[k]; });
+const { serializeLoggedExercise, composeClientNextSessionBrief, recommendExerciseProgress } = ctx;
+
+ok('warstwa załadowana, silnik 7B nietknięty (D16 w treści)', typeof W.progressStrengthRecs === 'function' && /zadany strop powtórzeń osiągnięty przy RIR ≥ 2/.test(core));
+
+const DAY = 864e5;
+const ymd = (daysAgo) => new Date(Date.now() - daysAgo * DAY).toISOString().slice(0, 10);
+let sid = 0;
+function sess(cid, daysAgo, exs, extra) {
+  const date = ymd(daysAgo);
+  return Object.assign({
+    id: 'syn-s' + (++sid), clientId: cid, date, source: 'live', createdAt: date + 'T10:00:00', planId: 'p-' + cid, dayIdx: 0,
+    exercises: exs.map((e) => serializeLoggedExercise({ name: e.name, sets: e.sets.map((s, i) => Object.assign({ kind: 'work', setNo: i + 1, done: true }, s)) }, { onlyDone: true }))
+  }, extra || {});
+}
+const ex = (name, kg, reps, rir) => ({ name, sets: reps.map((r) => ({ kg, reps: r, rir: rir == null ? '' : String(rir) })) });
+function setup(cid, planEx, sessions, client) {
+  W.PL = W.PL.filter((p) => p.clientId !== cid).concat([{ id: 'p-' + cid, clientId: cid, name: 'syn', days: [{ exercises: planEx }] }]);
+  W.CL = W.CL.filter((c) => c.id !== cid).concat([Object.assign({ id: cid, name: 'Syntetyczny ' + cid }, client || {})]);
+  W.SE = W.SE.filter((s) => s.clientId !== cid).concat(sessions);
+}
+function rec(cid, name) {
+  const b = composeClientNextSessionBrief(cid, { planId: 'p-' + cid });
+  return (b.recs || []).find((r) => r && r.name === name) || null;
+}
+const BENCH = 'Wyciskanie sztangi';
+const plan810 = [{ name: BENCH, sets: '3', reps: '8-10' }];
+const good4 = (cid, kg) => [28, 21, 14, 7].map((d) => sess(cid, d, [ex(BENCH, kg || 80, [10, 10, 10], 2)]));
+
+// 1. Wszystkie serie z zapasem → dodaj ciężar (standard).
+setup('syn-1', plan810, good4('syn-1'));
+let r = rec('syn-1', BENCH);
+ok('1. wszystkie serie w górnym zakresie z zapasem → DODAJ CIĘŻAR', r && r.action === 'DODAJ CIĘŻAR' && !r.gate, r && r.action);
+
+// 2. Nieosiągnięcie zakresu → bez dokładania.
+setup('syn-2', plan810, [28, 21, 14, 7].map((d) => sess('syn-2', d, [ex(BENCH, 80, [8, 8, 7], 2)])));
+r = rec('syn-2', BENCH);
+ok('2. poniżej górnej granicy → nie dodaje ciężaru', r && r.action !== 'DODAJ CIĘŻAR', r && r.action);
+
+// 3. Brak RIR.
+setup('syn-3', plan810, [28, 21, 14, 7].map((d) => sess('syn-3', d, [ex(BENCH, 80, [10, 10, 10], null)])));
+r = rec('syn-3', BENCH);
+ok('3. brak RIR → nie dodaje ciężaru (obserwuj / utrzymaj)', r && r.action !== 'DODAJ CIĘŻAR', r && r.action);
+
+// 4. Pierwszy trening.
+setup('syn-4', plan810, [sess('syn-4', 3, [ex(BENCH, 80, [10, 10, 10], 2)])]);
+r = rec('syn-4', BENCH);
+ok('4. pierwszy trening → ZA MAŁO DANYCH', r && r.action === 'ZA MAŁO DANYCH', r && r.action);
+
+// 5. Powrót po dłuższej przerwie.
+setup('syn-5', plan810, [80, 73, 66, 59].map((d) => sess('syn-5', d, [ex(BENCH, 80, [10, 10, 10], 2)])));
+r = rec('syn-5', BENCH);
+ok('5. ostatni trening 59 dni temu → UTRZYMAJ (S7), bez dokładania', r && r.action === 'UTRZYMAJ' && r.gate === 'S7' && /59 dni/.test(r.reasons[0]), r && (r.action + ' ' + r.gate));
+
+// 6. Zgłoszenie bólu (pierwszeństwo) — także przy małej ilości danych.
+setup('syn-6', plan810, good4('syn-6').map((s, i) => i === 3 ? Object.assign(s, { issues: [{ exerciseName: BENCH, area: 'bark', level: 'sredni' }] }) : s));
+r = rec('syn-6', BENCH);
+ok('6. ból przy ćwiczeniu → KONSULTACJA (S1), mimo spełnionych warunków', r && r.action === 'KONSULTACJA' && r.gate === 'S1' && r.engineAction === 'DODAJ CIĘŻAR', r && r.action);
+setup('syn-6b', plan810, [sess('syn-6b', 2, [ex(BENCH, 80, [10, 10], 2)], { issues: [{ exerciseName: BENCH, area: 'bark', level: 'lekki' }] })]);
+r = rec('syn-6b', BENCH);
+ok('6b. ból przy pierwszym treningu → też KONSULTACJA', r && r.action === 'KONSULTACJA', r && r.action);
+const s6c = good4('syn-6c');
+s6c[1].issues = [{ exerciseName: BENCH, area: 'bark', level: 'lekki' }];
+setup('syn-6c', plan810, s6c);
+r = rec('syn-6c', BENCH);
+ok('6c. ból sprzed 2 treningów, potem treningi bez bólu → zwykła rekomendacja', r && r.action !== 'KONSULTACJA', r && r.action);
+
+// 7. Niska gotowość.
+setup('syn-7', plan810, good4('syn-7').map((s, i) => i === 3 ? Object.assign(s, { planSnapshot: { readiness: { level: 'consult' } } }) : s));
+r = rec('syn-7', BENCH);
+ok('7. ostatni trening przy słabym samopoczuciu → UTRZYMAJ (S2)', r && r.action === 'UTRZYMAJ' && r.gate === 'S2', r && (r.action + ' ' + r.gate));
+
+// 8. Wysokie zmęczenie: spadające powtórzenia przy tym samym ciężarze, RIR 0.
+setup('syn-8', plan810, [[28, [10, 10, 10]], [21, [9, 9, 8]], [14, [8, 7, 7]], [7, [7, 6, 6]]].map(([d, reps]) => sess('syn-8', d, [ex(BENCH, 80, reps, 0)])));
+r = rec('syn-8', BENCH);
+ok('8. spadek powtórzeń przy RIR 0 → nie dodaje ciężaru', r && r.action !== 'DODAJ CIĘŻAR' && r.action !== 'DODAJ POWTÓRZENIA', r && r.action);
+
+// 9. Zbyt duży skok ciężaru (profil Początkujący: limit 10%).
+const LAT = 'Unoszenie bokiem hantlami';
+setup('syn-9', [{ name: LAT, sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d) => sess('syn-9', d, [ex(LAT, 4, [12, 12, 12], 2)])), { progressProfile: 'poczatkujacy' });
+r = rec('syn-9', LAT);
+ok('9. skok ≥ 25% przy 4 kg (limit 10%) → DODAJ POWTÓRZENIA (S5)', r && r.action === 'DODAJ POWTÓRZENIA' && r.gate === 'S5', r && (r.action + ' ' + r.gate + ' ' + (r.facts && r.facts.stepPct)));
+setup('syn-9b', [{ name: LAT, sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d) => sess('syn-9b', d, [ex(LAT, 4, [12, 12, 12], 2)])));
+r = rec('syn-9b', LAT);
+ok('9b. bez profilu (standard) ten sam przypadek → DODAJ CIĘŻAR (zachowanie jak dotąd)', r && r.action === 'DODAJ CIĘŻAR', r && r.action);
+
+// 10. Zmiana wariantu ćwiczenia: historia innego wariantu się nie liczy.
+setup('syn-10', [{ name: 'Wyciskanie hantli', sets: '3', reps: '8-10' }], good4('syn-10').concat([sess('syn-10', 2, [ex('Wyciskanie hantli', 30, [10, 10, 10], 2)])]));
+r = rec('syn-10', 'Wyciskanie hantli');
+ok('10. nowy wariant (hantle zamiast sztangi) → ZA MAŁO DANYCH, bez przenoszenia ciężaru', r && r.action === 'ZA MAŁO DANYCH', r && r.action);
+
+// 11. Zmiana maszyny: zamiana zapisuje się pod nazwą nowego ćwiczenia → osobna historia.
+setup('syn-11', [{ name: 'Wyciskanie na maszynie', sets: '3', reps: '8-10' }], [sess('syn-11', 7, [ex('Wyciskanie na maszynie skos+', 40, [10, 10, 10], 2)]), sess('syn-11', 14, [ex('Wyciskanie na maszynie', 50, [10, 10, 10], 2)])]);
+r = rec('syn-11', 'Wyciskanie na maszynie skos+');
+ok('11. inna maszyna → osobna historia, bez przenoszenia ciężaru', !r || r.action === 'ZA MAŁO DANYCH', r && r.action);
+
+// 12. Niepełny trening (mniej serii niż w planie).
+const s12 = good4('syn-12');
+s12[3] = sess('syn-12', 7, [ex(BENCH, 80, [10], 2)], { status: 'partial', planSnapshot: { exercises: [{ name: BENCH, sets: '3' }] } });
+setup('syn-12', plan810, s12);
+r = rec('syn-12', BENCH);
+ok('12. niepełny ostatni trening → bez dokładania ciężaru', r && r.action !== 'DODAJ CIĘŻAR', r && (r.action + ' ' + r.gate));
+
+// 13. Masa własnego ciała.
+setup('syn-13', [{ name: 'Pompki', sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d) => sess('syn-13', d, [ex('Pompki', '', [12, 12, 12], 2)])));
+r = rec('syn-13', 'Pompki');
+ok('13. masa własnego ciała → bez propozycji kg', !r || r.action !== 'DODAJ CIĘŻAR', r && r.action);
+
+// 14. Ćwiczenie jednostronne.
+const ROW = 'Wiosłowanie hantlem jednorącz';
+setup('syn-14', [{ name: ROW, sets: '3', reps: '8-10' }], [28, 21, 14, 7].map((d) => sess('syn-14', d, [ex(ROW, 22, [10, 10, 10], 2)])));
+r = rec('syn-14', ROW);
+ok('14. jednostronne → liczone jak każde (bez podwajania ciężaru)', r && r.facts && r.facts.lastKg === 22, r && JSON.stringify(r.facts && r.facts.lastKg));
+
+// 15. Superseria.
+setup('syn-15', [{ name: BENCH, sets: '3', reps: '8-10', ss: 'A' }, { name: 'Wiosłowanie sztangą', sets: '3', reps: '8-10', ss: 'A' }],
+  [28, 21, 14, 7].map((d) => sess('syn-15', d, [ex(BENCH, 80, [10, 10, 10], 2), ex('Wiosłowanie sztangą', 70, [9, 9, 9], 2)])));
+const b15 = composeClientNextSessionBrief('syn-15', { planId: 'p-syn-15' });
+ok('15. superseria → osobna decyzja dla każdego ćwiczenia', (b15.recs || []).length === 2 && b15.recs.find((x) => x.name === BENCH).action === 'DODAJ CIĘŻAR' && b15.recs.find((x) => x.name === 'Wiosłowanie sztangą').action !== 'DODAJ CIĘŻAR');
+
+// 16. Błędne dane wejściowe.
+let threw = false; let r16 = null;
+try {
+  setup('syn-16', plan810, [28, 21, 14, 7].map((d) => sess('syn-16', d, [ex(BENCH, 'abc', [-3, 'x', 10], 'zz')])));
+  r16 = rec('syn-16', BENCH);
+  W.progressStrengthApply(null, {}); W.progressStrengthApply({}, { safety: null }); W.progressSafety('', null);
+} catch (e) { threw = String(e); }
+ok('16. błędne dane → bez wyjątku i bez propozycji kg', !threw && (!r16 || r16.action !== 'DODAJ CIĘŻAR'), threw || (r16 && r16.action));
+
+// 17. Brak internetu: liczenie wyłącznie na danych w pamięci (bez fetch).
+ok('17. silnik i warstwa nie używają sieci (działa offline na danych z telefonu)', !/fetch\(|XMLHttpRequest|_getDoc|_query/.test(layerSrc));
+
+// 18. Zmiana planu przez trenera: nowy zakres 10–12 → 10 powt. to już nie górna granica.
+setup('syn-18', [{ name: BENCH, sets: '3', reps: '10-12' }], good4('syn-18'));
+r = rec('syn-18', BENCH);
+ok('18. trener zmienił zakres na 10–12 → nie dodaje ciężaru przy 10 powt.', r && r.action !== 'DODAJ CIĘŻAR', r && r.action);
+
+// 19. Odrzucenie rekomendacji: rekomendacja niczego nie zmienia (plan i historia bez zmian).
+setup('syn-19', plan810, good4('syn-19'));
+const before = JSON.stringify({ pl: W.PL.find((p) => p.clientId === 'syn-19'), se: W.SE.filter((s) => s.clientId === 'syn-19') });
+rec('syn-19', BENCH);
+const after = JSON.stringify({ pl: W.PL.find((p) => p.clientId === 'syn-19'), se: W.SE.filter((s) => s.clientId === 'syn-19') });
+ok('19. rekomendacja nie zmienia planu ani historii (decyzja zostaje u trenera)', before === after);
+
+// 20. Próba przekroczenia ograniczeń trenera.
+setup('syn-20', plan810, good4('syn-20'), { progressRules: { targetRir: 3 } });
+r = rec('syn-20', BENCH);
+ok('20. trener wymaga zapasu 3, klient miał 2 → UTRZYMAJ (S6)', r && r.action === 'UTRZYMAJ' && r.gate === 'S6', r && (r.action + ' ' + r.gate));
+const rules = W.progressRulesFor({ progressProfile: 'hack', progressRules: { sessionsAtTop: 99, targetRir: -4, maxStepPct: 500 } });
+ok('20b. wartości spoza zakresu → bezpieczne domyślne', rules.profile === 'standard' && rules.sessionsAtTop === 1 && rules.targetRir === 2 && rules.maxStepPct === null, JSON.stringify(rules));
+const up = W.progressStrengthApply({ action: 'UTRZYMAJ', levers: { load: 'hold' }, facts: { lastKg: 80, target: 10, rirKnown: true, lastRir: 4 } }, { rules: { sessionsAtTop: 1, targetRir: 0, maxStepPct: null }, safety: {} });
+ok('20c. reguły nie zamieniają „utrzymaj” na „dodaj ciężar”', up.action === 'UTRZYMAJ');
+
+// Profil Początkujący: 2 treningi z rzędu w górnym zakresie.
+setup('syn-21', plan810, [[28, 9], [21, 9], [14, 9], [7, 10]].map(([d, top]) => sess('syn-21', d, [ex(BENCH, 80, [top, top, top], 2)])), { progressProfile: 'poczatkujacy' });
+r = rec('syn-21', BENCH);
+ok('profil Początkujący: górny zakres tylko raz → UTRZYMAJ (S4) z „1 z 2”', !r || r.action !== 'DODAJ CIĘŻAR' && (r.gate !== 'S4' || /1 z 2/.test(r.reasons[0])), r && (r.action + ' ' + r.gate + ' ' + r.reasons[0]));
+
+console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etap 2): OK');
+process.exit(failed ? 1 : 0);
