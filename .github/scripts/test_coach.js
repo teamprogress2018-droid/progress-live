@@ -21,7 +21,7 @@ function make(o){
   return ctx;
 }
 let X=make();
-ok('nowe sprawy w kolejności priorytetu', X.CLIENT_ISSUE_ORDER.join(',')==='regres,expired,pain,report,feel,video,noplan,noworkout,expiring,reward,record,noemail,onboard,checkin,measure',X.CLIENT_ISSUE_ORDER.join(','));
+ok('nowe sprawy w kolejności priorytetu', X.CLIENT_ISSUE_ORDER.join(',')==='regres,expired,pain,question,report,feel,video,noplan,noworkout,expiring,reward,record,noemail,onboard,checkin,measure',X.CLIENT_ISSUE_ORDER.join(','));
 ok('ból = pilne, nagroda/rekord = informacja, wszystkie liczą się do „Wymaga uwagi”', X.CLIENT_ISSUES.pain.sev==='urgent'&&X.CLIENT_ISSUES.record.sev==='info'&&['pain','feel','video','reward','record'].every(k=>X.CLIENT_ISSUES[k].counts));
 const c={id:'c1',status:'active'};
 X=make({msgs:{c1:[

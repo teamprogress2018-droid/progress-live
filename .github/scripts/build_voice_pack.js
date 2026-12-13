@@ -65,7 +65,7 @@ function dynamicLines(W){
   for(let kg=42.5;kg<=200;kg+=2.5)out.push(W.pvKg(kg)+'.');
   for(let s=15;s<=300;s+=15)out.push(W.pvSeconds(s)+'.');
   for(let n=4;n<=9;n++)out.push('Zostały jeszcze '+W.pvNumF(n)+' '+W.pvPlural(n,'seria','serie','serii')+'.');
-  for(let n=1;n<=15;n++)out.push('Dzisiaj ukończono '+W.pvNum(n)+' '+W.pvPlural(n,'ćwiczenie','ćwiczenia','ćwiczeń')+'.');
+  for(let n=1;n<=15;n++)out.push('Dzisiaj ukończono '+(n===1?'jedno':W.pvNum(n))+' '+W.pvPlural(n,'ćwiczenie','ćwiczenia','ćwiczeń')+'.');
   for(let m=5;m<=120;m+=5)out.push('Twój trening trwał '+W.pvMinutes(m)+'.');
   [25,50,75,100].forEach(n=>out.push('To już '+W.pvOrd(n)+' ukończony trening.'));
   for(let n=2;n<=31;n++)out.push('To Twój '+W.pvOrd(n)+' trening w tym miesiącu.');

@@ -1882,3 +1882,14 @@ html[data-theme="dark"] .cs-prg-stages li.is-cur { background: rgba(230,57,57,.1
 /* UX 3.0: najwęższe telefony (< 360 px) z włączonymi komendami głosowymi — w nagłówku nie mieści się 5 ikon.
  * Wtedy ⚠ „Zgłoś problem” chowa się z paska; zostaje w „⋯” → „Mam problem” i „Zgłoś ból lub problem”. */
 @media (max-width: 359px) { .cs-ex-film .cs-a-tools:has(.vc-mic) .cs-problem-btn { display: none; } }
+
+/* Progress Lab pakiet 3 */
+/* A08-02: przerwa na wąskim ekranie — „+15 s” nie wychodzi za krawędź. */
+@media (max-width: 360px) { .cs-rest-adj .cs-btn { min-width: 0; flex: 1 1 0; } }
+/* A08-11: obramowanie fokusu tylko przy klawiaturze, nie po programowym fokusie arkusza (wyglądało jak „zaznaczona opcja”). */
+.cs-sheet :focus:not(:focus-visible), .cs-sheet[tabindex]:focus:not(:focus-visible), .pv-gate :focus:not(:focus-visible) { outline: none; box-shadow: none; }
+/* A08-12: arkusz bólu — zamknięcie u góry, etykiety w jednym kolorze. */
+.cs-pain-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-pain-x { flex: none; width: 44px; height: 44px; margin: -6px -6px -6px 0; border: 0; border-radius: 12px; background: transparent; color: var(--text-primary); font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.cs-pain-x:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.cs-pain-note, .cs-pain-set legend { color: var(--text-primary); }

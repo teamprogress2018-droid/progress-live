@@ -162,6 +162,7 @@ function pvKg(v){
   const x=Number.parseFloat(String(v==null?'':v).replace(',','.'));
   if(!(x>0))return '';
   if(Number.isInteger(x))return pvNum(x)+' '+pvPlural(x,'kilogram','kilogramy','kilogramów');
+  if(x===1.5)return 'półtora kilograma';
   if(Number.isInteger(x*2))return (Math.floor(x)?pvNum(Math.floor(x))+' i pół':'pół')+' kilograma';
   return String(x).replace('.',',')+' kilograma';
 }
@@ -396,7 +397,8 @@ function pvPlay(item){
   if(s.voice==='trainer'&&!pvGuideTts(item,s)){PV.skipped=(PV.skipped||0)+1;pvDone(item);return;}
   pvSpeak(item,s);
 }
-function pvGuideTts(item,s){return !!(item&&(item.kind==='guide'||item.repeatOf==='guide')&&s.guideTts!==false);}
+// Progress Lab A07-02: zapowiedź ćwiczenia, którego nazwa nie ma nagrania, też idzie głosem telefonu (zamiast „Trzy serie…” bez nazwy).
+function pvGuideTts(item,s){return !!(item&&(item.kind==='guide'||item.repeatOf==='guide'||item.nameAnn)&&s.guideTts!==false);}
 /* Wcześniejsze pobranie nagrań (np. zapowiedzi następnego ćwiczenia): plik trafia do pamięci podręcznej przeglądarki /
  * service workera, więc gra od razu i bez sieci. Tylko pliki z paczki — nic nie jest generowane, zero kosztów API. */
 const PV_PREFETCHED=new Set();
@@ -432,10 +434,12 @@ function pvSpeak(item,s){
 /** Zmiana ćwiczenia: komunikaty o poprzednim ćwiczeniu są nieaktualne — wypadają z kolejki, a trwający (poza bezpieczeństwem,
  *  odliczaniem i podsumowaniem) zostaje przerwany. Następna zapowiedź gra od razu. */
 const PV_KEEP_ON_CHANGE={safety:1,countdown:1,summary:1};
-function pvDropStale(){
-  PV.queue=PV.queue.filter(x=>PV_KEEP_ON_CHANGE[x.kind]);
+// keep: klucz zapowiedzi bieżącego ćwiczenia („ex:N”) — ta zapowiedź (także z końca przerwy) zostaje (Progress Lab A07-01).
+function pvKeepFor(x,keep){return !!(x&&(PV_KEEP_ON_CHANGE[x.kind]||(keep&&(x.key===keep||x.exKey===keep))));}
+function pvDropStale(keep){
+  PV.queue=PV.queue.filter(x=>pvKeepFor(x,keep));
   const cur=PV.speaking;
-  if(cur&&!PV_KEEP_ON_CHANGE[cur.kind]){
+  if(cur&&!pvKeepFor(cur,keep)){
     PV.speaking=null;clearTimeout(PV.timer);PV.timer=null;
     try{if(PV.audio){PV.audio.onended=PV.audio.onerror=null;PV.audio.pause();PV.audio=null;}}catch(e){}
     try{const ss=window.speechSynthesis;if(ss&&(ss.speaking||ss.pending))ss.cancel();}catch(e){}
@@ -597,7 +601,7 @@ const PV_HANDLERS={
     pvEnqueue({...pvLib('warmupDone'),prio:55,kind:'info',key:'wud'});
   },
   EXERCISE_START(d){
-    if(d&&!d.first)pvDropStale();
+    if(d&&!d.first)pvDropStale(d.exIdx!=null?'ex:'+d.exIdx:'');
     const s=pvSettings();if(!s.info||!d||d.exIdx==null)return;
     const name=pvExName(d.name);
     const lines=[];
@@ -606,7 +610,7 @@ const PV_HANDLERS={
     if(s.freq!=='minimal')lines.push(pvPlanLine(d.set,d.unit));
     if(s.freq==='extended'){const t=pvPick('exTip');if(t)lines.push(t.text);}
     const text=lines.filter(Boolean).join(' ');
-    if(text)pvEnqueue({text,prio:65,ttl:10000,kind:'info',key:'ex:'+d.exIdx});
+    if(text)pvEnqueue({text,prio:65,ttl:10000,kind:'info',key:'ex:'+d.exIdx,nameAnn:!!name});
     // Zapowiedź następnego ćwiczenia pobrana zawczasu (gra od razu po przerwie, także przy słabym zasięgu).
     try{const cw=window._cw;const nx=cw&&(cw.exercises||[]).find((e,i)=>i>d.exIdx&&pvExOpen(e));if(nx)pvPrefetch('Następne ćwiczenie: '+pvExName(nx.name)+'.');}catch(e){}
   },
@@ -655,7 +659,7 @@ const PV_HANDLERS={
     else if(s.freq!=='minimal'&&d.setNo&&d.setsTotal)text=pvSetLine(d.setNo,d.setsTotal);
     else text=pvMsg(50).text;
     if(!s.info&&!s.countdown)return;
-    pvEnqueue({text,prio:85,ttl:5000,kind:'info',key:'rc:'+d.restKey});
+    pvEnqueue({text,prio:85,ttl:5000,kind:'info',key:'rc:'+d.restKey,...(d.changeEx&&d.exIdx!=null?{exKey:'ex:'+d.exIdx,nameAnn:true}:{})});
   },
   EXERCISE_COMPLETE(d){
     const s=pvSettings();if(!d)return;
@@ -679,7 +683,7 @@ const PV_HANDLERS={
     if(s.summary){
       const nm=pvNameLine(3);if(nm)lines.push(nm);
       lines.push((pvPick('done')||pvMsg(91)).text);
-      if(s.freq!=='minimal'&&d.exDone)lines.push('Dzisiaj ukończono '+pvNum(d.exDone)+' '+pvPlural(d.exDone,'ćwiczenie','ćwiczenia','ćwiczeń')+'.');
+      if(s.freq!=='minimal'&&d.exDone)lines.push('Dzisiaj ukończono '+(d.exDone===1?'jedno':pvNum(d.exDone))+' '+pvPlural(d.exDone,'ćwiczenie','ćwiczenia','ćwiczeń')+'.');
       if(s.freq!=='minimal'&&d.minutes)lines.push('Twój trening trwał '+pvMinutes(pvMinRound(d.minutes))+'.');
     }
     if(s.records){

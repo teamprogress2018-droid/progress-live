@@ -3863,7 +3863,7 @@ function renderCPOverview(c){
               const loadTxt=loads.slice(0,2).map(r=>(r.name?r.name+' ':'')+r.load).filter(Boolean).join(', ');
               return `<li class="cp-ov-hist-row" onclick="setCPTab('training')">
                 <div class="cp-ov-hist-title">${escHtml(title)}</div>
-                <div class="cp-ov-hist-meta">${escHtml(fmt(s.date||''))}${loadTxt?' · '+escHtml(loadTxt):''}</div>
+                <div class="cp-ov-hist-meta">${escHtml(fmt(s.date||''))}${loadTxt?' · '+escHtml(loadTxt):''}${(()=>{const fl=typeof sessionFlagsText==='function'?sessionFlagsText(s):'';return fl?' · <b class="cp-ov-hist-flag">'+escHtml(fl)+'</b>':'';})()}</div>
               </li>`;
             }).join('')}${!hist.length&&lastHw?`<li class="cp-ov-hist-row" onclick="setCPTab('training')"><div class="cp-ov-hist-title">${escHtml(lastWorkoutTitle||'Zadanie domowe')}</div><div class="cp-ov-hist-meta">${escHtml(fmt(lastWorkoutDate||''))}</div></li>`:''}</ul>`;
           })()}

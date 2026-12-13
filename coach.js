@@ -1,6 +1,7 @@
 /* Progress Coach (3.0, etap 3a): nowe sygnały w „Wymagają uwagi” (lista Klienci + pulpit) — to samo źródło (clientIssues).
  *
  * Sygnały (z danych, które już są: wiadomości czatu, zapisane treningi, journey.js):
+ *  - question „Pytanie z treningu”    — wiadomość klienta „Pytanie z treningu:…” z ostatniego dnia (client-help.js) → Odpowiedz
  *  - pain   „Zgłoszony ból”           — wiadomość klienta „Zgłoszenie bólu…” z ostatnich 7 dni (client-pain.js)      → Odpowiedz
  *  - feel   „Samopoczucie: porozmawiaj” — „Samopoczucie przed treningiem…” z ostatnich 3 dni (client-readiness.js)  → Napisz
  *  - video  „Film techniki do obejrzenia” — wiadomość z [film:…] z ostatnich 7 dni (client-video.js)                  → Obejrzyj
@@ -18,6 +19,9 @@
   const plural=(n,a,b,c)=>typeof clPlural==='function'?clPlural(n,a,b,c):(n===1?a:c);
 
   Object.assign(CLIENT_ISSUES,{
+    question:{sev:'urgent',label:'Pytanie z treningu',action:'Odpowiedz',counts:true,coach:true,
+      tip:'Klient zadał pytanie w trakcie treningu i może czekać na sali na odpowiedź.',
+      many:n=>n+' '+plural(n,'klient czeka','klientów czeka','klientów czeka')+' na odpowiedź z treningu'},
     pain:{sev:'urgent',label:'Zgłoszony ból',action:'Odpowiedz',counts:true,coach:true,
       tip:'Klient zgłosił ból w trakcie treningu. Odpisz mu i zdecyduj, co dalej z planem. Aplikacja nie ocenia przyczyny.',
       many:n=>n+' '+plural(n,'klient zgłosił','klientów zgłosiło','klientów zgłosiło')+' ból'},
@@ -36,11 +40,11 @@
   });
   // Kolejność = priorytet: ból zaraz po regresie i wygasłym pakiecie; dobre wiadomości na końcu spraw „do zrobienia”.
   const insertAfter=(after,keys)=>{const i=CLIENT_ISSUE_ORDER.indexOf(after);CLIENT_ISSUE_ORDER.splice(i<0?CLIENT_ISSUE_ORDER.length:i+1,0,...keys.filter(k=>!CLIENT_ISSUE_ORDER.includes(k)));};
-  insertAfter('expired',['pain']);
+  insertAfter('expired',['pain','question']);
   insertAfter('report',['feel','video']);
   insertAfter('expiring',['reward','record']);
 
-  const COACH_KEYS=['pain','feel','video','reward','record'];
+  const COACH_KEYS=['pain','question','feel','video','reward','record'];
   function msgsOf(c){return (window.MSGS&&window.MSGS[c.id])||[];}
   const tsOf=m=>{const t=Date.parse(m&&m.createdAt||'');return Number.isFinite(t)?t:0;};
   /** Czy trener odpisał po czasie t. */
@@ -69,6 +73,12 @@
     if(pain&&!trainerRepliedAfter(c,tsOf(pain))){
       const area=(/^Zgłoszenie bólu:\s*([^·\n]+)/.exec(pain.text)||[])[1];
       add('pain',tsOf(pain),'Zgłoszony ból'+(area?' — '+area.trim().slice(0,40):''),'Zgłoszone '+agoText(tsOf(pain))+'. Odpisz klientowi.');
+    }
+    // Progress Lab A05-03: pytanie wysłane w trakcie treningu (klient może czekać na sali).
+    const q=lastClientMsg(c,/^Pytanie z treningu:/,1);
+    if(q&&!trainerRepliedAfter(c,tsOf(q))){
+      const ex=(/\nĆwiczenie:\s*([^\n]+)/.exec(q.text)||[])[1];
+      add('question',tsOf(q),'Pytanie z treningu'+(ex?' — '+ex.trim().slice(0,40):''),'Wysłane '+agoText(tsOf(q))+'. Odpowiedz klientowi.');
     }
     const feel=lastClientMsg(c,/^Samopoczucie przed treningiem/,3);
     if(feel&&!trainerRepliedAfter(c,tsOf(feel)))add('feel',tsOf(feel),CLIENT_ISSUES.feel.label,'Check-in '+agoText(tsOf(feel))+' — warto porozmawiać przed treningiem.');

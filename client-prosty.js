@@ -167,7 +167,7 @@
       <h1 class="cs-h1 cs-s-h1">Cześć${first?', '+esc(first):''}</h1>
       ${card}
       ${typeof xpTodayHTML==='function'?xpTodayHTML(c,st):''}
-      ${writeBtn(c,false)}
+      ${/Napisz do trenera/.test(card)?'':writeBtn(c,false)}
     </div>`;
   }
 
@@ -390,7 +390,7 @@
     const ready=g==='f'?'Jestem gotowa':g==='m'?'Jestem gotowy':'Zaczynam serię';
     return `<div class="cs-ex cs-rest-scr cs-s-rest" data-cs-simple>
       <div class="cs-ex-scroll"><div class="cs-s-rest-body">
-        <h2 class="cs-s-rest-h">Przerwa</h2>
+        <div class="cs-s-rest-top"><h2 class="cs-s-rest-h">Przerwa</h2>${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}</div>
         ${saved?`<p class="cs-s-saved" data-cs-s-saved role="status">${ico('check',18)}<span>Zapisano serię · ${esc(saved)}</span></p>`:''}
         <div class="cs-rest-ring cs-s-ring${paused?' is-paused':''}" data-cs-rest-ring>
           <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="92" class="cs-ring-bg"/><circle cx="100" cy="100" r="92" class="cs-ring-arc" data-cs-rest-arc stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)"/></svg>

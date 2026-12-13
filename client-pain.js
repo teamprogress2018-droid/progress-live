@@ -17,7 +17,7 @@ function painSheetHTML(){
   const light=st.level==='lekki'||!st.level;
   return `<div class="pv-gate cs-pain" id="cs-pain" role="dialog" aria-modal="true" aria-labelledby="cs-pain-h">
     <div class="pv-gate-card">
-      <h2 id="cs-pain-h">Zgłoś ból trenerowi</h2>
+      <div class="cs-pain-hd"><h2 id="cs-pain-h">Zgłoś ból trenerowi</h2><button type="button" class="cs-pain-x" data-pain-close aria-label="Zamknij bez wysyłania">×</button></div>
       <p class="cs-pain-ex">${painEsc(ex.name||'Trening')}</p>
       <p class="cs-pain-safe" role="note"><b>Silny lub nagły ból — przerwij ćwiczenie.</b> Ból w klatce piersiowej, duszność, zawroty głowy albo drętwienie — przerwij trening i zadzwoń pod 112.</p>
       <fieldset class="cs-pain-set"><legend>Gdzie boli?</legend>

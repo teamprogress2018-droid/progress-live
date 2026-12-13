@@ -7334,6 +7334,20 @@ function renderDashClients(){
 }
 
 /** Jedna linijka o kliencie dla agendy dnia: ostatni trening i najważniejsza rzecz wymagająca uwagi. */
+/** Progress Lab A05-04: czy trening był częściowy, z bólem albo z pominiętymi ćwiczeniami. */
+function sessionFlags(s){
+  const out={partial:false,pain:false,skipped:0};if(!s)return out;
+  out.partial=s.status==='partial';
+  out.pain=(s.issues||[]).some(x=>x&&(x.area||x.level||x.type==='pain'||x.pain))||(s.exercises||[]).some(e=>e&&/ból/i.test(String(e.skipReason||'')));
+  out.skipped=(s.exercises||[]).filter(e=>e&&e.skipped).length;
+  return out;
+}
+function sessionFlagsText(s){
+  const f=sessionFlags(s);const p=[];
+  if(f.partial)p.push('częściowo');if(f.pain)p.push('ból');if(f.skipped)p.push('pominięto '+f.skipped);
+  return p.join(' · ');
+}
+window.sessionFlags=sessionFlags;window.sessionFlagsText=sessionFlagsText;
 function dashClientBrief(c){
   const out={last:'',attn:null};
   if(!c)return out;
@@ -7351,7 +7365,8 @@ function dashClientBrief(c){
       if(best)top=ex.name+' '+(best.kg?String(best.kg).replace('.',',')+'×':'')+(best.reps||'');
     }
     const n=(last.exercises||[]).length;
-    out.last='Ostatnio ('+day+'): '+(top||n+' ćw.')+(n>1&&top?' · +'+(n-1)+' ćw.':'');
+    const fl=typeof sessionFlagsText==='function'?sessionFlagsText(last):'';
+    out.last='Ostatnio ('+day+'): '+(top||n+' ćw.')+(n>1&&top?' · +'+(n-1)+' ćw.':'')+(fl?' · '+fl:'');
   }else out.last='Pierwszy trening';
   try{
     const recs=typeof cpOverviewRecs==='function'?cpOverviewRecs(c,{all:true}):[];
@@ -7406,8 +7421,13 @@ function renderDashToday(){
   const tomorrowSess=agenda.filter(s=>s.date===tomorrow);
 
   // Na liście „Dzisiaj” tylko stan, który zmienia decyzję (bez odliczania „Za 2h”).
-  function stateLabel(st){
-    if(st.kind==='done')return{txt:'Odbył się',tone:'ok'};
+  function stateLabel(st,s){
+    if(st.kind==='done'){
+      const f=typeof sessionFlags==='function'?sessionFlags(s):{};
+      if(f.pain)return{txt:'Zgłoszony ból',tone:'watch'};
+      if(f.partial||f.skipped)return{txt:'Częściowo',tone:'watch'};
+      return{txt:'Odbył się',tone:'ok'};
+    }
     if(st.kind==='skipped')return{txt:'Nie odbył się',tone:'muted'};
     if(st.kind==='unrecorded')return{txt:'Brak zapisu',tone:'watch'};
     if(st.kind==='running')return{txt:'Trwa termin',tone:'info'};
@@ -7420,7 +7440,7 @@ function renderDashToday(){
     const brief=c&&typeof dashClientBrief==='function'?dashClientBrief(c):{last:'',attn:null};
     const st=dashSessionState(s,now);
     const canStart=s.date===today&&c&&st.kind!=='done'&&st.kind!=='skipped'&&st.kind!=='unrecorded';
-    const lbl=stateLabel(st);
+    const lbl=stateLabel(st,s);
     // Długi opis partii („… — Nogi: czworogłowe, tył uda…”) idzie do „Szczegóły”, na liście sama nazwa.
     const fullTitle=String(s.type||s.name||'Trening personalny');
     const cut=fullTitle.indexOf(' — ');

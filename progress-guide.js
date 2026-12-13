@@ -263,7 +263,7 @@
     if(lv==='minimal'||lv==='countdown')return [];
     let intro=pgIntro(cw,ex);
     // Zapowiedź ćwiczenia (EXERCISE_START) właśnie mówi / powiedziała nazwę — przewodnik jej nie powtarza.
-    try{if(typeof PV!=='undefined'&&cw&&((PV.speaking&&PV.speaking.key==='ex:'+cw.exIdx)||PV.queue.some(x=>x.key==='ex:'+cw.exIdx)||PV.log.slice(-3).some(x=>String(x.t).indexOf(intro)===0&&Date.now()-x.at<20000)))intro='';}catch(e){}
+    try{if(typeof PV!=='undefined'&&cw&&((PV.speaking&&(PV.speaking.key==='ex:'+cw.exIdx||PV.speaking.exKey==='ex:'+cw.exIdx))||PV.queue.some(x=>x.key==='ex:'+cw.exIdx||x.exKey==='ex:'+cw.exIdx)||PV.log.slice(-3).some(x=>String(x.t).indexOf(intro)===0&&Date.now()-x.at<20000)))intro='';}catch(e){}
     const one=t=>lv==='short'?pgFirst(t):t;
     // Plan serii mówi zapowiedź ćwiczenia (EXERCISE_START) i jest na ekranie — tu go nie powtarzamy (instrukcja gra wtedy w całości z nagrań).
     const tech=lv==='extended'?[g.technique,g.breath,g.errors?pgFirst(g.errors):'']:[one(g.technique)];
@@ -287,13 +287,7 @@
     // z poprzedniego ćwiczenia nadal wypadają.
     if(!first&&typeof pvDropStale==='function')try{
       const exKey='ex:'+cw.exIdx;
-      if(typeof PV!=='undefined'&&PV.speaking&&PV.speaking.key===exKey){
-        PV.queue=PV.queue.filter(x=>x.key===exKey||(typeof PV_KEEP_ON_CHANGE!=='undefined'&&PV_KEEP_ON_CHANGE[x.kind]));
-      }else{
-        const keep=typeof PV!=='undefined'?PV.queue.filter(x=>x.key===exKey):[];
-        pvDropStale();
-        if(keep.length)keep.forEach(x=>PV.queue.push(x));
-      }
+      pvDropStale(exKey);
     }catch(e){}
     return pvEnqueue({text,kind:'guide',prio:force?70:45,ttl:30000,key:force?'':k});
   }
