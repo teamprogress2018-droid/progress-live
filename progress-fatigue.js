@@ -57,7 +57,8 @@
     const kgs=work.map(x=>num(x.kg)).filter(x=>x!=null);
     const top=kgs.length?Math.max(...kgs):null;
     const atTop=top==null?work:work.filter(x=>num(x.kg)===top);
-    const reps=atTop.reduce((a,x)=>a+(num(x.reps)||0),0);
+    // Powtórzenia na serię przy górnym ciężarze (średnia) — niepełny trening (mniej serii) nie udaje spadku ani postępu.
+    const reps=atTop.length?Math.round(atTop.reduce((a,x)=>a+(num(x.reps)||0),0)/atTop.length*10)/10:0;
     const rirs=atTop.map(x=>rirOf(x.rir)).filter(x=>x!=null);
     const s=sessions.find(x=>x.id===h.sessionId);
     const ex=s&&(s.exercises||[]).find(e=>e&&key(e.name)===key(h.name));
@@ -140,7 +141,8 @@
     // F1 spadek powtórzeń przy tym samym ciężarze
     const names=exerciseNames(clientId,win);
     const drops=names.map(n=>exerciseTrend(clientId,n,opts)).filter(t=>t.chain.length&&now-Date.parse(t.chain[0].date)<=14*DAY&&repsDrop(t));
-    if(drops.length)add('reps','Mniej powtórzeń przy tym samym ciężarze',drops.map(t=>`${t.name}: ${t.chain[1].reps} → ${t.chain[0].reps} powt. przy ${String(t.chain[0].top).replace('.',',')} ${t.chain[0].unit} (wcześniej najlepiej ${Math.max(...t.chain.slice(2).filter(p=>p.top===t.chain[0].top).map(p=>p.reps))})`).join('; '));
+    const pl=v=>String(v).replace('.',',');
+    if(drops.length)add('reps','Mniej powtórzeń przy tym samym ciężarze',drops.map(t=>{const c=t.chain,best=Math.max(...c.slice(2).filter(p=>p.top===c[0].top).map(p=>p.reps));return `${t.name}: ${pl(c[1].reps)} → ${pl(c[0].reps)} powt./serię przy ${pl(c[0].top)} ${c[0].unit} (wcześniej najlepiej ${pl(best)})`;}).join('; '));
     // F2 rosnąca trudność: „bardzo ciężko” albo RIR 0 w ≥2 treningach z ostatnich 14 dni
     const hard=recent14.filter(hardIn);
     if(hard.length>=2)add('effort','Ćwiczenia częściej odbierane jako bardzo ciężkie',`${hard.length} treningi z „bardzo ciężko” lub RIR 0 w ostatnich 14 dniach (${hard.map(s=>fmtD(s.date)).join(', ')})`);
