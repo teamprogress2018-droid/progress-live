@@ -330,7 +330,7 @@
         <div class="cs-rir-opts">${RIR.map(([v,l])=>`<button type="button" data-rir="${v}" class="${rirPicked===v?'is-on':''}" aria-pressed="${rirPicked===v?'true':'false'}" onclick="cwSetRir(${fi},'${v}')">${l}</button>`).join('')}</div></div>`:'';
     const ret=cw._cgsRestReturn&&cw.restOnEx&&(window._cwRestTimer||cw.restPaused);
     const body=!showFields
-      ?`<div class="cs-set-done cs-s-exdone" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+ico('check',22)}</div>`
+      ?`<div class="cs-set-done cs-s-exdone" data-cs-ex-done>${ex.skipped?'Ćwiczenie pominięte':'Ćwiczenie ukończone '+ico('check',22)}</div>${ex.skipped?`<button type="button" class="cs-link cs-unskip" data-cs-unskip onclick="cwUnskipEx()">Jednak zrobię to ćwiczenie</button>`:''}`
       :`<p class="cs-s-setno" data-cs-s-setno>${editing?'Poprawiasz serię '+(fi+1)+' z '+sets.length:'Seria '+(fi+1)+' z '+sets.length}</p>
         ${planTxt?`<p class="cs-s-plan" data-cs-s-plan>Plan trenera: <b>${esc(planTxt)}</b></p>`:''}
         ${ex.kgNeeded&&weightUnit&&!editing&&!String(s.kg||'').trim()?`<p class="cs-kg-new" data-cs-kg-new role="note">Nowe ćwiczenie: wpisz ciężar na próbę — tak, żeby 2–3 powtórzenia zostały w zapasie.</p>`:''}
@@ -482,7 +482,7 @@
     const cw=window._cw;const l=cw&&cw._cgsLast;if(!l)return;
     const st=((cw.exercises[l.exIdx]||{}).sets||[])[l.setIdx];if(!st||!st.done)return;
     cw._cgsRestReturn={exIdx:cw.exIdx};
-    cw.restOnEx=true;cw.phase='exercise';cw.exIdx=l.exIdx;cw.editSet={exIdx:l.exIdx,setIdx:l.setIdx};cw.setError=null;
+    cw.restOnEx=true;cw.phase='exercise';cw.exIdx=l.exIdx;cw.editSet={exIdx:l.exIdx,setIdx:l.setIdx,oldKg:st.kg==null?'':st.kg};cw.setError=null;
     if(typeof cwRender==='function')cwRender();
     focusIn('[data-cs-field="kg"],[data-cs-field="reps"]');
   }

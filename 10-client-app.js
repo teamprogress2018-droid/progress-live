@@ -1515,6 +1515,10 @@ function cwOpen(planId,dayIdx){
     if(typeof notify==='function')notify(cwSyncStateText(window._cw)+' · wznowiono trening');
   }else{
     const now=new Date();
+    // Progress Lab A06-02: na drugim telefonie (albo po wyczyszczeniu pamięci) „Kontynuuj” wznawia trening z zapisu w bazie
+    // (ta sama sesja, zrobione serie) zamiast zakładać drugą sesję „w toku” z 0 seriami.
+    const remote=(window.SE||[]).find(r=>r&&r.source==='client'&&r.status==='in_progress'&&r.clientId===window._clientId
+      &&r.planId===planId&&Number(r.dayIdx)===Number(dayIdx)&&String(r.date||'')>=cwDaysAgo(1));
     window._cw={
       active:true,phase:'overview',status:'in_progress',sessionId:newId('s'),
       planId,dayIdx,dayName:typeof capDayLabel==='function'?capDayLabel(day,dayIdx):('Dzień '+(dayIdx+1)),
@@ -1524,6 +1528,7 @@ function cwOpen(planId,dayIdx){
       startedAt:Date.now(),elapsed:0,syncState:'local',syncQueue:Promise.resolve(),
       ...(pw?{planWeek:{idx:pw.idx,n:pw.n,key:pw.key,phase:pw.phase}}:{})
     };
+    if(remote){window._cw.sessionId=remote.id;cwRestoreRemote(window._cw,remote);}
   }
   const wrap=document.getElementById('clive-player');
   if(wrap)wrap.hidden=false;
@@ -1532,6 +1537,32 @@ function cwOpen(planId,dayIdx){
   cwRender();
 }
 
+function cwDaysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return typeof todayYmd==='function'&&n===0?todayYmd():d.toISOString().slice(0,10);}
+/** Odtwarza trening „w toku” z rekordu sesji (zrobione serie, zamiany, pominięcia, zgłoszenia) — plan dnia zostaje z planu. */
+function cwRestoreRemote(cw,r){
+  try{
+    cw.date=r.date||cw.date;cw.time=r.time||cw.time;cw.createdAt=r.createdAt||cw.createdAt;cw.startedAtIso=r.startedAt||cw.startedAtIso;
+    cw.issues=Array.isArray(r.issues)?r.issues.slice():[];cw.syncState='synced';cw._restoredRemote=true;
+    const snap=r.planSnapshot||{};
+    // planSnapshot jest niezmienny w regułach — bierzemy dokładnie ten z bazy.
+    if(Array.isArray(snap.exercises))cw.planSnapshot=snap.exercises;
+    if(snap.warmup)cw.warmupLog=snap.warmup;if(snap.readiness)cw.readiness=snap.readiness;if(snap.variant)cw.variant=snap.variant;
+    (r.exercises||[]).forEach((le,i)=>{
+      const ex=cw.exercises[i];if(!ex||!le)return;
+      if(le.name&&le.name!==ex.name){ex.plannedName=ex.plannedName||ex.name;ex.name=le.name;}
+      if(le.skipped){ex.skipped=true;ex.skipReason=le.skipReason||'';}
+      (le.sets||[]).forEach((ls,j)=>{
+        const st=(ex.sets||[]).find(x=>x&&x.setNo!=null&&ls.setNo!=null&&String(x.setNo)===String(ls.setNo))||(ex.sets||[])[j];
+        if(!st)return;
+        st.kg=ls.kg;st.reps=ls.reps;if(ls.rir!=null&&ls.rir!=='')st.rir=ls.rir;st.rirReported=!!ls.rirReported;st.done=true;
+      });
+    });
+    const next=cw.exercises.findIndex(e=>!e.skipped&&(e.sets||[]).some(x=>!x.done));
+    cw.exIdx=next>=0?next:Math.max(0,cw.exercises.length-1);
+    if(typeof notify==='function')notify('Wznowiono trening zapisany na innym urządzeniu');
+  }catch(e){}
+}
+window.cwRestoreRemote=cwRestoreRemote;
 function cwClose(force){
   // Niezapisane wpisy (serie wpisane, ale nie zapisane): najpierw dolny panel z wyborem.
   if(force!==true&&window._cw&&window._cw.active&&typeof cwDirtySets==='function'&&cwDirtySets(window._cw).length&&typeof cwOpenSheet==='function'){
@@ -1864,6 +1895,15 @@ function cwSkipEx(reasonArg){
   else{cw.phase='finish';cwRender();}
 }
 
+/** Progress Lab A02-02: cofnięcie pominięcia — „Jednak zrobię to ćwiczenie”. */
+function cwUnskipEx(idx){
+  const cw=window._cw;if(!cw)return;
+  const i=idx==null?cw.exIdx:idx;const ex=cw.exercises[i];if(!ex||!ex.skipped)return;
+  ex.skipped=false;ex.skipReason='';cw.exIdx=i;cw.phase='exercise';cw.sheet=null;
+  cwQueuePersist(cw,'in_progress');cwRender();
+  if(typeof notify==='function')notify('Wracasz do ćwiczenia: '+(ex.name||''));
+}
+window.cwUnskipEx=cwUnskipEx;
 function cwPrevEx(){
   const cw=window._cw;if(!cw||cw.exIdx<=0)return;
   cw.exIdx-=1;cw.phase='exercise';cw.showVideo=false;cw.sheet=null;cwWriteLocal(cw);cwRender();
@@ -2165,7 +2205,9 @@ async function cwFinish(force){
     cw.status=missing?'partial':'completed';
     cw.completedAt=new Date().toISOString();
     cw.finishPrompt=false;
-    const saved=await cwQueuePersist(cw,cw.status);
+    // Progress Lab A06-04: przy słabym zasięgu zapis potrafi wisieć bez końca — po CW_FINISH_WAIT_MS kończymy ścieżką
+    // „zapisano na urządzeniu” (szkic zostaje w telefonie, zapis dokończy się w tle albo przy następnym starcie).
+    const saved=await Promise.race([cwQueuePersist(cw,cw.status),new Promise(r=>setTimeout(()=>r(false),window.CW_FINISH_WAIT_MS||4500))]);
     if(!saved&&cw.syncState==='error'){
       if(typeof notify==='function')notify('Nie udało się potwierdzić zapisu. Trening pozostaje otwarty — sprawdź połączenie i spróbuj ponownie.');
       cwRender();

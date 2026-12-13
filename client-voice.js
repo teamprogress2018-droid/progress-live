@@ -378,13 +378,14 @@ function pvPlay(item){
       if(PV.speaking!==item)return;
       if(i>=urls.length){a.onended=a.onerror=null;PV.audio=null;pvDone(item);return;}
       try{
+        // Progress Lab A07-03: bezpiecznik liczony dla każdego pliku osobno (dłuższe instrukcje = kilka plików).
+        clearTimeout(PV.timer);PV.timer=setTimeout(()=>{try{a.pause();}catch(e){}if(PV.speaking===item){PV.audio=null;pvDone(item);}},20000);
         a.onended=()=>{i++;next();};a.onerror=fallback;
         a.src=urls[i];a.volume=s.volume;try{a.preservesPitch=true;a.playbackRate=s.rate||1;}catch(e){}PV.audio=a;
         const p=a.play();if(p&&p.catch)p.catch(fallback);
       }catch(e){fallback();}
     };
     next();
-    clearTimeout(PV.timer);PV.timer=setTimeout(()=>{try{a.pause();}catch(e){}if(PV.speaking===item){PV.audio=null;pvDone(item);}},20000);
     return;
   }
   // Głos trenera bez nagrania tego zdania (albo paczka jeszcze się nie wczytała) — pomijamy, bez głosu telefonu.
@@ -393,7 +394,7 @@ function pvPlay(item){
   if(s.voice==='trainer'&&!pvGuideTts(item,s)){PV.skipped=(PV.skipped||0)+1;pvDone(item);return;}
   pvSpeak(item,s);
 }
-function pvGuideTts(item,s){return !!(item&&item.kind==='guide'&&s.guideTts!==false);}
+function pvGuideTts(item,s){return !!(item&&(item.kind==='guide'||item.repeatOf==='guide')&&s.guideTts!==false);}
 /* Wcześniejsze pobranie nagrań (np. zapowiedzi następnego ćwiczenia): plik trafia do pamięci podręcznej przeglądarki /
  * service workera, więc gra od razu i bez sieci. Tylko pliki z paczki — nic nie jest generowane, zero kosztów API. */
 const PV_PREFETCHED=new Set();
@@ -665,6 +666,8 @@ const PV_HANDLERS={
     else if(d.left===3&&d.total>=6)id=73;
     else if(d.total>=4&&d.done*2>=d.total&&!pvSaid('half')){pvMark('half');id=71;}
     else if(s.freq!=='minimal')id=40;
+    // Progress Lab A04-07: po zgłoszeniu bólu bez „Dobra praca!” — sama informacja.
+    if(id&&pvPainActive()){pvEnqueue({text:'Ćwiczenie zakończone.',prio:58,ttl:8000,kind:'info'});return;}
     if(id)pvEnqueue({text:pvMsg(id).text,msgId:id,prio:58,ttl:8000,kind:'info'});
   },
   WORKOUT_COMPLETE(d){
@@ -808,7 +811,7 @@ function pvRepeatLast(){
   if(!last||!last.text){if(typeof notify==='function')notify('Asystent nie powiedział jeszcze nic do powtórzenia.');return false;}
   pvDropStale();
   const {key,at,ttl,...rest}=last;
-  return pvEnqueue({...rest,kind:'repeat',prio:95,ttl:10000});
+  return pvEnqueue({...rest,kind:'repeat',repeatOf:last.kind||'',prio:95,ttl:10000});
 }
 /** Czy jest co powtórzyć (asystent włączony i już coś powiedział w tym treningu). */
 function pvCanRepeat(){return !!(pvSettings().enabled&&PV.lastSpoken&&PV.lastSpoken.text);}

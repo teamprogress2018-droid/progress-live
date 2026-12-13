@@ -1003,6 +1003,9 @@ jobs:
       - name: Progress Lab 1.0 — pakiet 1 napraw (XSS, plan archiwalny, ból na Pulpicie, mapa mięśni, koniec po bólu, przerwa, głos)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_lab_p1_ui.js
+      - name: Progress Lab 1.0 — pakiet 2 napraw (drugi telefon, offline, limit zapisu, cofnięcie pominięcia, poprawka ciężaru, skrócenie w trakcie, ból)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_lab_p2_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}

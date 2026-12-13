@@ -58,7 +58,7 @@
 // Wersja 172: cofnięty panel klienta „Prowadzony” (#612) — wraca Dzisiaj D, pasek 5 zakładek, stare podsumowanie treningu.
 // Wersja 173: tryb prosty aplikacji klienta dla początkujących (client-prosty.js / .css, wybór trenera client.appMode).
 // Wersja 174: płynne odliczanie głosem — cyfry z pamięci także po uśpieniu dźwięku na iPhonie, łagodne wejście/wyjście bez trzasków.
-const CACHE_NAME='progress-live-shell-v174';
+const CACHE_NAME='progress-live-shell-v175';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
@@ -109,6 +109,22 @@ self.addEventListener('activate',event=>{
     .map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
 
+/* Progress Lab A06-05: przy „wiszącej” sieci (słaby zasięg w piwnicy siłowni — połączenie jest, odpowiedzi brak)
+   po NET_WAIT_MS bierzemy kopię z pamięci, jeśli ją mamy; zapytanie do sieci trwa dalej i odświeża pamięć.
+   Bez kopii czekamy na sieć jak dotąd. */
+const NET_WAIT_MS=4000;
+function netFirst(request,cacheKey,store){
+  const net=fetch(request).then(response=>{
+    if(response.ok&&response.type==='basic'){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(store||request,copy));}
+    return response;
+  });
+  return new Promise((resolve,reject)=>{
+    let done=false;
+    const t=setTimeout(()=>{caches.match(cacheKey||request).then(hit=>{if(hit&&!done){done=true;resolve(hit);}});},NET_WAIT_MS);
+    net.then(r=>{clearTimeout(t);if(!done){done=true;resolve(r);}}).catch(()=>{clearTimeout(t);if(done)return;
+      caches.match(cacheKey||request).then(hit=>{done=true;hit?resolve(hit):reject(new Error('offline'));});});
+  });
+}
 self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
@@ -118,27 +134,15 @@ self.addEventListener('fetch',event=>{
   if(url.origin!==self.location.origin)return;
 
   if(request.mode==='navigate'){
-    event.respondWith(fetch(request).then(response=>{
-      // Strona błędu (404/500) nie może zastąpić aplikacji w pamięci offline.
-      if(response.ok&&response.type==='basic'){
-        const copy=response.clone();
-        caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy));
-      }
-      return response;
-    }).catch(()=>caches.match('./index.html')));
+    // Strona błędu (404/500) nie może zastąpić aplikacji w pamięci offline (netFirst zapisuje tylko odpowiedzi OK).
+    event.respondWith(netFirst(request,'./index.html','./index.html').catch(()=>caches.match('./index.html')));
     return;
   }
 
   // Interfejs aplikacji musi działać zawsze na zgodnym zestawie plików.
   // Pobieramy więc najpierw aktualną wersję z sieci, a cache zostaje wyłącznie
   // bezpiecznym planem awaryjnym, gdy urządzenie rzeczywiście jest offline.
-  event.respondWith(fetch(request).then(response=>{
-    if(response.ok&&response.type==='basic'){
-      const copy=response.clone();
-      caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));
-    }
-    return response;
-  }).catch(()=>caches.match(request)));
+  event.respondWith(netFirst(request));
 });
 
 /* Powiadomienia push z serwera wiadomości (server/automation/comms-worker.cjs).
