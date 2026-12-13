@@ -398,15 +398,25 @@ const CLIENTS = [
   ok('etap 8: „Odwołaj” usuwa lżejszy tydzień i zostawia wpis w historii', !dl3.d && dl3.h && dl3.h.cancelled === true, JSON.stringify(dl3));
   await page.evaluate(() => { const c = window.CL.find((x) => x.id === 'cA'); if (c) { delete c.deloadHistory; delete c.deload; } });
   await page.evaluate(() => { if (window._pfKeep) { window.SE.length = 0; window.SE.push(...window._pfKeep); } window._pfOpen = null; setCPTab('progress'); });
-  // Etap 9: przełącznik głosu o progresji (zapis na karcie klienta).
-  const pvx0 = await page.evaluate(() => { const b = document.querySelector('[data-act="pvx-toggle"]'); return b ? b.getAttribute('aria-pressed') : null; });
+  // Etap 10: pilotaż Strength AI i „Pytaj o zapas” (karta klienta); głos o progresji widoczny dopiero w pilotażu (etap 9).
+  const pil0 = await page.evaluate(() => ({ pilot: document.querySelector('[data-act="psa-pilot"]').getAttribute('aria-pressed'), voice: !!document.querySelector('[data-act="pvx-toggle"]') }));
+  await page.evaluate(() => document.querySelector('[data-act="psa-pilot"]').click());
+  await page.waitForTimeout(300);
+  const pil1 = await page.evaluate(() => ({ p: document.querySelector('[data-act="psa-pilot"]').getAttribute('aria-pressed'), v: (window.CL.find((c) => c.id === 'cA') || {}).psaPilot, db: (window.__store.get('clients/cA') || {}).psaPilot, voice: document.querySelector('[data-act="pvx-toggle"]') && document.querySelector('[data-act="pvx-toggle"]').getAttribute('aria-pressed') }));
+  ok('etap 10: pilotaż domyślnie wyłączony (bez przycisku głosu); włączenie zapisuje kartę i pokazuje „Głos o progresji: włączony”', pil0.pilot === 'false' && !pil0.voice && pil1.p === 'true' && pil1.v === true && pil1.db === true && pil1.voice === 'true', JSON.stringify([pil0, pil1]));
   await page.evaluate(() => document.querySelector('[data-act="pvx-toggle"]').click());
   await page.waitForTimeout(300);
-  const pvx1 = await page.evaluate(() => ({ p: document.querySelector('[data-act="pvx-toggle"]').getAttribute('aria-pressed'), v: (window.CL.find((c) => c.id === 'cA') || {}).progressVoice, db: (window.__store.get('clients/cA') || {}).progressVoice }));
+  const pvx1 = await page.evaluate(() => ({ p: document.querySelector('[data-act="pvx-toggle"]').getAttribute('aria-pressed'), v: (window.CL.find((c) => c.id === 'cA') || {}).progressVoice }));
   await page.evaluate(() => document.querySelector('[data-act="pvx-toggle"]').click());
   await page.waitForTimeout(300);
   const pvx2 = await page.evaluate(() => (window.CL.find((c) => c.id === 'cA') || {}).progressVoice || null);
-  ok('etap 9: „Głos o progresji w treningu” — domyślnie włączony, wyłączenie zapisuje kartę, ponowne włączenie usuwa pole', pvx0 === 'true' && pvx1.p === 'false' && pvx1.v === 'off' && pvx1.db === 'off' && pvx2 === null, JSON.stringify([pvx0, pvx1, pvx2]));
+  ok('etap 9: „Głos o progresji” — wyłączenie zapisuje progressVoice off, ponowne włączenie usuwa pole', pvx1.p === 'false' && pvx1.v === 'off' && pvx2 === null, JSON.stringify([pvx1, pvx2]));
+  await page.evaluate(() => document.querySelector('[data-act="psa-askrir"]').click());
+  await page.waitForTimeout(300);
+  const ask = await page.evaluate(() => ({ v: (window.CL.find((c) => c.id === 'cA') || {}).askRir, p: document.querySelector('[data-act="psa-askrir"]').getAttribute('aria-pressed') }));
+  ok('etap 10: „Pytaj o zapas po ostatniej serii” zapisuje askRir na karcie klienta', ask.v === true && ask.p === 'true', JSON.stringify(ask));
+  try { const el = await page.$('[data-pvx-panel]'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_pilot.png') }); } catch (e) {}
+  await page.evaluate(() => { const c = window.CL.find((x) => x.id === 'cA'); delete c.psaPilot; delete c.askRir; setCPTab('progress'); });
   // Etap 6: objętość tygodniowa i zakresy trenera.
   const vol = await page.evaluate(() => { const d = document.querySelector('[data-pv-panel]'); return d ? d.textContent.replace(/\s+/g, ' ') : ''; });
   ok('etap 6: panel „Objętość tygodniowa” z planem na tydzień i zasadami liczenia', /Objętość tygodniowa/.test(vol) && /Plan \/ tydz\./.test(vol) && /serie robocze bez rozgrzewki/.test(vol), vol.slice(0, 300));

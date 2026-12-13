@@ -6,7 +6,7 @@
    - Żadnej oceny techniki. Po zgłoszeniu bólu (w tym treningu albo przy tym ćwiczeniu w 14 dniach — progressSafety) nic o progresji.
    - Nowe zdania są w PV_PROGRESS — nagrania głosem trenera powstają dopiero po akceptacji kosztów (build_voice_pack.js je zbiera);
      do tego czasu głos trenera je pomija (Progress Voice nie czyta krótkich komunikatów syntezą), a głos telefonu je czyta.
-   - Trener wyłącza: client.progressVoice = 'off' (przycisk w „Progres ćwiczeń — decyzje”). */
+   - Działa tylko u klientów w pilotażu (client.psaPilot === true, etap 10); trener wyłącza: client.progressVoice = 'off'. */
 (function(){
   'use strict';
   const DAY=864e5,MAX_AGE_DAYS=28;
@@ -31,7 +31,7 @@
     return /^(k|f|female|kobieta|w)/.test(g)?'f':/^(m|male|mężczyzna|mezczyzna)/.test(g)?'m':'';
   }
   function enabled(c){
-    if(!c||c.progressVoice==='off')return false;
+    if(!c||c.psaPilot!==true||c.progressVoice==='off')return false;
     const s=typeof pvSettings==='function'?pvSettings():{};
     return s.enabled!==false&&s.info!==false&&!['minimal','countdown'].includes(s.freq);
   }
@@ -130,24 +130,39 @@
       w._psv=true;window.cgsSetEffort=w;
     }
   }
-  /* ---------- Trener: przełącznik w „Progres ćwiczeń — decyzje” ---------- */
+  /* ---------- Trener: pilotaż Strength AI w „Progres ćwiczeń — decyzje” (etap 10) ----------
+     client.psaPilot === true  → u klienta działa pytanie „Jak było?” (wygląd Prosty) i głos o progresji;
+     client.askRir === true    → wygląd Prosty: po ostatniej serii ćwiczenia pytanie o zapas powtórzeń (0–4+);
+     client.progressVoice==='off' → głos o progresji wyłączony także w pilotażu. Panele trenera działają u wszystkich. */
   function toggleHTML(clientId){
     const c=(window.CL||[]).find(x=>x&&x.id===clientId);if(!c)return '';
     const esc=x=>typeof escHtml==='function'?escHtml(x):String(x==null?'':x);
-    const on=c.progressVoice!=='off';
-    return `<div class="cp-pvx" data-pvx-panel><button type="button" class="btn btn-sm btn-ghost" data-act="pvx-toggle" data-act-stop-prop data-cid="${esc(clientId)}" aria-pressed="${on}">${on?'Głos o progresji w treningu: włączony':'Głos o progresji w treningu: wyłączony'}</button>
-      <span class="cp-ps-desc">Na początku ćwiczenia asystent mówi krótko, co się zmieniło względem ostatniego treningu (np. „Dzisiaj pozostajemy przy ostatnim obciążeniu”). „Trener zatwierdził zwiększenie ciężaru” pada tylko po Twoim „Ustaw w planie” / „Zmień”. Po zgłoszeniu bólu — nic o progresji.</span></div>`;
+    const pilot=c.psaPilot===true,ask=c.askRir===true,voice=c.progressVoice!=='off';
+    const btn=(act,on,label)=>`<button type="button" class="btn btn-sm ${on?'btn-primary':'btn-ghost'}" data-act="${act}" data-act-stop-prop data-cid="${esc(clientId)}" aria-pressed="${on}">${label}: ${on?'włączony':'wyłączony'}</button>`;
+    return `<div class="cp-pvx" data-pvx-panel data-psa-pilot="${pilot}">
+      ${btn('psa-pilot',pilot,'Pilotaż Strength AI u tego klienta')}
+      <span class="cp-ps-desc">W pilotażu klient dostaje pytanie „Jak było?” po ćwiczeniu (wygląd Prosty) i głos o progresji. Twoje panele (decyzje, objętość, zmęczenie, lżejszy tydzień) działają u wszystkich klientów.</span>
+      ${btn('psa-askrir',ask,'Pytaj o zapas po ostatniej serii')}
+      <span class="cp-ps-desc">Wygląd Prosty: po ostatniej serii ćwiczenia klient wybiera, ile powtórzeń mógł jeszcze zrobić (0–4+). Bez tego u początkujących silnik mówi tylko „Obserwuj” i nie proponuje ciężaru.</span>
+      ${pilot?btn('pvx-toggle',voice,'Głos o progresji w treningu')+`<span class="cp-ps-desc">Na początku ćwiczenia asystent mówi krótko, co się zmieniło względem ostatniego treningu. „Trener zatwierdził zwiększenie ciężaru” pada tylko po Twoim „Ustaw w planie” / „Zmień”. Po zgłoszeniu bólu — nic o progresji.</span>`:''}
+    </div>`;
   }
-  async function toggle(cid){
+  async function toggle(cid,field,onVal){
     const c=(window.CL||[]).find(x=>x&&x.id===cid);if(!c)return;
-    const prev=c.progressVoice;
-    if(prev==='off')delete c.progressVoice;else c.progressVoice='off';
+    const had=Object.prototype.hasOwnProperty.call(c,field),prev=c[field];
+    const isOn=field==='progressVoice'?c.progressVoice!=='off':c[field]===true;
+    if(field==='progressVoice'){if(isOn)c.progressVoice='off';else delete c.progressVoice;}
+    else{if(isOn)delete c[field];else c[field]=onVal;}
     let ok=false;try{ok=typeof persistById==='function'?!!(await persistById('clients',c)):false;}catch(e){ok=false;}
-    if(!ok){if(prev)c.progressVoice=prev;else delete c.progressVoice;if(typeof notify==='function')notify('Nie udało się zapisać — sprawdź połączenie');return;}
+    if(!ok){if(had)c[field]=prev;else delete c[field];if(typeof notify==='function')notify('Nie udało się zapisać — sprawdź połączenie');return;}
     const panel=document.querySelector('.cp-pd-panel');
     if(panel&&typeof window.cpProgressDecisionsHtml==='function'){const t=document.createElement('div');t.innerHTML=window.cpProgressDecisionsHtml(cid);if(t.firstElementChild)panel.replaceWith(t.firstElementChild);}
   }
-  if(typeof uiAction==='function')uiAction('pvx-toggle',d=>toggle(d.cid));
+  if(typeof uiAction==='function'){
+    uiAction('pvx-toggle',d=>toggle(d.cid,'progressVoice'));
+    uiAction('psa-pilot',d=>toggle(d.cid,'psaPilot',true));
+    uiAction('psa-askrir',d=>toggle(d.cid,'askRir',true));
+  }
   wrap();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wrap);
   Object.assign(window,{PV_PROGRESS,progressVoiceLines:progressLines,progressVoiceToggleHTML:toggleHTML});

@@ -157,3 +157,5 @@
 .cs-s-effort-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .cs-s-effort-btns .cs-btn { min-height: 44px; padding: 0 6px; font-size: 0.875rem; }
 .cs-s-effort-btns .cs-btn.is-on { border-color: var(--accent); color: var(--accent-text, var(--accent)); font-weight: 700; }
+/* Progress Strength AI — etap 10: „Pytaj o zapas po ostatniej serii” (0–4+ w jednym rzędzie) */
+.cs-s-rirlast .cs-s-effort-btns { grid-template-columns: repeat(5, 1fr); }

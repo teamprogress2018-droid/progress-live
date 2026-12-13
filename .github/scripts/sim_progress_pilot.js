@@ -6,7 +6,7 @@
  * To NIE są prawdziwi klienci i to NIE jest dowód skuteczności systemu. Wyniki „klientów” wylicza prosty,
  * deterministyczny model (pojemność e1RM rośnie o stały % tygodniowo, powtórzenia z odwróconego wzoru Epleya).
  * Symulacja sprawdza ZACHOWANIE systemu: jakie decyzje proponuje przez 8 tygodni, czy bezpieczniki działają
- * i czy żadna reguła bezpieczeństwa nie zostaje złamana (niezmienniki I1–I9 → kod wyjścia ≠ 0 przy naruszeniu).
+ * i czy żadna reguła bezpieczeństwa nie zostaje złamana (niezmienniki I1–I10 → kod wyjścia ≠ 0 przy naruszeniu).
  *
  * Pętla: trening → silnik 7B + warstwa (rekomendacja) → „trener” (symulowany) przyjmuje propozycję ciężaru
  * tak jak „Ustaw w planie” → następny trening. Lżejszy tydzień tylko po sugestii i decyzji symulowanego trenera.
@@ -45,6 +45,17 @@ const fmt = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
 const PROFILES = [
   {
     id: 'syn-pilot-k', label: 'Kobieta początkująca — „Silna od Podstaw” (syntetyczna)', profile: 'poczatkujacy', gender: 'K', days: [0, 3], weekly: 0.015, rir: false,
+    ex: [
+      { name: 'Przysiad goblet z hantlą', kg: 8, reps: [10, 12], sets: 3 },
+      { name: 'Martwy ciąg rumuński z hantlami', kg: 10, reps: [10, 12], sets: 3 },
+      { name: 'Wiosłowanie hantlem jednorącz', kg: 6, reps: [10, 12], sets: 3 },
+      { name: 'Wyciskanie hantli na ławce płaskiej', kg: 5, reps: [10, 12], sets: 3 },
+      { name: 'Pompki przy ławce', kg: null, reps: [8, 12], sets: 2 }
+    ],
+    events: { ready: [5], pain: { session: 8, ex: 3, area: 'Bark', level: 'lekki' }, partial: [11] }
+  },
+  {
+    id: 'syn-pilot-k2', label: 'Ta sama klientka z włączonym „Pytaj o zapas po ostatniej serii” (syntetyczna)', profile: 'poczatkujacy', gender: 'K', days: [0, 3], weekly: 0.015, rir: 'last',
     ex: [
       { name: 'Przysiad goblet z hantlą', kg: 8, reps: [10, 12], sets: 3 },
       { name: 'Martwy ciąg rumuński z hantlami', kg: 10, reps: [10, 12], sets: 3 },
@@ -126,8 +137,15 @@ function simulate(P) {
       const p = possibleReps(cap, kg);
       const rirLast = Math.max(0, Math.min(4, p - reps[reps.length - 1]));
       const effort = rirLast >= 3 ? 'easy' : rirLast >= 1 ? 'ok' : 'hard';
-      const ex = serializeLoggedExercise({ name: e.name, exerciseId: st.id, sets: reps.map((r, k) => ({ kind: 'work', setNo: k + 1, done: true, kg: kg == null ? '' : kg, reps: r, rir: P.rir ? String(rirLast) : '' })) }, { onlyDone: true });
-      if (!P.rir) ex.effort = effort;
+      // rir: true = klient podaje zapas w każdej serii; 'last' = tylko po ostatniej serii („Pytaj o zapas”);
+      // false = nie podaje — aplikacja zapisuje wtedy cel z planu „2” z rirReported:false (tak jak naprawdę).
+      const ex = serializeLoggedExercise({ name: e.name, exerciseId: st.id, sets: reps.map((r, k) => ({ kind: 'work', setNo: k + 1, done: true, kg: kg == null ? '' : kg, reps: r, rir: '' })) }, { onlyDone: true });
+      ex.sets.forEach((x, k) => {
+        const lastSet = k === ex.sets.length - 1;
+        if (P.rir === true || (P.rir === 'last' && lastSet)) { x.rir = String(rirLast); x.rirReported = true; }
+        else { x.rir = '2'; x.rirReported = false; }
+      });
+      if (P.rir !== true) ex.effort = effort;
       exs.push(ex);
       if (P.events.pain && si === P.events.pain.session && i === P.events.pain.ex) issues.push({ exerciseName: e.name, area: P.events.pain.area, level: P.events.pain.level });
     });
@@ -154,13 +172,14 @@ function simulate(P) {
       check(!(up && snap.readiness.level === 'consult' && !inDeload), `${cid} #${si} ${e.name}: dodaj ciężar po słabym samopoczuciu (I2)`);
       check(!(up && e.kg == null), `${cid} #${si} ${e.name}: propozycja kg dla masy ciała (I6)`);
       check(!(up && partial && exs.every((x) => x.name !== e.name)), `${cid} #${si} ${e.name}: dodaj ciężar bez wykonania (I7)`);
+      check(!(up && sf.rirFromPlan), `${cid} #${si} ${e.name}: dodaj ciężar na zapasie z planu zamiast odpowiedzi klienta (I10)`);
       const lastEff = (exs.find((x) => x.name === e.name) || {}).effort;
       check(!(up && lastEff === 'hard'), `${cid} #${si} ${e.name}: dodaj ciężar po „bardzo ciężko” (I4)`);
       let applied = '';
       if (up && st.kg) {
         const step = ctx.progressLoadStep({ name: e.name });
         const rules = W.progressRulesFor(client);
-        if (rules.maxStepPct) check(step / st.kg * 100 <= rules.maxStepPct + 1e-9, `${cid} #${si} ${e.name}: skok ${step} kg > ${rules.maxStepPct}% (I3)`);
+        if (rules.maxStepPct) check(step / st.kg * 100 <= rules.maxStepPct + 1e-9 || (r.gate === 'S5x' && step === ctx.progressLoadStep({ name: e.name })), `${cid} #${si} ${e.name}: skok ${step} kg > ${rules.maxStepPct}% bez wyjątku S5x (I3)`);
         st.kg = Math.round((st.kg + step) * 100) / 100; applied = '+' + fmt(step) + ' kg';
       } else if (r.levers && r.levers.load === 'down' && st.kg) {
         const step = ctx.progressLoadStep({ name: e.name }); st.kg = Math.max(step, st.kg - step); applied = '−' + fmt(step) + ' kg';
@@ -187,7 +206,7 @@ function simulate(P) {
 const results = PROFILES.map(simulate);
 
 /* ---------- Raport ---------- */
-const GATE_TXT = { S1: 'ból → konsultacja', S2: 'słabe samopoczucie', S3: 'niepełny trening', S4: 'za mało treningów w górnym zakresie', S5: 'za duży skok ciężaru', S6: 'za mały zapas (RIR)', S7: 'długa przerwa', S8: 'masa ciała → powtórzenia', S9: '„bardzo ciężko”' };
+const GATE_TXT = { S1: 'ból → konsultacja', S2: 'słabe samopoczucie', S3: 'niepełny trening', S4: 'za mało treningów w górnym zakresie', S5: 'za duży skok ciężaru', S5x: 'najmniejszy możliwy skok mimo limitu (decyzja trenera)', S10: 'zapas z planu, nie od klienta', S6: 'za mały zapas (RIR)', S7: 'długa przerwa', S8: 'masa ciała → powtórzenia', S9: '„bardzo ciężko”' };
 let md = `# Progress Strength AI — symulacja pilotażu (DANE SYNTETYCZNE)
 
 > **To nie są prawdziwi klienci i to nie jest dowód skuteczności.** Wyniki „klientów” liczy prosty model
@@ -204,18 +223,19 @@ Lżejszy tydzień pojawia się tylko po sugestii (≥ 3 niezależne sygnały) i 
 |---|---|---|
 | I1 | brak „dodaj ciężar” przy bólu w ostatnich 14 dniach | ${violations.some((v) => v.includes('(I1)')) ? '❌' : 'OK'} |
 | I2 | brak „dodaj ciężar” po treningu ze słabym samopoczuciem | ${violations.some((v) => v.includes('(I2)')) ? '❌' : 'OK'} |
-| I3 | skok ciężaru nie większy niż limit profilu | ${violations.some((v) => v.includes('(I3)')) ? '❌' : 'OK'} |
+| I3 | skok ciężaru nie większy niż limit profilu (wyjątek S5x: najmniejszy możliwy skok sprzętu po ≥ 2 treningach w górnym zakresie, z informacją dla trenera) | ${violations.some((v) => v.includes('(I3)')) ? '❌' : 'OK'} |
 | I4 | brak „dodaj ciężar” po „bardzo ciężko” | ${violations.some((v) => v.includes('(I4)')) ? '❌' : 'OK'} |
 | I5 | rekomendacja nie zmienia planu ani historii | ${violations.some((v) => v.includes('(I5)')) ? '❌' : 'OK'} |
 | I6 | brak propozycji kg dla ćwiczeń z masą ciała | ${violations.some((v) => v.includes('(I6)')) ? '❌' : 'OK'} |
 | I7 | brak „dodaj ciężar” dla ćwiczenia niewykonanego | ${violations.some((v) => v.includes('(I7)')) ? '❌' : 'OK'} |
 | I8 | lżejszy tydzień tylko decyzją trenera | ${violations.some((v) => v.includes('(I8)')) ? '❌' : 'OK'} |
 | I9 | system nie dopisuje ani nie usuwa treningów | ${violations.some((v) => v.includes('(I9)')) ? '❌' : 'OK'} |
+| I10 | brak „dodaj ciężar” na zapasie z planu (klient nie podał RIR) | ${violations.some((v) => v.includes('(I10)')) ? '❌' : 'OK'} |
 
 `;
 results.forEach((R) => {
   const { P } = R;
-  md += `## ${P.label}\n\nProfil reguł: **${W.progressRulesFor({ progressProfile: P.profile }).label}** · treningi: ${R.log.length} w 8 tygodni · RIR ${P.rir ? 'podawany' : 'niepodawany (ocena „Jak było?”)'}\n\n`;
+  md += `## ${P.label}\n\nProfil reguł: **${W.progressRulesFor({ progressProfile: P.profile }).label}** · treningi: ${R.log.length} w 8 tygodni · RIR ${P.rir === true ? 'podawany w każdej serii' : P.rir === 'last' ? 'podawany po ostatniej serii („Pytaj o zapas”) + „Jak było?”' : 'niepodawany (w zapisie cel z planu „2”, oznaczony jako niepodany) + „Jak było?”'}\n\n`;
   md += '| Ćwiczenie | Start | Koniec (plan) | Zmiana |\n|---|---|---|---|\n';
   P.ex.forEach((e, i) => { const st = R.state[i]; md += `| ${e.name}${e.machineChangeAt != null ? ' *(zmiana maszyny w trakcie)*' : ''} | ${e.kg == null ? 'masa ciała' : fmt(e.kg) + ' kg'} | ${st.kg == null ? 'masa ciała' : fmt(st.kg) + ' kg'} | ${e.kg == null ? '—' : (st.kg - e.kg >= 0 ? '+' : '') + fmt(st.kg - e.kg) + ' kg'} |\n`; });
   md += `\nDecyzje: ${Object.entries(R.counts).map(([k, v]) => `${k} ×${v}`).join(' · ')}\n\n`;
@@ -245,4 +265,4 @@ const ri = process.argv.indexOf('--report');
 if (ri > 0) { const out = path.join(root, process.argv[ri + 1]); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, md); console.log('Raport: ' + out); }
 results.forEach((R) => console.log(`${R.P.id}: treningi ${R.log.length}, decyzje ${JSON.stringify(R.counts)}, bezpieczniki ${JSON.stringify(R.gates)}, lżejszy tydzień ${R.deloadSuggestedAt ? R.deloadSuggestedAt.date + ' [' + R.deloadSuggestedAt.ids + ']' : '—'}`));
 if (violations.length) { console.error('NARUSZENIA:\n' + violations.join('\n')); process.exit(1); }
-console.log('Symulacja pilotażu (dane syntetyczne): niezmienniki I1–I9 OK');
+console.log('Symulacja pilotażu (dane syntetyczne): niezmienniki I1–I10 OK');

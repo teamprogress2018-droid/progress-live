@@ -763,18 +763,38 @@
 (function(){
   'use strict';
   const EFFORT=[['easy','Za lekko'],['ok','Odpowiednio'],['hard','Bardzo ciężko']];
+  const RIRS=[['0','0'],['1','1'],['2','2'],['3','3'],['4','4+']];
+  const curClient=()=>(window.CL||[]).find(x=>x&&x.id===window._clientId)||null;
+  // Etap 10: pytanie „Jak było?” tylko u klientów w pilotażu Strength AI (client.psaPilot, decyzja trenera).
   function effortOn(){
-    const c=(window.CL||[]).find(x=>x&&x.id===window._clientId)||null;
-    return !(c&&c.effortAsk==='off');
+    const c=curClient();
+    return !!(c&&c.psaPilot===true&&c.effortAsk!=='off');
   }
+  // Etap 10: „Pytaj o zapas po ostatniej serii” (client.askRir) — odpowiedź trafia do RIR ostatniej zrobionej serii roboczej.
+  function askRirOn(){const c=curClient();return !!(c&&c.askRir===true);}
+  function lastWorkSet(ex){const w=(ex&&ex.sets||[]).filter(x=>x&&x.done&&x.kind!=='warmup');return w.length?w[w.length-1]:null;}
   function cgsEffortHTML(cw,ex){
-    if(!effortOn()||!ex)return '';
+    if(!ex)return '';
     const idx=(cw.exercises||[]).indexOf(ex);
     const esc=s=>typeof csEsc==='function'?csEsc(s):String(s==null?'':s);
-    return `<div class="cs-s-effort" data-cs-effort-box role="group" aria-label="Jak było ćwiczenie ${esc(ex.name||'')}?">
+    const last=lastWorkSet(ex);
+    const rirPart=askRirOn()&&last?(()=>{const v=last.rirReported===true&&last.rir!=null?String(last.rir):'';return `<div class="cs-s-effort cs-s-rirlast" data-cs-rirlast-box role="group" aria-label="Zapas powtórzeń w ostatniej serii ${esc(ex.name||'')}">
+      <p class="cs-s-effort-q">Ile powtórzeń dał${typeof chGender==='function'&&chGender()==='f'?'abyś':'byś'} radę jeszcze zrobić w ostatniej serii?</p>
+      <div class="cs-s-effort-btns">${RIRS.map(([k,l])=>`<button type="button" class="cs-btn cs-btn-secondary${v===k?' is-on':''}" data-cs-rirlast="${k}" data-cs-effort-ex="${idx}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>
+    </div>`;})():'';
+    const effPart=effortOn()?`<div class="cs-s-effort" data-cs-effort-box role="group" aria-label="Jak było ćwiczenie ${esc(ex.name||'')}?">
       <p class="cs-s-effort-q">Jak było? <span>${esc(ex.name||'')}</span></p>
       <div class="cs-s-effort-btns">${EFFORT.map(([k,l])=>`<button type="button" class="cs-btn cs-btn-secondary${ex.effort===k?' is-on':''}" data-cs-effort="${k}" data-cs-effort-ex="${idx}" aria-pressed="${ex.effort===k}">${l}</button>`).join('')}</div>
-    </div>`;
+    </div>`:'';
+    return rirPart+effPart;
+  }
+  function cgsSetRirLast(idx,val){
+    const cw=window._cw;const ex=cw&&(cw.exercises||[])[idx];const s=lastWorkSet(ex);if(!s||!RIRS.some(r=>r[0]===val))return;
+    const off=s.rirReported===true&&String(s.rir==null?'':s.rir)===val;
+    s.rir=off?(s._orig&&s._orig.rir!=null?s._orig.rir:''):val;s.rirReported=!off;
+    try{if(typeof cwWriteLocal==='function')cwWriteLocal(cw);}catch(e){}
+    try{if(typeof cwQueuePersist==='function')cwQueuePersist(cw,'in_progress');}catch(e){}
+    document.querySelectorAll('[data-cs-rirlast]').forEach(b=>{const on=s.rirReported===true&&b.getAttribute('data-cs-rirlast')===String(s.rir);b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');});
   }
   function cgsSetEffort(idx,val){
     const cw=window._cw;const ex=cw&&(cw.exercises||[])[idx];if(!ex||!EFFORT.some(e=>e[0]===val))return;
@@ -784,9 +804,11 @@
     document.querySelectorAll('[data-cs-effort]').forEach(b=>{const on=b.getAttribute('data-cs-effort')===ex.effort;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');});
   }
   document.addEventListener('click',e=>{
+    const r=e.target&&e.target.closest?e.target.closest('[data-cs-rirlast]'):null;
+    if(r){cgsSetRirLast(Number(r.getAttribute('data-cs-effort-ex')),r.getAttribute('data-cs-rirlast'));return;}
     const b=e.target&&e.target.closest?e.target.closest('[data-cs-effort]'):null;
     if(!b)return;
     cgsSetEffort(Number(b.getAttribute('data-cs-effort-ex')),b.getAttribute('data-cs-effort'));
   });
-  Object.assign(window,{cgsEffortHTML,cgsSetEffort});
+  Object.assign(window,{cgsEffortHTML,cgsSetEffort,cgsSetRirLast});
 })();

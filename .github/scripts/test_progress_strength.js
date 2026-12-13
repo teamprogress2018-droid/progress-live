@@ -106,9 +106,12 @@ ok('8. spadek powtórzeń przy RIR 0 → nie dodaje ciężaru', r && r.action !=
 
 // 9. Zbyt duży skok ciężaru (profil Początkujący: limit 10%).
 const LAT = 'Unoszenie bokiem hantlami';
-setup('syn-9', [{ name: LAT, sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d) => sess('syn-9', d, [ex(LAT, 4, [12, 12, 12], 2)])), { progressProfile: 'poczatkujacy' });
+setup('syn-9', [{ name: LAT, sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d, i) => sess('syn-9', d, [ex(LAT, 4, i < 3 ? [11, 11, 10] : [12, 12, 12], 2)])), { progressProfile: 'mens_physique' });
 r = rec('syn-9', LAT);
-ok('9. skok ≥ 25% przy 4 kg (limit 10%) → DODAJ POWTÓRZENIA (S5)', r && r.action === 'DODAJ POWTÓRZENIA' && r.gate === 'S5', r && (r.action + ' ' + r.gate + ' ' + (r.facts && r.facts.stepPct)));
+ok('9. skok 25% przy 4 kg (limit 5%), górny zakres pierwszy raz → DODAJ POWTÓRZENIA (S5)', r && r.action === 'DODAJ POWTÓRZENIA' && r.gate === 'S5', r && (r.action + ' ' + r.gate + ' ' + (r.facts && r.facts.stepPct)));
+setup('syn-9c', [{ name: LAT, sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d) => sess('syn-9c', d, [ex(LAT, 4, [12, 12, 12], 2)])), { progressProfile: 'poczatkujacy' });
+r = rec('syn-9c', LAT);
+ok('9c. górny zakres ≥ 2 treningi z rzędu, mniejszego skoku nie ma → DODAJ CIĘŻAR o najmniejszy skok (S5x) z informacją „więcej niż limit”, decyzja trenera', r && r.action === 'DODAJ CIĘŻAR' && r.gate === 'S5x' && /więcej niż limit 10%/.test(r.reasons[0]) && /Decyzja należy do Ciebie/.test(r.reasons[0]) && r.levers.load === 'up', r && (r.action + ' ' + r.gate + ' ' + r.reasons[0]));
 setup('syn-9b', [{ name: LAT, sets: '3', reps: '10-12' }], [28, 21, 14, 7].map((d) => sess('syn-9b', d, [ex(LAT, 4, [12, 12, 12], 2)])));
 r = rec('syn-9b', LAT);
 ok('9b. bez profilu (standard) ten sam przypadek → DODAJ CIĘŻAR (zachowanie jak dotąd)', r && r.action === 'DODAJ CIĘŻAR', r && r.action);
@@ -218,5 +221,17 @@ ok('R6. karta trenera: wynik, składowe, ból, średnia i jawny wzór „nie pom
 ok('R7. bez ankiet → „brak danych”, bez liczby', /brak danych/.test(W.readinessHTML('syn-1')) && !/\/100/.test(W.readinessHTML('syn-1')));
 const planR = JSON.stringify(W.PL.find((p) => p.clientId === 'syn-r1'));
 ok('R8. niski wynik nie zmienia planu', planR === JSON.stringify(W.PL.find((p) => p.clientId === 'syn-r1')) && /"reps":"8-10"/.test(planR));
+
+// S10 — RIR zapisany jako cel z planu (aplikacja klienta, rirReported:false) nie jest pomiarem.
+const rirSess = (cid, d, reported, source) => { const s = sess(cid, d, [ex(BENCH, 80, [10, 10, 10], 2)]); s.source = source || 'client'; s.exercises[0].sets.forEach((x) => { if (reported != null) x.rirReported = reported; }); return s; };
+setup('syn-s10', plan810, [28, 21, 14, 7].map((d) => rirSess('syn-s10', d, false)));
+r = rec('syn-s10', BENCH);
+ok('S10. aplikacja klienta zapisała cel RIR z planu (klient nie odpowiedział) → OBSERWUJ, bez dokładania ciężaru', r && r.action === 'OBSERWUJ' && r.gate === 'S10' && r.engineAction === 'DODAJ CIĘŻAR', r && (r.action + ' ' + r.gate));
+setup('syn-s10b', plan810, [28, 21, 14, 7].map((d) => rirSess('syn-s10b', d, true)));
+r = rec('syn-s10b', BENCH);
+ok('S10b. klient sam podał zapas (rirReported) → DODAJ CIĘŻAR jak dotąd', r && r.action === 'DODAJ CIĘŻAR' && !r.gate, r && (r.action + ' ' + r.gate));
+setup('syn-s10c', plan810, [28, 21, 14, 7].map((d) => rirSess('syn-s10c', d, null, 'live')));
+r = rec('syn-s10c', BENCH);
+ok('S10c. Trening Live (RIR wpisany przez trenera, bez znacznika) → bez zmian', r && r.action === 'DODAJ CIĘŻAR', r && r.action);
 console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etapy 2–3, 5): OK');
 process.exit(failed ? 1 : 0);
