@@ -149,3 +149,11 @@
 .cs-s-rest-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: 100%; }
 .cs-s-rest-top .cs-s-rest-h { grid-column: 2; text-align: center; }
 .cs-s-rest-top .pv-mute { grid-column: 3; justify-self: end; }
+
+/* Progress Strength AI — ocena wysiłku po ćwiczeniu (ekran przerwy, Prosty). */
+.cs-s-effort { width: 100%; margin: 4px 0 8px; text-align: center; }
+.cs-s-effort-q { margin: 0 0 6px; font-weight: 700; color: var(--text-primary); }
+.cs-s-effort-q span { display: block; font-weight: 500; font-size: 0.8125rem; color: var(--text-secondary); }
+.cs-s-effort-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cs-s-effort-btns .cs-btn { min-height: 44px; padding: 0 6px; font-size: 0.875rem; }
+.cs-s-effort-btns .cs-btn.is-on { border-color: var(--accent); color: var(--accent-text, var(--accent)); font-weight: 700; }

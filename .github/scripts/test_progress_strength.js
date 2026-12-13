@@ -185,5 +185,22 @@ setup('syn-21', plan810, [[28, 9], [21, 9], [14, 9], [7, 10]].map(([d, top]) => 
 r = rec('syn-21', BENCH);
 ok('profil Początkujący: górny zakres tylko raz → UTRZYMAJ (S4) z „1 z 2”', !r || r.action !== 'DODAJ CIĘŻAR' && (r.gate !== 'S4' || /1 z 2/.test(r.reasons[0])), r && (r.action + ' ' + r.gate + ' ' + r.reasons[0]));
 
-console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etap 2): OK');
+
+// Etap 3 — prosta ocena wysiłku (effort: easy|ok|hard) w ćwiczeniu sesji.
+const withEffort = (cid, list, rir) => [28, 21, 14, 7].map((d, i) => { const s = sess(cid, d, [ex(BENCH, 80, [10, 10, 10], rir)]); s.exercises[0].effort = list[i] || ''; return s; });
+setup('syn-e1', plan810, withEffort('syn-e1', ['ok', 'ok', 'ok', 'hard'], 2));
+r = rec('syn-e1', BENCH);
+ok('E1. ostatnio „bardzo ciężko” → UTRZYMAJ (S9) zamiast dodaj ciężar', r && r.action === 'UTRZYMAJ' && r.gate === 'S9', r && (r.action + ' ' + r.gate));
+setup('syn-e2', plan810, withEffort('syn-e2', ['', '', 'easy', 'easy'], null));
+r = rec('syn-e2', BENCH);
+ok('E2. bez RIR, 2× „za lekko” w górnym zakresie → podpowiedź dla trenera, akcja silnika bez zmian', r && r.action !== 'DODAJ CIĘŻAR' && /za lekko/.test(r.facts.effortHint || '') && !r.gate, r && (r.action + ' ' + r.facts.effortHint));
+setup('syn-e3', plan810, withEffort('syn-e3', ['', '', 'ok', 'easy'], null));
+r = rec('syn-e3', BENCH);
+ok('E3. tylko jedno „za lekko” → bez podpowiedzi', r && !r.facts.effortHint, r && r.facts.effortHint);
+setup('syn-e4', plan810, withEffort('syn-e4', ['', '', 'easy', 'easy'], null).map((s, i) => i === 3 ? Object.assign(s, { issues: [{ exerciseName: BENCH, area: 'bark', level: 'lekki' }] }) : s));
+r = rec('syn-e4', BENCH);
+ok('E4. „za lekko”, ale ból → KONSULTACJA (ból ma pierwszeństwo)', r && r.action === 'KONSULTACJA', r && r.action);
+const appSrc = fs.readFileSync(path.join(root, '10-client-app.js'), 'utf8');
+ok('E5. ocena wysiłku trafia do zapisu sesji (cwLoggedExercises), tylko dozwolone wartości', /\['easy','ok','hard'\]\.includes\(ex\.effort\)\?\{effort:ex\.effort\}/.test(appSrc));
+console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etapy 2–3): OK');
 process.exit(failed ? 1 : 0);
