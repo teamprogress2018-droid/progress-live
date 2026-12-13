@@ -2465,3 +2465,15 @@ button.exl-name { display: -webkit-box; width: 100%; padding: 0; border: 0; back
 .cp-ps-score.is-mid { color: var(--text-primary); }
 .cp-ps-score.is-low { color: var(--warning); }
 .cp-ps-pain { color: var(--danger); }
+/* Progress Strength AI — etap 6: objętość tygodniowa */
+.cp-pv { margin-top: 12px; font-size: 13px; }
+.cp-pv summary { cursor: pointer; font-weight: 700; color: var(--text-primary); min-height: 32px; }
+.pv-scroll { overflow-x: auto; margin: 6px 0; }
+.pv-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pv-table th, .pv-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); text-align: left; white-space: nowrap; color: var(--text-primary); }
+.pv-table thead th { font-size: 12px; color: var(--text-secondary); font-weight: 700; }
+.pv-table input { width: 52px; min-height: 32px; padding: 2px 6px; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-card); color: var(--text-primary); font: inherit; }
+.pv-sub { font-size: 12px; color: var(--text-secondary); }
+.pv-st { font-size: 12px; font-weight: 700; }
+.pv-st.is-ok { color: var(--success); }
+.pv-st.is-below, .pv-st.is-above, .pv-st.is-spike { color: var(--warning); }

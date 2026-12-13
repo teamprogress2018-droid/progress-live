@@ -357,6 +357,16 @@ const CLIENTS = [
   });
   ok('etap 5: panel pokazuje gotowość 75/100 ze składowymi i jawnym wzorem', /75\/100/.test(ready) && /sen: dobrze/.test(ready) && /nie pomiar medyczny/.test(ready), ready.slice(0, 300));
   try { const el = await page.$('.cp-pd-panel'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_readiness.png') }); } catch (e) {}
+  // Etap 6: objętość tygodniowa i zakresy trenera.
+  const vol = await page.evaluate(() => { const d = document.querySelector('[data-pv-panel]'); return d ? d.textContent.replace(/\s+/g, ' ') : ''; });
+  ok('etap 6: panel „Objętość tygodniowa” z planem na tydzień i zasadami liczenia', /Objętość tygodniowa/.test(vol) && /Plan \/ tydz\./.test(vol) && /serie robocze bez rozgrzewki/.test(vol), vol.slice(0, 300));
+  await page.evaluate(() => document.querySelector('[data-act="pv-edit"]').click());
+  await page.waitForTimeout(150);
+  await page.evaluate(() => { const mn = document.querySelector('[data-pv-min]'); const mx = document.querySelector('[data-pv-max="' + mn.getAttribute('data-pv-min') + '"]'); mn.value = '4'; mx.value = '20'; document.querySelector('[data-act="pv-save"]').click(); });
+  await page.waitForTimeout(300);
+  const volSaved = await page.evaluate(() => ({ ranges: (window.CL.find((c) => c.id === 'cA') || {}).volumeRanges, db: (window.__store.get('clients/cA') || {}).volumeRanges, st: !!document.querySelector('[data-pv-status]') }));
+  ok('etap 6: zakres serii zapisany na karcie klienta i pokazany w tabeli', volSaved.ranges && Object.values(volSaved.ranges).some((r) => r.min === 4 && r.max === 20) && volSaved.db && volSaved.st, JSON.stringify(volSaved));
+  try { const el = await page.$('.cp-pd-panel'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_volume.png') }); } catch (e) {}
   ok('etap 4: decyzje tylko z trenerem-właścicielem, bez danych klienta poza id', pdStore.every((d) => d.trainerId === 'journey-trainer' && !('email' in d) && !('name' in d)));
 
   // --- Profil klienta: historia i progres widzą treningi
