@@ -314,6 +314,42 @@ const CLIENTS = [
   const pdA = await page.evaluate(() => [...document.querySelectorAll('.cp-pd-row')].map(r => ({ name: r.dataset.pdEx, btn: (r.querySelector('[data-pd-apply]') || {}).innerText || '' })));
   ok('A: goblet proposal uses the 2 kg step (14 kg)', pdA.some(r => /goblet/i.test(r.name) && /Ustaw w planie: 14 kg/.test(r.btn)), JSON.stringify(pdA));
 
+  // --- Progress Strength AI etap 4: decyzje trenera zapisane w progressDecisions (przyjęta / zmieniona / odrzucona)
+  const decs = () => page.evaluate(() => [...window.__store.entries()].filter(([k]) => k.startsWith('progressDecisions/')).map(([, v]) => v));
+  let pdStore = await decs();
+  ok('etap 4: „Ustaw w planie” zapisuje decyzję „przyjęta” z danymi wejściowymi i regułą', pdStore.some((d) => d.clientId === 'cB' && d.decision === 'accepted' && d.toKg === 82.5 && d.fromKg === 80 && d.suggestion && d.suggestion.action === 'DODAJ CIĘŻAR' && d.input && d.input.lastKg === 80 && d.trainerId === 'journey-trainer'), JSON.stringify(pdStore));
+  await openProgress('cA');
+  await page.waitForTimeout(200);
+  const rowA = await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /goblet/i.test(x.dataset.pdEx)); return r ? { mod: !!r.querySelector('[data-pd-modify]'), rej: !!r.querySelector('[data-pd-reject]'), name: r.dataset.pdEx } : null; });
+  ok('etap 4: przy sugestii są „Zmień” i „Odrzuć”', rowA && rowA.mod && rowA.rej, JSON.stringify(rowA));
+  // Zmień: własny ciężar 13 kg → plan + decyzja „zmieniona”.
+  await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /goblet/i.test(x.dataset.pdEx)); r.querySelector('[data-pd-modify]').click(); });
+  await page.waitForTimeout(80);
+  await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /goblet/i.test(x.dataset.pdEx)); const i = r.querySelector('[data-pd-kg]'); i.value = '13'; r.querySelector('[data-pd-note]').value = 'najpierw 13 kg'; r.querySelector('[data-pd-do="modify"]').click(); });
+  await page.waitForTimeout(300);
+  pdStore = await decs();
+  const planA = await page.evaluate(() => JSON.stringify(window.__store.get('plans/plA').days));
+  ok('etap 4: „Zmień” ustawia 13 kg w planie i zapisuje decyzję „zmieniona” z powodem', /"kg":"13"/.test(planA) && pdStore.some((d) => d.clientId === 'cA' && d.decision === 'modified' && d.toKg === 13 && d.note === 'najpierw 13 kg'), planA + ' | ' + JSON.stringify(pdStore.filter((d) => d.clientId === 'cA')));
+  // Odrzuć: drugie ćwiczenie Anny.
+  await openProgress('cA');
+  await page.waitForTimeout(200);
+  const rowW = await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /wiosłowanie/i.test(x.dataset.pdEx)); if (!r) return null; r.querySelector('[data-pd-reject]').click(); return r.dataset.pdEx; });
+  await page.waitForTimeout(80);
+  await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /wiosłowanie/i.test(x.dataset.pdEx)); r.querySelector('[data-pd-note]').value = 'technika jeszcze niepewna'; r.querySelector('[data-pd-do="reject"]').click(); });
+  await page.waitForTimeout(250);
+  const afterRej = await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /wiosłowanie/i.test(x.dataset.pdEx)); return r ? { rejected: r.classList.contains('is-rejected'), text: r.innerText, restore: !!r.querySelector('[data-pd-restore]') } : null; });
+  try { await page.evaluate(() => { const d = document.querySelector('[data-pd-history]'); if (d) d.open = true; }); const el = await page.$('.cp-pd-panel'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_decisions.png') }); } catch (e) {}
+  const planW = await page.evaluate(() => JSON.stringify(window.__store.get('plans/plA').days));
+  ok('etap 4: „Odrzuć” chowa sugestię z powodem i „Przywróć”, plan bez zmian', rowW && afterRej && afterRej.rejected && afterRej.restore && /technika jeszcze niepewna/.test(afterRej.text) && /"name":"Wiosłowanie hantlem"[^}]*"kg":"10"/.test(planW), JSON.stringify(afterRej));
+  const hist = await page.evaluate(() => { const d = document.querySelector('[data-pd-history]'); return d ? { sum: d.querySelector('summary').innerText, items: d.querySelectorAll('li').length, text: d.textContent } : null; });
+  ok('etap 4: „Historia decyzji” pokazuje zmienioną i odrzuconą', hist && hist.items >= 2 && /Zmieniona/.test(hist.text) && /Odrzucona/.test(hist.text), JSON.stringify(hist));
+  await page.evaluate(() => document.querySelector('[data-pd-restore]').click());
+  await page.waitForTimeout(250);
+  const restored = await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /wiosłowanie/i.test(x.dataset.pdEx)); return r ? { rejected: r.classList.contains('is-rejected'), apply: !!r.querySelector('[data-pd-apply],[data-pd-accept]') } : null; });
+  pdStore = await decs();
+  ok('etap 4: „Przywróć” pokazuje sugestię ponownie (decyzja oznaczona, nie usunięta)', restored && !restored.rejected && restored.apply && pdStore.some((d) => d.decision === 'rejected' && d.restored === true), JSON.stringify(restored));
+  ok('etap 4: decyzje tylko z trenerem-właścicielem, bez danych klienta poza id', pdStore.every((d) => d.trainerId === 'journey-trainer' && !('email' in d) && !('name' in d)));
+
   // --- Profil klienta: historia i progres widzą treningi
   const prof = await page.evaluate(() => {
     const out = {};
