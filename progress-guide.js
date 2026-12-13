@@ -128,7 +128,7 @@
       technique:'Wypchnij uchwyty nad głowę, nie prostując łokci gwałtownie do końca. Powoli wróć do pozycji początkowej.',
       breath:'Wykonaj wydech podczas wypychania i wdech podczas opuszczania.',
       errors:'Nie wyginaj mocno dolnej części pleców i nie opuszczaj uchwytów poza komfortowy zakres.',
-      anatomy:{primary:'przednia i środkowa część mięśnia naramiennego',synergist:'triceps',stabilizer:'mięśnie tułowia i stabilizatory łopatki',antagonist:''}},
+      anatomy:{primary:'przednia część mięśnia naramiennego, środkowa część mięśnia naramiennego',synergist:'triceps',stabilizer:'mięśnie tułowia i stabilizatory łopatki',antagonist:''}},
     {ref:'EQ008',name:'Butterfly (peck deck)',equipment:'Butterfly (pec deck) — siedzisko, oparcie i dwa ruchome ramiona',
       find:'Znajdź maszynę z siedziskiem, oparciem i dwoma ruchomymi ramionami z uchwytami po bokach.',
       setup:'Ustaw siedzisko tak, aby uchwyty były na wysokości klatki piersiowej. Oprzyj plecy i lekko ugnij łokcie.',
@@ -256,7 +256,7 @@
     if(lv==='minimal'||lv==='countdown')return [];
     let intro=pgIntro(cw,ex);
     // Zapowiedź ćwiczenia (EXERCISE_START) właśnie mówi / powiedziała nazwę — przewodnik jej nie powtarza.
-    try{if(typeof PV!=='undefined'&&cw&&((PV.speaking&&PV.speaking.key==='ex:'+cw.exIdx)||PV.log.slice(-3).some(x=>String(x.t).indexOf(intro)===0&&Date.now()-x.at<20000)))intro='';}catch(e){}
+    try{if(typeof PV!=='undefined'&&cw&&((PV.speaking&&PV.speaking.key==='ex:'+cw.exIdx)||PV.queue.some(x=>x.key==='ex:'+cw.exIdx)||PV.log.slice(-3).some(x=>String(x.t).indexOf(intro)===0&&Date.now()-x.at<20000)))intro='';}catch(e){}
     const one=t=>lv==='short'?pgFirst(t):t;
     // Plan serii mówi zapowiedź ćwiczenia (EXERCISE_START) i jest na ekranie — tu go nie powtarzamy (instrukcja gra wtedy w całości z nagrań).
     const tech=lv==='extended'?[g.technique,g.breath,g.errors?pgFirst(g.errors):'']:[one(g.technique)];
@@ -275,9 +275,19 @@
     const text=pgLines(st,ex,g,pgLevel(force)).map(t=>String(t||'').trim()).filter(Boolean).join(' ');
     if(!text)return false;
     const first=cw.exIdx===0&&!(cw.exercises||[]).some(e=>(e.sets||[]).some(s=>s.done));
-    if(!first&&typeof pvDropStale==='function')try{pvDropStale();}catch(e){}
-    // Zapowiedź ćwiczenia (EXERCISE_START) czekająca w kolejce mówi to samo co wstęp przewodnika — wypada.
-    if((st==='find'||st==='one')&&typeof PV!=='undefined')try{PV.queue=PV.queue.filter(x=>x.key!=='ex:'+cw.exIdx);}catch(e){}
+    // Progress Lab A07-01: zapowiedź bieżącego ćwiczenia (EXERCISE_START: nazwa + serie, powtórzenia, kg) NIE jest ucinana ani
+    // usuwana — przewodnik (prio 45) gra po niej (prio 65), a wstęp z nazwą w pgLines wtedy pomija. Nieaktualne komunikaty
+    // z poprzedniego ćwiczenia nadal wypadają.
+    if(!first&&typeof pvDropStale==='function')try{
+      const exKey='ex:'+cw.exIdx;
+      if(typeof PV!=='undefined'&&PV.speaking&&PV.speaking.key===exKey){
+        PV.queue=PV.queue.filter(x=>x.key===exKey||(typeof PV_KEEP_ON_CHANGE!=='undefined'&&PV_KEEP_ON_CHANGE[x.kind]));
+      }else{
+        const keep=typeof PV!=='undefined'?PV.queue.filter(x=>x.key===exKey):[];
+        pvDropStale();
+        if(keep.length)keep.forEach(x=>PV.queue.push(x));
+      }
+    }catch(e){}
     return pvEnqueue({text,kind:'guide',prio:force?70:45,ttl:30000,key:force?'':k});
   }
   /** Plan do czytania na głos: liczebniki słowami („dwie serie po dziesięć powtórzeń, dwanaście kilogramów”). */

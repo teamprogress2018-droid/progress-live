@@ -365,8 +365,8 @@ function openChat(id){
   const cipH=document.getElementById('cip-header');
   cipH.innerHTML=`
     <div style="width:52px;height:52px;border-radius:50%;background:${col}22;color:${col};display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:20px;margin:0 auto 10px;">${getInit(c.name)}</div>
-    <div style="font-size:14px;font-weight:700;">${c.name}</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:2px;">${c.goal||'Brak celu'} · ${c.level||''}</div>
+    <div style="font-size:14px;font-weight:700;">${escHtml(c.name||'')}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:2px;">${escHtml(c.goal||'Brak celu')} · ${escHtml(c.level||'')}</div>
     <div style="display:flex;gap:5px;justify-content:center;margin-top:10px;">
       <span class="pill ${c.status==='inactive'?'pill-red':'pill-green'}" style="font-size:10px;"><span class="pill-dot"></span>${c.status==='inactive'?'Offline':'Aktywny'}</span>
     </div>`;

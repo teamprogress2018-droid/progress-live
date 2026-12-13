@@ -166,6 +166,7 @@
     return `<div class="cs-screen cs-today cs-s cs-s-today" data-cs-simple>
       <h1 class="cs-h1 cs-s-h1">Cześć${first?', '+esc(first):''}</h1>
       ${card}
+      ${typeof xpTodayHTML==='function'?xpTodayHTML(c,st):''}
       ${writeBtn(c,false)}
     </div>`;
   }
@@ -518,8 +519,12 @@
     const c=client();
     const st=typeof csFinishStats==='function'?csFinishStats(cw):{setsDone:0,elapsed:cw.elapsed||0};
     const rec=records(cw);
+    // Progress Lab A04-01 / A02-03: po zgłoszeniu bólu albo bez żadnej zrobionej serii — bez gratulacji i bez „plan tygodnia wykonany”.
+    const hurt=typeof csFinishHurt==='function'?csFinishHurt(cw):false;
+    const quiet=hurt||!st.setsDone;
     const own=String(c&&c.finishMsg&&c.finishMsg.text||'').trim();
-    const msg=own?{text:own,trainer:true}:(c&&typeof csMotivation==='function'?{text:csMotivation(c,true),trainer:false}:null);
+    const msg=quiet?{text:hurt?csHurtFinishText():'Nie zapisano żadnej serii. Możesz wrócić do treningu albo spróbować innym razem.',trainer:false}
+      :own?{text:own,trainer:true}:(c&&typeof csMotivation==='function'?{text:csMotivation(c,true),trainer:false}:null);
     const min=Math.max(1,Math.round((st.elapsed||0)/60));
     const R=window.SESSION_RATING||{1:{emoji:'😓',label:'Bardzo ciężko'},2:{emoji:'😐',label:'Ciężko'},3:{emoji:'🙂',label:'OK'},4:{emoji:'💪',label:'Dobre'},5:{emoji:'🔥',label:'Świetne'}};
     const stat=(icon,val,lbl,attr)=>`<div class="cs-s-stat"${attr||''}><span aria-hidden="true">${ico(icon,22)}</span><b>${esc(val)}</b><small>${esc(lbl)}</small></div>`;
@@ -528,7 +533,7 @@
       <div class="cs-ex-top cs-s-top"><button type="button" class="cs-back-btn cs-s-iconbtn" aria-label="Wróć do listy ćwiczeń" onclick="cwToOverview()">${ico('back',24)}</button><span></span></div>
       <div class="cs-ex-scroll"><div class="cs-ex-body cs-s-fin-body">
         <div class="cs-s-fin-check" aria-hidden="true">${ico('check',44)}</div>
-        <h2 class="cs-s-fin-h" tabindex="-1">Świetna robota${first?', '+esc(first):''}!</h2>
+        <h2 class="cs-s-fin-h" tabindex="-1">${quiet?'Trening zakończony':`Świetna robota${first?', '+esc(first):''}!`}</h2>
         <div class="cs-s-stats" data-cs-sum-stats>
           ${stat('s_timer',min+' min','czas')}
           ${stat('s_layers',String(st.setsDone),plural(st.setsDone,'seria','serie','serii'))}

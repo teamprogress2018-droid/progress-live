@@ -44,7 +44,14 @@
   function msgsOf(c){return (window.MSGS&&window.MSGS[c.id])||[];}
   const tsOf=m=>{const t=Date.parse(m&&m.createdAt||'');return Number.isFinite(t)?t:0;};
   /** Czy trener odpisał po czasie t. */
-  function trainerRepliedAfter(c,t){return msgsOf(c).some(m=>m&&m.out===true&&tsOf(m)>t);}
+  // Progress Lab A05-02: liczy się tylko ręczna odpowiedź trenera — automatyczny check-in, wiadomość systemowa,
+  // pochwała jednym kliknięciem ani wiadomość do grupy nie „gaszą” zgłoszenia bólu.
+  function trainerManualMsg(m){
+    if(!m||m.out!==true||m.praiseFor||m.broadcast||m.auto)return false;
+    const k=typeof normalizeMsgKind==='function'?normalizeMsgKind(m):String(m.kind||'direct');
+    return k==='direct';
+  }
+  function trainerRepliedAfter(c,t){return msgsOf(c).some(m=>trainerManualMsg(m)&&tsOf(m)>t);}
   function resolvedAt(c,key){const r=c&&c.coachResolved&&c.coachResolved[key];const t=Date.parse(r||'');return Number.isFinite(t)?t:0;}
   function agoText(t){
     if(typeof attnAgoText==='function')return attnAgoText(t);

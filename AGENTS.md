@@ -152,3 +152,14 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - `pvPrefetch(text)`: wcześniejsze pobranie nagrań zapowiedzi następnego ćwiczenia (tylko pliki paczki, bez API).
 - Wariant C: skrócenie tylko po „Znam to ćwiczenie” klienta (`pl_pg_known_v1:<clientId>`), liczba wykonań nie skraca.
 - Trening demonstracyjny: `index.html?pgdemo=1` (link w Guide Studio) — prawdziwy odtwarzacz, 6 ćwiczeń (`PG_DEMO_EX`), dane w pamięci, zapisy atrapami, onAuthStateChanged pomijany (`window._pgDemo`). Test: test_progress_guide_demo_ui.js.
+
+### Progress Lab 1.0 — pakiet 1 napraw (fix/progress-lab-p1, raporty agentów 13.12)
+- XSS: pola klienta `goal`, `level`, `trainingFreq`, `age`, `weight`, `height`, imię w czacie trenera (06 `#cip-header`), „Edytuj dane” (08), raporcie (`buildReportHTML`) i karcie Live (02) idą przez `escHtml`; `getInit` usuwa znaki HTML. Walidacja tych pól w regułach — osobno, po zgodzie (pilot.sh rules).
+- `capClientPlan` (04) pomija plany `archived`/`deleted` (archivePlan podbija updatedAt).
+- Wznowienie treningu także z ekranu podsumowania (`cwOpen`, faza finish).
+- Koniec treningu po zgłoszeniu bólu albo bez serii: „Trening zakończony”, bez `csMotivation` (`csFinishHurt`, `csHurtFinishText` w client-simple.js; Prosty i pełny).
+- coach.js `trainerManualMsg`: zgłoszenie bólu gaśnie tylko po ręcznej odpowiedzi (nie po `auto` check-inie — `pushMsg(...,{auto:true})`, pochwale `praiseFor`, broadcast, wiadomości systemowej).
+- muscle-map.js: „naramienny” → bark przed regułą bicepsa.
+- progress-guide.js `pgSay`: nie ucina ani nie usuwa zapowiedzi bieżącego ćwiczenia (`ex:`+idx) — gra po niej.
+- Progress Express w Prostym (`xpTodayHTML` w `todayHTML` client-prosty.js); „Jaki ciężar”: „zostań przy ciężarze z planu”; przerwa w Prostym `width:100%`.
+- Test: test_progress_lab_p1_ui.js.

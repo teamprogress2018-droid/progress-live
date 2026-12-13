@@ -95,7 +95,7 @@ function csHelpSheet(sh,cw,ex){
       <ol class="ch-steps">
         <li>Weź ciężar, z którym zrobisz <b>wszystkie powtórzenia spokojnie</b> i czujesz, że <b>2–3 zostałyby w zapasie</b>.</li>
         <li>Pierwsza seria jest próbą. Nie wiesz? <b>Zacznij lżej.</b></li>
-        <li>Po serii: było łatwo — dodaj trochę. Technika się psuła albo nie zrobiłeś powtórzeń — odejmij.</li>
+        <li>Po serii: było łatwo — <b>zostań przy ciężarze z planu</b>, a trener zdecyduje o zwiększeniu. Technika się psuła albo ${chGender()==='f'?'nie zrobiłaś':chGender()==='m'?'nie zrobiłeś':'nie udało się zrobić'} wszystkich powtórzeń — odejmij.</li>
       </ol>
       ${lower>0&&lower<cur?btn(`data-ch-act="lighter"`,`Zacznij lżej: ${chNum(lower)} kg`,'cs-btn-primary',true):''}
       ${cur>0?'':`<p class="cs-sheet-text ch-note">Trener nie wpisał ciężaru. Wybierz lekki i wpisz go w pole „Ciężar”.</p>`}

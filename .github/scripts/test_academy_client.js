@@ -29,5 +29,5 @@ ok('lekcja: tekst, pytanie (3 odpowiedzi), zadanie, „Przerobione”', /Zapas p
 const yt=W.acSheetHTML({...W.acLesson(c,'ac_rir'),video:'https://youtu.be/dQw4w9WgXcQ'});
 ok('film YouTube w trybie nocookie', /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ/.test(yt));
 ok('zaczepienia: „Dzisiaj” i „Trener”', /acTodayHTML\(c\)/.test(js)&&/acHubHTML\(c\)/.test(js));
-ok('skrypt po coach.js', /<script src="coach\.js\?v=1"><\/script>\s*<script src="academy-client\.js\?v=\d+"><\/script>/.test(html));
+ok('skrypt po coach.js', /<script src="coach\.js\?v=\d+"><\/script>\s*<script src="academy-client\.js\?v=\d+"><\/script>/.test(html));
 if(fails){console.log(fails+' failed');process.exit(1);}console.log('Progress Academy (klient, logika): OK');

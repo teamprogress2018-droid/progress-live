@@ -102,7 +102,7 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     ok(tag + 'jeden główny przycisk „Znalazłam sprzęt”', (await page.$$('#clive-player-inner .cs-btn-primary')).length === 1 && /Znalazłam sprzęt/.test(await page.$eval('[data-pg-primary]', (b) => b.innerText)));
     ok(tag + 'karta ciemna (makieta), kropki kroków', await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.pg-card')).backgroundColor; return c === 'rgb(28, 28, 31)' && document.querySelectorAll('.pg-dots span').length === 3; }));
     await page.waitForTimeout(600);
-    ok(tag + 'głos: „Pierwsze ćwiczenie: Przysiad goblet. Znajdź stojak…” (Progress Voice)', await page.evaluate(() => window.__said.some((s) => /Pierwsze ćwiczenie: Przysiad goblet\. Znajdź stojak/i.test(s))), JSON.stringify(await page.evaluate(() => window.__said)));
+    ok(tag + 'głos: zapowiedź „Pierwsze ćwiczenie: Przysiad Goblet…”, potem „Znajdź stojak…” (Progress Voice)', await page.evaluate(() => { const i = window.__said.findIndex((s) => /^Pierwsze ćwiczenie: Przysiad goblet/i.test(s)); const j = window.__said.findIndex((s) => /^Znajdź stojak/.test(s)); return i >= 0 && j > i; }), JSON.stringify(await page.evaluate(() => window.__said)));
     // Powtórz instrukcję
     const n0 = await page.evaluate(() => window.__said.length);
     await page.tap('.pg-say [data-pg-repeat]'); await page.waitForTimeout(500);

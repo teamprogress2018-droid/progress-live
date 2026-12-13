@@ -2080,10 +2080,21 @@ function cwSetFeel(v){
   document.querySelectorAll('[data-cs-feel]').forEach(b=>{const on=Number(b.dataset.csFeel)===cw.feel;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');});
 }
 function cwFinishConfirm(){const cw=window._cw;if(!cw)return;cw.finishPrompt=false;cw.finishOk=true;if(typeof cwWriteLocal==='function')cwWriteLocal(cw);cwRender();}
+/** Progress Lab A04-01: czy w tym treningu zgłoszono ból (cw.issues z client-pain.js) — wtedy koniec bez gratulacji. */
+function csFinishHurt(cw){
+  try{return !!(cw&&((cw.issues||[]).some(x=>x&&(x.area||x.level||x.type==='pain'||x.pain))||(cw.exercises||[]).some(e=>e&&(e.pain||/ból/i.test(String(e.skipReason||''))))));}catch(e){return false;}
+}
+window.csFinishHurt=csFinishHurt;
+function csHurtFinishText(){
+  const g=typeof chGender==='function'?chGender():'';
+  return 'Dobrze, że '+(g==='m'?'przerwałeś':g==='f'?'przerwałaś':'przerwano ćwiczenie')+'. Trener dostał zgłoszenie i odezwie się do Ciebie.';
+}
+window.csHurtFinishText=csHurtFinishText;
 function csFinishHTML(cw){
   const st=csFinishStats(cw);
   const cl=(window.CL||[]).find(x=>x&&x.id===window._clientId);
-  const motiv=cl&&typeof csMotivation==='function'?csMotivation(cl,true):'';
+  const hurt=csFinishHurt(cw),quiet=hurt||!(typeof csFinishStats==='function'?csFinishStats(cw).setsDone:1);
+  const motiv=quiet?(hurt?csHurtFinishText():'Nie zapisano żadnej serii.'):(cl&&typeof csMotivation==='function'?csMotivation(cl,true):'');
   const wu=csWarmupSummary(cw.warmupLog);
   const R=window.SESSION_RATING||{1:{emoji:'😓',label:'Bardzo ciężko'},2:{emoji:'😐',label:'Ciężko'},3:{emoji:'🙂',label:'OK'},4:{emoji:'💪',label:'Dobre'},5:{emoji:'🔥',label:'Świetne'}};
   const rows=st.rows.map(r=>`<li class="cs-sum-row${r.skipped?' is-skipped':r.done>=r.total&&r.total?' is-done':''}"><span class="cs-sum-name">${csEsc(csShortName(r.name))}</span><span class="cs-sum-st">${r.skipped?'pominięte':r.done?r.done+' z '+r.total+' '+csPlural(r.total,'serii','serii','serii'):'nie wykonano'}</span></li>`).join('');
@@ -2095,7 +2106,7 @@ function csFinishHTML(cw){
     </div>
     <div class="cs-ex-scroll"><div class="cs-ex-body">
       <div class="cs-sum-head"><div class="cs-finish-check" aria-hidden="true">${csIcon('check',40)}</div>
-        <h2 class="cs-finish-title">Trening zrobiony!</h2>${motiv?`<p class="cs-finish-msg">${csEsc(motiv)}</p>`:''}</div>
+        <h2 class="cs-finish-title">${quiet?'Trening zakończony':'Trening zrobiony!'}</h2>${motiv?`<p class="cs-finish-msg">${csEsc(motiv)}</p>`:''}</div>
       <div class="cs-sum-stats" data-cs-sum-stats>
         <div><b>${st.exDone} z ${st.exTotal}</b><span>ćwiczeń</span></div>
         <div><b>${st.setsDone}</b><span>${csPlural(st.setsDone,'seria','serie','serii')}</span></div>

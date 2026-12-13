@@ -451,6 +451,8 @@ function pushMsg(clientId,text,opts){
   if(opts.broadcast)msg.broadcast=true;
   // Pochwała po treningu: id treningu, do którego się odnosi (praise.js).
   if(opts.praiseFor)msg.praiseFor=String(opts.praiseFor).slice(0,200);
+  // Wiadomość wysłana automatycznie (np. cotygodniowy check-in) — nie liczy się jako odpowiedź trenera na zgłoszenie (coach.js).
+  if(opts.auto)msg.auto=true;
   MSGS[clientId].push(msg);
   persistById('messages',msg);
   return msg;
@@ -470,7 +472,7 @@ const DEMO_WORKOUTS=[
   {id:'d6',name:'Mobilność & Aktywna regeneracja',cat:'mobilnosc',level:'poczatkujacy',time:35,equip:'Bez sprzętu',type:'demo',desc:'Sesja mobilności i rozciągania. Idealna jako aktywna regeneracja w dniu odpoczynku lub po ciężkim treningu.',notes:'Oddychaj spokojnie. Każda pozycja minimum 30 sekund. Brak bólu — tylko delikatne napięcie.',exercises:[{name:'Hip 90/90 stretch',sets:'2',reps:'60s/str',rest:'10s'},{name:'Cat-Cow',sets:'2',reps:'10',rest:'10s'},{name:'Pigeon Pose',sets:'2',reps:'60s/str',rest:'10s'},{name:'Thoracic spine rotations',sets:'2',reps:'10/str',rest:'10s'},{name:'Dead hang',sets:'3',reps:'30s',rest:'30s'},{name:'Y-raise hantlami',sets:'2',reps:'15',rest:'30s'}],createdAt:'2025-01-22'},
 ];
 
-function getInit(name){return name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();}
+function getInit(name){return String(name||'').split(' ').map(w=>w[0]||'').join('').substring(0,2).toUpperCase().replace(/[<>&"']/g,'');}
 
 /** Profil trenera z Ustawień — jedno źródło prawdy w całej apce. */
 function getTrainerProfile(){

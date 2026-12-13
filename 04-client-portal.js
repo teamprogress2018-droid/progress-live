@@ -255,8 +255,10 @@ function openODProgramContinue(clientId){
 window.openODProgramContinue=openODProgramContinue;
 
 function capClientPlan(c){
+  // Progress Lab A05-01: plan zarchiwizowany / usunięty nigdy nie wraca do klienta (archivePlan podbija updatedAt,
+  // więc bez tego filtra stary plan wygrywał sortowanie i podmieniał bieżący — np. Silną od Podstaw).
   return (window.PL||[])
-    .filter(p=>p.clientId===c.id)
+    .filter(p=>p.clientId===c.id&&!p.archived&&!p.deleted&&p.status!=='archived'&&p.status!=='deleted')
     .slice()
     .sort((a,b)=>{
       const ak=String(a.updatedAt||a.createdAt||a.id||'');
@@ -3591,7 +3593,7 @@ function runWeeklyCheckinSweep(opts){
     const age=checkinRecordAgeDays(last);
     if(!o.force&&!isWeeklyCheckinDay()&&last&&age<7)return;
     ensurePendingCheckin(c.id,{source:'auto'});
-    if(typeof pushMsg==='function')pushMsg(c.id,checkinChatText(c.name));
+    if(typeof pushMsg==='function')pushMsg(c.id,checkinChatText(c.name),{auto:true});
     sent++;
     sentIds.push(c.id);
   });
@@ -5498,11 +5500,11 @@ function buildReportHTML(c,from,to,sec,template){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;">
       <div>
         <div style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;color:${accent};opacity:0.8;margin-bottom:6px;">Progress LIVE · raport postępów</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;margin-bottom:4px;">${c.name.toUpperCase()}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;margin-bottom:4px;">${escHtml(String(c.name||'').toUpperCase())}</div>
         <div style="font-size:13px;opacity:0.6;">Okres: ${from} — ${to}</div>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-          ${c.goal?`<span style="background:${accent}22;color:${accent};border:1px solid ${accent}44;border-radius:99px;padding:3px 10px;font-size:11px;font-family:monospace;">${{masa:'💪 Budowa masy',sila:'🏋️ Wzrost siły',redukcja:'🔥 Redukcja',kondycja:'🏃 Kondycja'}[c.goal]||c.goal}</span>`:''}
-          ${c.level?`<span style="background:${blue}22;color:${blue};border:1px solid ${blue}44;border-radius:99px;padding:3px 10px;font-size:11px;font-family:monospace;">${{poczatkujacy:'Początkujący',sredni:'Średni',zaawansowany:'Zaawansowany'}[c.level]||c.level}</span>`:''}
+          ${c.goal?`<span style="background:${accent}22;color:${accent};border:1px solid ${accent}44;border-radius:99px;padding:3px 10px;font-size:11px;font-family:monospace;">${{masa:'💪 Budowa masy',sila:'🏋️ Wzrost siły',redukcja:'🔥 Redukcja',kondycja:'🏃 Kondycja'}[c.goal]||escHtml(c.goal)}</span>`:''}
+          ${c.level?`<span style="background:${blue}22;color:${blue};border:1px solid ${blue}44;border-radius:99px;padding:3px 10px;font-size:11px;font-family:monospace;">${{poczatkujacy:'Początkujący',sredni:'Średni',zaawansowany:'Zaawansowany'}[c.level]||escHtml(c.level)}</span>`:''}
         </div>
       </div>
       <div style="text-align:right;">

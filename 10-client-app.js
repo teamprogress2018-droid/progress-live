@@ -1507,7 +1507,9 @@ function cwOpen(planId,dayIdx){
     if(typeof notify==='function')notify('Ten trening jest zapisany na urządzeniu i czeka na synchronizację');
     return;
   }
-  if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&cached.sessionId&&cached.phase!=='finish'){
+  if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&cached.sessionId){
+    // Progress Lab A06-01: także ekran podsumowania (phase 'finish', trening jeszcze niezapisany) wraca po zamknięciu aplikacji —
+    // wcześniej nowa sesja z 0 seriami nadpisywała szkic, a offline serie przepadały.
     window._cw={...cached,active:true,restLeft:0,phase:cached.phase==='rest'?'exercise':cached.phase,syncQueue:Promise.resolve(),
       restPaused:false,restPausedMs:0,restEndsAt:0,restResume:null,_resumeRest:cached.restResume||null};
     if(typeof notify==='function')notify(cwSyncStateText(window._cw)+' · wznowiono trening');
