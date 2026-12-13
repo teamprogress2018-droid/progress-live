@@ -212,3 +212,8 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - `cpApplyPlanKg` (08) zapisuje w ćwiczeniu planu `kgOk {to, from, at}` przy „Ustaw w planie” / „Zmień”; „Cofnij” usuwa. Bez zmian reguł.
 - Trener: `[data-pvx-panel]` „Głos o progresji w treningu: włączony/wyłączony” (`data-act="pvx-toggle"`, `client.progressVoice`).
 - Testy: `test_progress_voice.js` (V1–V12), etap 9 w `test_client_journey_ui.js`.
+
+### Progress Strength AI — etap 10: testy i symulacja pilotażu
+- 20 przypadków z sekcji 20 briefu pokrywa `test_progress_strength.js` (1–20 + warianty); etapy 3–9 mają własne testy (E, R, V, F/P, D, V-głos).
+- `.github/scripts/sim_progress_pilot.js`: 3 profile SYNTETYCZNE (kobieta początkująca „Silna od Podstaw”, średniozaawansowany, Men's Physique), 8 tygodni, pętla trening → rekomendacja → symulowany trener („Ustaw w planie”) → trening; deterministyczny model wyniku (RIR 2, Epley). Sprawdza niezmienniki I1–I9 (ból, samopoczucie, limit skoku, „bardzo ciężko”, brak zmian planu/historii przez rekomendację, masa ciała, niewykonane ćwiczenie, lżejszy tydzień tylko decyzją trenera, liczba treningów) — kod wyjścia ≠ 0 przy naruszeniu (krok w check.yml). `--report <plik>` zapisuje raport `docs/progress-strength-ai/pilotaz-symulacja.md` (wyraźnie: dane syntetyczne, nie dowód skuteczności).
+- Ustalenia z symulacji: bez RIR (Prosty, początkujący) silnik daje „OBSERWUJ” i nie proponuje ciężaru — decyzja zostaje u trenera; przy limicie 5% (Men's Physique) skok hantli 1 kg z 8 kg (12,5%) jest zawsze blokowany (S5).
