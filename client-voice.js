@@ -178,6 +178,8 @@ function pvReps(v){
 }
 /** Nazwa ćwiczenia do czytania: bez nawiasów i dopisków po myślniku. */
 function pvExName(name){
+  // Nazwa dla klienta z opublikowanego przewodnika (np. „Przysiad z hantlem przy klatce” zamiast „Przysiad Goblet”).
+  try{const g=typeof window!=='undefined'&&typeof window.pgPublished==='function'?window.pgPublished(name):null;if(g&&String(g.title||'').trim())name=g.title;}catch(e){}
   return String(name||'').replace(/\([^)]*\)/g,'').split(/\s[—–-]\s/)[0].replace(/\s+/g,' ').trim();
 }
 
