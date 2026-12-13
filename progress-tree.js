@@ -306,6 +306,8 @@
     try{
       if(!text||typeof pvSettings!=='function'||typeof pvEnqueue!=='function')return false;
       const s=pvSettings();if(!s.enabled||s.summary===false)return false;
+      // Progress Lab A07-05: poziomy „tylko odliczanie” nie dostają zdań o drzewie.
+      if(['minimal','countdown'].includes(s.freq))return false;
       return pvEnqueue({text,prio:65,ttl:25000,kind:'summary',key:'tree'});
     }catch(e){return false;}
   }

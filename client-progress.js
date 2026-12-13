@@ -394,7 +394,7 @@ function cpgMeasureFormHTML(c){
   const st=window._cpgMeasure||{};
   const f=cpgMeasureFields();
   return `<form class="cpg-measure" data-cpg-measure-form onsubmit="event.preventDefault();cpgMeasureSave()">
-    <p class="cpg-sub">Wpisz to, co zmierzyłeś dziś — puste pola pomijamy. Najlepiej rano, przed jedzeniem.</p>
+    <p class="cpg-sub">Wpisz dzisiejsze pomiary — puste pola pomijamy. Najlepiej rano, przed jedzeniem.</p>
     <div class="cpg-measure-grid">${f.map(x=>`<label><span>${csEsc(x.name)} (${x.unit})</span><input type="text" inputmode="decimal" class="form-input" data-cpg-mf="${x.g}:${x.id}" value="${csEsc((st.values||{})[x.g+':'+x.id]||'')}" aria-label="${csEsc(x.name)} w ${x.unit}"></label>`).join('')}</div>
     ${st.error?`<p class="cpg-err" role="alert">${csEsc(st.error)}</p>`:''}
     <div class="cpg-measure-act"><button type="button" class="cs-btn cs-btn-secondary" data-cpg-measure-cancel>Anuluj</button><button type="submit" class="cs-btn cs-btn-primary"${st.saving?' disabled':''}>${st.saving?'Zapisuję…':'Zapisz pomiar'}</button></div>

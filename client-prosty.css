@@ -144,3 +144,8 @@
 .cgs-self-note { margin: 0; color: var(--text-secondary); font-size: .875rem; line-height: 1.4; }
 .cgs-lock { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 4px 0 8px; font-size: .875rem; color: var(--text-primary); cursor: pointer; }
 .cgs-lock input { width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 auto; }
+
+/* Progress Lab A07-08: wyciszenie głosu na ekranie przerwy (Prosty). */
+.cs-s-rest-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: 100%; }
+.cs-s-rest-top .cs-s-rest-h { grid-column: 2; text-align: center; }
+.cs-s-rest-top .pv-mute { grid-column: 3; justify-self: end; }
