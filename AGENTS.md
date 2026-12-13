@@ -204,3 +204,11 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - express.js: logika „easy” wydzielona do `xpApplyEasy(cw, {load,sets,rir}, meta)` bez zmiany zachowania.
 - `progress-fatigue.js`: powtórzenia porównywane jako średnia na serię przy górnym ciężarze (niepełny trening nie udaje spadku powtórzeń).
 - Testy: `test_progress_deload.js` (D1–D18), `test_progress_deload_ui.js`, etap 8 w `test_client_journey_ui.js`.
+
+### Progress Strength AI — etap 9: głos o progresji (`progress-voice.js`, ładowany po progress-deload.js; owija `pvEmit` i `cgsSetEffort` po `DOMContentLoaded`)
+- Używa ISTNIEJĄCEGO Progress Voice (`pvEnqueue`, `kind:'progress'`, klucz `prog:<exIdx>`, prio 58 — po zapowiedzi ćwiczenia). Teksty w `PV_PROGRESS` (9 zdań, 513 znaków). Nagrania głosem trenera jeszcze NIE są wygenerowane (wymaga zgody na koszt) — do tego czasu głos trenera je pomija, głos telefonu je czyta.
+- EXERCISE_START (maks. 2 zdania): „W ostatnim treningu wykonałaś/wykonałeś/… wszystkie zaplanowane powtórzenia.” (serie i dolna granica powtórzeń z `planSnapshot` tamtego treningu) + porównanie dzisiejszego planu (`s._orig||s`) z ostatnim wynikiem (≤ 28 dni, bez lżejszych dni): ten sam → `same`; wyższy → `approved` TYLKO przy `kgOk` w ćwiczeniu planu (ten sam ciężar, zatwierdzone po ostatnim treningu), inaczej `planUp`; niższy → `control`. WORKOUT_START: lżejszy tydzień → `deload`, „Mam dziś mniej energii” → `control`. „Bardzo ciężko” (etap 3) → `canLower`.
+- Cisza: ból (w tym treningu, `pvPainActive`, `progressSafety` 14 dni), pierwszy raz, zamiana/pominięcie, jednostka inna niż kg, `client.progressVoice==='off'`, poziom `minimal`/`countdown`, głos wyłączony.
+- `cpApplyPlanKg` (08) zapisuje w ćwiczeniu planu `kgOk {to, from, at}` przy „Ustaw w planie” / „Zmień”; „Cofnij” usuwa. Bez zmian reguł.
+- Trener: `[data-pvx-panel]` „Głos o progresji w treningu: włączony/wyłączony” (`data-act="pvx-toggle"`, `client.progressVoice`).
+- Testy: `test_progress_voice.js` (V1–V12), etap 9 w `test_client_journey_ui.js`.
