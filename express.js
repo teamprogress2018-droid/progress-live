@@ -94,6 +94,27 @@
     return String(Math.round(out*100)/100);
   }
 
+  /** Lżejszy wariant (ciężar −%, limit serii, +RIR) — wspólny dla „Mam dziś mniej energii” i lżejszego tygodnia od trenera
+   *  (progress-deload.js przekazuje meta {label, deload}). Wariant kind 'easy' nie jest bazą progresji. */
+  function xpApplyEasy(cw,e,meta){
+    if(!cw||cw.began||cw.variant||!e)return false;
+    const list=cw.exercises||[];
+    const m=meta||{};
+      const kept=list.map(ex=>{
+        const sets=ex.sets||[];
+        const warm=sets.filter(x=>x.kind==='warmup');
+        let work=sets.filter(x=>x.kind!=='warmup');if(e.sets)work=work.slice(0,e.sets);
+        work=work.map(x=>{const y={...x};if(e.load&&(typeof isWeightLoadUnit!=='function'||isWeightLoadUnit(typeof exLoadUnit==='function'?exLoadUnit(ex):'kg')))y.kg=xpEasyKg(ex,x.kg,e.load);
+          if(e.rir&&x.rir!=null&&String(x.rir)!==''&&Number.isFinite(Number(x.rir)))y.rir=String(Number(x.rir)+e.rir);return y;});
+        return {...ex,sets:warm.concat(work),easyNote:(m.note||'Lżejszy dzień')+(e.load?': ciężar −'+e.load+'%':'')+(e.rir?', zostaw o '+e.rir+' powt. więcej w zapasie':'')};
+      });
+      cw.exercises=kept;
+      if(typeof cwPlanSnapshot==='function')cw.planSnapshot=cwPlanSnapshot(kept);
+      cw.exIdx=0;
+      const est=xpEstMin(kept.map(x=>({sets:(x.sets||[]).filter(y=>y.kind!=='warmup').length||1,rest:Number(x.restSec)||90})),480);
+      cw.variant={kind:'easy',label:m.label||XP_KINDS.easy.label,...(m.deload?{deload:m.deload}:{}),estMin:est,kept:kept.length,omitted:[],setsCap:e.sets||0,load:e.load,rir:e.rir};
+      return true;
+  }
   /* ---------- Klient: zastosowanie wariantu do treningu (przed pierwszym zapisem sesji) ---------- */
   function xpApply(cw,c,kind){
     if(!cw||cw.began||cw.variant||!XP_KINDS[kind]||kind==='full')return false;
@@ -102,21 +123,7 @@
     const list=cw.exercises||[];
     if(kind==='easy'){
       if(!cfg.easy.on)return false;
-      const e=cfg.easy;
-      const kept=list.map(ex=>{
-        const sets=ex.sets||[];
-        const warm=sets.filter(x=>x.kind==='warmup');
-        let work=sets.filter(x=>x.kind!=='warmup');if(e.sets)work=work.slice(0,e.sets);
-        work=work.map(x=>{const y={...x};if(e.load&&(typeof isWeightLoadUnit!=='function'||isWeightLoadUnit(typeof exLoadUnit==='function'?exLoadUnit(ex):'kg')))y.kg=xpEasyKg(ex,x.kg,e.load);
-          if(e.rir&&x.rir!=null&&String(x.rir)!==''&&Number.isFinite(Number(x.rir)))y.rir=String(Number(x.rir)+e.rir);return y;});
-        return {...ex,sets:warm.concat(work),easyNote:'Lżejszy dzień'+(e.load?': ciężar −'+e.load+'%':'')+(e.rir?', zostaw o '+e.rir+' powt. więcej w zapasie':'')};
-      });
-      cw.exercises=kept;
-      if(typeof cwPlanSnapshot==='function')cw.planSnapshot=cwPlanSnapshot(kept);
-      cw.exIdx=0;
-      const est=xpEstMin(kept.map(x=>({sets:(x.sets||[]).filter(y=>y.kind!=='warmup').length||1,rest:Number(x.restSec)||90})),480);
-      cw.variant={kind:'easy',label:XP_KINDS.easy.label,estMin:est,kept:kept.length,omitted:[],setsCap:e.sets||0,load:e.load,rir:e.rir};
-      return true;
+      return xpApplyEasy(cw,cfg.easy);
     }
     const r=cfg[kind];
     const k=xpCount(list,r.ex);
@@ -363,5 +370,5 @@
     if(typeof notify==='function')notify('Skrócono trening — zostało '+(cw.exercises||[]).filter(e=>!e.skipped).length+' ćwiczeń.');
     return true;
   }
-  Object.assign(window,{xpShortenPlan,xpShortenAvail,xpShortenSheetBody,xpShortenRest,xpIsEasySession,xpPainToday,xpIsMust,xpEasyKg,XP_KINDS,xpCfg,xpCount,xpEstMin,xpVariantForDay,xpUseful,xpApply,xpApplyPending,xpSummary,xpTodayHTML,xpOpen,xpClose,xpStart,xpCardHTML,xpPreviewHTML,xpSave});
+  Object.assign(window,{xpApplyEasy,xpShortenPlan,xpShortenAvail,xpShortenSheetBody,xpShortenRest,xpIsEasySession,xpPainToday,xpIsMust,xpEasyKg,XP_KINDS,xpCfg,xpCount,xpEstMin,xpVariantForDay,xpUseful,xpApply,xpApplyPending,xpSummary,xpTodayHTML,xpOpen,xpClose,xpStart,xpCardHTML,xpPreviewHTML,xpSave});
 })();

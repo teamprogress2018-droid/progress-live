@@ -375,6 +375,27 @@ const CLIENTS = [
   });
   ok('etap 7: syntetyczne dane → sygnały „bardzo ciężko” i ból, możliwa stagnacja wiosłowania; plan bez zmian', pf2 && pf2.sig.includes('effort') && pf2.sig.includes('pain') && pf2.plat.includes('Wiosłowanie sztangą syntetyczne') && /warto porozmawiać/.test(pf2.head), JSON.stringify(pf2));
   try { await page.evaluate(() => { const d = document.querySelector('[data-pf-panel]'); if (d) d.open = true; }); const el = await page.$('[data-pf-panel]'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_fatigue.png') }); } catch (e) {}
+  // Etap 8: 3. niezależny sygnał (niepełne serie w 2 treningach) → sugestia lżejszego tygodnia; zapis dopiero przyciskiem trenera.
+  const dl1 = await page.evaluate(() => {
+    window.SE.filter((x) => x.id === 'syn-pf-3' || x.id === 'syn-pf-4').forEach((x) => { x.planSnapshot = { exercises: [{ name: 'Wiosłowanie sztangą syntetyczne', sets: '5' }] }; });
+    setCPTab('progress');
+    const el = document.querySelector('[data-dl-panel]');
+    return { state: el && el.dataset.dlState, text: el ? el.textContent.replace(/\s+/g, ' ') : '', deload: !!(window.CL.find((c) => c.id === 'cA') || {}).deload };
+  });
+  ok('etap 8: 3 sygnały → „Rozważ lżejszy tydzień”, bez automatycznej zmiany', dl1.state === 'suggest' && /Rozważ lżejszy tydzień/.test(dl1.text) && !dl1.deload, JSON.stringify(dl1).slice(0, 300));
+  await page.evaluate(() => document.querySelector('[data-act="dl-new"]').click());
+  await page.waitForTimeout(150);
+  try { const el = await page.$('[data-dl-panel]'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_deload_form.png') }); } catch (e) {}
+  await page.evaluate(() => document.querySelector('[data-act="dl-save"]').click());
+  await page.waitForTimeout(400);
+  const dl2 = await page.evaluate(() => { const c = window.CL.find((x) => x.id === 'cA') || {}; const el = document.querySelector('[data-dl-panel]'); return { d: c.deload, db: (window.__store.get('clients/cA') || {}).deload, state: el && el.dataset.dlState, text: el ? el.textContent.replace(/\s+/g, ' ') : '' }; });
+  ok('etap 8: „Ustaw lżejszy tydzień” zapisuje kartę klienta (od jutra, 7 dni, −10%, maks. 2 serie, +1 RIR) i pokazuje „Zaplanowany”', dl2.d && dl2.db && dl2.d.load === 10 && dl2.d.sets === 2 && dl2.d.rir === 1 && dl2.state === 'planned' && /Zaplanowany lżejszy tydzień/.test(dl2.text), JSON.stringify(dl2).slice(0, 400));
+  try { const el = await page.$('[data-dl-panel]'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_deload_set.png') }); } catch (e) {}
+  await page.evaluate(() => document.querySelector('[data-act="dl-stop"]').click());
+  await page.waitForTimeout(400);
+  const dl3 = await page.evaluate(() => { const c = window.CL.find((x) => x.id === 'cA') || {}; return { d: c.deload || null, h: (c.deloadHistory || [])[0] || null }; });
+  ok('etap 8: „Odwołaj” usuwa lżejszy tydzień i zostawia wpis w historii', !dl3.d && dl3.h && dl3.h.cancelled === true, JSON.stringify(dl3));
+  await page.evaluate(() => { const c = window.CL.find((x) => x.id === 'cA'); if (c) { delete c.deloadHistory; delete c.deload; } });
   await page.evaluate(() => { if (window._pfKeep) { window.SE.length = 0; window.SE.push(...window._pfKeep); } window._pfOpen = null; setCPTab('progress'); });
   // Etap 6: objętość tygodniowa i zakresy trenera.
   const vol = await page.evaluate(() => { const d = document.querySelector('[data-pv-panel]'); return d ? d.textContent.replace(/\s+/g, ' ') : ''; });
