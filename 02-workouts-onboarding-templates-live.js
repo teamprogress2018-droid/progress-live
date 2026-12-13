@@ -3101,21 +3101,21 @@ function renderLiveClientCard(slot){
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
       <div style="width:42px;height:42px;border-radius:12px;background:var(--adim);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);flex-shrink:0;">${getInit(c.name)}</div>
       <div>
-        <div style="font-size:14px;font-weight:700;">${c.name}</div>
+        <div style="font-size:14px;font-weight:700;">${escHtml(c.name||'')}</div>
         <div style="font-size:11px;color:var(--muted);">${escHtml(goalLbl)}${sessLine?' · '+escHtml(sessLine):''}</div>
       </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11px;">
       <div style="background:var(--s3);border-radius:8px;padding:8px;text-align:center;">
-        <div style="font-weight:700;color:var(--accent);">${c.weight||'—'}</div>
+        <div style="font-weight:700;color:var(--accent);">${escHtml(c.weight||'—')}</div>
         <div style="color:var(--muted);">kg</div>
       </div>
       <div style="background:var(--s3);border-radius:8px;padding:8px;text-align:center;">
-        <div style="font-weight:700;color:var(--blue);">${c.height||'—'}</div>
+        <div style="font-weight:700;color:var(--blue);">${escHtml(c.height||'—')}</div>
         <div style="color:var(--muted);">cm</div>
       </div>
       <div style="background:var(--s3);border-radius:8px;padding:8px;text-align:center;">
-        <div style="font-weight:700;color:var(--orange);">${c.age||'—'}</div>
+        <div style="font-weight:700;color:var(--orange);">${escHtml(c.age||'—')}</div>
         <div style="color:var(--muted);">lat</div>
       </div>
     </div>
@@ -5610,7 +5610,7 @@ function renderRepOverview(){
             <div style="width:38px;height:38px;border-radius:10px;background:var(--adim);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--accent);flex-shrink:0;">${getInit(c.name)}</div>
             <div style="flex:1;">
               <div style="font-size:13px;font-weight:700;">${c.name}</div>
-              <div style="font-size:10px;color:var(--muted);">${c.goal||'—'} · ${cSess.length} sesji</div>
+              <div style="font-size:10px;color:var(--muted);">${escHtml(c.goal||'—')} · ${cSess.length} sesji</div>
             </div>
             <span class="pill ${statusOk?'pill-green':'pill-orange'}" style="font-size:9px;">${statusOk?'Aktualny':'Zaległy'}</span>
           </div>

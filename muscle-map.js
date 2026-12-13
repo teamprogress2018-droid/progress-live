@@ -23,7 +23,12 @@
     [/tyln\w*\s+(bark|akton)|(bark|akton)\w*\s+tyln/,['delt_rear']],
     [/przedni\w*\s+(bark|akton)|(bark|akton)\w*\s+przedni/,['delt_front']],
     [/(boczn|srodkow)\w*\s+(bark|akton)|(bark|akton)\w*\s+(boczn|srodkow)/,['delt_side']],
-    [/biceps|ramienn|dwuglow\w*\s+ramien/,['biceps']],
+    // Progress Lab A04-02: „mięsień naramienny” zawiera „ramienn” — musi być rozpoznany PRZED regułą bicepsa.
+    [/tyln\w*.*naramien|naramien\w*.*tyln/,['delt_rear']],
+    [/przedni\w*.*naramien|naramien\w*.*przedni/,['delt_front']],
+    [/(boczn|srodkow)\w*.*naramien|naramien\w*.*(boczn|srodkow)/,['delt_side']],
+    [/naramien/,['delt_front','delt_side']],
+    [/biceps|(?<!na)ramienn|dwuglow\w*\s+ramien/,['biceps']],
     [/triceps|trojglow/,['triceps']],
     [/przedrami|chwyt/,['forearms']],
     [/skosn/,['obliques']],

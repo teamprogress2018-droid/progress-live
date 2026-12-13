@@ -86,7 +86,7 @@
 .cs-s-link { align-self: center; min-height: 44px; padding: 0 12px; color: var(--text-primary); font-size: 1rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Przerwa */
-.cs-s-rest-body { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 4px 8px; text-align: center; }
+.cs-s-rest-body { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 4px 8px; text-align: center; width: 100%; box-sizing: border-box; }
 .cs-s-rest-h { margin: 0; font-size: 2.25rem; font-weight: 850; color: var(--accent-text, var(--accent)); }
 .cs-s-saved { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 8px 16px; border-radius: 999px; background: var(--accent-soft, #fce8e8); color: var(--accent-text, var(--accent)); font-size: 1rem; font-weight: 700; }
 .cs-s-ring { width: min(62vw, 230px); }

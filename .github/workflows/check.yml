@@ -1000,6 +1000,9 @@ jobs:
       - name: Progress Guide 2.0 — trening demonstracyjny od startu do końca, głos, poziomy prowadzenia (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_demo_ui.js
+      - name: Progress Lab 1.0 — pakiet 1 napraw (XSS, plan archiwalny, ból na Pulpicie, mapa mięśni, koniec po bólu, przerwa, głos)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_lab_p1_ui.js
 
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}
