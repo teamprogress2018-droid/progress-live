@@ -1100,6 +1100,20 @@ test('recovery: services visible to own clients, atomic booking, no double booki
   ok(await read('recoveryDoms/' + domsId, ownerA), 'trainer reads DOMS');
 });
 
+test('progress decisions: only the owning trainer reads and writes, clients have no access', async () => {
+  const id = 'pd_' + clientA + '_' + run;
+  const doc = {id, trainerId: trainerA, clientId: clientA, planId: 'p1', exercise: 'Przysiad', decision: 'rejected', note: 'technika', createdAt: new Date().toISOString()};
+  ok(await write('progressDecisions/' + id, doc, ownerA), 'trainer saves a decision');
+  ok(await read('progressDecisions/' + id, ownerA), 'trainer reads own decision');
+  ok(await write('progressDecisions/' + id, {...doc, restored: true}, ownerA), 'trainer marks a decision as restored');
+  denied(await read('progressDecisions/' + id, userA), 'client cannot read trainer decisions about them');
+  denied(await read('progressDecisions/' + id, sibling), 'other client cannot read decisions');
+  denied(await read('progressDecisions/' + id, userB), 'client of another trainer cannot read decisions');
+  denied(await read('progressDecisions/' + id, ownerB), 'another trainer cannot read decisions');
+  denied(await write('progressDecisions/' + id + 'c', {...doc, id: id + 'c'}, userA), 'client cannot create a decision');
+  denied(await write('progressDecisions/' + id + 'x', {...doc, id: id + 'x', trainerId: trainerB}, ownerA), 'trainer cannot write a decision as another trainer');
+});
+
 test('vision notes: trainer writes, own client reads; meal logs: client writes own day only', async () => {
   const vn = 'vn_' + run + '_v_1.mp4';
   const note = {id: vn, trainerId: trainerA, clientId: clientA, file: run + '_v_1.mp4', exercise: 'Przysiad', notes: [{t: 4.2, text: 'Kolana na zewnątrz', shapes: [{k: 'arrow', p: [0.1, 0.2, 0.3, 0.4]}]}], updatedAt: new Date().toISOString()};

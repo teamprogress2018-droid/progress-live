@@ -105,7 +105,8 @@ service cloud.firestore {
         'planTemplates', 'settings', 'notifications', 'integrationConfigs', 'exerciseMediaImports', 'youtubeCuration', 'forumGroups',
         'forumPosts', 'forumComments', 'odWorkouts', 'odPrograms', 'odProgress',
         'onboardingActive', 'clientGroups', 'resources', 'automationState', 'autoflows', 'commsCases', 'exerciseCues',
-        'recoveryServices', 'recoverySlots', 'recoveryBookings', 'recoveryDoms', 'videoNotes', 'mealLogs'];
+        'recoveryServices', 'recoverySlots', 'recoveryBookings', 'recoveryDoms', 'videoNotes', 'mealLogs',
+        'progressDecisions'];
     }
     match /{collection}/{docId} {
       allow read, delete: if ownedCollection(collection) && owner();
