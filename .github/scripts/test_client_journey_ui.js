@@ -348,6 +348,15 @@ const CLIENTS = [
   const restored = await page.evaluate(() => { const r = [...document.querySelectorAll('.cp-pd-row')].find((x) => /wiosłowanie/i.test(x.dataset.pdEx)); return r ? { rejected: r.classList.contains('is-rejected'), apply: !!r.querySelector('[data-pd-apply],[data-pd-accept]') } : null; });
   pdStore = await decs();
   ok('etap 4: „Przywróć” pokazuje sugestię ponownie (decyzja oznaczona, nie usunięta)', restored && !restored.rejected && restored.apply && pdStore.some((d) => d.decision === 'rejected' && d.restored === true), JSON.stringify(restored));
+  // Etap 5: gotowość 0–100 w tym samym panelu (z ankiety zapisanej przy treningu).
+  const ready = await page.evaluate(() => {
+    const s = window.SE.filter((x) => x.clientId === 'cA').sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    s.planSnapshot = Object.assign({}, s.planSnapshot, { readiness: { sleep: 2, energy: 1, stress: 1, soreness: 2, level: 'mid' } });
+    setCPTab('progress');
+    const el = document.querySelector('[data-ps-ready]'); return el ? el.textContent.replace(/\s+/g, ' ') : '';
+  });
+  ok('etap 5: panel pokazuje gotowość 75/100 ze składowymi i jawnym wzorem', /75\/100/.test(ready) && /sen: dobrze/.test(ready) && /nie pomiar medyczny/.test(ready), ready.slice(0, 300));
+  try { const el = await page.$('.cp-pd-panel'); if (el) await el.screenshot({ path: path.join(shotDir, 'journey_A_readiness.png') }); } catch (e) {}
   ok('etap 4: decyzje tylko z trenerem-właścicielem, bez danych klienta poza id', pdStore.every((d) => d.trainerId === 'journey-trainer' && !('email' in d) && !('name' in d)));
 
   // --- Profil klienta: historia i progres widzą treningi

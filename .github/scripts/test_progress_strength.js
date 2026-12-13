@@ -202,5 +202,21 @@ r = rec('syn-e4', BENCH);
 ok('E4. „za lekko”, ale ból → KONSULTACJA (ból ma pierwszeństwo)', r && r.action === 'KONSULTACJA', r && r.action);
 const appSrc = fs.readFileSync(path.join(root, '10-client-app.js'), 'utf8');
 ok('E5. ocena wysiłku trafia do zapisu sesji (cwLoggedExercises), tylko dozwolone wartości', /\['easy','ok','hard'\]\.includes\(ex\.effort\)\?\{effort:ex\.effort\}/.test(appSrc));
-console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etapy 2–3): OK');
+
+// Etap 5 — gotowość 0–100 z ankiety „Samopoczucie” (sen, energia, stres, mięśnie; każda 0/1/2).
+const RS = W.readinessScore;
+ok('R1. wszystkie najlepsze odpowiedzi → 100, najgorsze → 0, mieszane → średnia', RS({ sleep: 2, energy: 2, stress: 2, soreness: 2 }) === 100 && RS({ sleep: 0, energy: 0, stress: 0, soreness: 0 }) === 0 && RS({ sleep: 2, energy: 1, stress: 1, soreness: 0 }) === 50);
+ok('R2. ból nie obniża wyniku (pokazywany osobno)', RS({ sleep: 2, energy: 2, stress: 2, soreness: 2, pain: true }) === 100);
+ok('R3. brak lub błędne odpowiedzi → brak wyniku (nie zgadujemy)', RS(null) === null && RS({ sleep: 2, energy: 2, stress: 2 }) === null && RS({ sleep: 3, energy: 2, stress: 2, soreness: 2 }) === null && RS({ sleep: 1.5, energy: 2, stress: 2, soreness: 2 }) === null);
+ok('R4. progi: ≥75 dobrze, 40–74 średnio, <40 nisko (zgodne z ankietą: suma ≤ 3 = „porozmawiaj”)', W.readinessBand(75) === 'good' && W.readinessBand(50) === 'mid' && W.readinessBand(37) === 'low' && RS({ sleep: 1, energy: 1, stress: 1, soreness: 0 }) < 40);
+setup('syn-r1', plan810, [[21, { sleep: 2, energy: 2, stress: 1, soreness: 2 }], [14, { sleep: 1, energy: 1, stress: 1, soreness: 1 }], [7, { sleep: 0, energy: 1, stress: 0, soreness: 1, pain: true }]]
+  .map(([d, rd]) => sess('syn-r1', d, [ex(BENCH, 80, [10, 10, 10], 2)], { planSnapshot: { readiness: Object.assign({ level: 'mid' }, rd) } })));
+const rh = W.readinessHistory('syn-r1');
+ok('R5. historia gotowości: najnowsza pierwsza, z bólem osobno', rh.length === 3 && rh[0].score === 25 && rh[0].pain === true && rh[2].score === 88, JSON.stringify(rh.map((x) => [x.date, x.score, x.pain])));
+const rhtml = W.readinessHTML('syn-r1');
+ok('R6. karta trenera: wynik, składowe, ból, średnia i jawny wzór „nie pomiar medyczny”', /25\/100/.test(rhtml) && /zgłoszony ból/.test(rhtml) && /sen: źle/.test(rhtml) && /średnio z 3 ostatnich: 54\/100 \(88 → 50 → 25\)/.test(rhtml) && /nie pomiar medyczny/.test(rhtml) && /niczego nie zmienia w planie/.test(rhtml), rhtml.replace(/\s+/g, ' ').slice(0, 400));
+ok('R7. bez ankiet → „brak danych”, bez liczby', /brak danych/.test(W.readinessHTML('syn-1')) && !/\/100/.test(W.readinessHTML('syn-1')));
+const planR = JSON.stringify(W.PL.find((p) => p.clientId === 'syn-r1'));
+ok('R8. niski wynik nie zmienia planu', planR === JSON.stringify(W.PL.find((p) => p.clientId === 'syn-r1')) && /"reps":"8-10"/.test(planR));
+console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etapy 2–3, 5): OK');
 process.exit(failed ? 1 : 0);

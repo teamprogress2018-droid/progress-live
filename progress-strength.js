@@ -156,6 +156,39 @@
     });
   }
 
+  /* ---------- Etap 5: wskaźnik gotowości 0–100 (z ankiety „Samopoczucie” przed treningiem) ----------
+   * Jawny wzór: 4 odpowiedzi (sen, energia, stres → samopoczucie psychiczne, mięśnie → regeneracja), każda 0 / 50 / 100,
+   * wynik = średnia zaokrąglona do pełnych punktów. Ból NIE obniża wyniku — jest pokazywany osobno i ma pierwszeństwo.
+   * To nie jest pomiar medyczny ani pomiar regeneracji; niczego nie zmienia w planie. */
+  const READY_PARTS=[['sleep','sen',['źle','średnio','dobrze']],['energy','energia',['mało','średnio','dużo']],
+    ['stress','samopoczucie psychiczne',['wysoki stres','średni stres','niski stres']],['soreness','mięśnie',['obolałe','trochę zmęczone','wypoczęte']]];
+  function readinessScore(r){
+    if(!r||typeof r!=='object')return null;
+    const vals=READY_PARTS.map(([k])=>r[k]);
+    if(vals.some(v=>typeof v!=='number'||v<0||v>2||!Number.isInteger(v)))return null;
+    return Math.round(vals.reduce((a,v)=>a+v*50,0)/vals.length);
+  }
+  function readinessBand(score){return score==null?'':score>=75?'good':score>=40?'mid':'low';}
+  function readinessHistory(clientId,opts){
+    const lim=(opts&&opts.limit)||6;
+    return ((opts&&opts.sessions)||window.SE||[]).filter(s=>s&&s.clientId===clientId&&s.planSnapshot&&s.planSnapshot.readiness)
+      .map(s=>{const r=s.planSnapshot.readiness;return {date:String(s.date||'').slice(0,10),score:readinessScore(r),pain:r.pain===true,r};})
+      .filter(x=>x.score!=null).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,lim);
+  }
+  function readinessHTML(clientId){
+    const esc=typeof escHtml==='function'?escHtml:x=>String(x==null?'':x);
+    const h=readinessHistory(clientId);
+    if(!h.length)return `<div class="cp-ps-ready" data-ps-ready><b>Gotowość przed treningiem:</b> brak danych — klient nie wypełnił jeszcze ankiety „Samopoczucie” przed treningiem w aplikacji.</div>`;
+    const last=h[0];
+    const parts=READY_PARTS.map(([k,l,o])=>l+': '+(o[last.r[k]]||'—')).join(' · ');
+    const avg=Math.round(h.reduce((a,x)=>a+x.score,0)/h.length);
+    const day=d=>{const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('pl',{day:'2-digit',month:'2-digit'});};
+    return `<div class="cp-ps-ready" data-ps-ready>
+      <span><b>Gotowość przed ostatnim treningiem (${esc(day(last.date))}):</b> <span class="cp-ps-score is-${readinessBand(last.score)}" data-ps-score="${last.score}">${last.score}/100</span>${last.pain?' · <b class="cp-ps-pain">zgłoszony ból</b>':''}</span>
+      <span class="cp-ps-desc">${esc(parts)}${h.length>1?` · średnio z ${h.length} ostatnich: ${avg}/100 (${h.slice().reverse().map(x=>x.score).join(' → ')})`:''}</span>
+      <span class="cp-ps-desc">Wynik = średnia 4 odpowiedzi (każda 0, 50 albo 100). Ból jest liczony osobno. To orientacyjna informacja z ankiety, nie pomiar medyczny — niczego nie zmienia w planie.</span></div>`;
+  }
+
   /** Wybór reguł progresji w karcie klienta (Trening → „Progres ćwiczeń — decyzje”). */
   function progressRulesBarHTML(client){
     if(!client)return '';
@@ -167,7 +200,8 @@
       `<button type="button" class="btn btn-sm ${k===r.profile?'btn-primary':'btn-ghost'}" data-act="ps-profile" data-act-stop-prop data-cid="${esc(client.id)}" data-p="${k}" aria-pressed="${k===r.profile}">${esc(PROGRESS_RULE_PROFILES[k].label)}</button>`).join('')}
       <span class="cp-ps-desc" data-ps-desc>${esc(desc)} Ból zawsze wstrzymuje sugestię.</span>
       <button type="button" class="btn btn-sm btn-ghost cp-ps-effort" data-act="ps-effort" data-act-stop-prop data-cid="${esc(client.id)}" aria-pressed="${client.effortAsk!=='off'}">${client.effortAsk==='off'?'Ocena wysiłku po ćwiczeniu: wyłączona':'Ocena wysiłku po ćwiczeniu: włączona'}</button>
-      <span class="cp-ps-desc">Klient w wyglądzie Prostym po ukończonym ćwiczeniu może zaznaczyć „za lekko / odpowiednio / bardzo ciężko” (opcjonalnie, to nie jest RIR).</span></div>`;
+      <span class="cp-ps-desc">Klient w wyglądzie Prostym po ukończonym ćwiczeniu może zaznaczyć „za lekko / odpowiednio / bardzo ciężko” (opcjonalnie, to nie jest RIR).</span>
+      ${readinessHTML(client.id)}</div>`;
   }
   async function progressSetProfile(cid,p){
     const c=(window.CL||[]).find(x=>x&&x.id===cid);if(!c||!PROGRESS_RULE_PROFILES[p])return;
@@ -197,5 +231,5 @@
     const wrapped=function(rec,ex){const d=base.apply(this,arguments)||{};const h=rec&&rec.facts&&rec.facts.effortHint;return h?Object.assign({},d,{why:(d.why?d.why+' · ':'')+h}):d;};
     wrapped._ps=true;window.liveExSuggestDetail=wrapped;
   }
-  Object.assign(window,{progressRulesBarHTML,progressSetProfile,PROGRESS_RULE_PROFILES,progressRulesFor,progressSafety,progressStrengthApply,progressStrengthRecs});
+  Object.assign(window,{readinessScore,readinessBand,readinessHistory,readinessHTML,progressRulesBarHTML,progressSetProfile,PROGRESS_RULE_PROFILES,progressRulesFor,progressSafety,progressStrengthApply,progressStrengthRecs});
 })();
