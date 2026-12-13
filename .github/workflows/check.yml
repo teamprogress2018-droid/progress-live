@@ -1023,6 +1023,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_volume.js
 
+      - name: Progress Strength AI etap 7 — zmęczenie i stagnacja
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_fatigue.js
+
       - name: 6d3j2. Progress Readiness — opcjonalny check-in na Dzisiaj, wiadomość do trenera, zapis w treningu
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_readiness_ui.js

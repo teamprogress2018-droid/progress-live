@@ -126,6 +126,7 @@
         row.setAttribute('data-pd-plan',info.plan?info.plan.id:'');
         row.setAttribute('data-pd-plankg',info.planKg==null?'':String(info.planKg));
       });
+      if(typeof window.progressFatigueHTML==='function'){try{panel.insertAdjacentHTML('beforeend',window.progressFatigueHTML(clientId));}catch(e){}}
       if(typeof window.progressVolumeHTML==='function'){try{panel.insertAdjacentHTML('beforeend',window.progressVolumeHTML(clientId));}catch(e){}}
       panel.insertAdjacentHTML('beforeend',historyHTML(clientId));
       return panel.outerHTML;
