@@ -1328,7 +1328,9 @@ function cwLoggedExercises(cw){
     name:ex.name||'',plannedName:ex.plannedName||ex.name||'',exerciseId:ex.exerciseId||'',loadUnit:ex.loadUnit||'kg',
     plannedSets:((cw.planSnapshot||[])[i]?.sets||[]),
     sets:(ex.sets||[]).filter(s=>s.done).map(s=>({setNo:s.setNo,kg:s.kg||'',reps:s.reps||'',rir:s.rir||'',rirReported:!!s.rirReported,kind:s.kind||'work',confirmed:true})),
-    skipped:!!ex.skipped,skipReason:ex.skipReason||'',approvedAlternatives:(ex.approvedAlts||[]).slice()
+    skipped:!!ex.skipped,skipReason:ex.skipReason||'',approvedAlternatives:(ex.approvedAlts||[]).slice(),
+    // Progress Strength AI (etap 3): prosta ocena wysiłku po ćwiczeniu (easy|ok|hard) — nie jest pomiarem RIR.
+    ...(['easy','ok','hard'].includes(ex.effort)?{effort:ex.effort}:{})
   }));
 }
 function cwBuildRecord(cw,status){

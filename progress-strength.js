@@ -8,6 +8,8 @@
  *  - S5  dostępny skok ciężaru za duży względem obecnego (np. +2,5 kg przy 10 kg = 25%) → najpierw powtórzenia,
  *  - S6  wymagany przez trenera zapas RIR większy niż w ostatnim treningu → nie dokładamy ciężaru,
  *  - S8  ćwiczenie bez ciężaru (masa ciała) → zamiast „dodaj ciężar” powtórzenia albo trudniejszy wariant od trenera,
+ *  - S9  ostatnio ocena „bardzo ciężko” (prosta ocena wysiłku, etap 3) → nie dokładamy ciężaru,
+ *  Podpowiedź (bez zmiany akcji): 2× z rzędu „za lekko” w górnym zakresie bez RIR → facts.effortHint dla trenera.
  *  - S7  ostatni trening tego ćwiczenia ponad 4 tygodnie temu (powrót po przerwie) → najpierw ten sam albo lżejszy ciężar.
  * Reguły trenera mogą TYLKO zaostrzyć decyzję silnika (nigdy nie zamieniają „utrzymaj” na „dodaj ciężar”).
  * Żadnych zmian w planie ani w historii — to wyłącznie rekomendacja dla trenera.
@@ -30,6 +32,7 @@
     S5:'Skok +{step} kg to {pct}% obecnego ciężaru (limit {max}%) — najpierw 1–2 powtórzenia ponad zakres albo mniejszy skok.',
     S6:'Ostatnio RIR {rir}, a reguła wymaga zapasu co najmniej {need} — utrzymaj ciężar.',
     S8:'Ćwiczenie bez zewnętrznego ciężaru — dodaj powtórzenia albo wybierz trudniejszy wariant.',
+    S9:'Ostatnio klient ocenił to ćwiczenie jako „bardzo ciężko” — utrzymaj ciężar.',
     S7:'Ostatni trening tego ćwiczenia {days} dni temu — po przerwie najpierw ten sam albo lżejszy ciężar.'
   };
   const num=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return Number.isFinite(x)?x:null;};
@@ -61,7 +64,7 @@
 
   /** Stan bezpieczeństwa ćwiczenia z zapisanych treningów (nic nie zmienia, tylko czyta). */
   function progressSafety(clientId,item,opts){
-    const out={pain:false,painAt:'',lowReadiness:false,partial:false,daysSince:null};
+    const out={pain:false,painAt:'',lowReadiness:false,partial:false,daysSince:null,efforts:[]};
     if(!clientId||!item)return out;
     // window.PS_NOW — tylko testy ze stałymi datami (np. test_live_ex_cue_ui.js).
     const now=(opts&&opts.now)||Number(window.PS_NOW)||Date.now();
@@ -78,6 +81,8 @@
       const later=withEx.find(s=>tsOf(s)>tsOf(painSess)&&!painIn(s)&&(s.exercises||[]).some(e=>exMatches(e,item)&&!e.skipped&&(e.sets||[]).length));
       if(!later){out.pain=true;out.painAt=String(painSess.date||'').slice(0,10);}
     }
+    // Prosta ocena wysiłku z ostatnich treningów tego ćwiczenia (najnowsza pierwsza).
+    out.efforts=withEx.slice(0,3).map(s=>{const e=(s.exercises||[]).find(x=>exMatches(x,item));return e&&e.effort||'';});
     if(last){
       out.daysSince=Math.floor((now-tsOf(last))/DAY);
       const r=last.planSnapshot&&last.planSnapshot.readiness;
@@ -108,7 +113,17 @@
       return out;
     };
     if(safety.pain)return set('KONSULTACJA','S1',{load:'hold',reps:'hold',consult:true});
-    if(rec.action!=='DODAJ CIĘŻAR')return out;
+    const eff=Array.isArray(safety.efforts)?safety.efforts:[];
+    if(rec.action!=='DODAJ CIĘŻAR'){
+      // Podpowiedź z prostej oceny: tylko gdy brak RIR, 2 ostatnie „za lekko”, górny zakres i ten sam ciężar. Akcja bez zmian — decyduje trener.
+      const tgt=num(f.target),lk=num(f.lastKg);
+      const snaps0=c.item&&c.item.series&&Array.isArray(c.item.series.snapshots)?c.item.series.snapshots:[];
+      const atTop=k=>{const t=snaps0[snaps0.length-1-k]&&snaps0[snaps0.length-1-k].topSet;return !!(t&&num(t.kg)===lk&&num(t.reps)!=null&&tgt!=null&&num(t.reps)>=tgt);};
+      if(!f.rirKnown&&eff[0]==='easy'&&eff[1]==='easy'&&lk>0&&atTop(0)&&atTop(1)&&!safety.lowReadiness&&!safety.partial&&!(safety.daysSince>28))
+        f.effortHint='2 ostatnie treningi: „za lekko” w górnym zakresie powtórzeń — możesz rozważyć zwiększenie ciężaru (ocena klienta, nie pomiar RIR).';
+      return out;
+    }
+    if(eff[0]==='hard')return set('UTRZYMAJ','S9',{load:'hold',reps:'hold'});
     if(safety.lowReadiness)return set('UTRZYMAJ','S2',{load:'hold',reps:'hold'});
     if(safety.partial)return set('UTRZYMAJ','S3',{load:'hold',reps:'hold'});
     if(safety.daysSince!=null&&safety.daysSince>28)return set('UTRZYMAJ','S7',{load:'hold',reps:'hold'},{days:safety.daysSince});
@@ -150,7 +165,9 @@
       :`Ciężar w górę po ${r.sessionsAtTop} ${r.sessionsAtTop===1?'treningu':'treningach'} z rzędu w górnym zakresie, przy zapasie ≥ ${String(r.targetRir).replace('.',',')} powt.`+(r.maxStepPct!=null?`, skok ≤ ${String(r.maxStepPct).replace('.',',')}%.`:'.');
     return `<div class="cp-ps-rules" data-ps-rules><span class="cp-ps-lbl">Reguły progresji:</span>${Object.keys(PROGRESS_RULE_PROFILES).map(k=>
       `<button type="button" class="btn btn-sm ${k===r.profile?'btn-primary':'btn-ghost'}" data-act="ps-profile" data-act-stop-prop data-cid="${esc(client.id)}" data-p="${k}" aria-pressed="${k===r.profile}">${esc(PROGRESS_RULE_PROFILES[k].label)}</button>`).join('')}
-      <span class="cp-ps-desc" data-ps-desc>${esc(desc)} Ból zawsze wstrzymuje sugestię.</span></div>`;
+      <span class="cp-ps-desc" data-ps-desc>${esc(desc)} Ból zawsze wstrzymuje sugestię.</span>
+      <button type="button" class="btn btn-sm btn-ghost cp-ps-effort" data-act="ps-effort" data-act-stop-prop data-cid="${esc(client.id)}" aria-pressed="${client.effortAsk!=='off'}">${client.effortAsk==='off'?'Ocena wysiłku po ćwiczeniu: wyłączona':'Ocena wysiłku po ćwiczeniu: włączona'}</button>
+      <span class="cp-ps-desc">Klient w wyglądzie Prostym po ukończonym ćwiczeniu może zaznaczyć „za lekko / odpowiednio / bardzo ciężko” (opcjonalnie, to nie jest RIR).</span></div>`;
   }
   async function progressSetProfile(cid,p){
     const c=(window.CL||[]).find(x=>x&&x.id===cid);if(!c||!PROGRESS_RULE_PROFILES[p])return;
@@ -163,6 +180,22 @@
     if(panel&&typeof cpProgressDecisionsHtml==='function'){const h=cpProgressDecisionsHtml(cid);const t=document.createElement('div');t.innerHTML=h;if(t.firstElementChild)panel.replaceWith(t.firstElementChild);}
   }
   if(typeof uiAction==='function')uiAction('ps-profile',d=>{progressSetProfile(d.cid,d.p);});
+  async function progressToggleEffort(cid){
+    const c=(window.CL||[]).find(x=>x&&x.id===cid);if(!c)return;
+    const prev=c.effortAsk;
+    if(prev==='off')delete c.effortAsk;else c.effortAsk='off';
+    let ok=false;try{ok=typeof persistById==='function'?!!(await persistById('clients',c)):false;}catch(e){ok=false;}
+    if(!ok){if(prev)c.effortAsk=prev;else delete c.effortAsk;if(typeof notify==='function')notify('Nie udało się zapisać — sprawdź połączenie');return;}
+    const panel=document.querySelector('.cp-pd-panel');
+    if(panel&&typeof cpProgressDecisionsHtml==='function'){const t=document.createElement('div');t.innerHTML=cpProgressDecisionsHtml(cid);if(t.firstElementChild)panel.replaceWith(t.firstElementChild);}
+  }
+  if(typeof uiAction==='function')uiAction('ps-effort',d=>{progressToggleEffort(d.cid);});
 
+  // Podpowiedź z oceny wysiłku w „Dlaczego” (Trening Live i karta klienta) — bez zmiany decyzji.
+  if(typeof window.liveExSuggestDetail==='function'&&!window.liveExSuggestDetail._ps){
+    const base=window.liveExSuggestDetail;
+    const wrapped=function(rec,ex){const d=base.apply(this,arguments)||{};const h=rec&&rec.facts&&rec.facts.effortHint;return h?Object.assign({},d,{why:(d.why?d.why+' · ':'')+h}):d;};
+    wrapped._ps=true;window.liveExSuggestDetail=wrapped;
+  }
   Object.assign(window,{progressRulesBarHTML,progressSetProfile,PROGRESS_RULE_PROFILES,progressRulesFor,progressSafety,progressStrengthApply,progressStrengthRecs});
 })();

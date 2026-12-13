@@ -392,6 +392,7 @@
       <div class="cs-ex-scroll"><div class="cs-s-rest-body">
         <div class="cs-s-rest-top"><h2 class="cs-s-rest-h">Przerwa</h2>${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}</div>
         ${saved?`<p class="cs-s-saved" data-cs-s-saved role="status">${ico('check',18)}<span>Zapisano serię · ${esc(saved)}</span></p>`:''}
+        ${change&&lastEx&&(lastEx.sets||[]).length&&(lastEx.sets||[]).every(x=>x.done)&&typeof cgsEffortHTML==='function'?cgsEffortHTML(cw,lastEx):''}
         <div class="cs-rest-ring cs-s-ring${paused?' is-paused':''}" data-cs-rest-ring>
           <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="92" class="cs-ring-bg"/><circle cx="100" cy="100" r="92" class="cs-ring-arc" data-cs-rest-arc stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)"/></svg>
           <div class="cs-rest-ring-in"><div class="cw-rest-num cs-rest-clock" id="cw-rest-num" role="timer" aria-label="Pozostały czas przerwy">${mmss(cw.restLeft)}</div>
@@ -754,4 +755,38 @@
 
   Object.assign(window,{cgsBeginnerDefault,cgsOn,cgsTodayHTML:todayHTML,cgsExerciseHTML:exerciseHTML,cgsRestHTML:restHTML,cgsFinishHTML:finishHTML,cgsFinish,
     cgsRestPause,cgsRestResume,cgsRestAdd,cgsMode,cgsPref,cgsSelfSet,cgsSelfCardHTML:selfCardHTML,cgsReady,cgsEditLast,cgsBackToRest:backToRest,cgsRecords:records,cgsTrainerCardHTML:trainerCardHTML,cgsTrainerGen:trainerGen});
+})();
+
+/* Progress Strength AI — etap 3: prosta ocena wysiłku po ukończonym ćwiczeniu (wygląd Prosty).
+ * Raz na ćwiczenie, na ekranie przerwy, opcjonalnie (bez blokowania przerwy). Trener wyłącza: client.effortAsk==='off'.
+ * Odpowiedź zapisuje się w ćwiczeniu sesji jako `effort` (easy|ok|hard) — nie jest pomiarem RIR. */
+(function(){
+  'use strict';
+  const EFFORT=[['easy','Za lekko'],['ok','Odpowiednio'],['hard','Bardzo ciężko']];
+  function effortOn(){
+    const c=(window.CL||[]).find(x=>x&&x.id===window._clientId)||null;
+    return !(c&&c.effortAsk==='off');
+  }
+  function cgsEffortHTML(cw,ex){
+    if(!effortOn()||!ex)return '';
+    const idx=(cw.exercises||[]).indexOf(ex);
+    const esc=s=>typeof csEsc==='function'?csEsc(s):String(s==null?'':s);
+    return `<div class="cs-s-effort" data-cs-effort-box role="group" aria-label="Jak było ćwiczenie ${esc(ex.name||'')}?">
+      <p class="cs-s-effort-q">Jak było? <span>${esc(ex.name||'')}</span></p>
+      <div class="cs-s-effort-btns">${EFFORT.map(([k,l])=>`<button type="button" class="cs-btn cs-btn-secondary${ex.effort===k?' is-on':''}" data-cs-effort="${k}" data-cs-effort-ex="${idx}" aria-pressed="${ex.effort===k}">${l}</button>`).join('')}</div>
+    </div>`;
+  }
+  function cgsSetEffort(idx,val){
+    const cw=window._cw;const ex=cw&&(cw.exercises||[])[idx];if(!ex||!EFFORT.some(e=>e[0]===val))return;
+    ex.effort=ex.effort===val?'':val;
+    try{if(typeof cwWriteLocal==='function')cwWriteLocal(cw);}catch(e){}
+    try{if(typeof cwQueuePersist==='function')cwQueuePersist(cw,'in_progress');}catch(e){}
+    document.querySelectorAll('[data-cs-effort]').forEach(b=>{const on=b.getAttribute('data-cs-effort')===ex.effort;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest?e.target.closest('[data-cs-effort]'):null;
+    if(!b)return;
+    cgsSetEffort(Number(b.getAttribute('data-cs-effort-ex')),b.getAttribute('data-cs-effort'));
+  });
+  Object.assign(window,{cgsEffortHTML,cgsSetEffort});
 })();
