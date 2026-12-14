@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-07T15:54:46.264Z",
+ "generatedAt": "2026-12-14T21:20:50.710Z",
  "sources": {
   "pubmed": "ok",
   "europepmc": "ok",
@@ -215,10 +215,10 @@
    "hint": "",
    "studyIds": [
     "41343037",
-    "35015560",
     "27433992",
     "35044672",
-    "20300012"
+    "35015560",
+    "30153194"
    ],
    "answer": null,
    "answerKey": "",
@@ -230,8 +230,8 @@
    "q": "Czy trening do upadku jest konieczny?",
    "hint": "",
    "studyIds": [
-    "38970765",
     "36334240",
+    "38970765",
     "33497853",
     "40249908"
    ],
@@ -245,8 +245,8 @@
    "q": "Ile razy w tygodniu trenować daną partię mięśniową?",
    "hint": "",
    "studyIds": [
-    "27102172",
     "30558493",
+    "27102172",
     "29324578"
    ],
    "answer": null,
@@ -260,10 +260,10 @@
    "hint": "",
    "studyIds": [
     "28834797",
-    "29043659",
-    "25530577",
     "33433148",
-    "39558011"
+    "36199287",
+    "26848545",
+    "29564973"
    ],
    "answer": null,
    "answerKey": "",
@@ -293,7 +293,8 @@
    "studyIds": [
     "28641044",
     "28933024",
-    "26605807"
+    "26605807",
+    "22152083"
    ],
    "answer": null,
    "answerKey": "",
@@ -306,10 +307,10 @@
    "hint": "",
    "studyIds": [
     "28834797",
-    "29043659",
+    "42366614",
     "39558011",
     "29564973",
-    "30946276"
+    "35187867"
    ],
    "answer": null,
    "answerKey": "",
@@ -323,9 +324,8 @@
    "studyIds": [
     "35044672",
     "28497285",
-    "25268290",
-    "31440169",
-    "36727999"
+    "36727999",
+    "28401310"
    ],
    "answer": null,
    "answerKey": "",
@@ -337,11 +337,11 @@
    "q": "Jak bezpiecznie budować siłę u osób starszych?",
    "hint": "",
    "studyIds": [
-    "37875170",
+    "38350303",
+    "32740889",
+    "41212331",
     "31343601",
-    "35805870",
-    "37571361",
-    "36497565"
+    "37774931"
    ],
    "answer": null,
    "answerKey": "",
@@ -353,9 +353,9 @@
    "q": "Czy RPE, RIR i autoregulacja pomagają w progresji siły?",
    "hint": "",
    "studyIds": [
-    "35954603",
+    "35380511",
     "36178597",
-    "34793506",
+    "35954603",
     "34069249",
     "40249908"
    ],
@@ -369,11 +369,11 @@
    "q": "Jak łączyć cardio z treningiem siłowym?",
    "hint": "Wyjaśnij efekt interferencji i od czego zależy (rodzaj cardio, objętość, odstęp czasowy, cel klienta).",
    "studyIds": [
-    "38887616",
+    "35476184",
     "34757594",
-    "22002517",
-    "40405489",
-    "37875170"
+    "37847373",
+    "38887616",
+    "22002517"
    ],
    "answer": null,
    "answerKey": "",
@@ -388,7 +388,6 @@
     "36981649",
     "30733142",
     "26243014",
-    "38760916",
     "30649897"
    ],
    "answer": null,
@@ -403,9 +402,9 @@
    "studyIds": [
     "39724371",
     "37695493",
-    "40405489",
-    "38031812",
-    "38784482"
+    "40866968",
+    "37028708",
+    "40405489"
    ],
    "answer": null,
    "answerKey": "",
@@ -421,7 +420,7 @@
     "40713949",
     "37676198",
     "37555441",
-    "36537288"
+    "32897239"
    ],
    "answer": null,
    "answerKey": "",
@@ -433,11 +432,11 @@
    "q": "Czy HIIT jest dobry dla początkującego z nadwagą?",
    "hint": "Nie odpowiadaj samym protokołem (np. „zrób Tabatę”). Wyjaśnij: czym HIIT różni się od Tabaty, jak sprawdzić bazę wydolnościową i gotowość klienta, jaki prostszy wariant wybrać na start, jak kontrolować RPE, tętno i regenerację oraz kiedy zacząć od spokojnego cardio.",
    "studyIds": [
-    "36981649",
-    "30733142",
     "28401638",
-    "29127602",
-    "24144531"
+    "32344773",
+    "29589408",
+    "34831659",
+    "34399677"
    ],
    "answer": null,
    "answerKey": "",
@@ -449,11 +448,11 @@
    "q": "HIIT czy spokojne cardio – co wybrać?",
    "hint": "",
    "studyIds": [
-    "36981649",
-    "30733142",
-    "28401638",
-    "28513103",
-    "24144531"
+    "30765340",
+    "39977401",
+    "38718488",
+    "32344773",
+    "30685470"
    ],
    "answer": null,
    "answerKey": "",
@@ -465,11 +464,11 @@
    "q": "Czym jest Tabata i kiedy ma sens?",
    "hint": "Oryginalny protokół Tabaty to wysiłek supramaksymalny (ok. 170% VO2max) – odróżnij go od popularnych „tabat” z ćwiczeniami. Opisz tylko to, co podają źródła.",
    "studyIds": [
-    "26243014",
-    "28513103",
-    "31904713",
-    "37939367",
-    "38760916"
+    "32344773",
+    "31401727",
+    "38495758",
+    "33423603",
+    "32034701"
    ],
    "answer": null,
    "answerKey": "",
@@ -482,10 +481,10 @@
    "hint": "",
    "studyIds": [
     "30685470",
-    "29127602",
-    "31904713",
-    "27797726",
-    "24144531"
+    "36562212",
+    "34171293",
+    "34886337",
+    "28471050"
    ],
    "answer": null,
    "answerKey": "",
@@ -497,11 +496,11 @@
    "q": "Ile białka potrzebuje osoba trenująca siłowo?",
    "hint": "",
    "studyIds": [
-    "35187864",
     "28698222",
-    "28642676",
     "38350303",
-    "36235862"
+    "37571361",
+    "33670701",
+    "28642676"
    ],
    "answer": null,
    "answerKey": "",
@@ -513,11 +512,11 @@
    "q": "Czy kreatyna działa i komu ją rozważyć?",
    "hint": "",
    "studyIds": [
+    "34836013",
     "37432300",
     "39519498",
-    "34199420",
     "39074168",
-    "24576864"
+    "42141930"
    ],
    "answer": null,
    "answerKey": "",
@@ -530,9 +529,7 @@
    "hint": "",
    "studyIds": [
     "34623696",
-    "29596307",
-    "24092765",
-    "26817506"
+    "28166780"
    ],
    "answer": null,
    "answerKey": "",
@@ -545,10 +542,10 @@
    "hint": "",
    "studyIds": [
     "33388079",
-    "38674836",
-    "35616851",
     "30926628",
-    "29527137"
+    "29527137",
+    "29876876",
+    "40478455"
    ],
    "answer": null,
    "answerKey": "",
@@ -560,11 +557,11 @@
    "q": "Czy pora posiłku po treningu (okno anaboliczne) ma znaczenie?",
    "hint": "",
    "studyIds": [
-    "40647175",
     "28919842",
+    "40647175",
     "24477298",
-    "41470882",
-    "32321161"
+    "32321161",
+    "41470882"
    ],
    "answer": null,
    "answerKey": "",
@@ -575,9 +572,7 @@
    "category": "anatomia",
    "q": "Ćwiczenia wielostawowe czy izolowane?",
    "hint": "",
-   "studyIds": [
-    "31473806"
-   ],
+   "studyIds": [],
    "answer": null,
    "answerKey": "",
    "answeredAt": null
@@ -589,7 +584,7 @@
    "hint": "",
    "studyIds": [
     "39232439",
-    "41316621"
+    "30980922"
    ],
    "answer": null,
    "answerKey": "",
@@ -602,10 +597,10 @@
    "hint": "",
    "studyIds": [
     "40570881",
+    "30580468",
+    "37015016",
     "33977835",
-    "40911904",
-    "39959841",
-    "41055237"
+    "40911904"
    ],
    "answer": null,
    "answerKey": "",
@@ -618,9 +613,7 @@
    "hint": "",
    "studyIds": [
     "36232010",
-    "34743671",
-    "32252103",
-    "40921430"
+    "32252103"
    ],
    "answer": null,
    "answerKey": "",
@@ -632,11 +625,11 @@
    "q": "Czy trening równowagi zmniejsza ryzyko upadków u seniorów?",
    "hint": "",
    "studyIds": [
-    "30703272",
-    "38833257",
-    "27707740",
-    "22972103",
-    "34910151"
+    "37736087",
+    "34819097",
+    "41566097",
+    "28771109",
+    "31987246"
    ],
    "answer": null,
    "answerKey": "",
@@ -648,11 +641,11 @@
    "q": "Czy trening plyometryczny poprawia skoczność i szybkość?",
    "hint": "",
    "studyIds": [
-    "39649565",
-    "31426481",
-    "36625965",
-    "41211139",
-    "38900173"
+    "40300007",
+    "33419178",
+    "37897637",
+    "40469857",
+    "32874101"
    ],
    "answer": null,
    "answerKey": "",
@@ -665,10 +658,10 @@
    "hint": "",
    "studyIds": [
     "23284879",
-    "38684137",
     "32560185",
-    "32669487",
-    "36750662"
+    "35755428",
+    "37092047",
+    "32669487"
    ],
    "answer": null,
    "answerKey": "",
@@ -680,10 +673,10 @@
    "q": "Czy rozciąganie przed treningiem obniża siłę?",
    "hint": "",
    "studyIds": [
-    "42476526",
     "38455430",
-    "26642915",
+    "42476526",
     "22316148",
+    "26642915",
     "34025459"
    ],
    "answer": null,
@@ -697,10 +690,10 @@
    "hint": "",
    "studyIds": [
     "35708888",
+    "33144349",
     "37462808",
-    "36051910",
-    "38233280",
-    "33596885"
+    "29352373",
+    "36051910"
    ],
    "answer": null,
    "answerKey": "",
@@ -712,8 +705,8 @@
    "q": "Czy deload lub przerwa w treningu są potrzebne?",
    "hint": "",
    "studyIds": [
-    "38274324",
-    "37393512"
+    "37163550",
+    "38274324"
    ],
    "answer": null,
    "answerKey": "",
@@ -725,9 +718,9 @@
    "q": "Czy zimna kąpiel po treningu przeszkadza w przyroście mięśni?",
    "hint": "",
    "studyIds": [
+    "35068365",
     "36527593",
     "33493991",
-    "35157264",
     "36744038",
     "39294614"
    ],
@@ -741,11 +734,11 @@
    "q": "Jak radzić sobie z zakwasami (DOMS)?",
    "hint": "",
    "studyIds": [
-    "33201156",
-    "34365084",
-    "33493991",
-    "38970118",
-    "38999792"
+    "34472118",
+    "33174301",
+    "37330781",
+    "42959749",
+    "43005223"
    ],
    "answer": null,
    "answerKey": "",
@@ -759,8 +752,7 @@
    "studyIds": [
     "23247672",
     "26423706",
-    "33917802",
-    "35320774"
+    "33917802"
    ],
    "answer": null,
    "answerKey": "",
@@ -772,11 +764,11 @@
    "q": "Czy ćwiczenia pomagają przy bólu krzyża?",
    "hint": "Trener nie diagnozuje i nie leczy. Wskaż czerwone flagi i kiedy odesłać do lekarza lub fizjoterapeuty.",
    "studyIds": [
+    "37468931",
+    "38513994",
+    "33960180",
     "34580864",
-    "26742533",
-    "28192789",
-    "40747709",
-    "33064878"
+    "36805624"
    ],
    "answer": null,
    "answerKey": "",
@@ -788,11 +780,11 @@
    "q": "Czy kobieta w ciąży może trenować siłowo?",
    "hint": "Zgoda lekarza prowadzącego jest warunkiem. Wymień przeciwwskazania i objawy przerwania wysiłku tylko, jeśli podają je źródła.",
    "studyIds": [
-    "32217980",
-    "40610191",
-    "30337460",
     "38140841",
-    "34478617"
+    "40700369",
+    "38593643",
+    "27282925",
+    "36045949"
    ],
    "answer": null,
    "answerKey": "",
@@ -807,8 +799,8 @@
     "39045713",
     "37662911",
     "37169370",
-    "29972281",
-    "37929629"
+    "37929629",
+    "34942594"
    ],
    "answer": null,
    "answerKey": "",
@@ -821,10 +813,10 @@
    "hint": "",
    "studyIds": [
     "35384731",
-    "26772611",
     "30001501",
+    "26772611",
     "24100287",
-    "40645751"
+    "30131332"
    ],
    "answer": null,
    "answerKey": "",
@@ -836,11 +828,11 @@
    "q": "Czy osoba z nadciśnieniem może trenować siłowo?",
    "hint": "Klient z nadciśnieniem potrzebuje zgody lekarza; trener nie zmienia leczenia.",
    "studyIds": [
-    "36853479",
-    "23525435",
-    "36604479",
-    "37121334",
-    "38887616"
+    "34140663",
+    "34560198",
+    "39956457",
+    "31450966",
+    "41508975"
    ],
    "answer": null,
    "answerKey": "",
@@ -850,124 +842,95 @@
  "recent": {
   "hipertrofia": [
    "41343037",
-   "41877354",
-   "41668861",
    "41712097",
+   "41877354",
+   "42141930",
    "41192799",
-   "42712402",
    "42144246",
-   "42879811"
+   "41668861",
+   "41951916"
   ],
   "sila": [
-   "42947012",
-   "42879592",
    "42141930",
-   "40632222",
-   "42141765",
-   "40925820",
    "41192799",
-   "41668861"
+   "41668861",
+   "41086999",
+   "40632222",
+   "41497267",
+   "42141765",
+   "40925820"
   ],
   "cardio": [
    "40632222",
-   "42552194",
-   "41731443",
-   "43097533",
    "42144246",
-   "41376381",
-   "41734815",
-   "41862856"
+   "41397488",
+   "42310923",
+   "41452037",
+   "42897943",
+   "41620493",
+   "41672742"
   ],
   "hiit": [
-   "41349798",
-   "41813532",
-   "42171971",
-   "41734815",
-   "42144088",
-   "42983508",
-   "41451127",
-   "41488919"
+   "41810896",
+   "41284779",
+   "42218635",
+   "41472874",
+   "41314272",
+   "40792614",
+   "42500209",
+   "42107552"
   ],
   "zywienie": [
-   "41891174",
-   "42141930",
    "42289790",
-   "42943005",
-   "42897966",
    "40971619",
-   "41433039",
-   "42884622"
+   "41891174",
+   "42300283",
+   "42356375",
+   "42255518",
+   "42326997",
+   "40640600"
   ],
   "anatomia": [
    "40744098",
+   "41460711",
    "41695769",
    "42315811",
-   "41460711",
    "41606964",
    "42217686",
    "42627823"
   ],
   "funkcjonalny": [
-   "41369729",
-   "42208412",
    "40957586",
-   "41144223",
-   "41733058",
-   "42502132",
    "40260904",
-   "42717379"
+   "41566097",
+   "42502132",
+   "41110662",
+   "41052754",
+   "41186016",
+   "40509570"
   ],
   "regeneracja": [
-   "41891174",
-   "40784513",
-   "42365952",
-   "41945263",
-   "41433039",
-   "41783703",
-   "41580212",
-   "41578071"
+   "41578562",
+   "41927173",
+   "42566231",
+   "42172262",
+   "41824810",
+   "41749466",
+   "41912373",
+   "42151331"
   ],
   "bezpieczenstwo": [
    "41065407",
-   "41363159",
-   "42642628",
-   "41820846",
    "41643247",
-   "42114864",
-   "42887271",
-   "40947085"
+   "42788594",
+   "42554266",
+   "41508975",
+   "41476427",
+   "40947085",
+   "42192475"
   ]
  },
  "studies": {
-  "20300012": {
-   "pmid": "20300012",
-   "doi": "10.1519/JSC.0b013e3181d4d436",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 156,
-   "title": "Single vs. multiple sets of resistance exercise for muscle hypertrophy: a meta-analysis.",
-   "journal": "Journal of strength and conditioning research",
-   "journalAbbr": "J Strength Cond Res",
-   "year": "2010",
-   "authors": "Krieger JW",
-   "authorCount": 1,
-   "pubTypes": [
-    "Comparative Study",
-    "Journal Article",
-    "Meta-Analysis",
-    "Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "a0c0b495dc87",
-   "categories": [
-    "hipertrofia"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "22002517": {
    "pmid": "22002517",
    "doi": "10.1519/JSC.0b013e31823a3e2d",
@@ -995,13 +958,40 @@
    "synth": null,
    "synthAt": null
   },
+  "22152083": {
+   "pmid": "22152083",
+   "doi": "10.1111/j.1475-097X.2011.01059.x",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 30,
+   "title": "Blood flow-restricted walking does not result in an accumulation of metabolites.",
+   "journal": "Clinical physiology and functional imaging",
+   "journalAbbr": "Clin Physiol Funct Imaging",
+   "year": "2012",
+   "authors": "Loenneke JP, Thrower AD, Balapur A i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "2b5218abf4cd",
+   "categories": [
+    "sila"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "22316148": {
    "pmid": "22316148",
    "doi": "10.1111/j.1600-0838.2012.01444.x",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 110,
+   "citedBy": 119,
    "title": "Does pre-exercise static stretching inhibit maximal muscular performance? A meta-analytical review.",
    "journal": "Scandinavian journal of medicine & science in sports",
    "journalAbbr": "Scand J Med Sci Sports",
@@ -1024,42 +1014,13 @@
    "synth": null,
    "synthAt": null
   },
-  "22972103": {
-   "pmid": "22972103",
-   "doi": "10.1002/14651858.CD007146.pub3",
-   "doiVerified": true,
-   "pmcid": "PMC8095069",
-   "openAccess": false,
-   "citedBy": 1442,
-   "title": "Interventions for preventing falls in older people living in the community.",
-   "journal": "The Cochrane database of systematic reviews",
-   "journalAbbr": "Cochrane Database Syst Rev",
-   "year": "2012",
-   "authors": "Gillespie LD, Robertson MC, Gillespie WJ i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Research Support, Non-U.S. Gov't",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "e59ddcc662f9",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "23247672": {
    "pmid": "23247672",
    "doi": "10.1249/MSS.0b013e318279a10a",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 772,
+   "citedBy": 877,
    "title": "Prevention, diagnosis, and treatment of the overtraining syndrome: joint consensus statement of the European College of Sport Science and the American College of Sports Medicine.",
    "journal": "Medicine and science in sports and exercise",
    "journalAbbr": "Med Sci Sports Exerc",
@@ -1110,62 +1071,6 @@
    "synth": null,
    "synthAt": null
   },
-  "23525435": {
-   "pmid": "23525435",
-   "doi": "10.1161/JAHA.112.004473",
-   "doiVerified": true,
-   "pmcid": "PMC3603230",
-   "openAccess": true,
-   "citedBy": 1060,
-   "title": "Exercise training for blood pressure: a systematic review and meta-analysis.",
-   "journal": "Journal of the American Heart Association",
-   "journalAbbr": "J Am Heart Assoc",
-   "year": "2013",
-   "authors": "Cornelissen VA, Smart NA",
-   "authorCount": 2,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Research Support, Non-U.S. Gov't",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "23a645958b6e",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "24092765": {
-   "pmid": "24092765",
-   "doi": "10.1123/ijsnem.2013-0054",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 76,
-   "title": "A systematic review of dietary protein during caloric restriction in resistance trained lean athletes: a case for higher intakes.",
-   "journal": "International journal of sport nutrition and exercise metabolism",
-   "journalAbbr": "Int J Sport Nutr Exerc Metab",
-   "year": "2014",
-   "authors": "Helms ER, Zinn C, Rowlands DS i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "a4c818a5f056",
-   "categories": [
-    "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "24100287": {
    "pmid": "24100287",
    "doi": "10.1136/bjsports-2013-092538",
@@ -1194,41 +1099,13 @@
    "synth": null,
    "synthAt": null
   },
-  "24144531": {
-   "pmid": "24144531",
-   "doi": "10.1136/bjsports-2013-092576",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 838,
-   "title": "High-intensity interval training in patients with lifestyle-induced cardiometabolic disease: a systematic review and meta-analysis.",
-   "journal": "British journal of sports medicine",
-   "journalAbbr": "Br J Sports Med",
-   "year": "2014",
-   "authors": "Weston KS, Wisløff U, Coombes JS",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "2d9b712bb63a",
-   "categories": [
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "24477298": {
    "pmid": "24477298",
    "doi": "10.3945/jn.113.185280",
    "doiVerified": true,
    "pmcid": "PMC4018950",
    "openAccess": true,
-   "citedBy": 276,
+   "citedBy": 294,
    "title": "Dietary protein distribution positively influences 24-h muscle protein synthesis in healthy adults.",
    "journal": "The Journal of nutrition",
    "journalAbbr": "J Nutr",
@@ -1247,90 +1124,6 @@
    "abstractHash": "eff99a99a089",
    "categories": [
     "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "24576864": {
-   "pmid": "24576864",
-   "doi": "10.1249/MSS.0000000000000220",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 152,
-   "title": "Creatine supplementation during resistance training in older adults-a meta-analysis.",
-   "journal": "Medicine and science in sports and exercise",
-   "journalAbbr": "Med Sci Sports Exerc",
-   "year": "2014",
-   "authors": "Devries MC, Phillips SM",
-   "authorCount": 2,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "66b6f237996d",
-   "categories": [
-    "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "25268290": {
-   "pmid": "25268290",
-   "doi": "10.1519/JSC.0000000000000712",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 81,
-   "title": "Systematic review and meta-analysis of linear and undulating periodized resistance training programs on muscular strength.",
-   "journal": "Journal of strength and conditioning research",
-   "journalAbbr": "J Strength Cond Res",
-   "year": "2015",
-   "authors": "Harries SK, Lubans DR, Callister R",
-   "authorCount": 3,
-   "pubTypes": [
-    "Comparative Study",
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "6836c9edd8e5",
-   "categories": [
-    "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "25530577": {
-   "pmid": "25530577",
-   "doi": "10.1080/17461391.2014.989922",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 160,
-   "title": "Muscular adaptations in low- versus high-load resistance training: A meta-analysis.",
-   "journal": "European journal of sport science",
-   "journalAbbr": "Eur J Sport Sci",
-   "year": "2016",
-   "authors": "Schoenfeld BJ, Wilson JM, Lowery RP i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "85819abf3292",
-   "categories": [
-    "hipertrofia"
    ],
    "synth": null,
    "synthAt": null
@@ -1446,34 +1239,6 @@
    "synth": null,
    "synthAt": null
   },
-  "26742533": {
-   "pmid": "26742533",
-   "doi": "10.1002/14651858.CD012004",
-   "doiVerified": true,
-   "pmcid": "PMC8761501",
-   "openAccess": false,
-   "citedBy": 249,
-   "title": "Motor control exercise for chronic non-specific low-back pain.",
-   "journal": "The Cochrane database of systematic reviews",
-   "journalAbbr": "Cochrane Database Syst Rev",
-   "year": "2016",
-   "authors": "Saragiotto BT, Maher CG, Yamato TP i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "283550baca40",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "26772611": {
    "pmid": "26772611",
    "doi": "10.1177/0363546515621554",
@@ -1502,31 +1267,29 @@
    "synth": null,
    "synthAt": null
   },
-  "26817506": {
-   "pmid": "26817506",
-   "doi": "10.3945/ajcn.115.119339",
+  "26848545": {
+   "pmid": "26848545",
+   "doi": "10.1519/JSC.0000000000001308",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 167,
-   "title": "Higher compared with lower dietary protein during an energy deficit combined with intense exercise promotes greater lean mass gain and fat mass loss: a randomized trial.",
-   "journal": "The American journal of clinical nutrition",
-   "journalAbbr": "Am J Clin Nutr",
+   "citedBy": 74,
+   "title": "Neuromuscular Adaptations After 2 and 4 Weeks of 80% Versus 30% 1 Repetition Maximum Resistance Training to Failure.",
+   "journal": "Journal of strength and conditioning research",
+   "journalAbbr": "J Strength Cond Res",
    "year": "2016",
-   "authors": "Longland TM, Oikawa SY, Mitchell CJ i in.",
-   "authorCount": 5,
+   "authors": "Jenkins ND, Housh TJ, Buckner SL i in.",
+   "authorCount": 10,
    "pubTypes": [
-    "Comparative Study",
     "Journal Article",
-    "Randomized Controlled Trial",
-    "Research Support, Non-U.S. Gov't"
+    "Randomized Controlled Trial"
    ],
    "evidence": "rct",
    "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "35c2cd90573c",
+   "abstractHash": "5a8cbbbfa05f",
    "categories": [
-    "zywienie"
+    "hipertrofia"
    ],
    "synth": null,
    "synthAt": null
@@ -1559,13 +1322,41 @@
    "synth": null,
    "synthAt": null
   },
+  "27282925": {
+   "pmid": "27282925",
+   "doi": "10.1007/s40279-016-0565-2",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 137,
+   "title": "Leisure-Time Physical Activity in Pregnancy and Maternal-Child Health: A Systematic Review and Meta-Analysis of Randomized Controlled Trials and Cohort Studies.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2017",
+   "authors": "da Silva SG, Ricardo LI, Evenson KR i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "71c34f248aa6",
+   "categories": [
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "27433992": {
    "pmid": "27433992",
    "doi": "10.1080/02640414.2016.1210197",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 410,
+   "citedBy": 445,
    "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis.",
    "journal": "Journal of sports sciences",
    "journalAbbr": "J Sports Sci",
@@ -1587,85 +1378,56 @@
    "synth": null,
    "synthAt": null
   },
-  "27707740": {
-   "pmid": "27707740",
-   "doi": "10.1136/bjsports-2016-096547",
+  "28166780": {
+   "pmid": "28166780",
+   "doi": "10.1186/s12937-017-0229-6",
    "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 730,
-   "title": "Exercise to prevent falls in older adults: an updated systematic review and meta-analysis.",
-   "journal": "British journal of sports medicine",
-   "journalAbbr": "Br J Sports Med",
+   "pmcid": "PMC5294725",
+   "openAccess": true,
+   "citedBy": 87,
+   "title": "Effect of a high protein diet and/or resistance exercise on the preservation of fat free mass during weight loss in overweight and obese older adults: a randomized controlled trial.",
+   "journal": "Nutrition journal",
+   "journalAbbr": "Nutr J",
    "year": "2017",
-   "authors": "Sherrington C, Michaleff ZA, Fairhall N i in.",
-   "authorCount": 10,
+   "authors": "Verreijen AM, Engberink MF, Memelink RG i in.",
+   "authorCount": 6,
    "pubTypes": [
     "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "84d7a155e305",
+   "abstractHash": "8ec251a77e4e",
    "categories": [
-    "funkcjonalny"
+    "zywienie"
    ],
    "synth": null,
    "synthAt": null
   },
-  "27797726": {
-   "pmid": "27797726",
-   "doi": "10.1136/bjsports-2015-095841",
+  "28401310": {
+   "pmid": "28401310",
+   "doi": "10.1007/s00421-017-3605-1",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 546,
-   "title": "Effects of high-intensity interval training on cardiometabolic health: a systematic review and meta-analysis of intervention studies.",
-   "journal": "British journal of sports medicine",
-   "journalAbbr": "Br J Sports Med",
+   "citedBy": 21,
+   "title": "The efficacy of periodised resistance training on neuromuscular adaptation in older adults.",
+   "journal": "European journal of applied physiology",
+   "journalAbbr": "Eur J Appl Physiol",
    "year": "2017",
-   "authors": "Batacan RB, Duncan MJ, Dalbo VJ i in.",
-   "authorCount": 5,
+   "authors": "Conlon JA, Newton RU, Tufano JJ i in.",
+   "authorCount": 8,
    "pubTypes": [
     "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "62c80082fb37",
+   "abstractHash": "793fe5158c40",
    "categories": [
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "28192789": {
-   "pmid": "28192789",
-   "doi": "10.7326/M16-2367",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 2225,
-   "title": "Noninvasive Treatments for Acute, Subacute, and Chronic Low Back Pain: A Clinical Practice Guideline From the American College of Physicians.",
-   "journal": "Annals of internal medicine",
-   "journalAbbr": "Ann Intern Med",
-   "year": "2017",
-   "authors": "Qaseem A, Wilt TJ, McLean RM i in.",
-   "authorCount": 13,
-   "pubTypes": [
-    "Journal Article",
-    "Practice Guideline"
-   ],
-   "evidence": "guideline",
-   "evidenceLabel": "Stanowisko / wytyczne",
-   "hasAbstract": true,
-   "abstractHash": "0fbb370933f3",
-   "categories": [
-    "bezpieczenstwo"
+    "sila"
    ],
    "synth": null,
    "synthAt": null
@@ -1698,6 +1460,33 @@
    "synth": null,
    "synthAt": null
   },
+  "28471050": {
+   "pmid": "28471050",
+   "doi": "10.1111/cpf.12433",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 29,
+   "title": "High-intensity interval training using whole-body exercises: training recommendations and methodological overview.",
+   "journal": "Clinical physiology and functional imaging",
+   "journalAbbr": "Clin Physiol Funct Imaging",
+   "year": "2019",
+   "authors": "Machado AF, Baker JS, Figueira Junior AJ i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Review"
+   ],
+   "evidence": "review",
+   "evidenceLabel": "Przegląd",
+   "hasAbstract": true,
+   "abstractHash": "76b32f3dc147",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "28497285": {
    "pmid": "28497285",
    "doi": "10.1007/s40279-017-0734-y",
@@ -1723,34 +1512,6 @@
    "categories": [
     "sila",
     "regeneracja"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "28513103": {
-   "pmid": "28513103",
-   "doi": "10.1111/obr.12536",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 220,
-   "title": "A systematic review and meta-analysis of interval training versus moderate-intensity continuous training on body adiposity.",
-   "journal": "Obesity reviews : an official journal of the International Association for the Study of Obesity",
-   "journalAbbr": "Obes Rev",
-   "year": "2017",
-   "authors": "Keating SE, Johnson NA, Mielke GI i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "444267c9db3c",
-   "categories": [
-    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -1838,6 +1599,34 @@
    "synth": null,
    "synthAt": null
   },
+  "28771109": {
+   "pmid": "28771109",
+   "doi": "10.1123/japa.2017-0078",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 25,
+   "title": "The Effects of the Pilates Training Method on Balance and Falls of Older Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Journal of aging and physical activity",
+   "journalAbbr": "J Aging Phys Act",
+   "year": "2018",
+   "authors": "Moreno-Segura N, Igual-Camacho C, Ballester-Gil Y i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "bcb5fb7da06e",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "28834797": {
    "pmid": "28834797",
    "doi": "10.1519/JSC.0000000000002200",
@@ -1921,63 +1710,6 @@
    "synth": null,
    "synthAt": null
   },
-  "29043659": {
-   "pmid": "29043659",
-   "doi": "10.1007/s40279-017-0795-y",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 391,
-   "title": "Magnitude of Muscle Strength and Mass Adaptations Between High-Load Resistance Training Versus Low-Load Resistance Training Associated with Blood-Flow Restriction: A Systematic Review and Meta-Analysis.",
-   "journal": "Sports medicine (Auckland, N.Z.)",
-   "journalAbbr": "Sports Med",
-   "year": "2018",
-   "authors": "Lixandrão ME, Ugrinowitsch C, Berton R i in.",
-   "authorCount": 8,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "75dfd9f29d10",
-   "categories": [
-    "hipertrofia",
-    "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "29127602": {
-   "pmid": "29127602",
-   "doi": "10.1007/s40279-017-0807-y",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 229,
-   "title": "Effect of High-Intensity Interval Training on Total, Abdominal and Visceral Fat Mass: A Meta-Analysis.",
-   "journal": "Sports medicine (Auckland, N.Z.)",
-   "journalAbbr": "Sports Med",
-   "year": "2018",
-   "authors": "Maillard F, Pereira B, Boisseau N",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "5e9124391343",
-   "categories": [
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "29324578": {
    "pmid": "29324578",
    "doi": "10.1519/JSC.0000000000002414",
@@ -2001,6 +1733,33 @@
    "abstractHash": "6c6572abed0e",
    "categories": [
     "hipertrofia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "29352373": {
+   "pmid": "29352373",
+   "doi": "10.1007/s40279-017-0832-x",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 158,
+   "title": "Sleep Interventions Designed to Improve Athletic Performance and Recovery: A Systematic Review of Current Approaches.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2018",
+   "authors": "Bonnar D, Bartel K, Kakoschke N i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "424fe43985d1",
+   "categories": [
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -2061,19 +1820,19 @@
    "synth": null,
    "synthAt": null
   },
-  "29596307": {
-   "pmid": "29596307",
-   "doi": "10.3390/nu10040423",
+  "29589408": {
+   "pmid": "29589408",
+   "doi": "10.23736/S0022-4707.18.08075-1",
    "doiVerified": true,
-   "pmcid": "PMC5946208",
-   "openAccess": true,
-   "citedBy": 100,
-   "title": "Resistance Training Prevents Muscle Loss Induced by Caloric Restriction in Obese Elderly Individuals: A Systematic Review and Meta-Analysis.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
-   "year": "2018",
-   "authors": "Sardeli AV, Komatsu TR, Mori MA i in.",
-   "authorCount": 5,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 61,
+   "title": "High-intensity interval training in overweight and obese children and adolescents: systematic review and meta-analysis.",
+   "journal": "The Journal of sports medicine and physical fitness",
+   "journalAbbr": "J Sports Med Phys Fitness",
+   "year": "2019",
+   "authors": "Thivel D, Masurier J, Baquet G i in.",
+   "authorCount": 8,
    "pubTypes": [
     "Journal Article",
     "Meta-Analysis",
@@ -2082,36 +1841,37 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "6eef567a05b4",
+   "abstractHash": "ccd74b7b5522",
    "categories": [
-    "zywienie"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "29972281": {
-   "pmid": "29972281",
-   "doi": "10.1002/pri.1721",
+  "29876876": {
+   "pmid": "29876876",
+   "doi": "10.1007/s40279-018-0939-8",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 62,
-   "title": "Effects of isometric, eccentric, or heavy slow resistance exercises on pain and function in individuals with patellar tendinopathy: A systematic review.",
-   "journal": "Physiotherapy research international : the journal for researchers and clinicians in physical therapy",
-   "journalAbbr": "Physiother Res Int",
+   "citedBy": 157,
+   "title": "The Effect of Acute Caffeine Ingestion on Endurance Performance: A Systematic Review and Meta-Analysis.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
    "year": "2018",
-   "authors": "Lim HY, Wong SH",
-   "authorCount": 2,
+   "authors": "Southward K, Rutherfurd-Markwick KJ, Ali A",
+   "authorCount": 3,
    "pubTypes": [
     "Journal Article",
+    "Meta-Analysis",
     "Systematic Review"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "ac16d30a8a87",
+   "abstractHash": "4ae7cc94aa52",
    "categories": [
-    "bezpieczenstwo"
+    "zywienie"
    ],
    "synth": null,
    "synthAt": null
@@ -2144,29 +1904,58 @@
    "synth": null,
    "synthAt": null
   },
-  "30337460": {
-   "pmid": "30337460",
-   "doi": "10.1136/bjsports-2018-100056",
+  "30131332": {
+   "pmid": "30131332",
+   "doi": "10.1136/bjsports-2018-099078",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 417,
-   "title": "2019 Canadian guideline for physical activity throughout pregnancy.",
+   "citedBy": 136,
+   "title": "Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries: a systematic review, qualitative analysis and meta-analysis.",
    "journal": "British journal of sports medicine",
    "journalAbbr": "Br J Sports Med",
    "year": "2018",
-   "authors": "Mottola MF, Davenport MH, Ruchat SM i in.",
-   "authorCount": 19,
+   "authors": "Lauersen JB, Andersen TE, Andersen LB",
+   "authorCount": 3,
    "pubTypes": [
     "Journal Article",
-    "Practice Guideline"
+    "Meta-Analysis",
+    "Systematic Review"
    ],
-   "evidence": "guideline",
-   "evidenceLabel": "Stanowisko / wytyczne",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "a807e67e1ac5",
+   "abstractHash": "95deca22ae28",
    "categories": [
     "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "30153194": {
+   "pmid": "30153194",
+   "doi": "10.1249/MSS.0000000000001764",
+   "doiVerified": true,
+   "pmcid": "PMC6303131",
+   "openAccess": true,
+   "citedBy": 200,
+   "title": "Resistance Training Volume Enhances Muscle Hypertrophy but Not Strength in Trained Men.",
+   "journal": "Medicine and science in sports and exercise",
+   "journalAbbr": "Med Sci Sports Exerc",
+   "year": "2019",
+   "authors": "Schoenfeld BJ, Contreras B, Krieger J i in.",
+   "authorCount": 7,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "eeb4fc10ddc0",
+   "categories": [
+    "hipertrofia"
    ],
    "synth": null,
    "synthAt": null
@@ -2195,6 +1984,33 @@
    "abstractHash": "5cb2f485f649",
    "categories": [
     "hipertrofia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "30580468": {
+   "pmid": "30580468",
+   "doi": "10.1111/sms.13375",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 127,
+   "title": "Isometric training and long-term adaptations: Effects of muscle length, intensity, and intent: A systematic review.",
+   "journal": "Scandinavian journal of medicine & science in sports",
+   "journalAbbr": "Scand J Med Sci Sports",
+   "year": "2019",
+   "authors": "Oranchuk DJ, Storey AG, Nelson AR i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "e1754e531b69",
+   "categories": [
+    "anatomia"
    ],
    "synth": null,
    "synthAt": null
@@ -2257,34 +2073,6 @@
    "synth": null,
    "synthAt": null
   },
-  "30703272": {
-   "pmid": "30703272",
-   "doi": "10.1002/14651858.CD012424.pub2",
-   "doiVerified": true,
-   "pmcid": "PMC6360922",
-   "openAccess": false,
-   "citedBy": 754,
-   "title": "Exercise for preventing falls in older people living in the community.",
-   "journal": "The Cochrane database of systematic reviews",
-   "journalAbbr": "Cochrane Database Syst Rev",
-   "year": "2019",
-   "authors": "Sherrington C, Fairhall NJ, Wallbank GK i in.",
-   "authorCount": 9,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "90744379f2bc",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "30733142": {
    "pmid": "30733142",
    "doi": "10.1016/j.jsams.2019.01.013",
@@ -2309,6 +2097,34 @@
    "abstractHash": "4878fadc0ac0",
    "categories": [
     "cardio",
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "30765340": {
+   "pmid": "30765340",
+   "doi": "10.1136/bjsports-2018-099928",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 85,
+   "title": "Is interval training the magic bullet for fat loss? A systematic review and meta-analysis comparing moderate-intensity continuous training with high-intensity interval training (HIIT).",
+   "journal": "British journal of sports medicine",
+   "journalAbbr": "Br J Sports Med",
+   "year": "2019",
+   "authors": "Viana RB, Naves JPA, Coswig VS i in.",
+   "authorCount": 7,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "d08fc8beeee1",
+   "categories": [
     "hiit"
    ],
    "synth": null,
@@ -2342,30 +2158,29 @@
    "synth": null,
    "synthAt": null
   },
-  "30946276": {
-   "pmid": "30946276",
-   "doi": "10.1519/JSC.0000000000003089",
+  "30980922": {
+   "pmid": "30980922",
+   "doi": "10.1016/j.exger.2019.03.012",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 83,
-   "title": "Comparison of Velocity-Based and Traditional Percentage-Based Loading Methods on Maximal Strength and Power Adaptations.",
-   "journal": "Journal of strength and conditioning research",
-   "journalAbbr": "J Strength Cond Res",
-   "year": "2020",
-   "authors": "Dorrell HF, Smith MF, Gee TI",
+   "citedBy": 28,
+   "title": "Effects of free weights and machine training on muscular strength in high-functioning older adults.",
+   "journal": "Experimental gerontology",
+   "journalAbbr": "Exp Gerontol",
+   "year": "2019",
+   "authors": "Schott N, Johnen B, Holfelder B",
    "authorCount": 3,
    "pubTypes": [
-    "Comparative Study",
     "Journal Article",
     "Randomized Controlled Trial"
    ],
    "evidence": "rct",
    "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "90533143c641",
+   "abstractHash": "1649dd5fcb61",
    "categories": [
-    "sila"
+    "anatomia"
    ],
    "synth": null,
    "synthAt": null
@@ -2398,99 +2213,46 @@
    "synth": null,
    "synthAt": null
   },
-  "31426481": {
-   "pmid": "31426481",
-   "doi": "10.3390/ijerph16162960",
+  "31401727": {
+   "pmid": "31401727",
+   "doi": "10.1007/s40279-019-01167-w",
    "doiVerified": true,
-   "pmcid": "PMC6720263",
-   "openAccess": true,
-   "citedBy": 48,
-   "title": "The Effect of Plyometric Training in Volleyball Players: A Systematic Review.",
-   "journal": "International journal of environmental research and public health",
-   "journalAbbr": "Int J Environ Res Public Health",
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 198,
+   "title": "The Effect of Low-Volume High-Intensity Interval Training on Body Composition and Cardiorespiratory Fitness: A Systematic Review and Meta-Analysis.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
    "year": "2019",
-   "authors": "Silva AF, Clemente FM, Lima R i in.",
-   "authorCount": 6,
+   "authors": "Sultana RN, Sabag A, Keating SE i in.",
+   "authorCount": 4,
    "pubTypes": [
     "Journal Article",
+    "Meta-Analysis",
     "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "4057b292c839",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "31440169": {
-   "pmid": "31440169",
-   "doi": "10.3389/fphys.2019.01023",
-   "doiVerified": true,
-   "pmcid": "PMC6692867",
-   "openAccess": true,
-   "citedBy": 13,
-   "title": "A Systematic Review of Meta-Analyses Comparing Periodized and Non-periodized Exercise Programs: Why We Should Go Back to Original Research.",
-   "journal": "Frontiers in physiology",
-   "journalAbbr": "Front Physiol",
-   "year": "2019",
-   "authors": "Afonso J, Rocha T, Nikolaidis PT i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Systematic Review",
-    "Journal Article"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "f0828b10314d",
-   "categories": [
-    "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "31473806": {
-   "pmid": "31473806",
-   "doi": "10.1007/s00421-019-04216-4",
-   "doiVerified": true,
-   "pmcid": "PMC6763531",
-   "openAccess": true,
-   "citedBy": 5,
-   "title": "Age-related changes to motor synergies in multi-joint and multi-finger manipulative skills: a meta-analysis.",
-   "journal": "European journal of applied physiology",
-   "journalAbbr": "Eur J Appl Physiol",
-   "year": "2019",
-   "authors": "Shafizadeh M, Sharifnezhad A, Wheat J",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "a0df19f52a22",
+   "abstractHash": "2fd6fa8be273",
    "categories": [
-    "anatomia"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "31904713": {
-   "pmid": "31904713",
-   "doi": "10.1519/JSC.0000000000003255",
+  "31450966": {
+   "pmid": "31450966",
+   "doi": "10.1177/2047487319871233",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 50,
-   "title": "Effects of High-Intensity Interval Training in Combat Sports: A Systematic Review with Meta-Analysis.",
-   "journal": "Journal of strength and conditioning research",
-   "journalAbbr": "J Strength Cond Res",
+   "citedBy": 14,
+   "title": "The effect of exercise training on blood pressure in African and Asian populations: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "European journal of preventive cardiology",
+   "journalAbbr": "Eur J Prev Cardiol",
    "year": "2020",
-   "authors": "Vasconcelos BB, Protzen GV, Galliano LM i in.",
+   "authors": "Bersaoui M, Baldew SM, Cornelis N i in.",
    "authorCount": 5,
    "pubTypes": [
     "Journal Article",
@@ -2500,37 +2262,65 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "8f8c695eae7c",
+   "abstractHash": "7a963bacbb47",
    "categories": [
-    "hiit"
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
   },
-  "32217980": {
-   "pmid": "32217980",
-   "doi": "10.1097/AOG.0000000000003772",
+  "31987246": {
+   "pmid": "31987246",
+   "doi": "10.1016/j.ctim.2019.102232",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 492,
-   "title": "Physical Activity and Exercise During Pregnancy and the Postpartum Period: ACOG Committee Opinion, Number 804.",
-   "journal": "Obstetrics and gynecology",
-   "journalAbbr": "Obstet Gynecol",
+   "citedBy": 26,
+   "title": "Pilates exercise and postural balance in older adults: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Complementary therapies in medicine",
+   "journalAbbr": "Complement Ther Med",
    "year": "2020",
-   "authors": "",
-   "authorCount": 0,
+   "authors": "Casonatto J, Yamacita CM",
+   "authorCount": 2,
    "pubTypes": [
-    "Consensus Statement",
     "Journal Article",
-    "Practice Guideline"
+    "Meta-Analysis",
+    "Systematic Review"
    ],
-   "evidence": "guideline",
-   "evidenceLabel": "Stanowisko / wytyczne",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "84c8ccbe7346",
+   "abstractHash": "cf49c935b316",
    "categories": [
-    "bezpieczenstwo"
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "32034701": {
+   "pmid": "32034701",
+   "doi": "10.1007/s40279-020-01264-1",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 45,
+   "title": "Effect of High-Intensity Interval Training Versus Sprint Interval Training on Time-Trial Performance: A Systematic Review and Meta-analysis.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2020",
+   "authors": "Rosenblat MA, Perrotta AS, Thomas SG",
+   "authorCount": 3,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "df3cd3dccc67",
+   "categories": [
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -2590,6 +2380,34 @@
    "synth": null,
    "synthAt": null
   },
+  "32344773": {
+   "pmid": "32344773",
+   "doi": "10.3390/ijerph17082955",
+   "doiVerified": true,
+   "pmcid": "PMC7215828",
+   "openAccess": true,
+   "citedBy": 94,
+   "title": "High Intensity Interval Training (HIIT) Improves Cardiorespiratory Fitness (CRF) in Healthy, Overweight and Obese Adolescents: A Systematic Review and Meta-Analysis of Controlled Studies.",
+   "journal": "International journal of environmental research and public health",
+   "journalAbbr": "Int J Environ Res Public Health",
+   "year": "2020",
+   "authors": "Martin-Smith R, Cox A, Buchan DS i in.",
+   "authorCount": 6,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "3bd86dc80e0d",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "32560185": {
    "pmid": "32560185",
    "doi": "10.3390/ijerph17124306",
@@ -2645,47 +2463,19 @@
    "synth": null,
    "synthAt": null
   },
-  "33064878": {
-   "pmid": "33064878",
-   "doi": "10.1002/ejp.1679",
-   "doiVerified": true,
-   "pmcid": "PMC7839780",
-   "openAccess": true,
-   "citedBy": 350,
-   "title": "Evidence-based treatment recommendations for neck and low back pain across Europe: A systematic review of guidelines.",
-   "journal": "European journal of pain (London, England)",
-   "journalAbbr": "Eur J Pain",
-   "year": "2021",
-   "authors": "Corp N, Mansell G, Stynes S i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Research Support, Non-U.S. Gov't",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "1d661e62a990",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "33201156": {
-   "pmid": "33201156",
-   "doi": "10.1519/JSC.0000000000003878",
+  "32740889": {
+   "pmid": "32740889",
+   "doi": "10.1007/s40279-020-01331-7",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 58,
-   "title": "Exercise-Induced Muscle Damage During the Menstrual Cycle: A Systematic Review and Meta-Analysis.",
-   "journal": "Journal of strength and conditioning research",
-   "journalAbbr": "J Strength Cond Res",
-   "year": "2021",
-   "authors": "Romero-Parra N, Cupeiro R, Alfaro-Magallanes VM i in.",
-   "authorCount": 8,
+   "citedBy": 149,
+   "title": "Effects of Resistance Training on Muscle Size and Strength in Very Elderly Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2020",
+   "authors": "Grgic J, Garofolini A, Orazem J i in.",
+   "authorCount": 6,
    "pubTypes": [
     "Journal Article",
     "Meta-Analysis",
@@ -2694,7 +2484,117 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "225e4f76e4dc",
+   "abstractHash": "46f1025e6711",
+   "categories": [
+    "sila"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "32874101": {
+   "pmid": "32874101",
+   "doi": "",
+   "doiVerified": false,
+   "pmcid": "PMC7429440",
+   "openAccess": false,
+   "citedBy": 54,
+   "title": "Effects of Plyometric Jump Training on Vertical Jump Height of Volleyball Players: A Systematic Review with Meta-Analysis of Randomized-Controlled Trial.",
+   "journal": "Journal of sports science & medicine",
+   "journalAbbr": "J Sports Sci Med",
+   "year": "2020",
+   "authors": "Ramirez-Campillo R, Andrade DC, Nikolaidis PT i in.",
+   "authorCount": 7,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "0f4dceceee07",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "32897239": {
+   "pmid": "32897239",
+   "doi": "10.2196/18694",
+   "doiVerified": true,
+   "pmcid": "PMC7509623",
+   "openAccess": true,
+   "citedBy": 417,
+   "title": "Reliability and Validity of Commercially Available Wearable Devices for Measuring Steps, Energy Expenditure, and Heart Rate: Systematic Review.",
+   "journal": "JMIR mHealth and uHealth",
+   "journalAbbr": "JMIR Mhealth Uhealth",
+   "year": "2020",
+   "authors": "Fuller D, Colwell E, Low J i in.",
+   "authorCount": 12,
+   "pubTypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "1e26197c9cd8",
+   "categories": [
+    "cardio"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "33144349": {
+   "pmid": "33144349",
+   "doi": "10.1136/bjsports-2020-102025",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 365,
+   "title": "Sleep and the athlete: narrative review and 2021 expert consensus recommendations.",
+   "journal": "British journal of sports medicine",
+   "journalAbbr": "Br J Sports Med",
+   "year": "2020",
+   "authors": "Walsh NP, Halson SL, Sargent C i in.",
+   "authorCount": 19,
+   "pubTypes": [
+    "Journal Article"
+   ],
+   "evidence": "guideline",
+   "evidenceLabel": "Stanowisko / wytyczne",
+   "hasAbstract": true,
+   "abstractHash": "fd05ccd02f5e",
+   "categories": [
+    "regeneracja"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "33174301": {
+   "pmid": "33174301",
+   "doi": "10.1002/ptr.6912",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 20,
+   "title": "The effect of curcumin supplementation on recovery following exercise-induced muscle damage and delayed-onset muscle soreness: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Phytotherapy research : PTR",
+   "journalAbbr": "Phytother Res",
+   "year": "2021",
+   "authors": "Fang W, Nasir Y",
+   "authorCount": 2,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "bcebdeb475bf",
    "categories": [
     "regeneracja"
    ],
@@ -2725,6 +2625,62 @@
    "categories": [
     "zywienie",
     "regeneracja"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "33419178": {
+   "pmid": "33419178",
+   "doi": "10.3390/ijerph18020401",
+   "doiVerified": true,
+   "pmcid": "PMC7825561",
+   "openAccess": true,
+   "citedBy": 66,
+   "title": "Effects of Strength vs. Plyometric Training Programs on Vertical Jumping, Linear Sprint and Change of Direction Speed Performance in Female Soccer Players: A Systematic Review and Meta-Analysis.",
+   "journal": "International journal of environmental research and public health",
+   "journalAbbr": "Int J Environ Res Public Health",
+   "year": "2021",
+   "authors": "Pardos-Mainer E, Lozano D, Torrontegui-Duarte M i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "55baa998b93d",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "33423603": {
+   "pmid": "33423603",
+   "doi": "10.1080/02640414.2020.1863644",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 46,
+   "title": "Effects of high-intensity interval training in men soccer player's physical fitness: A systematic review with meta-analysis of randomized-controlled and non-controlled trials.",
+   "journal": "Journal of sports sciences",
+   "journalAbbr": "J Sports Sci",
+   "year": "2021",
+   "authors": "Manuel Clemente F, Ramirez-Campillo R, Nakamura FY i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "d65d424dd59c",
+   "categories": [
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -2816,30 +2772,30 @@
    "synth": null,
    "synthAt": null
   },
-  "33596885": {
-   "pmid": "33596885",
-   "doi": "10.1186/s12909-021-02544-8",
+  "33670701": {
+   "pmid": "33670701",
+   "doi": "10.3390/nu13020661",
    "doiVerified": true,
-   "pmcid": "PMC7890911",
+   "pmcid": "PMC7926405",
    "openAccess": true,
-   "citedBy": 73,
-   "title": "Sleepiness, sleep deprivation, quality of life, mental symptoms and perception of academic environment in medical students.",
-   "journal": "BMC medical education",
-   "journalAbbr": "BMC Med Educ",
+   "citedBy": 118,
+   "title": "Animal Protein versus Plant Protein in Supporting Lean Mass and Muscle Strength: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
    "year": "2021",
-   "authors": "Perotta B, Arantes-Costa FM, Enns SC i in.",
-   "authorCount": 9,
+   "authors": "Lim MT, Pan BJ, Toh DWK i in.",
+   "authorCount": 5,
    "pubTypes": [
     "Journal Article",
-    "Multicenter Study",
-    "Randomized Controlled Trial"
+    "Meta-Analysis",
+    "Systematic Review"
    ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "6a36c99cfd8b",
+   "abstractHash": "176cb283ebad",
    "categories": [
-    "regeneracja"
+    "zywienie"
    ],
    "synth": null,
    "synthAt": null
@@ -2850,7 +2806,7 @@
    "doiVerified": true,
    "pmcid": "PMC8068156",
    "openAccess": true,
-   "citedBy": 107,
+   "citedBy": 109,
    "title": "Monitoring Accumulated Training and Match Load in Football: A Systematic Review.",
    "journal": "International journal of environmental research and public health",
    "journalAbbr": "Int J Environ Res Public Health",
@@ -2868,6 +2824,34 @@
    "abstractHash": "ff15a3628ff0",
    "categories": [
     "regeneracja"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "33960180": {
+   "pmid": "33960180",
+   "doi": "10.23736/S1973-9087.21.06555-2",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 14,
+   "title": "Effectiveness of motor control exercise on non-specific chronic low back pain, disability and core muscle morphological characteristics: a meta-analysis of randomized controlled trials.",
+   "journal": "European journal of physical and rehabilitation medicine",
+   "journalAbbr": "Eur J Phys Rehabil Med",
+   "year": "2021",
+   "authors": "Zhang C, Li Y, Zhong Y i in.",
+   "authorCount": 6,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "41165b58ab5c",
+   "categories": [
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
@@ -2956,6 +2940,35 @@
    "synth": null,
    "synthAt": null
   },
+  "34140663": {
+   "pmid": "34140663",
+   "doi": "10.1038/s41440-021-00681-7",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 15,
+   "title": "Isometric handgrip exercise training reduces resting systolic blood pressure but does not interfere with diastolic blood pressure and heart rate variability in hypertensive subjects: a systematic review and meta-analysis of randomized clinical trials.",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "journalAbbr": "Hypertens Res",
+   "year": "2021",
+   "authors": "Almeida JPAS, Bessa M, Lopes LTP i in.",
+   "authorCount": 6,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "d6074e7a5ed4",
+   "categories": [
+    "regeneracja",
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "34170576": {
    "pmid": "34170576",
    "doi": "10.1111/sms.14006",
@@ -2984,47 +2997,46 @@
    "synth": null,
    "synthAt": null
   },
-  "34199420": {
-   "pmid": "34199420",
-   "doi": "10.3390/nu13061912",
+  "34171293": {
+   "pmid": "34171293",
+   "doi": "10.1016/j.jamda.2021.05.034",
    "doiVerified": true,
-   "pmcid": "PMC8229907",
-   "openAccess": true,
-   "citedBy": 57,
-   "title": "Meta-Analysis Examining the Importance of Creatine Ingestion Strategies on Lean Tissue Mass and Strength in Older Adults.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
-   "year": "2021",
-   "authors": "Forbes SC, Candow DG, Ostojic SM i in.",
-   "authorCount": 5,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 9,
+   "title": "High-Intensity Interval and Resistance Training Improve Health Outcomes in Older Adults With Coronary Disease.",
+   "journal": "Journal of the American Medical Directors Association",
+   "journalAbbr": "J Am Med Dir Assoc",
+   "year": "2022",
+   "authors": "Deka P, Pathak D, Klompstra L i in.",
+   "authorCount": 6,
    "pubTypes": [
     "Journal Article",
-    "Meta-Analysis",
-    "Review"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "9294d4f9e8a8",
+   "abstractHash": "9fd516ece64e",
    "categories": [
-    "zywienie"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "34365084": {
-   "pmid": "34365084",
-   "doi": "10.1016/j.ptsp.2021.07.005",
+  "34399677": {
+   "pmid": "34399677",
+   "doi": "10.1080/02640414.2021.1964800",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 28,
-   "title": "Physical therapy interventions for the treatment of delayed onset muscle soreness (DOMS): Systematic review and meta-analysis.",
-   "journal": "Physical therapy in sport : official journal of the Association of Chartered Physiotherapists in Sports Medicine",
-   "journalAbbr": "Phys Ther Sport",
+   "citedBy": 13,
+   "title": "Effects and dose-response relationship of high-intensity interval training on cardiorespiratory fitness in overweight and obese adults: a systematic review and meta-analysis.",
+   "journal": "Journal of sports sciences",
+   "journalAbbr": "J Sports Sci",
    "year": "2021",
-   "authors": "Nahon RL, Silva Lopes JS, Monteiro de Magalhães Neto A",
-   "authorCount": 3,
+   "authors": "Wang K, Zhu Y, Wong SH i in.",
+   "authorCount": 7,
    "pubTypes": [
     "Journal Article",
     "Meta-Analysis",
@@ -3033,34 +3045,64 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "0e00cfaf8737",
+   "abstractHash": "03d4b55822f3",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "34472118": {
+   "pmid": "34472118",
+   "doi": "10.1111/jfbc.13916",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 11,
+   "title": "Creatine supplementation effect on recovery following exercise-induced muscle damage: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Journal of food biochemistry",
+   "journalAbbr": "J Food Biochem",
+   "year": "2021",
+   "authors": "Jiaming Y, Rahimi MH",
+   "authorCount": 2,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "41f6914584a5",
    "categories": [
     "regeneracja"
    ],
    "synth": null,
    "synthAt": null
   },
-  "34478617": {
-   "pmid": "34478617",
-   "doi": "10.1515/jpm-2021-0315",
+  "34560198": {
+   "pmid": "34560198",
+   "doi": "10.1016/j.exger.2021.111560",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 128,
-   "title": "Physical exercise in pregnancy: benefits, risks and prescription.",
-   "journal": "Journal of perinatal medicine",
-   "journalAbbr": "J Perinat Med",
-   "year": "2022",
-   "authors": "Ribeiro MM, Andrade A, Nunes I",
-   "authorCount": 3,
+   "citedBy": 28,
+   "title": "Effect of combined aerobic and resistance exercise on blood pressure in postmenopausal women: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Experimental gerontology",
+   "journalAbbr": "Exp Gerontol",
+   "year": "2021",
+   "authors": "Xi H, He Y, Niu Y i in.",
+   "authorCount": 11,
    "pubTypes": [
     "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
     "Systematic Review"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "91474b51cd21",
+   "abstractHash": "ff8c88ac9c0b",
    "categories": [
     "bezpieczenstwo"
    ],
@@ -3101,7 +3143,7 @@
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 45,
+   "citedBy": 52,
    "title": "Energy deficiency impairs resistance training gains in lean mass but not strength: A meta-analysis and meta-regression.",
    "journal": "Scandinavian journal of medicine & science in sports",
    "journalAbbr": "Scand J Med Sci Sports",
@@ -3119,33 +3161,6 @@
    "abstractHash": "a0092b78ff1a",
    "categories": [
     "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "34743671": {
-   "pmid": "34743671",
-   "doi": "10.1080/02640414.2021.1929736",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 23,
-   "title": "The role of exercise selection in regional Muscle Hypertrophy: A randomized controlled trial.",
-   "journal": "Journal of sports sciences",
-   "journalAbbr": "J Sports Sci",
-   "year": "2021",
-   "authors": "Zabaleta-Korta A, Fernández-Peña E, Torres-Unda J i in.",
-   "authorCount": 5,
-   "pubTypes": [
-    "Journal Article",
-    "Randomized Controlled Trial"
-   ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
-   "hasAbstract": true,
-   "abstractHash": "90c014802aba",
-   "categories": [
-    "anatomia"
    ],
    "synth": null,
    "synthAt": null
@@ -3179,19 +3194,19 @@
    "synth": null,
    "synthAt": null
   },
-  "34793506": {
-   "pmid": "34793506",
-   "doi": "10.1371/journal.pone.0259790",
+  "34819097": {
+   "pmid": "34819097",
+   "doi": "10.1186/s12984-021-00917-0",
    "doiVerified": true,
-   "pmcid": "PMC8601436",
+   "pmcid": "PMC8611920",
    "openAccess": true,
-   "citedBy": 27,
-   "title": "Effects of velocity based training vs. traditional 1RM percentage-based training on improving strength, jump, linear sprint and change of direction speed performance: A Systematic review with meta-analysis.",
-   "journal": "PloS one",
-   "journalAbbr": "PLoS One",
+   "citedBy": 72,
+   "title": "Comparison between the effects of exergame intervention and traditional physical training on improving balance and fall prevention in healthy older adults: a systematic review and meta-analysis.",
+   "journal": "Journal of neuroengineering and rehabilitation",
+   "journalAbbr": "J Neuroeng Rehabil",
    "year": "2021",
-   "authors": "Liao KF, Wang XX, Han MY i in.",
-   "authorCount": 6,
+   "authors": "Chen Y, Zhang Y, Guo Z i in.",
+   "authorCount": 5,
    "pubTypes": [
     "Journal Article",
     "Meta-Analysis",
@@ -3201,37 +3216,120 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "c5a681553c61",
+   "abstractHash": "a8b9443cd15e",
    "categories": [
-    "sila"
+    "funkcjonalny"
    ],
    "synth": null,
    "synthAt": null
   },
-  "34910151": {
-   "pmid": "34910151",
-   "doi": "10.1001/jamanetworkopen.2021.38911",
+  "34831659": {
+   "pmid": "34831659",
+   "doi": "10.3390/ijerph182211905",
    "doiVerified": true,
-   "pmcid": "PMC8674747",
+   "pmcid": "PMC8623248",
    "openAccess": true,
-   "citedBy": 266,
-   "title": "Evaluation of Clinical Practice Guidelines on Fall Prevention and Management for Older Adults: A Systematic Review.",
-   "journal": "JAMA network open",
-   "journalAbbr": "JAMA Netw Open",
+   "citedBy": 63,
+   "title": "Effects of High-Intensity Interval Training and Moderate-Intensity Continuous Training on Cardiometabolic Risk Factors in Overweight and Obesity Children and Adolescents: A Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "International journal of environmental research and public health",
+   "journalAbbr": "Int J Environ Res Public Health",
    "year": "2021",
-   "authors": "Montero-Odasso MM, Kamkar N, Pieruccini-Faria F i in.",
-   "authorCount": 21,
+   "authors": "Cao M, Tang Y, Li S i in.",
+   "authorCount": 4,
    "pubTypes": [
     "Journal Article",
+    "Meta-Analysis",
     "Research Support, Non-U.S. Gov't",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "1a1371f1c8bb",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "34836013": {
+   "pmid": "34836013",
+   "doi": "10.3390/nu13113757",
+   "doiVerified": true,
+   "pmcid": "PMC8619193",
+   "openAccess": true,
+   "citedBy": 41,
+   "title": "Efficacy of Creatine Supplementation Combined with Resistance Training on Muscle Strength and Muscle Mass in Older Females: A Systematic Review and Meta-Analysis.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
+   "year": "2021",
+   "authors": "Dos Santos EEP, de Araújo RC, Candow DG i in.",
+   "authorCount": 8,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
     "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "caeb74b10f96",
+   "categories": [
+    "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "34886337": {
+   "pmid": "34886337",
+   "doi": "10.3390/ijerph182312612",
+   "doiVerified": true,
+   "pmcid": "PMC8656786",
+   "openAccess": true,
+   "citedBy": 37,
+   "title": "Effect of High-Intensity Interval Training on Quality of Life, Sleep Quality, Exercise Motivation and Enjoyment in Sedentary People with Type 1 Diabetes Mellitus.",
+   "journal": "International journal of environmental research and public health",
+   "journalAbbr": "Int J Environ Res Public Health",
+   "year": "2021",
+   "authors": "Alarcón-Gómez J, Chulvi-Medrano I, Martin-Rivera F i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "551bee3203b8",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "34942594": {
+   "pmid": "34942594",
+   "doi": "10.1123/jsr.2021-0117",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 7,
+   "title": "Management of Patellar Tendinopathy Through Monitoring, Load Control, and Therapeutic Exercise: A Systematic Review.",
+   "journal": "Journal of sport rehabilitation",
+   "journalAbbr": "J Sport Rehabil",
+   "year": "2022",
+   "authors": "Núñez-Martínez P, Hernández-Guillen D",
+   "authorCount": 2,
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article"
    ],
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "8b3a80efd798",
+   "abstractHash": "95f3eef17828",
    "categories": [
-    "funkcjonalny"
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
@@ -3293,59 +3391,58 @@
    "synth": null,
    "synthAt": null
   },
-  "35157264": {
-   "pmid": "35157264",
-   "doi": "10.1007/s40279-022-01644-9",
+  "35068365": {
+   "pmid": "35068365",
+   "doi": "10.1080/17461391.2022.2033851",
    "doiVerified": true,
-   "pmcid": "PMC9213381",
-   "openAccess": true,
-   "citedBy": 47,
-   "title": "Impact of Cold-Water Immersion Compared with Passive Recovery Following a Single Bout of Strenuous Exercise on Athletic Performance in Physically Active Participants: A Systematic Review with Meta-analysis and Meta-regression.",
-   "journal": "Sports medicine (Auckland, N.Z.)",
-   "journalAbbr": "Sports Med",
-   "year": "2022",
-   "authors": "Moore E, Fuller JT, Buckley JD i in.",
-   "authorCount": 7,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 4,
+   "title": "Effects of post-exercise cold-water immersion on resistance training-induced gains in muscular strength: a meta-analysis.",
+   "journal": "European journal of sport science",
+   "journalAbbr": "Eur J Sport Sci",
+   "year": "2023",
+   "authors": "Grgic J",
+   "authorCount": 1,
    "pubTypes": [
-    "Journal Article",
     "Meta-Analysis",
-    "Systematic Review"
+    "Review",
+    "Journal Article"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "89ba26b868a7",
+   "abstractHash": "85c0b4f11645",
    "categories": [
     "regeneracja"
    ],
    "synth": null,
    "synthAt": null
   },
-  "35187864": {
-   "pmid": "35187864",
-   "doi": "10.1002/jcsm.12922",
+  "35187867": {
+   "pmid": "35187867",
+   "doi": "10.1002/jcsm.12941",
    "doiVerified": true,
-   "pmcid": "PMC8978023",
+   "pmcid": "PMC8977953",
    "openAccess": true,
-   "citedBy": 226,
-   "title": "Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults.",
+   "citedBy": 69,
+   "title": "Effects of resistance training intensity on muscle quantity/quality in middle-aged and older people: a randomized controlled trial.",
    "journal": "Journal of cachexia, sarcopenia and muscle",
    "journalAbbr": "J Cachexia Sarcopenia Muscle",
    "year": "2022",
-   "authors": "Nunes EA, Colenso-Semple L, McKellar SR i in.",
-   "authorCount": 15,
+   "authors": "Otsuka Y, Yamada Y, Maeda A i in.",
+   "authorCount": 10,
    "pubTypes": [
     "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review",
+    "Randomized Controlled Trial",
     "Research Support, Non-U.S. Gov't"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "1cdcd61bff91",
+   "abstractHash": "cab5d3b8148b",
    "categories": [
-    "zywienie"
+    "sila"
    ],
    "synth": null,
    "synthAt": null
@@ -3378,29 +3475,30 @@
    "synth": null,
    "synthAt": null
   },
-  "35320774": {
-   "pmid": "35320774",
-   "doi": "10.1123/ijspp.2021-0448",
+  "35380511": {
+   "pmid": "35380511",
+   "doi": "10.1080/02640414.2022.2059320",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 30,
-   "title": "Overtraining Syndrome Symptoms and Diagnosis in Athletes: Where Is the Research? A Systematic Review.",
-   "journal": "International journal of sports physiology and performance",
-   "journalAbbr": "Int J Sports Physiol Perform",
+   "citedBy": 19,
+   "title": "Comparison of the effects of velocity-based vs. traditional resistance training methods on adaptations in strength, power, and sprint speed: A systematic review, meta-analysis, and quality of evidence appraisal.",
+   "journal": "Journal of sports sciences",
+   "journalAbbr": "J Sports Sci",
    "year": "2022",
-   "authors": "Weakley J, Halson SL, Mujika I",
-   "authorCount": 3,
+   "authors": "Orange ST, Hritz A, Pearson L i in.",
+   "authorCount": 6,
    "pubTypes": [
     "Journal Article",
+    "Meta-Analysis",
     "Systematic Review"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "a65b5658c432",
+   "abstractHash": "15b24392ef06",
    "categories": [
-    "regeneracja"
+    "sila"
    ],
    "synth": null,
    "synthAt": null
@@ -3435,19 +3533,19 @@
    "synth": null,
    "synthAt": null
   },
-  "35616851": {
-   "pmid": "35616851",
-   "doi": "10.1007/s40279-022-01692-1",
+  "35476184": {
+   "pmid": "35476184",
+   "doi": "10.1007/s40279-022-01688-x",
    "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 17,
-   "title": "Effect of Pre-Exercise Caffeine Intake on Endurance Performance and Core Temperature Regulation During Exercise in the Heat: A Systematic Review with Meta-Analysis.",
+   "pmcid": "PMC9474354",
+   "openAccess": true,
+   "citedBy": 52,
+   "title": "The Effects of Concurrent Aerobic and Strength Training on Muscle Fiber Hypertrophy: A Systematic Review and Meta-Analysis.",
    "journal": "Sports medicine (Auckland, N.Z.)",
    "journalAbbr": "Sports Med",
    "year": "2022",
-   "authors": "Naulleau C, Jeker D, Pancrate T i in.",
-   "authorCount": 7,
+   "authors": "Lundberg TR, Feuerbacher JF, Sünkeler M i in.",
+   "authorCount": 4,
    "pubTypes": [
     "Meta-Analysis",
     "Systematic Review",
@@ -3456,9 +3554,10 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "5b9906462135",
+   "abstractHash": "bde4a1983ee7",
    "categories": [
-    "zywienie"
+    "hipertrofia",
+    "cardio"
    ],
    "synth": null,
    "synthAt": null
@@ -3491,31 +3590,29 @@
    "synth": null,
    "synthAt": null
   },
-  "35805870": {
-   "pmid": "35805870",
-   "doi": "10.3390/ijerph19138212",
+  "35755428": {
+   "pmid": "35755428",
+   "doi": "10.3389/fphys.2022.915259",
    "doiVerified": true,
-   "pmcid": "PMC9266336",
+   "pmcid": "PMC9227831",
    "openAccess": true,
-   "citedBy": 80,
-   "title": "Efficacy of Exercise on Muscle Function and Physical Performance in Older Adults with Sarcopenia: An Updated Systematic Review and Meta-Analysis.",
-   "journal": "International journal of environmental research and public health",
-   "journalAbbr": "Int J Environ Res Public Health",
+   "citedBy": 51,
+   "title": "Effect of Core Training on Skill Performance Among Athletes: A Systematic Review.",
+   "journal": "Frontiers in physiology",
+   "journalAbbr": "Front Physiol",
    "year": "2022",
-   "authors": "Wang H, Huang WY, Zhao Y",
-   "authorCount": 3,
+   "authors": "Luo S, Soh KG, Soh KL i in.",
+   "authorCount": 7,
    "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
     "Systematic Review",
-    "Research Support, Non-U.S. Gov't"
+    "Journal Article"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "d701787e02ac",
+   "abstractHash": "5f49946d0972",
    "categories": [
-    "sila"
+    "funkcjonalny"
    ],
    "synth": null,
    "synthAt": null
@@ -3544,6 +3641,34 @@
    "abstractHash": "d517a89df0a1",
    "categories": [
     "sila"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "36045949": {
+   "pmid": "36045949",
+   "doi": "10.1155/2022/3462392",
+   "doiVerified": true,
+   "pmcid": "PMC9420626",
+   "openAccess": true,
+   "citedBy": 4,
+   "title": "The Association between Physical Exercise during Pregnancy and Maternal and Neonatal Health Outcomes: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Computational and mathematical methods in medicine",
+   "journalAbbr": "Comput Math Methods Med",
+   "year": "2022",
+   "authors": "Wang Y, Wu L, Wu X i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "dceec136ed3b",
+   "categories": [
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
@@ -3603,6 +3728,34 @@
    "synth": null,
    "synthAt": null
   },
+  "36199287": {
+   "pmid": "36199287",
+   "doi": "10.7717/peerj.14142",
+   "doiVerified": true,
+   "pmcid": "PMC9528903",
+   "openAccess": true,
+   "citedBy": 40,
+   "title": "Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations.",
+   "journal": "PeerJ",
+   "journalAbbr": "PeerJ",
+   "year": "2022",
+   "authors": "Plotkin D, Coleman M, Van Every D i in.",
+   "authorCount": 10,
+   "pubTypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "0b47810b50a4",
+   "categories": [
+    "hipertrofia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "36232010": {
    "pmid": "36232010",
    "doi": "10.3390/ijerph191912710",
@@ -3626,34 +3779,6 @@
    "abstractHash": "83e3fea78eaf",
    "categories": [
     "anatomia"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "36235862": {
-   "pmid": "36235862",
-   "doi": "10.3390/nu14194210",
-   "doiVerified": true,
-   "pmcid": "PMC9572824",
-   "openAccess": true,
-   "citedBy": 19,
-   "title": "Effect of Whey Protein Supplementation in Postmenopausal Women: A Systematic Review and Meta-Analysis.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
-   "year": "2022",
-   "authors": "Kuo YY, Chang HY, Huang YC i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "bd689d8740cd",
-   "categories": [
-    "zywienie"
    ],
    "synth": null,
    "synthAt": null
@@ -3686,34 +3811,6 @@
    "synth": null,
    "synthAt": null
   },
-  "36497565": {
-   "pmid": "36497565",
-   "doi": "10.3390/ijerph192315491",
-   "doiVerified": true,
-   "pmcid": "PMC9739568",
-   "openAccess": true,
-   "citedBy": 66,
-   "title": "The Effect of Resistance Training on the Rehabilitation of Elderly Patients with Sarcopenia: A Meta-Analysis.",
-   "journal": "International journal of environmental research and public health",
-   "journalAbbr": "Int J Environ Res Public Health",
-   "year": "2022",
-   "authors": "Zhao H, Cheng R, Song G i in.",
-   "authorCount": 8,
-   "pubTypes": [
-    "Systematic Review",
-    "Meta-Analysis",
-    "Journal Article"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "dd1600cb5807",
-   "categories": [
-    "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "36527593": {
    "pmid": "36527593",
    "doi": "10.1007/s40279-022-01800-1",
@@ -3742,87 +3839,30 @@
    "synth": null,
    "synthAt": null
   },
-  "36537288": {
-   "pmid": "36537288",
-   "doi": "10.1161/CIRCULATIONAHA.122.061288",
+  "36562212": {
+   "pmid": "36562212",
+   "doi": "10.1093/eurjpc/zwac309",
    "doiVerified": true,
-   "pmcid": "PMC9839547",
+   "pmcid": "",
    "openAccess": false,
-   "citedBy": 99,
-   "title": "Prospective Association of Daily Steps With Cardiovascular Disease: A Harmonized Meta-Analysis.",
-   "journal": "Circulation",
-   "journalAbbr": "Circulation",
+   "citedBy": 25,
+   "title": "High-intensity interval training induces beneficial effects on coronary atheromatous plaques: a randomized trial.",
+   "journal": "European journal of preventive cardiology",
+   "journalAbbr": "Eur J Prev Cardiol",
    "year": "2023",
-   "authors": "Paluch AE, Bajpai S, Ballin M i in.",
-   "authorCount": 32,
-   "pubTypes": [
-    "Meta-Analysis",
-    "Journal Article",
-    "Research Support, N.I.H., Extramural",
-    "Research Support, Non-U.S. Gov't"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "a743afd644c4",
-   "categories": [
-    "cardio"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "36604479": {
-   "pmid": "36604479",
-   "doi": "10.1038/s41598-022-26583-3",
-   "doiVerified": true,
-   "pmcid": "PMC9814600",
-   "openAccess": true,
-   "citedBy": 29,
-   "title": "Strength training for arterial hypertension treatment: a systematic review and meta-analysis of randomized clinical trials.",
-   "journal": "Scientific reports",
-   "journalAbbr": "Sci Rep",
-   "year": "2023",
-   "authors": "Correia RR, Veras ASC, Tebar WR i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Meta-Analysis",
-    "Systematic Review",
-    "Journal Article",
-    "Research Support, Non-U.S. Gov't"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "9b141a304174",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "36625965": {
-   "pmid": "36625965",
-   "doi": "10.1186/s40798-022-00550-8",
-   "doiVerified": true,
-   "pmcid": "PMC9832201",
-   "openAccess": true,
-   "citedBy": 38,
-   "title": "Effects of Plyometric Training on Physical Performance: An Umbrella Review.",
-   "journal": "Sports medicine - open",
-   "journalAbbr": "Sports Med Open",
-   "year": "2023",
-   "authors": "Kons RL, Orssatto LBR, Ache-Dias J i in.",
+   "authors": "Vesterbekkmo EK, Aksetøy IA, Follestad T i in.",
    "authorCount": 8,
    "pubTypes": [
-    "Systematic Review",
-    "Journal Article"
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "ac924c5ef9f0",
+   "abstractHash": "a9387cb4e481",
    "categories": [
-    "funkcjonalny"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -3833,7 +3873,7 @@
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 19,
+   "citedBy": 25,
    "title": "Which ROMs Lead to Rome? A Systematic Review of the Effects of Range of Motion on Muscle Hypertrophy.",
    "journal": "Journal of strength and conditioning research",
    "journalAbbr": "J Strength Cond Res",
@@ -3909,46 +3949,19 @@
    "synth": null,
    "synthAt": null
   },
-  "36750662": {
-   "pmid": "36750662",
-   "doi": "10.1038/s41598-023-29126-6",
+  "36805624": {
+   "pmid": "36805624",
+   "doi": "10.1519/JPT.0000000000000374",
    "doiVerified": true,
-   "pmcid": "PMC9905573",
-   "openAccess": true,
-   "citedBy": 23,
-   "title": "The effects of core stabilization exercises on the neuromuscular function of athletes with ACL reconstruction.",
-   "journal": "Scientific reports",
-   "journalAbbr": "Sci Rep",
-   "year": "2023",
-   "authors": "Saki F, Shafiee H, Tahayori B i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Randomized Controlled Trial"
-   ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
-   "hasAbstract": true,
-   "abstractHash": "7eb24e3d27b2",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "36853479": {
-   "pmid": "36853479",
-   "doi": "10.1007/s11906-023-01232-w",
-   "doiVerified": true,
-   "pmcid": "PMC10014822",
-   "openAccess": true,
-   "citedBy": 36,
-   "title": "Isometric Resistance Training to Manage Hypertension: Systematic Review and Meta-analysis.",
-   "journal": "Current hypertension reports",
-   "journalAbbr": "Curr Hypertens Rep",
-   "year": "2023",
-   "authors": "Baffour-Awuah B, Pearson MJ, Dieberg G i in.",
-   "authorCount": 4,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 4,
+   "title": "Effects of Resistance Training on Pain Control and Physical Function in Older Adults With Low Back Pain: A Systematic Review With Meta-analysis.",
+   "journal": "Journal of geriatric physical therapy (2001)",
+   "journalAbbr": "J Geriatr Phys Ther",
+   "year": "2022",
+   "authors": "Syroyid Syroyid I, Cavero-Redondo I, Syroyid Syroyid B",
+   "authorCount": 3,
    "pubTypes": [
     "Meta-Analysis",
     "Systematic Review",
@@ -3958,7 +3971,7 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "b95f08e69b21",
+   "abstractHash": "fd5b7fc60256",
    "categories": [
     "bezpieczenstwo"
    ],
@@ -3995,18 +4008,102 @@
    "synth": null,
    "synthAt": null
   },
-  "37121334": {
-   "pmid": "37121334",
-   "doi": "10.1016/j.exger.2023.112193",
+  "37015016": {
+   "pmid": "37015016",
+   "doi": "10.1519/JSC.0000000000004460",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 25,
-   "title": "Chronic effect of resistance training on blood pressure in older adults with prehypertension and hypertension: A systematic review and meta-analysis.",
-   "journal": "Experimental gerontology",
-   "journalAbbr": "Exp Gerontol",
+   "citedBy": 33,
+   "title": "Greater Gastrocnemius Muscle Hypertrophy After Partial Range of Motion Training Performed at Long Muscle Lengths.",
+   "journal": "Journal of strength and conditioning research",
+   "journalAbbr": "J Strength Cond Res",
    "year": "2023",
-   "authors": "Henkin JS, Pinto RS, Machado CLF i in.",
+   "authors": "Kassiano W, Costa B, Kunevaliki G i in.",
+   "authorCount": 13,
+   "pubTypes": [
+    "Randomized Controlled Trial",
+    "Journal Article"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "8326eca3cf6c",
+   "categories": [
+    "anatomia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "37028708": {
+   "pmid": "37028708",
+   "doi": "10.1016/j.advnut.2023.04.001",
+   "doiVerified": true,
+   "pmcid": "PMC10201832",
+   "openAccess": true,
+   "citedBy": 87,
+   "title": "Nutrition and Exercise Interventions to Improve Body Composition for Persons with Overweight or Obesity Near Retirement Age: A Systematic Review and Network Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Advances in nutrition (Bethesda, Md.)",
+   "journalAbbr": "Adv Nutr",
+   "year": "2023",
+   "authors": "Eglseer D, Traxler M, Embacher S i in.",
+   "authorCount": 11,
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Network Meta-Analysis"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "2a9afd3e0283",
+   "categories": [
+    "cardio",
+    "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "37092047": {
+   "pmid": "37092047",
+   "doi": "10.4314/ahs.v22i4.19",
+   "doiVerified": true,
+   "pmcid": "PMC10117466",
+   "openAccess": true,
+   "citedBy": 6,
+   "title": "Review of core stability exercise versus conventional exercise in the management of chronic low back pain.",
+   "journal": "African health sciences",
+   "journalAbbr": "Afr Health Sci",
+   "year": "2022",
+   "authors": "Nwodo OD, Ibikunle PO, Ogbonna NL i in.",
+   "authorCount": 9,
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "39957047f5e2",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "37163550": {
+   "pmid": "37163550",
+   "doi": "10.1371/journal.pone.0282838",
+   "doiVerified": true,
+   "pmcid": "PMC10171681",
+   "openAccess": true,
+   "citedBy": 12,
+   "title": "Effects of tapering on performance in endurance athletes: A systematic review and meta-analysis.",
+   "journal": "PloS one",
+   "journalAbbr": "PLoS One",
+   "year": "2023",
+   "authors": "Wang Z, Wang YT, Gao W i in.",
    "authorCount": 4,
    "pubTypes": [
     "Meta-Analysis",
@@ -4017,10 +4114,9 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "27d027a995b2",
+   "abstractHash": "1182068536c5",
    "categories": [
-    "anatomia",
-    "bezpieczenstwo"
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -4053,27 +4149,29 @@
    "synth": null,
    "synthAt": null
   },
-  "37393512": {
-   "pmid": "37393512",
-   "doi": "10.3233/JND-221615",
+  "37330781": {
+   "pmid": "37330781",
+   "doi": "10.1016/j.jbmt.2023.04.016",
    "doiVerified": true,
-   "pmcid": "PMC10578281",
-   "openAccess": true,
-   "citedBy": 4,
-   "title": "Standardized Tapering off Subcutaneous Immunoglobulin in Chronic Inflammatory Demyelinating Polyneuropathy.",
-   "journal": "Journal of neuromuscular diseases",
-   "journalAbbr": "J Neuromuscul Dis",
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 7,
+   "title": "Acute effects of foam roller or stick massage on indirect markers from exercise-induced muscle damage in healthy individuals: A systematic review and meta-analysis.",
+   "journal": "Journal of bodywork and movement therapies",
+   "journalAbbr": "J Bodyw Mov Ther",
    "year": "2023",
-   "authors": "Markvardsen LK, Sindrup SH, Christiansen I i in.",
-   "authorCount": 6,
+   "authors": "Medeiros F, Martins W, Behm D i in.",
+   "authorCount": 7,
    "pubTypes": [
-    "Randomized Controlled Trial",
-    "Journal Article"
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
    ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "a723d375133b",
+   "abstractHash": "12aad5e9277f",
    "categories": [
     "regeneracja"
    ],
@@ -4136,13 +4234,41 @@
    "synth": null,
    "synthAt": null
   },
+  "37468931": {
+   "pmid": "37468931",
+   "doi": "10.1186/s13018-023-03988-y",
+   "doiVerified": true,
+   "pmcid": "PMC10357808",
+   "openAccess": true,
+   "citedBy": 22,
+   "title": "Effects of exercise therapy on disability, mobility, and quality of life in the elderly with chronic low back pain: a systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Journal of orthopaedic surgery and research",
+   "journalAbbr": "J Orthop Surg Res",
+   "year": "2023",
+   "authors": "Zhang SK, Gu ML, Zhang T i in.",
+   "authorCount": 6,
+   "pubTypes": [
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "5eaeca3af9f2",
+   "categories": [
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "37555441": {
    "pmid": "37555441",
    "doi": "10.1093/eurjpc/zwad229",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 188,
+   "citedBy": 195,
    "title": "The association between daily step count and all-cause and cardiovascular mortality: a meta-analysis.",
    "journal": "European journal of preventive cardiology",
    "journalAbbr": "Eur J Prev Cardiol",
@@ -4187,7 +4313,8 @@
    "hasAbstract": true,
    "abstractHash": "8b2ef698b932",
    "categories": [
-    "sila"
+    "sila",
+    "zywienie"
    ],
    "synth": null,
    "synthAt": null
@@ -4279,32 +4406,115 @@
    "synth": null,
    "synthAt": null
   },
-  "37875170": {
-   "pmid": "37875170",
-   "doi": "10.1016/j.apmr.2023.10.005",
+  "37736087": {
+   "pmid": "37736087",
+   "doi": "10.3389/fpubh.2023.1236050",
+   "doiVerified": true,
+   "pmcid": "PMC10509476",
+   "openAccess": true,
+   "citedBy": 52,
+   "title": "Tai Chi for fall prevention and balance improvement in older adults: a systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Frontiers in public health",
+   "journalAbbr": "Front Public Health",
+   "year": "2023",
+   "authors": "Chen W, Li M, Li H i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "d1b3989d5906",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "37774931": {
+   "pmid": "37774931",
+   "doi": "10.1016/j.arr.2023.102079",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 42,
-   "title": "Effectiveness of Combined Aerobic and Resistance Exercise on Cognition, Metabolic Health, Physical Function, and Health-related Quality of Life in Middle-aged and Older Adults With Type 2 Diabetes Mellitus: A Systematic Review and Meta-analysis.",
-   "journal": "Archives of physical medicine and rehabilitation",
-   "journalAbbr": "Arch Phys Med Rehabil",
-   "year": "2024",
-   "authors": "Zhang J, Tam WWS, Hounsri K i in.",
-   "authorCount": 5,
+   "citedBy": 18,
+   "title": "Are dose-response relationships of resistance training reliable to improve functional performance in frail and pre-frail older adults? A systematic review with meta-analysis and meta-regression of randomized controlled trials.",
+   "journal": "Ageing research reviews",
+   "journalAbbr": "Ageing Res Rev",
+   "year": "2023",
+   "authors": "Nagata CA, Garcia PA, Hamu TCDDS i in.",
+   "authorCount": 9,
    "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
     "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article",
     "Research Support, Non-U.S. Gov't"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "d761b80cd6d7",
+   "abstractHash": "7716899ba24e",
    "categories": [
-    "cardio",
     "sila"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "37847373": {
+   "pmid": "37847373",
+   "doi": "10.1007/s40279-023-01943-9",
+   "doiVerified": true,
+   "pmcid": "PMC10933151",
+   "openAccess": true,
+   "citedBy": 41,
+   "title": "Concurrent Strength and Endurance Training: A Systematic Review and Meta-Analysis on the Impact of Sex and Training Status.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2024",
+   "authors": "Huiberts RO, Wüst RCI, van der Zwaard S",
+   "authorCount": 3,
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "5802f9456ef8",
+   "categories": [
+    "cardio"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "37897637": {
+   "pmid": "37897637",
+   "doi": "10.1007/s40279-023-01944-8",
+   "doiVerified": true,
+   "pmcid": "PMC10978689",
+   "openAccess": true,
+   "citedBy": 57,
+   "title": "The Effects of Strength, Plyometric and Combined Training on Strength, Power and Speed Characteristics in High-Level, Highly Trained Male Youth Soccer Players: A Systematic Review and Meta-Analysis.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
+   "year": "2024",
+   "authors": "Oliver JL, Ramachandran AK, Singh U i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "673cf2feab41",
+   "categories": [
+    "funkcjonalny"
    ],
    "synth": null,
    "synthAt": null
@@ -4337,64 +4547,6 @@
    "synth": null,
    "synthAt": null
   },
-  "37939367": {
-   "pmid": "37939367",
-   "doi": "10.1139/apnm-2023-0329",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 65,
-   "title": "Is low-volume high-intensity interval training a time-efficient strategy to improve cardiometabolic health and body composition? A meta-analysis.",
-   "journal": "Applied physiology, nutrition, and metabolism = Physiologie appliquee, nutrition et metabolisme",
-   "journalAbbr": "Appl Physiol Nutr Metab",
-   "year": "2024",
-   "authors": "Yin M, Li H, Bai M i in.",
-   "authorCount": 11,
-   "pubTypes": [
-    "Meta-Analysis",
-    "Journal Article",
-    "Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "a5b80082a44c",
-   "categories": [
-    "hiit",
-    "cardio"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38031812": {
-   "pmid": "38031812",
-   "doi": "10.1111/obr.13666",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 60,
-   "title": "Effects of various exercise types on visceral adipose tissue in individuals with overweight and obesity: A systematic review and network meta-analysis of 84 randomized controlled trials.",
-   "journal": "Obesity reviews : an official journal of the International Association for the Study of Obesity",
-   "journalAbbr": "Obes Rev",
-   "year": "2024",
-   "authors": "Chen X, He H, Xie K i in.",
-   "authorCount": 5,
-   "pubTypes": [
-    "Systematic Review",
-    "Journal Article",
-    "Network Meta-Analysis"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "16967253d663",
-   "categories": [
-    "cardio",
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "38140841": {
    "pmid": "38140841",
    "doi": "10.1111/aogs.14744",
@@ -4419,34 +4571,6 @@
    "abstractHash": "84c524f72d11",
    "categories": [
     "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38233280": {
-   "pmid": "38233280",
-   "doi": "10.1016/j.sleh.2023.11.011",
-   "doiVerified": true,
-   "pmcid": "PMC11045317",
-   "openAccess": false,
-   "citedBy": 61,
-   "title": "The effects of insufficient sleep and adequate sleep on cognitive function in healthy adults.",
-   "journal": "Sleep health",
-   "journalAbbr": "Sleep Health",
-   "year": "2024",
-   "authors": "Zimmerman ME, Benasi G, Hale C i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Randomized Controlled Trial",
-    "Research Support, N.I.H., Extramural"
-   ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
-   "hasAbstract": true,
-   "abstractHash": "601b1a8603ea",
-   "categories": [
-    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -4563,47 +4687,103 @@
    "synth": null,
    "synthAt": null
   },
-  "38674836": {
-   "pmid": "38674836",
-   "doi": "10.3390/nu16081146",
+  "38495758": {
+   "pmid": "38495758",
+   "doi": "10.7717/peerj.17064",
    "doiVerified": true,
-   "pmcid": "PMC11054210",
+   "pmcid": "PMC10944631",
    "openAccess": true,
-   "citedBy": 25,
-   "title": "Effects of Acute Ingestion of Caffeine Capsules on Muscle Strength and Muscle Endurance: A Systematic Review and Meta-Analysis.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
+   "citedBy": 12,
+   "title": "The impact of sprint interval training versus moderate intensity continuous training on blood pressure and cardiorespiratory health in adults: a systematic review and meta-analysis.",
+   "journal": "PeerJ",
+   "journalAbbr": "PeerJ",
    "year": "2024",
-   "authors": "Wu W, Chen Z, Zhou H i in.",
-   "authorCount": 8,
+   "authors": "Liang W, Liu C, Yan X i in.",
+   "authorCount": 7,
    "pubTypes": [
-    "Journal Article",
     "Meta-Analysis",
-    "Systematic Review"
+    "Systematic Review",
+    "Journal Article"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "df43f391c4b9",
+   "abstractHash": "f10ad4156b08",
    "categories": [
-    "zywienie"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "38684137": {
-   "pmid": "38684137",
-   "doi": "10.1097/PHM.0000000000002513",
+  "38513994": {
+   "pmid": "38513994",
+   "doi": "10.1016/j.apmr.2024.02.732",
    "doiVerified": true,
-   "pmcid": "PMC11610919",
-   "openAccess": true,
-   "citedBy": 3,
-   "title": "Core Training for Pain Management and Functional Improvement in Patients With Patellofemoral Pain Syndrome: A Systematic Review and Meta-analysis.",
-   "journal": "American journal of physical medicine & rehabilitation",
-   "journalAbbr": "Am J Phys Med Rehabil",
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 8,
+   "title": "Exercise Therapy for Treatment of Acute Non-specific Low Back Pain: A Cochrane Systematic Review and Meta-analysis of Randomized Controlled Trials.",
+   "journal": "Archives of physical medicine and rehabilitation",
+   "journalAbbr": "Arch Phys Med Rehabil",
    "year": "2024",
-   "authors": "Wang Y, Li H, Zhang D i in.",
-   "authorCount": 10,
+   "authors": "IJzelenberg W, Oosterhuis T, Hayden JA i in.",
+   "authorCount": 7,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "8e1a65b39b26",
+   "categories": [
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "38593643": {
+   "pmid": "38593643",
+   "doi": "10.1016/j.ijnurstu.2024.104761",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 11,
+   "title": "Theory-based interventions aimed at promoting physical activity in pregnant women: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "International journal of nursing studies",
+   "journalAbbr": "Int J Nurs Stud",
+   "year": "2024",
+   "authors": "Zhang W, Zhao R, Zhang L i in.",
+   "authorCount": 8,
+   "pubTypes": [
+    "Systematic Review",
+    "Journal Article",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "6cc54ad0984c",
+   "categories": [
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "38718488": {
+   "pmid": "38718488",
+   "doi": "10.1016/j.archger.2024.105451",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 36,
+   "title": "Effects of high-intensity interval and continuous moderate aerobic training on fitness and health markers of older adults: A systematic review and meta-analysis.",
+   "journal": "Archives of gerontology and geriatrics",
+   "journalAbbr": "Arch Gerontol Geriatr",
+   "year": "2024",
+   "authors": "Oliveira A, Fidalgo A, Farinatti P i in.",
+   "authorCount": 4,
    "pubTypes": [
     "Journal Article",
     "Systematic Review",
@@ -4613,94 +4793,9 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "1520264c598b",
+   "abstractHash": "40ba786e0f1a",
    "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38760916": {
-   "pmid": "38760916",
-   "doi": "10.1111/sms.14652",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 49,
-   "title": "High-intensity interval training and cardiorespiratory fitness in adults: An umbrella review of systematic reviews and meta-analyses.",
-   "journal": "Scandinavian journal of medicine & science in sports",
-   "journalAbbr": "Scand J Med Sci Sports",
-   "year": "2024",
-   "authors": "Poon ET, Li HY, Gibala MJ i in.",
-   "authorCount": 5,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "9a3f557fdaba",
-   "categories": [
-    "cardio",
     "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38784482": {
-   "pmid": "38784482",
-   "doi": "10.4314/ejhs.v33i6.17",
-   "doiVerified": true,
-   "pmcid": "PMC11111269",
-   "openAccess": true,
-   "citedBy": 25,
-   "title": "Effectiveness of Aerobic, Resistance, and Combined Training for Hypertensive Patients: A Randomized Controlled Trial.",
-   "journal": "Ethiopian journal of health sciences",
-   "journalAbbr": "Ethiop J Health Sci",
-   "year": "2023",
-   "authors": "Alemayehu A, Teferi G",
-   "authorCount": 2,
-   "pubTypes": [
-    "Journal Article",
-    "Randomized Controlled Trial"
-   ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
-   "hasAbstract": true,
-   "abstractHash": "ee08f9d0ef07",
-   "categories": [
-    "cardio",
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38833257": {
-   "pmid": "38833257",
-   "doi": "10.1001/jama.2024.4166",
-   "doiVerified": true,
-   "pmcid": "PMC13552531",
-   "openAccess": false,
-   "citedBy": 119,
-   "title": "Interventions to Prevent Falls in Older Adults: Updated Evidence Report and Systematic Review for the US Preventive Services Task Force.",
-   "journal": "JAMA",
-   "journalAbbr": "JAMA",
-   "year": "2024",
-   "authors": "Guirguis-Blake JM, Perdue LA, Coppola EL i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Research Support, U.S. Gov't, P.H.S.",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "c3001cbad2b4",
-   "categories": [
-    "funkcjonalny"
    ],
    "synth": null,
    "synthAt": null
@@ -4735,61 +4830,6 @@
    "synth": null,
    "synthAt": null
   },
-  "38900173": {
-   "pmid": "38900173",
-   "doi": "10.1519/JSC.0000000000004779",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 11,
-   "title": "Effects of Plyometric Training Volume on Physical Performance in Youth Basketball Players.",
-   "journal": "Journal of strength and conditioning research",
-   "journalAbbr": "J Strength Cond Res",
-   "year": "2024",
-   "authors": "Aztarain-Cardiel K, Garatachea N, Pareja-Blanco F",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Randomized Controlled Trial"
-   ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
-   "hasAbstract": true,
-   "abstractHash": "aeb58ee80557",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38970118": {
-   "pmid": "38970118",
-   "doi": "10.1186/s12967-024-05434-x",
-   "doiVerified": true,
-   "pmcid": "PMC11227245",
-   "openAccess": true,
-   "citedBy": 15,
-   "title": "Effects of magnesium supplementation on muscle soreness in different type of physical activities: a systematic review.",
-   "journal": "Journal of translational medicine",
-   "journalAbbr": "J Transl Med",
-   "year": "2024",
-   "authors": "Tarsitano MG, Quinzi F, Folino K i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Research Support, Non-U.S. Gov't"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "984df8f6352e",
-   "categories": [
-    "regeneracja"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "38970765": {
    "pmid": "38970765",
    "doi": "10.1007/s40279-024-02069-2",
@@ -4814,33 +4854,6 @@
    "categories": [
     "hipertrofia",
     "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "38999792": {
-   "pmid": "38999792",
-   "doi": "10.3390/nu16132044",
-   "doiVerified": true,
-   "pmcid": "PMC11243702",
-   "openAccess": true,
-   "citedBy": 51,
-   "title": "Omega-3 Fatty Acid Supplementation on Post-Exercise Inflammation, Muscle Damage, Oxidative Response, and Sports Performance in Physically Healthy Adults-A Systematic Review of Randomized Controlled Trials.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
-   "year": "2024",
-   "authors": "Fernández-Lázaro D, Arribalzaga S, Gutiérrez-Abejón E i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "bbeb8177ba0b",
-   "categories": [
-    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -5014,35 +5027,6 @@
    "synth": null,
    "synthAt": null
   },
-  "39649565": {
-   "pmid": "39649565",
-   "doi": "10.52082/jssm.2024.718",
-   "doiVerified": true,
-   "pmcid": "PMC11622052",
-   "openAccess": false,
-   "citedBy": 12,
-   "title": "The Effect of Combined Strength, Plyometric, and Sprint Training on Repeated Sprint Ability in Team-Sport Athletes: A Systematic Review and Meta-Analysis.",
-   "journal": "Journal of sports science & medicine",
-   "journalAbbr": "J Sports Sci Med",
-   "year": "2024",
-   "authors": "Liu H, Li R, Zheng W i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review",
-    "Research Support, Non-U.S. Gov't"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "dddb2847d009",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "39724371": {
    "pmid": "39724371",
    "doi": "10.1001/jamanetworkopen.2024.52185",
@@ -5071,6 +5055,34 @@
    "synth": null,
    "synthAt": null
   },
+  "39956457": {
+   "pmid": "39956457",
+   "doi": "10.1016/j.diabres.2025.112016",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 3,
+   "title": "The effect of resistance training on blood pressure and resting heart rate in type 2 diabetes: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Diabetes research and clinical practice",
+   "journalAbbr": "Diabetes Res Clin Pract",
+   "year": "2025",
+   "authors": "Lin R, Yang K, Guo H i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "c86cb9b78fef",
+   "categories": [
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "39959841": {
    "pmid": "39959841",
    "doi": "10.7717/peerj.18904",
@@ -5095,6 +5107,35 @@
    "categories": [
     "hipertrofia",
     "anatomia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "39977401": {
+   "pmid": "39977401",
+   "doi": "10.1371/journal.pone.0314134",
+   "doiVerified": true,
+   "pmcid": "PMC11841918",
+   "openAccess": true,
+   "citedBy": 17,
+   "title": "Effects of high-intensity interval training versus moderate-intensity continuous training on cardiorespiratory and exercise capacity in patients with coronary artery disease: A systematic review and meta-analysis.",
+   "journal": "PloS one",
+   "journalAbbr": "PLoS One",
+   "year": "2025",
+   "authors": "Gao C, Yue Y, Wu D i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "361b5d88ec2a",
+   "categories": [
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -5134,7 +5175,7 @@
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 1,
+   "citedBy": 4,
    "title": "A Systematic Review and Meta-Analysis to Examine the Effectiveness of Exercise Training in People With Osteoporosis or Osteopenia Compared to Other Rehabilitation Interventions on Fear of Falling and the Number of Falls.",
    "journal": "Journal of geriatric physical therapy (2001)",
    "journalAbbr": "J Geriatr Phys Ther",
@@ -5156,13 +5197,42 @@
    "synth": null,
    "synthAt": null
   },
+  "40300007": {
+   "pmid": "40300007",
+   "doi": "10.1371/journal.pone.0319548",
+   "doiVerified": true,
+   "pmcid": "PMC12040276",
+   "openAccess": true,
+   "citedBy": 20,
+   "title": "Effects of plyometric training on jump, sprint, and change of direction performance in adolescent soccer player: A systematic review with meta-analysis.",
+   "journal": "PloS one",
+   "journalAbbr": "PLoS One",
+   "year": "2025",
+   "authors": "Zheng T, Kong R, Liang X i in.",
+   "authorCount": 7,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "307e194f3910",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "40405489": {
    "pmid": "40405489",
    "doi": "10.1080/15502783.2025.2507949",
    "doiVerified": true,
    "pmcid": "PMC12107660",
    "openAccess": true,
-   "citedBy": 7,
+   "citedBy": 8,
    "title": "Comparison of concurrent, resistance, or aerobic training on body fat loss: a systematic review and meta-analysis.",
    "journal": "Journal of the International Society of Sports Nutrition",
    "journalAbbr": "J Int Soc Sports Nutr",
@@ -5182,6 +5252,89 @@
    "categories": [
     "cardio",
     "anatomia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "40469857": {
+   "pmid": "40469857",
+   "doi": "10.52082/jssm.2025.406",
+   "doiVerified": true,
+   "pmcid": "PMC12131141",
+   "openAccess": false,
+   "citedBy": 11,
+   "title": "Effects of Strength and Plyometric Training on Vertical Jump, Linear Sprint, and Change-of-Direction Speed in Female Adolescent Team Sport Athletes: A Systematic Review and Meta-Analysis.",
+   "journal": "Journal of sports science & medicine",
+   "journalAbbr": "J Sports Sci Med",
+   "year": "2025",
+   "authors": "Luo H, Zhu X, Nasharuddin NA i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "e9615a48335f",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "40478455": {
+   "pmid": "40478455",
+   "doi": "10.1007/s00421-025-05820-3",
+   "doiVerified": true,
+   "pmcid": "PMC12528362",
+   "openAccess": true,
+   "citedBy": 7,
+   "title": "Acute caffeine intake improves muscular strength, power, and endurance performance, reversing the time-of-day effect regardless of muscle activation level in resistance-trained males: a randomized controlled trial.",
+   "journal": "European journal of applied physiology",
+   "journalAbbr": "Eur J Appl Physiol",
+   "year": "2025",
+   "authors": "Montalvo-Alonso JJ, Del Val-Manzano M, Cerezo-Telléz E i in.",
+   "authorCount": 7,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "2a025d35e115",
+   "categories": [
+    "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "40509570": {
+   "pmid": "40509570",
+   "doi": "10.1177/10538127251345961",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 1,
+   "title": "Comparison of resistance and stretching exercises in women with primary dysmenorrhea: A randomized controlled trial.",
+   "journal": "Journal of back and musculoskeletal rehabilitation",
+   "journalAbbr": "J Back Musculoskelet Rehabil",
+   "year": "2026",
+   "authors": "Öz A, Yana M",
+   "authorCount": 2,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Comparative Study"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "778fa2f61fe7",
+   "categories": [
+    "funkcjonalny"
    ],
    "synth": null,
    "synthAt": null
@@ -5215,34 +5368,6 @@
    "synth": null,
    "synthAt": null
   },
-  "40610191": {
-   "pmid": "40610191",
-   "doi": "10.1136/bjsports-2024-109123",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 4,
-   "title": "Resistance training in pregnancy: systematic review and meta-analysis of pregnancy, delivery, fetal and pelvic floor outcomes and call to action.",
-   "journal": "British journal of sports medicine",
-   "journalAbbr": "Br J Sports Med",
-   "year": "2025",
-   "authors": "Prevett C, Gingerich J, Sivak A i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "e567e9bb5985",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "40632222": {
    "pmid": "40632222",
    "doi": "10.1007/s00421-025-05883-2",
@@ -5272,31 +5397,30 @@
    "synth": null,
    "synthAt": null
   },
-  "40645751": {
-   "pmid": "40645751",
-   "doi": "10.1136/bjsports-2025-109910",
+  "40640600": {
+   "pmid": "40640600",
+   "doi": "10.1007/s00421-025-05888-x",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 10,
-   "title": "Prevention strategies for lower extremity injury: a systematic review and meta-analyses for the Female, woman and/or girl Athlete Injury pRevention (FAIR) consensus.",
-   "journal": "British journal of sports medicine",
-   "journalAbbr": "Br J Sports Med",
-   "year": "2025",
-   "authors": "Bullock GS, Räisänen AM, Martin C i in.",
-   "authorCount": 32,
+   "citedBy": 0,
+   "title": "Caffeine intake reverses the impairment of sleep restriction on high-intensity exercise performance.",
+   "journal": "European journal of applied physiology",
+   "journalAbbr": "Eur J Appl Physiol",
+   "year": "2026",
+   "authors": "Sales AJ, Da Silva KJ, Felippe LC i in.",
+   "authorCount": 12,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "241f13cd5f1e",
+   "abstractHash": "f672669da042",
    "categories": [
-    "funkcjonalny",
-    "bezpieczenstwo"
+    "zywienie",
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -5325,6 +5449,34 @@
    "abstractHash": "dcbb89eacf7d",
    "categories": [
     "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "40700369": {
+   "pmid": "40700369",
+   "doi": "10.1371/journal.pone.0326868",
+   "doiVerified": true,
+   "pmcid": "PMC12286345",
+   "openAccess": true,
+   "citedBy": 4,
+   "title": "Effects of physical exercise during pregnancy on delivery outcomes: Systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "PloS one",
+   "journalAbbr": "PLoS One",
+   "year": "2025",
+   "authors": "Andargie BA, Legas A, W/Sellassie A i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "6a3a31d41c61",
+   "categories": [
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
@@ -5363,7 +5515,7 @@
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 3,
+   "citedBy": 4,
    "title": "Effects of Instability Resistance Training on Physical and Cognitive Function in Adults.",
    "journal": "International journal of sports medicine",
    "journalAbbr": "Int J Sports Med",
@@ -5385,60 +5537,58 @@
    "synth": null,
    "synthAt": null
   },
-  "40747709": {
-   "pmid": "40747709",
-   "doi": "10.1002/ejp.70090",
+  "40792614": {
+   "pmid": "40792614",
+   "doi": "10.1249/MSS.0000000000003834",
    "doiVerified": true,
-   "pmcid": "PMC12314856",
-   "openAccess": true,
+   "pmcid": "",
+   "openAccess": false,
    "citedBy": 5,
-   "title": "Exercise Therapy Versus Manual Therapy for the Management of Pain Intensity, Disability, and Physical Function in People With Chronic Low Back Pain: A Systematic Review With Meta-Analysis and Meta-Regression.",
-   "journal": "European journal of pain (London, England)",
-   "journalAbbr": "Eur J Pain",
-   "year": "2025",
-   "authors": "González-Gómez L, Moral-Munoz JA, Rosales-Tristancho A i in.",
-   "authorCount": 6,
+   "title": "Blood Flow Restriction during Rest Periods of High-Intensity Interval Training Enhances Endurance Performance: A Randomized Placebo-Controlled Study.",
+   "journal": "Medicine and science in sports and exercise",
+   "journalAbbr": "Med Sci Sports Exerc",
+   "year": "2026",
+   "authors": "Chua MT, Sim A, Aziz AR i in.",
+   "authorCount": 5,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis",
-    "Comparative Study"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "804bc333d7e2",
+   "abstractHash": "5c3e231bf2b3",
    "categories": [
-    "bezpieczenstwo"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "40784513": {
-   "pmid": "40784513",
-   "doi": "10.1016/j.apmr.2025.07.017",
+  "40866968": {
+   "pmid": "40866968",
+   "doi": "10.1186/s12916-025-04320-7",
    "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 2,
-   "title": "Effects of Hyperbaric Oxygen Therapy on Exercise-Induced Muscle Injury and Soreness: A Systematic Review and Meta-analysis.",
-   "journal": "Archives of physical medicine and rehabilitation",
-   "journalAbbr": "Arch Phys Med Rehabil",
-   "year": "2026",
-   "authors": "Luo X, Yu Y, Zhang S i in.",
-   "authorCount": 4,
+   "pmcid": "PMC12392582",
+   "openAccess": true,
+   "citedBy": 37,
+   "title": "Effects of Mediterranean diet, exercise, and their combination on body composition and liver outcomes in metabolic dysfunction-associated steatotic liver disease: a systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "BMC medicine",
+   "journalAbbr": "BMC Med",
+   "year": "2025",
+   "authors": "Arita VA, Cabezas MC, Hernández Vargas JA i in.",
+   "authorCount": 20,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
     "Meta-Analysis",
+    "Systematic Review",
     "Research Support, Non-U.S. Gov't"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "3f2b6fa8c654",
+   "abstractHash": "bfd12ed1ea9c",
    "categories": [
-    "regeneracja"
+    "cardio"
    ],
    "synth": null,
    "synthAt": null
@@ -5465,33 +5615,6 @@
    "evidenceLabel": "RCT",
    "hasAbstract": true,
    "abstractHash": "c9f6d073017a",
-   "categories": [
-    "anatomia"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "40921430": {
-   "pmid": "40921430",
-   "doi": "10.1123/ijspp.2025-0042",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 1,
-   "title": "Performance and Perceptual Responses to Cluster Sets in Pneumatic-Resistance Exercises: Impact of Exercise Selection, Sex, and Strength.",
-   "journal": "International journal of sports physiology and performance",
-   "journalAbbr": "Int J Sports Physiol Perform",
-   "year": "2025",
-   "authors": "Wang B, Halaki M, Tran DL i in.",
-   "authorCount": 9,
-   "pubTypes": [
-    "Journal Article",
-    "Randomized Controlled Trial"
-   ],
-   "evidence": "rct",
-   "evidenceLabel": "RCT",
-   "hasAbstract": true,
-   "abstractHash": "afbc22edaf3d",
    "categories": [
     "anatomia"
    ],
@@ -5611,31 +5734,29 @@
    "synth": null,
    "synthAt": null
   },
-  "41055237": {
-   "pmid": "41055237",
-   "doi": "10.1080/02640414.2025.2567805",
+  "41052754": {
+   "pmid": "41052754",
+   "doi": "10.1123/jsr.2025-0115",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 1,
-   "title": "The effects of lengthened-partial range of motion resistance training of the limbs on arm and thigh muscle area: A multi-site randomised trial.",
-   "journal": "Journal of sports sciences",
-   "journalAbbr": "J Sports Sci",
-   "year": "2025",
-   "authors": "Gschneidner D, Carlson L, Steele J i in.",
-   "authorCount": 4,
+   "citedBy": 0,
+   "title": "Virtual Neuromuscular Training: Preliminary Findings Using an Injury Prevention Program for Physically Active Adults.",
+   "journal": "Journal of sport rehabilitation",
+   "journalAbbr": "J Sport Rehabil",
+   "year": "2026",
+   "authors": "Smulligan KL, Magliato SN, Wingerson MJ i in.",
+   "authorCount": 6,
    "pubTypes": [
     "Journal Article",
-    "Randomized Controlled Trial",
-    "Multicenter Study"
+    "Randomized Controlled Trial"
    ],
    "evidence": "rct",
    "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "851767579dfd",
+   "abstractHash": "efad421946b5",
    "categories": [
-    "hipertrofia",
-    "anatomia"
+    "funkcjonalny"
    ],
    "synth": null,
    "synthAt": null
@@ -5668,29 +5789,83 @@
    "synth": null,
    "synthAt": null
   },
-  "41144223": {
-   "pmid": "41144223",
-   "doi": "10.1007/s40279-025-02335-x",
+  "41086999": {
+   "pmid": "41086999",
+   "doi": "10.1016/j.arr.2025.102917",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 2,
-   "title": "Effects of Neuromuscular Training on Athletes' Balance Ability: A Meta-Analysis.",
-   "journal": "Sports medicine (Auckland, N.Z.)",
-   "journalAbbr": "Sports Med",
+   "citedBy": 5,
+   "title": "Dose-response relationship of resistance training and the effects on circulating biomarkers of inflammation or neuroplasticity in older adults: A systematic review and meta-analysis.",
+   "journal": "Ageing research reviews",
+   "journalAbbr": "Ageing Res Rev",
    "year": "2026",
-   "authors": "Shi K, Xiang M, Shi H i in.",
-   "authorCount": 4,
+   "authors": "Qipo O, Gajauskaitė G, Vints WAJ i in.",
+   "authorCount": 6,
    "pubTypes": [
     "Journal Article",
-    "Meta-Analysis",
     "Systematic Review",
-    "Research Support, Non-U.S. Gov't"
+    "Meta-Analysis"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "4c2ccbc59e14",
+   "abstractHash": "e14ad259464f",
+   "categories": [
+    "sila"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41110662": {
+   "pmid": "41110662",
+   "doi": "10.1016/j.arr.2025.102924",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 9,
+   "title": "Optimal type and dose of exercise to improve fall behavior in older adults: A systematic evaluation and network meta-analysis.",
+   "journal": "Ageing research reviews",
+   "journalAbbr": "Ageing Res Rev",
+   "year": "2026",
+   "authors": "Cheng M, Ni J, Liu F i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Network Meta-Analysis"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "542a08cfdc1a",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41186016": {
+   "pmid": "41186016",
+   "doi": "10.1002/ksa.70170",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 2,
+   "title": "Prehabilitation enhances functional and structural recovery following anterior cruciate ligament reconstruction: A randomized controlled trial.",
+   "journal": "Knee surgery, sports traumatology, arthroscopy : official journal of the ESSKA",
+   "journalAbbr": "Knee Surg Sports Traumatol Arthrosc",
+   "year": "2026",
+   "authors": "Fu Y, Tian Y, Zhao Z i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "adfd6fc302ee",
    "categories": [
     "funkcjonalny"
    ],
@@ -5726,46 +5901,76 @@
    "synth": null,
    "synthAt": null
   },
-  "41211139": {
-   "pmid": "41211139",
-   "doi": "10.3389/fphys.2025.1683281",
+  "41212331": {
+   "pmid": "41212331",
+   "doi": "10.1007/s40520-025-03235-w",
    "doiVerified": true,
-   "pmcid": "PMC12593465",
+   "pmcid": "PMC12602684",
    "openAccess": true,
-   "citedBy": 1,
-   "title": "The effects of plyometric training on athletic' jump performance: a systematic review and meta-analysis.",
-   "journal": "Frontiers in physiology",
-   "journalAbbr": "Front Physiol",
+   "citedBy": 7,
+   "title": "Optimal resistance training prescriptions to improve muscle strength, physical function, and muscle mass in older adults diagnosed with sarcopenia: a systematic review and meta-analysis.",
+   "journal": "Aging clinical and experimental research",
+   "journalAbbr": "Aging Clin Exp Res",
    "year": "2025",
-   "authors": "Ma S, Wang D, Soh KG i in.",
-   "authorCount": 6,
+   "authors": "Yan R, Chen Y, Zhang R i in.",
+   "authorCount": 7,
    "pubTypes": [
     "Journal Article",
+    "Meta-Analysis",
     "Systematic Review"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "3abeadf5eab2",
+   "abstractHash": "7b1a1a05b1df",
    "categories": [
-    "funkcjonalny"
+    "hipertrofia",
+    "sila"
    ],
    "synth": null,
    "synthAt": null
   },
-  "41316621": {
-   "pmid": "41316621",
-   "doi": "10.1016/j.jbmt.2025.09.027",
+  "41284779": {
+   "pmid": "41284779",
+   "doi": "10.1080/09638288.2025.2591827",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
    "citedBy": 0,
-   "title": "Comparable regional hypertrophy of the knee extensor muscles in response to resistance training with machines versus free weights: a randomized within-subject approach.",
-   "journal": "Journal of bodywork and movement therapies",
-   "journalAbbr": "J Bodyw Mov Ther",
+   "title": "High-intensity interval training dose and cardiorespiratory fitness in coronary artery disease: a systematic review and dose-response meta-analysis.",
+   "journal": "Disability and rehabilitation",
+   "journalAbbr": "Disabil Rehabil",
+   "year": "2026",
+   "authors": "Zhang J, Zhang F, Tao J i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "c7e5667b29f7",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41314272": {
+   "pmid": "41314272",
+   "doi": "10.1016/j.neuroimage.2025.121620",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 2,
+   "title": "Neural basis of inhibitory control enhancement after high-intensity interval training and moderate-intensity continuous training:fNIRS study of children aged 9 to 10.",
+   "journal": "NeuroImage",
+   "journalAbbr": "Neuroimage",
    "year": "2025",
-   "authors": "Amanuma MT, Ikeda PLT, Sakamoto MT i in.",
-   "authorCount": 7,
+   "authors": "Liu Y, Zhang R, He Q i in.",
+   "authorCount": 4,
    "pubTypes": [
     "Journal Article",
     "Randomized Controlled Trial",
@@ -5774,11 +5979,9 @@
    "evidence": "rct",
    "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "bb8cbea0c847",
+   "abstractHash": "10dee01374eb",
    "categories": [
-    "anatomia",
-    "hipertrofia",
-    "sila"
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -5811,172 +6014,56 @@
    "synth": null,
    "synthAt": null
   },
-  "41349798": {
-   "pmid": "41349798",
-   "doi": "10.1016/j.jaip.2025.11.032",
+  "41397488": {
+   "pmid": "41397488",
+   "doi": "10.1016/j.ijpsycho.2025.113309",
    "doiVerified": true,
-   "pmcid": "",
+   "pmcid": "PMC13519942",
    "openAccess": false,
-   "citedBy": 2,
-   "title": "High-Intensity Interval Training in Adults With Asthma: Systematic Review and Meta-Analysis.",
-   "journal": "The journal of allergy and clinical immunology. In practice",
-   "journalAbbr": "J Allergy Clin Immunol Pract",
+   "citedBy": 3,
+   "title": "The effects of acute aerobic exercise on stressor-evoked physiological and psychological responses.",
+   "journal": "International journal of psychophysiology : official journal of the International Organization of Psychophysiology",
+   "journalAbbr": "Int J Psychophysiol",
    "year": "2026",
-   "authors": "Regalado-Cabello P, Pérez-Gisbert L, Brea-Gómez B i in.",
+   "authors": "Ginty AT, Trotman GP, Hogue AG i in.",
    "authorCount": 6,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis",
-    "Research Support, Non-U.S. Gov't"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "2df72a6756cd",
+   "abstractHash": "1604e2a26ee3",
    "categories": [
-    "hiit"
+    "cardio"
    ],
    "synth": null,
    "synthAt": null
   },
-  "41363159": {
-   "pmid": "41363159",
-   "doi": "10.1002/14651858.CD011225.pub2",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 2,
-   "title": "Manual therapy with exercise for neck pain.",
-   "journal": "The Cochrane database of systematic reviews",
-   "journalAbbr": "Cochrane Database Syst Rev",
-   "year": "2025",
-   "authors": "Chacko N, Gross AR, Miller J i in.",
-   "authorCount": 13,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "bf7dc0019c63",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41369729": {
-   "pmid": "41369729",
-   "doi": "10.23736/S0022-4707.25.16880-1",
+  "41452037": {
+   "pmid": "41452037",
+   "doi": "10.1097/GME.0000000000002622",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
    "citedBy": 0,
-   "title": "Plyometric training enhances jump, sprint, and agility performance across different surface types: a systematic review and meta-analysis.",
-   "journal": "The Journal of sports medicine and physical fitness",
-   "journalAbbr": "J Sports Med Phys Fitness",
+   "title": "Jazz dance and concurrent training for menopausal symptom relief: evidence from the MenosPausa mais movimento project.",
+   "journal": "Menopause (New York, N.Y.)",
+   "journalAbbr": "Menopause",
    "year": "2026",
-   "authors": "Song I, Kwon J, Kyun I i in.",
+   "authors": "Fausto DY, Martins JBB, Bohn L i in.",
    "authorCount": 5,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "5f0f47c444cd",
+   "abstractHash": "90893d9958f3",
    "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41376381": {
-   "pmid": "41376381",
-   "doi": "10.1515/jpem-2025-0166",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "Effects of exercise training on cardiorespiratory fitness in children and adolescents with overweight or obesity: a systematic review.",
-   "journal": "Journal of pediatric endocrinology & metabolism : JPEM",
-   "journalAbbr": "J Pediatr Endocrinol Metab",
-   "year": "2026",
-   "authors": "Cao Y, Xu R, Hu Q",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "b76177c0ef1f",
-   "categories": [
-    "cardio",
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41433039": {
-   "pmid": "41433039",
-   "doi": "10.1080/15502783.2025.2605338",
-   "doiVerified": true,
-   "pmcid": "PMC12777903",
-   "openAccess": true,
-   "citedBy": 2,
-   "title": "The effectiveness of protein supplements on athletic performance and post-exercise recovery - a Bayesian multilevel meta-analysis of randomized controlled trials.",
-   "journal": "Journal of the International Society of Sports Nutrition",
-   "journalAbbr": "J Int Soc Sports Nutr",
-   "year": "2026",
-   "authors": "Zhao S, Zhang X, Liang T i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "686444105c70",
-   "categories": [
-    "zywienie",
-    "regeneracja"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41451127": {
-   "pmid": "41451127",
-   "doi": "10.3389/fphys.2025.1702247",
-   "doiVerified": true,
-   "pmcid": "PMC12727600",
-   "openAccess": true,
-   "citedBy": 2,
-   "title": "A meta-analysis of the effects of high-intensity interval training on circulatory system-related indicators in sedentary populations.",
-   "journal": "Frontiers in physiology",
-   "journalAbbr": "Front Physiol",
-   "year": "2025",
-   "authors": "Li G, Dong D",
-   "authorCount": 2,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "c3ef1435f8a3",
-   "categories": [
-    "hiit"
+    "cardio"
    ],
    "synth": null,
    "synthAt": null
@@ -6039,19 +6126,19 @@
    "synth": null,
    "synthAt": null
   },
-  "41488919": {
-   "pmid": "41488919",
-   "doi": "10.3389/fphys.2025.1694357",
+  "41472874": {
+   "pmid": "41472874",
+   "doi": "10.3389/fcvm.2025.1666325",
    "doiVerified": true,
-   "pmcid": "PMC12756142",
+   "pmcid": "PMC12745437",
    "openAccess": true,
    "citedBy": 1,
-   "title": "The effect of sprint interval training on key cardiometabolic risk factors in children and adolescents: a systematic review and meta-analysis.",
-   "journal": "Frontiers in physiology",
-   "journalAbbr": "Front Physiol",
+   "title": "Effects of high-intensity interval training on cardiopulmonary function and quality of life in patients with myocardial infarction: a meta-analysis.",
+   "journal": "Frontiers in cardiovascular medicine",
+   "journalAbbr": "Front Cardiovasc Med",
    "year": "2025",
-   "authors": "Liang W, Dai J, Liu C i in.",
-   "authorCount": 6,
+   "authors": "Xu X, Shen Y, Lao Y",
+   "authorCount": 3,
    "pubTypes": [
     "Journal Article",
     "Systematic Review"
@@ -6059,61 +6146,146 @@
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "5eae1352da16",
+   "abstractHash": "d42662e5ebe6",
    "categories": [
     "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "41578071": {
-   "pmid": "41578071",
-   "doi": "10.1007/s40279-025-02389-x",
+  "41476427": {
+   "pmid": "41476427",
+   "doi": "10.2519/jospt.2025.13281",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 1,
-   "title": "Sleep Management and Performance in Offshore Sailing Regattas: A Systematic Review.",
-   "journal": "Sports medicine (Auckland, N.Z.)",
-   "journalAbbr": "Sports Med",
+   "citedBy": 0,
+   "title": "Comparative Effectiveness of Tailored Exercise Therapies Alone or Combined With Psychological Interventions for Chronic, Nonspecific Low Back Pain: A Systematic Review With Network Meta-analysis.",
+   "journal": "The Journal of orthopaedic and sports physical therapy",
+   "journalAbbr": "J Orthop Sports Phys Ther",
    "year": "2026",
-   "authors": "Ceccanti S, Bruno S, Bazzani A i in.",
-   "authorCount": 5,
+   "authors": "Niederer D, Fleckenstein J, Floessel P i in.",
+   "authorCount": 8,
    "pubTypes": [
     "Journal Article",
+    "Network Meta-Analysis",
     "Systematic Review"
    ],
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "1a43dae9f83b",
+   "abstractHash": "138924ad4516",
    "categories": [
-    "regeneracja"
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
   },
-  "41580212": {
-   "pmid": "41580212",
-   "doi": "10.1016/j.psychsport.2026.103079",
+  "41497267": {
+   "pmid": "41497267",
+   "doi": "10.7717/peerj.20519",
+   "doiVerified": true,
+   "pmcid": "PMC12767494",
+   "openAccess": true,
+   "citedBy": 2,
+   "title": "The impact of wearable resistance training on strength, speed, and agility: a systematic review and meta-analysis.",
+   "journal": "PeerJ",
+   "journalAbbr": "PeerJ",
+   "year": "2026",
+   "authors": "Li S, Wang Q, Cao Y i in.",
+   "authorCount": 6,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "482741cb7d23",
+   "categories": [
+    "sila"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41508975": {
+   "pmid": "41508975",
+   "doi": "10.2174/0115734021411110251113064207",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 2,
-   "title": "Effects of non-functional overreaching and overtraining syndrome on psychological and cognitive functioning in elite athletes: A systematic review.",
-   "journal": "Psychology of sport and exercise",
-   "journalAbbr": "Psychol Sport Exerc",
+   "citedBy": 0,
+   "title": "Impact of Strength Training on Blood Pressure in Older Hypertensive Patients: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Current hypertension reviews",
+   "journalAbbr": "Curr Hypertens Rev",
    "year": "2026",
-   "authors": "Valdesalici A, Sella E, Domenicucci R i in.",
+   "authors": "Linhares DG, Cardozo GG, Linhares BG i in.",
    "authorCount": 5,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review"
+    "Meta-Analysis"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "9cdf6c5f741a",
+   "abstractHash": "e1c65b431b4e",
+   "categories": [
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41566097": {
+   "pmid": "41566097",
+   "doi": "10.1007/s40520-025-03303-1",
+   "doiVerified": true,
+   "pmcid": "PMC12852232",
+   "openAccess": true,
+   "citedBy": 4,
+   "title": "Effects of task-oriented training on balance, gait, and fall in older adults: A systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Aging clinical and experimental research",
+   "journalAbbr": "Aging Clin Exp Res",
+   "year": "2026",
+   "authors": "Zhang W, Zhang W, Zu G i in.",
+   "authorCount": 8,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "cff6f5f8d27e",
+   "categories": [
+    "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41578562": {
+   "pmid": "41578562",
+   "doi": "10.1097/MD.0000000000046781",
+   "doiVerified": true,
+   "pmcid": "PMC12851776",
+   "openAccess": true,
+   "citedBy": 0,
+   "title": "Effects of cold water immersion vs body cryotherapy on delayed onset muscle soreness and jump performance following acute strenuous exercise in physically active participants: A systematic review and meta-analysis.",
+   "journal": "Medicine",
+   "journalAbbr": "Medicine (Baltimore)",
+   "year": "2026",
+   "authors": "Liu S, Ma Y",
+   "authorCount": 2,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "68bbc9b73c5e",
    "categories": [
     "regeneracja"
    ],
@@ -6143,6 +6315,34 @@
    "abstractHash": "88a737b01c7f",
    "categories": [
     "anatomia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41620493": {
+   "pmid": "41620493",
+   "doi": "10.1038/s41598-026-37000-4",
+   "doiVerified": true,
+   "pmcid": "PMC12920640",
+   "openAccess": true,
+   "citedBy": 0,
+   "title": "Comparison of plyometric repeated sprint and plyometric aerobic training on physical performance in youth soccer players.",
+   "journal": "Scientific reports",
+   "journalAbbr": "Sci Rep",
+   "year": "2026",
+   "authors": "Selmi MA, Hammami R, Ceylan Hİ i in.",
+   "authorCount": 8,
+   "pubTypes": [
+    "Journal Article",
+    "Comparative Study",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "f74e223f560e",
+   "categories": [
+    "cardio"
    ],
    "synth": null,
    "synthAt": null
@@ -6206,6 +6406,33 @@
    "synth": null,
    "synthAt": null
   },
+  "41672742": {
+   "pmid": "41672742",
+   "doi": "10.1111/ggi.70402",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 2,
+   "title": "The Effects of Concurrent Training Under Hypoxia on Physical Function and Metabolic Syndrome in Obese Elderly Women in Korea.",
+   "journal": "Geriatrics & gerontology international",
+   "journalAbbr": "Geriatr Gerontol Int",
+   "year": "2026",
+   "authors": "Jang J, Park HY",
+   "authorCount": 2,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "535e55528c1d",
+   "categories": [
+    "cardio"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "41695769": {
    "pmid": "41695769",
    "doi": "10.3389/fphys.2025.1720205",
@@ -6262,133 +6489,46 @@
    "synth": null,
    "synthAt": null
   },
-  "41731443": {
-   "pmid": "41731443",
-   "doi": "10.1186/s12905-026-04359-5",
-   "doiVerified": true,
-   "pmcid": "PMC13037181",
-   "openAccess": true,
-   "citedBy": 3,
-   "title": "Effects of concurrent training on body composition, metabolic, and inflammatory in postmenopausal women: a meta-analysis.",
-   "journal": "BMC women's health",
-   "journalAbbr": "BMC Womens Health",
-   "year": "2026",
-   "authors": "Liu C, Zhang Z, Zhang Y i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "9c95d1034a4a",
-   "categories": [
-    "cardio"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41733058": {
-   "pmid": "41733058",
-   "doi": "10.1002/ksa.70345",
+  "41749466": {
+   "pmid": "41749466",
+   "doi": "10.1177/19417381261423565",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
    "citedBy": 0,
-   "title": "Comparative effectiveness of neuromuscular, virtual reality, proprioceptive, blood flow restriction and conventional training after ACL reconstruction: A network meta-analysis of randomized controlled trials.",
-   "journal": "Knee surgery, sports traumatology, arthroscopy : official journal of the ESSKA",
-   "journalAbbr": "Knee Surg Sports Traumatol Arthrosc",
+   "title": "The Effect of Muscle-Damaging Exercise in the Heat on Sleep.",
+   "journal": "Sports health",
+   "journalAbbr": "Sports Health",
    "year": "2026",
-   "authors": "Zhao B, Zhao W, Chen L i in.",
+   "authors": "Keefe MS, Dunn RA, Appell CR i in.",
    "authorCount": 7,
    "pubTypes": [
     "Journal Article",
-    "Network Meta-Analysis",
-    "Systematic Review",
-    "Comparative Study"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "fbf69de2f1b0",
-   "categories": [
-    "funkcjonalny"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41734815": {
-   "pmid": "41734815",
-   "doi": "10.1055/a-2820-4527",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "Does Sprint Interval Training Cause Interference in Concurrent Training? A Meta-Analysis Study.",
-   "journal": "International journal of sports medicine",
-   "journalAbbr": "Int J Sports Med",
-   "year": "2026",
-   "authors": "Ferraro-Farro D, Bandeira-Guimarães M, Blanco-Rambo E i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Journal Article",
-    "Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "e4b81d55eade",
-   "categories": [
-    "cardio",
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41783703": {
-   "pmid": "41783703",
-   "doi": "10.3389/fpubh.2026.1766438",
-   "doiVerified": true,
-   "pmcid": "PMC12954774",
-   "openAccess": true,
-   "citedBy": 1,
-   "title": "Network meta-analysis and dose-response analysis of exercise on sleep quality and BMI in obese populations.",
-   "journal": "Frontiers in public health",
-   "journalAbbr": "Front Public Health",
-   "year": "2026",
-   "authors": "Wang H, Wang J, Zhao L i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Network Meta-Analysis",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "80f7f4d5a86b",
+   "abstractHash": "1ce71f3c9567",
    "categories": [
     "regeneracja"
    ],
    "synth": null,
    "synthAt": null
   },
-  "41813532": {
-   "pmid": "41813532",
-   "doi": "10.1016/j.jsams.2026.02.015",
+  "41810896": {
+   "pmid": "41810896",
+   "doi": "10.1002/14651858.CD013617.pub2",
    "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
-   "citedBy": 2,
-   "title": "The effects of high-intensity interval training on competitive swimmers: A systematic review and meta-analysis.",
-   "journal": "Journal of science and medicine in sport",
-   "journalAbbr": "J Sci Med Sport",
+   "citedBy": 7,
+   "title": "High-intensity interval training for reducing cardiometabolic syndrome in healthy but sedentary populations.",
+   "journal": "The Cochrane database of systematic reviews",
+   "journalAbbr": "Cochrane Database Syst Rev",
    "year": "2026",
-   "authors": "Jin R, Chen C, Finlay MJ i in.",
-   "authorCount": 7,
+   "authors": "Strauss JA, Kirwan R, Ranasinghe C i in.",
+   "authorCount": 10,
    "pubTypes": [
     "Journal Article",
     "Systematic Review",
@@ -6397,65 +6537,36 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "0897e406dc91",
+   "abstractHash": "4c4f6f683044",
    "categories": [
     "hiit"
    ],
    "synth": null,
    "synthAt": null
   },
-  "41820846": {
-   "pmid": "41820846",
-   "doi": "10.1186/s12872-025-05124-6",
+  "41824810": {
+   "pmid": "41824810",
+   "doi": "10.1097/MD.0000000000048064",
    "doiVerified": true,
-   "pmcid": "PMC13093947",
+   "pmcid": "PMC12991690",
    "openAccess": true,
    "citedBy": 1,
-   "title": "The effect of long-term isometric contraction training intervention on blood pressure normalization in prehypertensive individuals: a systematic review and meta-analysis.",
-   "journal": "BMC cardiovascular disorders",
-   "journalAbbr": "BMC Cardiovasc Disord",
+   "title": "Effects of sleep restriction on cognitive and physical performance in elite karate athletes: A randomized crossover study.",
+   "journal": "Medicine",
+   "journalAbbr": "Medicine (Baltimore)",
    "year": "2026",
-   "authors": "Yuan H, Luo J, Zhang T",
-   "authorCount": 3,
+   "authors": "Amri A, Faleh J, Ben Aissa M i in.",
+   "authorCount": 10,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "87eeb6f7b63b",
+   "abstractHash": "34f510b9e273",
    "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "41862856": {
-   "pmid": "41862856",
-   "doi": "10.1186/s12889-026-26869-5",
-   "doiVerified": true,
-   "pmcid": "PMC13126813",
-   "openAccess": true,
-   "citedBy": 0,
-   "title": "Effects of concurrent training on fat mass and its distribution in individuals with overweight or obesity: a systematic review, meta-analysis, and exploratory regression analysis.",
-   "journal": "BMC public health",
-   "journalAbbr": "BMC Public Health",
-   "year": "2026",
-   "authors": "Lin X, Li G, Xie J i in.",
-   "authorCount": 4,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "566a1e666aa2",
-   "categories": [
-    "cardio"
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -6519,19 +6630,46 @@
    "synth": null,
    "synthAt": null
   },
-  "41945263": {
-   "pmid": "41945263",
-   "doi": "10.1186/s40798-026-00993-3",
+  "41912373": {
+   "pmid": "41912373",
+   "doi": "10.1177/27683605251411152",
    "doiVerified": true,
-   "pmcid": "PMC13057130",
-   "openAccess": true,
-   "citedBy": 1,
-   "title": "Effects of Tart Cherry Juice Supplementation on Recovery from Exercise-Induced Muscle Damage in Athletes: A Systematic Review and Meta-Analysis.",
-   "journal": "Sports medicine - open",
-   "journalAbbr": "Sports Med Open",
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "Does Adding a Pilates Exercise Program Enhance Recovery Outcomes for Sports Hernia? A Randomized Controlled Trial.",
+   "journal": "Journal of integrative and complementary medicine",
+   "journalAbbr": "J Integr Complement Med",
    "year": "2026",
-   "authors": "Daab W, Bouzid MA, Nassis GP i in.",
-   "authorCount": 7,
+   "authors": "Elgohary HM, Abdelrahim AA, Ali ZMI i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "52c9397e06c4",
+   "categories": [
+    "regeneracja"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "41927173": {
+   "pmid": "41927173",
+   "doi": "10.1016/j.jbmt.2025.10.045",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "Trends in the use of Baduanjin for improving sleep quality: a visual analysis.",
+   "journal": "Journal of bodywork and movement therapies",
+   "journalAbbr": "J Bodyw Mov Ther",
+   "year": "2026",
+   "authors": "Wu J, Chen X, Chen Y i in.",
+   "authorCount": 8,
    "pubTypes": [
     "Journal Article",
     "Systematic Review"
@@ -6539,37 +6677,64 @@
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "9fc149937768",
+   "abstractHash": "f63507465ab1",
    "categories": [
     "regeneracja"
    ],
    "synth": null,
    "synthAt": null
   },
-  "42114864": {
-   "pmid": "42114864",
-   "doi": "10.1136/bmjopen-2025-112441",
+  "41951916": {
+   "pmid": "41951916",
+   "doi": "10.1007/s40279-026-02428-1",
    "doiVerified": true,
-   "pmcid": "PMC13182300",
+   "pmcid": "PMC13457283",
    "openAccess": true,
    "citedBy": 1,
-   "title": "Pilates during pregnancy for maternal musculoskeletal pain and discomfort: a systematic review and meta-analysis.",
-   "journal": "BMJ open",
-   "journalAbbr": "BMJ Open",
+   "title": "The Effects of Advanced Resistance Training Prescription Methods on Strength, Power, Hypertrophy, and Performance Adaptations in Healthy Adults: A Systematic Review and Bayesian Network Meta-analysis.",
+   "journal": "Sports medicine (Auckland, N.Z.)",
+   "journalAbbr": "Sports Med",
    "year": "2026",
-   "authors": "Song C, Shen Y, Tang X i in.",
-   "authorCount": 12,
+   "authors": "Cowley N, Nicholson V, Timmins R i in.",
+   "authorCount": 5,
    "pubTypes": [
     "Journal Article",
     "Systematic Review",
-    "Meta-Analysis"
+    "Network Meta-Analysis"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "ae7a85c2efa2",
+   "abstractHash": "3ccc4d15d16e",
    "categories": [
-    "bezpieczenstwo"
+    "hipertrofia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42107552": {
+   "pmid": "42107552",
+   "doi": "10.1016/j.ahj.2026.107472",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "High-intensity interval training combined with moderate-intensity continuous training in post-PCI acute myocardial infarction patients: A randomized controlled trial.",
+   "journal": "American heart journal",
+   "journalAbbr": "Am Heart J",
+   "year": "2026",
+   "authors": "Wang W, Gu Y, Wang D i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "e315c0ab3135",
+   "categories": [
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -6634,35 +6799,6 @@
    "synth": null,
    "synthAt": null
   },
-  "42144088": {
-   "pmid": "42144088",
-   "doi": "10.1016/j.psychsport.2026.103161",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "High intensity interval training characteristics associated with exercise enjoyment in adults: a systematic review and meta-analysis.",
-   "journal": "Psychology of sport and exercise",
-   "journalAbbr": "Psychol Sport Exerc",
-   "year": "2026",
-   "authors": "Lu Q, Ye Z, Wang J i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis",
-    "Research Support, Non-U.S. Gov't"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "2e7ab04a53d2",
-   "categories": [
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
   "42144246": {
    "pmid": "42144246",
    "doi": "10.1111/dom.70873",
@@ -6692,47 +6828,75 @@
    "synth": null,
    "synthAt": null
   },
-  "42171971": {
-   "pmid": "42171971",
-   "doi": "10.1007/s40279-026-02456-x",
+  "42151331": {
+   "pmid": "42151331",
+   "doi": "10.1038/s41598-026-52444-4",
    "doiVerified": true,
-   "pmcid": "PMC13615151",
+   "pmcid": "PMC13376427",
    "openAccess": true,
    "citedBy": 0,
-   "title": "The Acute Effects of Short-Bout High-Intensity Interval Training on Physiological and Perceptual Outcomes: A Systematic Review and Meta-analysis.",
-   "journal": "Sports medicine (Auckland, N.Z.)",
-   "journalAbbr": "Sports Med",
+   "title": "Beetroot juice modulates physiological responses and accelerates recovery during the special judo performance: a randomized trial.",
+   "journal": "Scientific reports",
+   "journalAbbr": "Sci Rep",
    "year": "2026",
-   "authors": "Thurlow F, Cowley N, Slattery K i in.",
-   "authorCount": 4,
+   "authors": "Guler I, Sajedi H, Fidel B i in.",
+   "authorCount": 8,
    "pubTypes": [
     "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
+    "Randomized Controlled Trial"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
    "hasAbstract": true,
-   "abstractHash": "e54ca87bfb00",
+   "abstractHash": "191774be93aa",
    "categories": [
-    "hiit"
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
   },
-  "42208412": {
-   "pmid": "42208412",
-   "doi": "10.1016/j.jnha.2026.100862",
+  "42172262": {
+   "pmid": "42172262",
+   "doi": "10.1371/journal.pone.0349880",
    "doiVerified": true,
-   "pmcid": "PMC13235354",
+   "pmcid": "PMC13196929",
    "openAccess": true,
    "citedBy": 0,
-   "title": "Exercise and nutritional interventions for sarcopenia-related fall prevention in older adults: An umbrella review.",
-   "journal": "The journal of nutrition, health & aging",
-   "journalAbbr": "J Nutr Health Aging",
+   "title": "A randomised crossover trial comparing photobiomodulation therapy with other recovery strategies in CrossFit athletes.",
+   "journal": "PloS one",
+   "journalAbbr": "PLoS One",
    "year": "2026",
-   "authors": "Dharmansyah D, Rahayuwati L, Pramukti I i in.",
-   "authorCount": 4,
+   "authors": "Martins PHGN, Tomazoni SS, Machado CDSM i in.",
+   "authorCount": 14,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Comparative Study",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "882fb63c550f",
+   "categories": [
+    "regeneracja"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42192475": {
+   "pmid": "42192475",
+   "doi": "10.1186/s13102-026-01743-4",
+   "doiVerified": true,
+   "pmcid": "PMC13308153",
+   "openAccess": true,
+   "citedBy": 0,
+   "title": "Comparative effectiveness of exercise interventions for patellar tendinopathy: a systematic review and network meta-analysis of randomized controlled trials.",
+   "journal": "BMC sports science, medicine & rehabilitation",
+   "journalAbbr": "BMC Sports Sci Med Rehabil",
+   "year": "2026",
+   "authors": "Liu Y, Li C, Yang F",
+   "authorCount": 3,
    "pubTypes": [
     "Journal Article",
     "Systematic Review"
@@ -6740,9 +6904,9 @@
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "8462348a5de9",
+   "abstractHash": "6459cc9485b5",
    "categories": [
-    "funkcjonalny"
+    "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
@@ -6771,7 +6935,64 @@
    "abstractHash": "9842a3fc5184",
    "categories": [
     "anatomia",
-    "funkcjonalny"
+    "funkcjonalny",
+    "hipertrofia"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42218635": {
+   "pmid": "42218635",
+   "doi": "10.1177/10105395261447325",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "Comparative Efficacy of High-Intensity Interval Training, Moderate-Intensity Continuous Training, and Routine Pharmacological Treatment on Glucolipid Metabolism in Patients With Type 2 Diabetes: A Meta-Analysis.",
+   "journal": "Asia-Pacific journal of public health",
+   "journalAbbr": "Asia Pac J Public Health",
+   "year": "2026",
+   "authors": "Wang Y, Su Y, Li X i in.",
+   "authorCount": 4,
+   "pubTypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Comparative Study",
+    "Review"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "754ed97e0fee",
+   "categories": [
+    "hiit"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42255518": {
+   "pmid": "42255518",
+   "doi": "10.3389/fphys.2026.1858094",
+   "doiVerified": true,
+   "pmcid": "PMC13233386",
+   "openAccess": true,
+   "citedBy": 2,
+   "title": "Does acute caffeine ingestion improve high-intensity interval exercise performance? A systematic review and meta-analysis.",
+   "journal": "Frontiers in physiology",
+   "journalAbbr": "Front Physiol",
+   "year": "2026",
+   "authors": "Peng Y, He L, Du W i in.",
+   "authorCount": 6,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "d418a70e361c",
+   "categories": [
+    "zywienie"
    ],
    "synth": null,
    "synthAt": null
@@ -6804,6 +7025,61 @@
    "synth": null,
    "synthAt": null
   },
+  "42300283": {
+   "pmid": "42300283",
+   "doi": "10.1039/d5fo04706d",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "The effect of high-protein vs. low-protein diets on CRP, IL-6, TNF-α, and liver enzymes in adult participants: a systematic review and meta-analysis.",
+   "journal": "Food & function",
+   "journalAbbr": "Food Funct",
+   "year": "2026",
+   "authors": "Ma X, Rohani P, Sohouli MH",
+   "authorCount": 3,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "6a5d2f5de0c6",
+   "categories": [
+    "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42310923": {
+   "pmid": "42310923",
+   "doi": "10.1111/dom.70995",
+   "doiVerified": true,
+   "pmcid": "PMC13448878",
+   "openAccess": true,
+   "citedBy": 2,
+   "title": "Aerobic Exercise Training Increases Circulating sRAGE in Adults With Type 2 Diabetes: Associations With Sheddase Regulation.",
+   "journal": "Diabetes, obesity & metabolism",
+   "journalAbbr": "Diabetes Obes Metab",
+   "year": "2026",
+   "authors": "Perkins RK, Mazo CE, Shadiow J i in.",
+   "authorCount": 10,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "d968a767ee84",
+   "categories": [
+    "cardio"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
   "42315811": {
    "pmid": "42315811",
    "doi": "10.1186/s40798-026-01031-y",
@@ -6831,19 +7107,46 @@
    "synth": null,
    "synthAt": null
   },
-  "42365952": {
-   "pmid": "42365952",
-   "doi": "",
-   "doiVerified": false,
+  "42326997": {
+   "pmid": "42326997",
+   "doi": "10.3389/fphys.2026.1875283",
+   "doiVerified": true,
+   "pmcid": "PMC13278887",
+   "openAccess": true,
+   "citedBy": 0,
+   "title": "Caffeine, skeletal muscle signalling, and exercise adaptation: a narrative review separating acute ergogenic effects from chronic remodelling.",
+   "journal": "Frontiers in physiology",
+   "journalAbbr": "Front Physiol",
+   "year": "2026",
+   "authors": "Liu Z, Zheng H, Deng H i in.",
+   "authorCount": 8,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "evidence": "sr",
+   "evidenceLabel": "Przegląd systematyczny",
+   "hasAbstract": true,
+   "abstractHash": "4bc84f5d6e1a",
+   "categories": [
+    "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42356375": {
+   "pmid": "42356375",
+   "doi": "10.3390/nu18121989",
+   "doiVerified": true,
    "pmcid": "",
    "openAccess": false,
    "citedBy": 0,
-   "title": "Hyperbaric Oxygen Treatment for Enhancing Athletic Recovery: A Systematic Review and Meta-Analysis.",
-   "journal": "Undersea & hyperbaric medicine : journal of the Undersea and Hyperbaric Medical Society, Inc",
-   "journalAbbr": "Undersea Hyperb Med",
+   "title": "Dose-Response Effect of Oral Caffeine Use on Aerobic Exercise Performance: A Systematic Review and Meta-Analysis.",
+   "journal": "Nutrients",
+   "journalAbbr": "Nutrients",
    "year": "2026",
-   "authors": "Babel S, Bosco G, Camporesi E",
-   "authorCount": 3,
+   "authors": "Martins GL, Aparecido JM, Marquezi ML i in.",
+   "authorCount": 8,
    "pubTypes": [
     "Journal Article",
     "Systematic Review",
@@ -6852,9 +7155,37 @@
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "9fb934b75a95",
+   "abstractHash": "fab0563da699",
    "categories": [
-    "regeneracja"
+    "zywienie"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42366614": {
+   "pmid": "42366614",
+   "doi": "10.1111/ggi.70607",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 3,
+   "title": "Effectiveness of High-Intensity Versus Low-To-Moderate-Intensity Resistance Training in Improving Muscle Strength and Bone Mineral Density in Older Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "journal": "Geriatrics & gerontology international",
+   "journalAbbr": "Geriatr Gerontol Int",
+   "year": "2026",
+   "authors": "Shen YC, Chen KH, Hou WH i in.",
+   "authorCount": 8,
+   "pubTypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "evidence": "meta",
+   "evidenceLabel": "Metaanaliza",
+   "hasAbstract": true,
+   "abstractHash": "cf5d53bd31b2",
+   "categories": [
+    "sila"
    ],
    "synth": null,
    "synthAt": null
@@ -6882,6 +7213,33 @@
    "abstractHash": "b376b38592b9",
    "categories": [
     "funkcjonalny"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42500209": {
+   "pmid": "42500209",
+   "doi": "10.7717/peerj.21580",
+   "doiVerified": true,
+   "pmcid": "PMC13398388",
+   "openAccess": true,
+   "citedBy": 0,
+   "title": "Effects of high-intensity interval training and moderate-intensity continuous training on classroom attention in fifth-grade students.",
+   "journal": "PeerJ",
+   "journalAbbr": "PeerJ",
+   "year": "2026",
+   "authors": "Zhang Z, You W, Wang D i in.",
+   "authorCount": 5,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "59e9aa553bde",
+   "categories": [
+    "hiit"
    ],
    "synth": null,
    "synthAt": null
@@ -6914,30 +7272,59 @@
    "synth": null,
    "synthAt": null
   },
-  "42552194": {
-   "pmid": "42552194",
-   "doi": "10.1016/j.bja.2026.06.017",
+  "42554266": {
+   "pmid": "42554266",
+   "doi": "10.1097/HJH.0000000000004405",
    "doiVerified": true,
-   "pmcid": "PMC13814858",
-   "openAccess": true,
+   "pmcid": "",
+   "openAccess": false,
    "citedBy": 0,
-   "title": "Assessing impact of supervision in aerobic exercise training on fitness and clinical outcomes: a systematic review and meta-analysis.",
-   "journal": "British journal of anaesthesia",
-   "journalAbbr": "Br J Anaesth",
+   "title": "Effects of exercise on aerobic capacity in people with prehypertension or hypertension: a systematic review and meta-analysis of randomized controlled trials.",
+   "journal": "Journal of hypertension",
+   "journalAbbr": "J Hypertens",
    "year": "2026",
-   "authors": "Liu A, Baldi JC, Woodfield JC i in.",
-   "authorCount": 6,
+   "authors": "Chen K, Liang Y, Yin T i in.",
+   "authorCount": 5,
    "pubTypes": [
+    "Systematic Review",
     "Journal Article",
     "Meta-Analysis",
-    "Systematic Review"
+    "Research Support, Non-U.S. Gov't"
    ],
    "evidence": "meta",
    "evidenceLabel": "Metaanaliza",
    "hasAbstract": true,
-   "abstractHash": "275b1a01460e",
+   "abstractHash": "c39e1bcdd0f5",
    "categories": [
-    "cardio"
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42566231": {
+   "pmid": "42566231",
+   "doi": "10.1152/japplphysiol.00509.2026",
+   "doiVerified": true,
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "The impact of acute sleep fragmentation on muscle blood flow responses to handgrip exercise.",
+   "journal": "Journal of applied physiology (Bethesda, Md. : 1985)",
+   "journalAbbr": "J Appl Physiol (1985)",
+   "year": "2026",
+   "authors": "Narvaez G, Gonzales JU",
+   "authorCount": 2,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "83a0b087f6da",
+   "categories": [
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
@@ -6969,73 +7356,74 @@
    "synth": null,
    "synthAt": null
   },
-  "42642628": {
-   "pmid": "42642628",
-   "doi": "10.1038/s41440-026-02784-5",
+  "42788594": {
+   "pmid": "42788594",
+   "doi": "10.36660/abc.20260423",
    "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
+   "pmcid": "PMC13671148",
+   "openAccess": true,
    "citedBy": 0,
-   "title": "Additional blood-pressure-lowering effect of exercise in adults on stable antihypertensive medication: a systematic review and meta-analysis of randomised controlled trials.",
-   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
-   "journalAbbr": "Hypertens Res",
+   "title": "Systematic Review on the Safety of Physical Exercise in Hypertrophic Cardiomyopathy: Recommendations from the Brazilian Society of Cardiology.",
+   "journal": "Arquivos brasileiros de cardiologia",
+   "journalAbbr": "Arq Bras Cardiol",
    "year": "2026",
-   "authors": "Etayo-Urtasun P, Sáez de Asteasu ML, Izquierdo M",
-   "authorCount": 3,
+   "authors": "Stein R, Alô ROB, Ritt LEF i in.",
+   "authorCount": 21,
    "pubTypes": [
     "Journal Article",
     "Systematic Review",
-    "Meta-Analysis"
+    "Practice Guideline"
    ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
+   "evidence": "guideline",
+   "evidenceLabel": "Stanowisko / wytyczne",
    "hasAbstract": true,
-   "abstractHash": "a51c3a7e293c",
+   "abstractHash": "3749fa791e53",
    "categories": [
     "bezpieczenstwo"
    ],
    "synth": null,
    "synthAt": null
   },
-  "42712402": {
-   "pmid": "42712402",
-   "doi": "10.3389/fnut.2026.1919884",
+  "42897943": {
+   "pmid": "42897943",
+   "doi": "10.1111/liv.70920",
    "doiVerified": true,
-   "pmcid": "PMC13549873",
+   "pmcid": "",
+   "openAccess": false,
+   "citedBy": 0,
+   "title": "Effects of Aerobic Exercise on Autonomic and Endothelial Function and Splanchnic Hemodynamics in Compensated Cirrhosis: RCT Study.",
+   "journal": "Liver international : official journal of the International Association for the Study of the Liver",
+   "journalAbbr": "Liver Int",
+   "year": "2026",
+   "authors": "Kittiprachakul S, Rangkla S, Kulaputana O i in.",
+   "authorCount": 10,
+   "pubTypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "evidence": "rct",
+   "evidenceLabel": "RCT",
+   "hasAbstract": true,
+   "abstractHash": "98a4b10c623a",
+   "categories": [
+    "cardio",
+    "bezpieczenstwo"
+   ],
+   "synth": null,
+   "synthAt": null
+  },
+  "42959749": {
+   "pmid": "42959749",
+   "doi": "10.3389/fnut.2026.1868555",
+   "doiVerified": true,
+   "pmcid": "PMC13718329",
    "openAccess": true,
    "citedBy": 0,
-   "title": "Effects of resistance training combined with creatine supplementation on muscle strength, physical function, and muscle mass in older adults: a systematic review and three-level meta-analysis.",
+   "title": "Nitric oxide precursor interventions for post-exercise delayed onset muscle soreness: a systematic review and network meta-analysis of randomized placebo-controlled trials.",
    "journal": "Frontiers in nutrition",
    "journalAbbr": "Front Nutr",
    "year": "2026",
-   "authors": "Yao L, Yang D, Gao J",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "091bd709471d",
-   "categories": [
-    "hipertrofia"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42717379": {
-   "pmid": "42717379",
-   "doi": "10.1186/s13102-026-01989-y",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "Effects of plyometric training on explosive power and swimming performance in adolescent swimmers: a systematic review and meta-analysis with dose-response analysis.",
-   "journal": "BMC sports science, medicine & rehabilitation",
-   "journalAbbr": "BMC Sports Sci Med Rehabil",
-   "year": "2026",
-   "authors": "Jin R, Finlay MJ, Cuenca-Fernández F i in.",
+   "authors": "Xu KX, Guo S, Xie ZF i in.",
    "authorCount": 4,
    "pubTypes": [
     "Journal Article",
@@ -7044,221 +7432,25 @@
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "6d823f68a9b1",
+   "abstractHash": "2d9d62a9394d",
    "categories": [
-    "funkcjonalny"
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
   },
-  "42879592": {
-   "pmid": "42879592",
-   "doi": "10.1590/0001-3765202620240672",
+  "43005223": {
+   "pmid": "43005223",
+   "doi": "10.3389/fbioe.2026.1956053",
    "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "Time-restricted feeding with resistance training is not superior to conventional feeding for body composition and muscle strength: a systematic review and meta-analysis.",
-   "journal": "Anais da Academia Brasileira de Ciencias",
-   "journalAbbr": "An Acad Bras Cienc",
-   "year": "2026",
-   "authors": "Verdi AMOH, Soares JM, Andrade MJ i in.",
-   "authorCount": 5,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "03977e9f9e03",
-   "categories": [
-    "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42879811": {
-   "pmid": "42879811",
-   "doi": "10.1139/apnm-2026-0087",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "Where are the female participants in resistance training and muscle hypertrophy research? A review of gender/sex representation.",
-   "journal": "Applied physiology, nutrition, and metabolism = Physiologie appliquee, nutrition et metabolisme",
-   "journalAbbr": "Appl Physiol Nutr Metab",
-   "year": "2026",
-   "authors": "Dias N, Silva D, Camargo J i in.",
-   "authorCount": 6,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Review"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "fb408563d491",
-   "categories": [
-    "hipertrofia"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42884622": {
-   "pmid": "42884622",
-   "doi": "10.3390/nu18193171",
-   "doiVerified": true,
-   "pmcid": "PMC13666935",
+   "pmcid": "PMC13745678",
    "openAccess": true,
    "citedBy": 0,
-   "title": "The Effects of Combined Caffeine and Sodium Bicarbonate Supplementation on Exercise Performance, Physiological Responses, and Gastrointestinal Tolerability: A Systematic Review and Meta-Analysis.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
+   "title": "Effects of different recovery and regeneration modalities on delayed-onset muscle soreness and post-exercise muscle damage markers: a systematic review and network meta-analysis.",
+   "journal": "Frontiers in bioengineering and biotechnology",
+   "journalAbbr": "Front Bioeng Biotechnol",
    "year": "2026",
-   "authors": "Chen X, Tu W, Wang J",
-   "authorCount": 3,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "5a79def23446",
-   "categories": [
-    "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42887271": {
-   "pmid": "42887271",
-   "doi": "10.1016/j.maturitas.2026.109132",
-   "doiVerified": true,
-   "pmcid": "",
-   "openAccess": false,
-   "citedBy": 0,
-   "title": "Optimal exercise modalities and doses for blood pressure management in adults with prehypertension and hypertension: A systematic review and Bayesian network meta-analysis.",
-   "journal": "Maturitas",
-   "journalAbbr": "Maturitas",
-   "year": "2026",
-   "authors": "Yuan Y, Qiu B, Park Y i in.",
-   "authorCount": 9,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Network Meta-Analysis"
-   ],
-   "evidence": "sr",
-   "evidenceLabel": "Przegląd systematyczny",
-   "hasAbstract": true,
-   "abstractHash": "b62b6a63b87a",
-   "categories": [
-    "bezpieczenstwo"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42897966": {
-   "pmid": "42897966",
-   "doi": "10.1080/15502783.2026.2747142",
-   "doiVerified": true,
-   "pmcid": "PMC13686187",
-   "openAccess": true,
-   "citedBy": 1,
-   "title": "Placebo effects of caffeine on sport performance: a systematic review and meta-analysis.",
-   "journal": "Journal of the International Society of Sports Nutrition",
-   "journalAbbr": "J Int Soc Sports Nutr",
-   "year": "2026",
-   "authors": "Hurst P, Hanssen J, Marticorena F i in.",
-   "authorCount": 7,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "27be048a00ff",
-   "categories": [
-    "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42943005": {
-   "pmid": "42943005",
-   "doi": "10.3390/nu18203434",
-   "doiVerified": true,
-   "pmcid": "PMC13708174",
-   "openAccess": true,
-   "citedBy": 0,
-   "title": "Effects of Caffeine-Taurine Co-Supplementation on Exercise Performance: A Systematic Review and Meta-Analysis.",
-   "journal": "Nutrients",
-   "journalAbbr": "Nutrients",
-   "year": "2026",
-   "authors": "He B, Zhou C, Zeng Z i in.",
-   "authorCount": 12,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "5ebae703dea5",
-   "categories": [
-    "zywienie"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42947012": {
-   "pmid": "42947012",
-   "doi": "10.1186/s12877-026-08020-6",
-   "doiVerified": true,
-   "pmcid": "PMC13715279",
-   "openAccess": true,
-   "citedBy": 0,
-   "title": "Effect of resistance, balance, and aerobic training on strength, mobility, balance, and quality of life in older adults with sarcopenia: a systematic review and meta-analysis.",
-   "journal": "BMC geriatrics",
-   "journalAbbr": "BMC Geriatr",
-   "year": "2026",
-   "authors": "Alsubaie SF, Nambi G",
-   "authorCount": 2,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "ac19b0cf9c2d",
-   "categories": [
-    "sila"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "42983508": {
-   "pmid": "42983508",
-   "doi": "10.1186/s13102-026-01950-z",
-   "doiVerified": true,
-   "pmcid": "PMC13737646",
-   "openAccess": true,
-   "citedBy": 0,
-   "title": "Research trends and gaps in canoe sprint training: a scoping review.",
-   "journal": "BMC sports science, medicine & rehabilitation",
-   "journalAbbr": "BMC Sports Sci Med Rehabil",
-   "year": "2026",
-   "authors": "Hwang M, Jung J, Kim S i in.",
+   "authors": "Li J, Wang S, Wei M i in.",
    "authorCount": 4,
    "pubTypes": [
     "Journal Article",
@@ -7267,37 +7459,9 @@
    "evidence": "sr",
    "evidenceLabel": "Przegląd systematyczny",
    "hasAbstract": true,
-   "abstractHash": "524b95f35940",
+   "abstractHash": "55330ad9f2cc",
    "categories": [
-    "hiit"
-   ],
-   "synth": null,
-   "synthAt": null
-  },
-  "43097533": {
-   "pmid": "43097533",
-   "doi": "10.1590/1516-3180.2025.3436.09042026",
-   "doiVerified": true,
-   "pmcid": "PMC13791795",
-   "openAccess": true,
-   "citedBy": 0,
-   "title": "Long-term effects of physical exercise on cardiorespiratory fitness among adults living with human immunodeficiency virus: a systematic review and meta-analysis.",
-   "journal": "Sao Paulo medical journal = Revista paulista de medicina",
-   "journalAbbr": "Sao Paulo Med J",
-   "year": "2026",
-   "authors": "Magalhães GG, Nascimento IJBD, Carvalho RPR i in.",
-   "authorCount": 9,
-   "pubTypes": [
-    "Journal Article",
-    "Systematic Review",
-    "Meta-Analysis"
-   ],
-   "evidence": "meta",
-   "evidenceLabel": "Metaanaliza",
-   "hasAbstract": true,
-   "abstractHash": "38fc3a35e740",
-   "categories": [
-    "cardio"
+    "regeneracja"
    ],
    "synth": null,
    "synthAt": null
