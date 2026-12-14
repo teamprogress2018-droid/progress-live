@@ -44,7 +44,7 @@ function cwFor(cid, kgToday, extra) {
   return Object.assign({ sessionId: 'syn-today', planId: 'p-' + cid, dayIdx: 0, issues: [], exercises: [{ name: B, sets: [{ kind: 'warmup', kg: '20', reps: '10' }, ...[1, 2, 3].map(() => ({ kind: 'work', kg: String(kgToday), reps: '8' }))] }] }, extra || {});
 }
 function setup(cid, sessions, client, planEx) {
-  W.CL = W.CL.filter((c) => c.id !== cid).concat([Object.assign({ id: cid }, client || {})]);
+  W.CL = W.CL.filter((c) => c.id !== cid).concat([Object.assign({ id: cid, psaPilot: true }, client || {})]);
   W.SE = W.SE.filter((s) => s.clientId !== cid).concat(sessions);
   W.PL = W.PL.filter((p) => p.clientId !== cid).concat([{ id: 'p-' + cid, clientId: cid, days: [{ exercises: [planEx || { name: B, sets: '3', reps: '8-10', kg: '60' }] }] }]);
   W._clientId = cid;
@@ -104,6 +104,9 @@ setup('syn-v10b', [prev('syn-v10b', 4, 60, [10, 10, 10])]);
 ctx.pvSettings = () => ({ enabled: true, info: true, freq: 'countdown' });
 ok('V10b. poziom „tylko odliczanie” → cisza', lines(cwFor('syn-v10b', 60)).length === 0);
 ctx.pvSettings = () => ({ enabled: true, info: true, freq: 'standard' });
+// V10c — klient poza pilotażem Strength AI → cisza
+setup('syn-v10c', [prev('syn-v10c', 4, 60, [10, 10, 10])], { psaPilot: false });
+ok('V10c. klient poza pilotażem (psaPilot ≠ true) → cisza', lines(cwFor('syn-v10c', 60)).length === 0);
 // V11 — zdarzenia: EXERCISE_START dokłada komunikat raz (klucz), WORKOUT_START w lżejszym tygodniu
 queue.length = 0;
 W._cw = cwFor('syn-v1', 60); W._clientId = 'syn-v1';

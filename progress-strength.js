@@ -5,6 +5,7 @@
  *  - S2  ostatni trening przy słabym samopoczuciu (check-in „warto porozmawiać”) → nie dokładamy ciężaru,
  *  - S3  ostatni trening z tym ćwiczeniem niepełny (mniej serii niż w planie / pominięte) → nie dokładamy ciężaru,
  *  - S4  górny zakres powtórzeń osiągnięty w zbyt małej liczbie kolejnych treningów (reguła trenera),
+ *  - S10 RIR w ostatnim treningu to cel z planu (aplikacja klienta, rirReported:false), nie odpowiedź klienta → OBSERWUJ.
  *  - S5  dostępny skok ciężaru za duży względem obecnego (np. +2,5 kg przy 10 kg = 25%) → najpierw powtórzenia,
  *  - S6  wymagany przez trenera zapas RIR większy niż w ostatnim treningu → nie dokładamy ciężaru,
  *  - S8  ćwiczenie bez ciężaru (masa ciała) → zamiast „dodaj ciężar” powtórzenia albo trudniejszy wariant od trenera,
@@ -30,6 +31,8 @@
     S3:'Ostatni trening z tym ćwiczeniem był niepełny — najpierw pełny trening na tym ciężarze.',
     S4:'Górny zakres osiągnięty {run} z {need} wymaganych treningów z rzędu.',
     S5:'Skok +{step} kg to {pct}% obecnego ciężaru (limit {max}%) — najpierw 1–2 powtórzenia ponad zakres albo mniejszy skok.',
+    S10:'Zapas powtórzeń w ostatnim treningu to cel z planu — klient go nie podał, więc nie dokładam ciężaru. Możesz włączyć „Pytaj o zapas po ostatniej serii”.',
+    S5x:'Górny zakres {run} treningi z rzędu, a mniejszego skoku nie ma: najmniejszy możliwy skok to +{step} kg ({pct}% — więcej niż limit {max}%). Decyzja należy do Ciebie.',
     S6:'Ostatnio RIR {rir}, a reguła wymaga zapasu co najmniej {need} — utrzymaj ciężar.',
     S8:'Ćwiczenie bez zewnętrznego ciężaru — dodaj powtórzenia albo wybierz trudniejszy wariant.',
     S9:'Ostatnio klient ocenił to ćwiczenie jako „bardzo ciężko” — utrzymaj ciężar.',
@@ -64,7 +67,7 @@
 
   /** Stan bezpieczeństwa ćwiczenia z zapisanych treningów (nic nie zmienia, tylko czyta). */
   function progressSafety(clientId,item,opts){
-    const out={pain:false,painAt:'',lowReadiness:false,partial:false,daysSince:null,efforts:[]};
+    const out={pain:false,painAt:'',lowReadiness:false,partial:false,rirFromPlan:false,daysSince:null,efforts:[]};
     if(!clientId||!item)return out;
     // window.PS_NOW — tylko testy ze stałymi datami (np. test_live_ex_cue_ui.js).
     const now=(opts&&opts.now)||Number(window.PS_NOW)||Date.now();
@@ -92,6 +95,10 @@
       const plannedSets=planned?num(planned.sets)||(Array.isArray(planned.sets)?planned.sets.length:null):null;
       const doneSets=ex?(ex.sets||[]).filter(s=>s&&s.kind!=='warmup').length:0;
       out.partial=!!(ex&&(ex.skipped||(plannedSets!=null&&doneSets<plannedSets)));
+      // Etap 10: aplikacja klienta zapisuje w serii cel RIR z planu (np. „2”) także wtedy, gdy klient nic nie podał
+      // (rirReported:false). Taki „zapas” nie jest pomiarem — nie wolno na nim dokładać ciężaru.
+      const work=ex?(ex.sets||[]).filter(s=>s&&s.kind!=='warmup'&&s.rir!=null&&s.rir!==''):[];
+      out.rirFromPlan=!!(work.length&&work.every(s=>s.rirReported===false));
     }
     return out;
   }
@@ -127,6 +134,7 @@
     if(safety.lowReadiness)return set('UTRZYMAJ','S2',{load:'hold',reps:'hold'});
     if(safety.partial)return set('UTRZYMAJ','S3',{load:'hold',reps:'hold'});
     if(safety.daysSince!=null&&safety.daysSince>28)return set('UTRZYMAJ','S7',{load:'hold',reps:'hold'},{days:safety.daysSince});
+    if(safety.rirFromPlan)return set('OBSERWUJ','S10',{load:'hold',reps:'hold'});
     const target=num(f.target),lastKg=num(f.lastKg);
     if(!(lastKg>0))return set('DODAJ POWTÓRZENIA','S8',{load:'hold',reps:'up'});
     let run=0;
@@ -138,7 +146,13 @@
     const step=num(c.step);
     if(rules.maxStepPct!=null&&step!=null&&lastKg>0){
       const pct=Math.round(step/lastKg*1000)/10;f.stepPct=pct;
-      if(pct>rules.maxStepPct)return set('DODAJ POWTÓRZENIA','S5',{load:'hold',reps:'up'},{step,pct,max:rules.maxStepPct});
+      // Wyjątek (decyzja Piotra 13.12, etap 10): gdy najmniejszy skok sprzętu jest większy niż limit, a klient
+      // co najmniej 2 treningi z rzędu robi górę zakresu z wymaganym zapasem — proponujemy właśnie ten najmniejszy skok
+      // (z jawną informacją, że to więcej niż limit; zatwierdza trener). Inaczej najpierw powtórzenia.
+      if(pct>rules.maxStepPct){
+        if(run>=Math.max(2,rules.sessionsAtTop))return set('DODAJ CIĘŻAR','S5x',{load:'up',reps:'hold'},{step,pct,max:rules.maxStepPct,run});
+        return set('DODAJ POWTÓRZENIA','S5',{load:'hold',reps:'up'},{step,pct,max:rules.maxStepPct});
+      }
     }
     return out;
   }

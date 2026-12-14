@@ -212,3 +212,13 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - `cpApplyPlanKg` (08) zapisuje w ćwiczeniu planu `kgOk {to, from, at}` przy „Ustaw w planie” / „Zmień”; „Cofnij” usuwa. Bez zmian reguł.
 - Trener: `[data-pvx-panel]` „Głos o progresji w treningu: włączony/wyłączony” (`data-act="pvx-toggle"`, `client.progressVoice`).
 - Testy: `test_progress_voice.js` (V1–V12), etap 9 w `test_client_journey_ui.js`.
+
+### Progress Strength AI — etap 10: testy i symulacja pilotażu
+- 20 przypadków z sekcji 20 briefu pokrywa `test_progress_strength.js` (1–20 + warianty); etapy 3–9 mają własne testy (E, R, V, F/P, D, V-głos).
+- `.github/scripts/sim_progress_pilot.js`: 3 profile SYNTETYCZNE (kobieta początkująca „Silna od Podstaw”, średniozaawansowany, Men's Physique), 8 tygodni, pętla trening → rekomendacja → symulowany trener („Ustaw w planie”) → trening; deterministyczny model wyniku (RIR 2, Epley). Sprawdza niezmienniki I1–I9 (ból, samopoczucie, limit skoku, „bardzo ciężko”, brak zmian planu/historii przez rekomendację, masa ciała, niewykonane ćwiczenie, lżejszy tydzień tylko decyzją trenera, liczba treningów) — kod wyjścia ≠ 0 przy naruszeniu (krok w check.yml). `--report <plik>` zapisuje raport `docs/progress-strength-ai/pilotaz-symulacja.md` (wyraźnie: dane syntetyczne, nie dowód skuteczności).
+- Decyzje Piotra 13.12 po symulacji:
+  - **Pilotaż** (`client.psaPilot === true`, przycisk `data-act="psa-pilot"` w `[data-pvx-panel]`, progress-voice.js): tylko u klientów w pilotażu działa pytanie „Jak było?” (`cgsEffortHTML`, client-prosty.js) i głos o progresji (`progress-voice.js` `enabled`). Panele trenera działają u wszystkich.
+  - **„Pytaj o zapas po ostatniej serii”** (`client.askRir === true`, `data-act="psa-askrir"`): wygląd Prosty, ekran przerwy po ostatniej serii ćwiczenia → `[data-cs-rirlast-box]` 0/1/2/3/4+ (`cgsSetRirLast`) ustawia `rir` + `rirReported:true` TYLKO ostatniej zrobionej serii roboczej (silnik bierze RIR z serii szczytowej = przy równych seriach ostatniej). Niezależne od pilotażu.
+  - **S10** (progress-strength.js): aplikacja klienta zapisuje w seriach cel RIR z planu (np. „2”) z `rirReported:false`, gdy klient nic nie podał — `progressSafety.rirFromPlan` → „dodaj ciężar” zamienia się na OBSERWUJ. Trening Live (bez znacznika) bez zmian.
+  - **S5x**: gdy najmniejszy skok sprzętu przekracza limit profilu, a górny zakres był ≥ max(2, sessionsAtTop) treningi z rzędu → DODAJ CIĘŻAR o najmniejszy skok z jawnym „więcej niż limit … Decyzja należy do Ciebie”. Inaczej S5 (powtórzenia).
+- Symulacja ma 4 profile (dodatkowo ta sama klientka z „Pytaj o zapas”) i niezmiennik I10 (brak dokładania na RIR z planu).

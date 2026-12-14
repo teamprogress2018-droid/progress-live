@@ -18,6 +18,8 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
   await page.route('https://www.gstatic.com/**', (r) => r.abort());
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForFunction(() => window._pgDemoBooted && document.querySelector('#screen-clientlive.active'), null, { timeout: 15000 });
+  // Etap 10: pytanie „Jak było?” tylko w pilotażu Strength AI, a „Pytaj o zapas” osobnym przełącznikiem trenera.
+  await page.evaluate(() => { const c = (window.CL || []).find((x) => x.id === window._clientId); if (c) { c.psaPilot = true; c.askRir = true; } });
   await page.evaluate(() => document.querySelector('[data-cs-s-start], .cs-today .cs-btn-primary').click());
   await page.waitForTimeout(400);
   await page.evaluate(() => { if (window._cw && window._cw.phase === 'warmup') cwBegin(); });
@@ -47,6 +49,16 @@ const BASE = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index
   await page.evaluate(() => document.querySelector('[data-cs-effort="hard"]').click());
   const un = await page.evaluate(() => window._cw.exercises[0].effort);
   ok('drugie dotknięcie cofa odpowiedź', un === '', un);
+  // Etap 10: „Pytaj o zapas po ostatniej serii” — odpowiedź trafia do ostatniej serii jako zgłoszona przez klienta.
+  const rq = await page.evaluate(() => { const b = document.querySelector('[data-cs-rirlast-box]'); return { box: !!b, btns: b ? [...b.querySelectorAll('[data-cs-rirlast]')].map((x) => x.textContent.trim()).join('|') : '' }; });
+  ok('„Pytaj o zapas”: po ostatniej serii pytanie 0 / 1 / 2 / 3 / 4+', rq.box && rq.btns === '0|1|2|3|4+', JSON.stringify(rq));
+  await page.evaluate(() => document.querySelector('[data-cs-rirlast="3"]').click());
+  await page.waitForTimeout(200);
+  const rs = await page.evaluate(() => { const w = window._cw; const sets = w.exercises[0].sets.filter((x) => x.kind !== 'warmup'); const last = sets[sets.length - 1]; const L = cwLoggedExercises(w)[0].sets; return { rir: last.rir, rep: last.rirReported, logged: L[L.length - 1], first: sets[0].rirReported, pressed: document.querySelector('[data-cs-rirlast="3"]').getAttribute('aria-pressed') }; });
+  ok('odpowiedź 3 → RIR ostatniej serii = 3 (rirReported), wcześniejsze serie bez zmian, zapis sesji ma tę wartość', rs.rir === '3' && rs.rep === true && rs.logged.rir === '3' && rs.logged.rirReported === true && !rs.first && rs.pressed === 'true', JSON.stringify(rs));
+  const noPilot = await page.evaluate(() => { const c = (window.CL || []).find((x) => x.id === window._clientId); c.psaPilot = false; c.askRir = false; const h = cgsEffortHTML(window._cw, window._cw.exercises[0]); c.psaPilot = true; return h; });
+  ok('klient poza pilotażem i bez „Pytaj o zapas” → żadnego pytania', noPilot === '', noPilot.slice(0, 80));
+  await page.evaluate(() => { const c = (window.CL || []).find((x) => x.id === window._clientId); c.askRir = false; });
   // Trener wyłączył: brak pytania.
   const off = await page.evaluate(() => { const c = (window.CL || []).find((x) => x.id === window._clientId); if (c) c.effortAsk = 'off'; return cgsEffortHTML(window._cw, window._cw.exercises[0]); });
   ok('trener wyłączył ocenę (effortAsk off) → brak pytania', off === '', off.slice(0, 80));
