@@ -58,7 +58,7 @@
 // Wersja 172: cofnięty panel klienta „Prowadzony” (#612) — wraca Dzisiaj D, pasek 5 zakładek, stare podsumowanie treningu.
 // Wersja 173: tryb prosty aplikacji klienta dla początkujących (client-prosty.js / .css, wybór trenera client.appMode).
 // Wersja 174: płynne odliczanie głosem — cyfry z pamięci także po uśpieniu dźwięku na iPhonie, łagodne wejście/wyjście bez trzasków.
-const CACHE_NAME='progress-live-shell-v175';
+const CACHE_NAME='progress-live-shell-v176';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
