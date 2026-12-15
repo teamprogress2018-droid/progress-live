@@ -681,6 +681,9 @@ jobs:
       - name: 6b1. Testy UI PDF planu AI
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_plan_pdf_ui.js
+      - name: 6b1. Testy UI wydruku planu 12 / 16 tygodni
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_plan_pdf_weeks_ui.js
       - name: 6b1. Testy UI zapisu płci i sprzętu w generatorze
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_apl_form_persist_ui.js
