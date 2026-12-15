@@ -75,4 +75,9 @@ assert.ok(/nie z szablonu/.test(nb));
 const hints=P.bookHints({bookRules:[1,2,3,4,5].map(i=>({topic:'t'+i,cite:'Książka '+i+', s. '+i,text:'Zdanie pierwsze numer '+i+'. Drugie zdanie.'})).concat([{topic:'żywienie',cite:'X',text:'Y'}])});
 assert.strictEqual(hints.length,3);assert.ok(hints.every(h=>!/Drugie/.test(h.tip)));
 assert.strictEqual(P.bookHints({bookRules:[]}).length,0);
+// Długość planu wybrana w wywiadzie: 4 / 6 / 8 / 12 tygodni ma pierwszeństwo; puste = dobór automatyczny.
+['4','6','8','12'].forEach(w=>assert.strictEqual(P.recommend(base({planWeeks:w})).weeks,w,'wybrane '+w+' tyg.'));
+assert.strictEqual(P.recommend(base({exp:'0-3m'})).weeks,'6','bez wyboru: początkujący 6 tyg.');
+assert.strictEqual(P.recommend(base({planWeeks:'5'})).weeks,P.recommend(base()).weeks,'nieznana wartość ignorowana');
+assert.ok(/Długość planu: 12 tygodni/.test(P.notesBlock(base({planWeeks:'12'}))));
 console.log('All plan interview tests passed.');

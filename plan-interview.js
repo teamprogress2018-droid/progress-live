@@ -20,6 +20,7 @@
   ];
   const EXP=[{v:'0-3m',l:'0–3 mies.'},{v:'3-12m',l:'3–12 mies.'},{v:'1-3y',l:'1–3 lata'},{v:'3y+',l:'ponad 3 lata'}];
   const DAYS=[{v:'1',l:'1'},{v:'2',l:'2'},{v:'3',l:'3'},{v:'4',l:'4'},{v:'5',l:'5'},{v:'6',l:'6'}];
+  const PLAN_WEEKS=[{v:'4',l:'4 tyg.'},{v:'6',l:'6 tyg.'},{v:'8',l:'8 tyg.'},{v:'12',l:'12 tyg.'}];
   const MINUTES=[{v:'30',l:'30 min'},{v:'45',l:'45 min'},{v:'60',l:'60 min'},{v:'75',l:'75 min'},{v:'90',l:'90 min'}];
   const EQUIP=[
     {v:'gym',l:'Pełna siłownia',apl:['Sztanga i wolne ciężary','Maszyny siłowe','Wyciągi i linki','Hantle','Drążek i poręcze']},
@@ -66,6 +67,7 @@
       {k:'recent',t:'text',l:'Co trenował ostatnio i jak regularnie?',ph:'np. siłownia 2× w tyg. do wakacji, potem przerwa'},
       {k:'days',t:'chips',l:'Ile treningów tygodniowo realnie wykona?',opts:DAYS,req:true},
       {k:'minutes',t:'chips',l:'Ile minut ma na jedną sesję?',opts:MINUTES,req:true},
+      {k:'planWeeks',t:'chips',l:'Na ile tygodni ma być plan?',opts:PLAN_WEEKS},
       {k:'prefType',t:'text',l:'Preferowany typ treningu',ph:'np. siłowy, obwodowy, z elementami cardio'},
       {k:'dislikes',t:'text',l:'Ćwiczenia lub sprzęt, których nie lubi',ph:'np. burpees, bieżnia, martwy ciąg'},
       {k:'equipment',t:'multi',l:'Dostępny sprzęt',opts:EQUIP,req:true},
@@ -115,7 +117,7 @@
   const RED_FLAGS=/operac|zabieg|drętw|mrowien|promieniuj|klatk|serc|zawrot|omdle|duszno|ostry|nasila|w nocy|ciąż|nadciśn|cukrzy|przepuklin|dyskopat|zwyrodn|endoprotez|zerwan|złaman/i;
 
   function emptyInterview(){
-    return {v:1,status:'draft',step:1,goal:'',goalOther:'',priority:'',successSign:'',target:'',exp:'',recent:'',days:'',minutes:'',
+    return {v:1,status:'draft',step:1,goal:'',goalOther:'',priority:'',successSign:'',target:'',exp:'',recent:'',days:'',minutes:'',planWeeks:'',
       prefType:'',dislikes:'',equipment:[],equipmentOther:'',medical:'',medicalText:'',pain:'',painText:'',painMoves:'',
       sleepH:'',sleepQ:'',stress:'',job:'',steps:'',cardio:'',prefDays:[],height:'',weight:'',circ:'',strength:'',prefs:[],technique:'',extra:'',
       healthFlags:[],mealsPerDay:'',foodStyle:'',foodExclusions:[],foodDislikes:'',foodLikes:'',foodBudget:'',cookingTime:'',mealPrep:'',householdSize:'',
@@ -303,7 +305,9 @@
     let weeks=level==='poczatkujacy'?6:8;
     const tw=String(d.target||'').match(/(\d{1,2})\s*(tyg|tydz)/i);
     if(tw)weeks=Math.max(4,Math.min(12,parseInt(tw[1],10)));
-    const weeksOpt=[4,6,8,12].reduce((a,b)=>Math.abs(b-weeks)<Math.abs(a-weeks)?b:a,8);
+    let weeksOpt=[4,6,8,12].reduce((a,b)=>Math.abs(b-weeks)<Math.abs(a-weeks)?b:a,8);
+    // Długość wybrana przez trenera w wywiadzie ma pierwszeństwo przed doborem automatycznym.
+    if(PLAN_WEEKS.some(o=>o.v===String(d.planWeeks)))weeksOpt=parseInt(d.planWeeks,10);
     const progression=level==='poczatkujacy'||recoveryLow?'double':(d.goal==='sila'?'wave':'double');
     const goal=(GOALS.find(g=>g.v===d.goal)||{}).apl||'kondycja';
     const cardioNeeded=['redukcja','sprawnosc','zdrowie','powrot'].includes(d.goal)||d.steps==='low';
@@ -329,6 +333,7 @@
       {k:'goal',l:'Cel',v:[goal,txt(d.priority)?'priorytet: '+txt(d.priority):''].filter(Boolean).join(' · ')||'—'},
       {k:'level',l:'Poziom',v:{poczatkujacy:'początkujący',sredni:'średnio zaawansowany',zaawansowany:'zaawansowany'}[r.level]+(d.exp?' ('+label(EXP,d.exp)+')':'')},
       {k:'avail',l:'Realna dostępność',v:(d.days&&d.minutes)?d.days+' × '+d.minutes+' min':'—'},
+      {k:'weeks',l:'Długość planu',v:r.weeks+' tyg.'+(txt(d.planWeeks)?'':' (dobrane automatycznie)')},
       {k:'equip',l:'Sprzęt',v:eq.join(', ')||'—'},
       {k:'limits',l:'Ograniczenia',v:limits.join('; ')||(d.pain==='none'&&d.medical==='none'?'brak zgłoszonych':'nie podano')},
       {k:'recovery',l:'Regeneracja',v:recovery||'nie podano'},
@@ -358,7 +363,7 @@
       '=== WYWIAD TRENERA Z KLIENTEM (podstawa planu — plan ma wynikać z tych danych, nie z szablonu) ===',
       line('Cel',d.goal==='inny'?d.goalOther:label(GOALS,d.goal)),
       line('Priorytet',d.priority),line('Po czym klient pozna, że plan działa',d.successSign),line('Termin / wydarzenie',d.target),
-      line('Staż',label(EXP,d.exp)),line('Ostatnie treningi',d.recent),line('Realna dostępność',d.days&&d.minutes?d.days+'× w tygodniu po '+d.minutes+' min':''),
+      line('Staż',label(EXP,d.exp)),line('Ostatnie treningi',d.recent),line('Realna dostępność',d.days&&d.minutes?d.days+'× w tygodniu po '+d.minutes+' min':''),line('Długość planu',txt(d.planWeeks)?d.planWeeks+' tygodni':''),
       line('Preferowany typ treningu',d.prefType),line('NIE LUBI (nie dawaj tych ćwiczeń ani sprzętu)',d.dislikes),line('Sprzęt',eq),
       line('Zalecenia specjalisty',d.medical==='yes'?d.medicalText:(d.medical==='none'?'brak':'')),
       line('Ból / kontuzje',d.pain==='yes'?d.painText:(d.pain==='none'?'brak':'')),line('Ruchy z dyskomfortem (omijaj albo zastąp bezpieczniejszym wariantem)',d.painMoves),
