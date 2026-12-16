@@ -1350,6 +1350,8 @@ function cwBuildRecord(cw,status){
 }
 function cwWriteLocal(cw,preserveSyncState){
   if(!cw)return false;
+  // P0: odłożony szkic innego treningu (wysyłany z cwFlushParked) nie może nadpisać bieżącego szkicu w telefonie.
+  if(cw._parked)return true;
   if(!preserveSyncState)cw.syncState='local';
   try{
     if(!window.localStorage)throw new Error('local-storage-unavailable');
@@ -1401,7 +1403,37 @@ function cwQueuePersist(cw,status){
   cw.syncQueue=(cw.syncQueue||Promise.resolve()).catch(()=>false).then(()=>cwPersist(cw,cw.status));
   return cw.syncQueue;
 }
+/* P0 (NEO × JARVIS): jeden szkic w telefonie = jeden trening. Gdy klientka zaczyna INNY trening, a poprzedni
+   (zakończony offline albo z seriami bez potwierdzenia serwera) nie jest jeszcze wysłany, odkładamy go pod własnym
+   kluczem zamiast nadpisać — wcześniej taki trening przepadał w całości. Odłożone szkice wysyłają się same. */
+const CW_PARKED_PREFIX='progress-live-client-workout-parked-v1:';
+function cwParkedPrefix(){return CW_PARKED_PREFIX+(window._uid||'guest')+':'+(window._clientId||'')+':';}
+function cwParkedKeys(){
+  const out=[];
+  try{const pre=cwParkedPrefix();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(pre)===0)out.push(k);}}catch(e){}
+  return out;
+}
+function cwParkedList(){
+  return cwParkedKeys().map(k=>{try{const d=JSON.parse(localStorage.getItem(k)||'null');return d&&d.state&&d.state.sessionId?{key:k,state:d.state}:null;}catch(e){return null;}}).filter(Boolean);
+}
+function cwParkDraft(draft){
+  const st=draft&&draft.state;
+  if(!st||!st.sessionId||st.syncState==='synced')return false;
+  try{localStorage.setItem(cwParkedPrefix()+st.sessionId,JSON.stringify(draft));return true;}catch(e){return false;}
+}
+async function cwFlushParked(){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return 0;
+  let sent=0;
+  for(const p of cwParkedList()){
+    const st={...p.state,active:false,syncQueue:Promise.resolve(),_parked:true};
+    const ok=await cwPersist(st,st.status||'in_progress').catch(()=>false);
+    if(ok){try{localStorage.removeItem(p.key);}catch(e){}sent++;}
+  }
+  if(sent&&typeof csDoneRefresh==='function'&&window._cwDone)csDoneRefresh();
+  return sent;
+}
 async function cwFlushLocal(){
+  await cwFlushParked();
   const cached=cwReadLocal()?.state;
   if(!cached||!cached.sessionId||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
   cached.active=true;cached.syncQueue=Promise.resolve();
@@ -1410,9 +1442,10 @@ async function cwFlushLocal(){
   if(ok&&window._cwDone&&typeof csDoneRefresh==='function')csDoneRefresh();
   return ok;
 }
-if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{if(window._cw&&window._cw.active)cwQueuePersist(window._cw,window._cw.status||'in_progress');else cwFlushLocal();});
+if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{if(window._cw&&window._cw.active){cwFlushParked();cwQueuePersist(window._cw,window._cw.status||'in_progress');}else cwFlushLocal();});
 window.cwFindResumable=cwFindResumable;
 window.cwFlushLocal=cwFlushLocal;
+window.cwFlushParked=cwFlushParked;window.cwParkedList=cwParkedList;
 
 /* Etap 1 (3.0) — strażnik treningu klienta na telefonie:
    - ekran nie gaśnie w trakcie treningu (Wake Lock, odnawiany po powrocie do aplikacji),
@@ -1454,7 +1487,7 @@ function cwSaveOnHide(){
 function cwResumeSync(){
   const cw=window._cw;
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
-  if(cw&&cw.active){if(cw.syncState!=='synced')cwQueuePersist(cw,cw.status||'in_progress');}
+  if(cw&&cw.active){if(typeof cwFlushParked==='function')cwFlushParked();if(cw.syncState!=='synced')cwQueuePersist(cw,cw.status||'in_progress');}
   else cwFlushLocal();
 }
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -1504,7 +1537,16 @@ function cwOpen(planId,dayIdx){
   const exercises=mapPlanExercisesForClient(rawEx,window._clientId,plan,day);
   if(!exercises.length){if(typeof notify==='function')notify('Brak ćwiczeń w tym dniu');return;}
   cwClearTimers();
-  const cached=cwReadLocal()?.state;
+  let cached=cwReadLocal()?.state;
+  // P0: ten trening czeka odłożony (klientka w międzyczasie otworzyła inny) — wraca jako bieżący szkic, bez drugiej sesji.
+  if(!(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx))){
+    const parked=cwParkedList().find(p=>p.state.planId===planId&&Number(p.state.dayIdx)===Number(dayIdx));
+    if(parked){
+      if(cached&&cached.sessionId)cwParkDraft(cwReadLocal());
+      try{localStorage.setItem(cwDraftKey(),localStorage.getItem(parked.key));localStorage.removeItem(parked.key);}catch(e){}
+      cached=cwReadLocal()?.state;
+    }
+  }
   if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&['completed','partial'].includes(cached.status)){
     if(typeof notify==='function')notify('Ten trening jest zapisany na urządzeniu i czeka na synchronizację');
     return;
@@ -1516,6 +1558,8 @@ function cwOpen(planId,dayIdx){
       restPaused:false,restPausedMs:0,restEndsAt:0,restResume:null,_resumeRest:cached.restResume||null};
     if(typeof notify==='function')notify(cwSyncStateText(window._cw)+' · wznowiono trening');
   }else{
+    // P0: szkic innego, jeszcze niewysłanego treningu odkładamy, zanim nowy trening zapisze się w tym samym miejscu.
+    if(cached&&cached.sessionId)cwParkDraft(cwReadLocal());
     const now=new Date();
     // Progress Lab A06-02: na drugim telefonie (albo po wyczyszczeniu pamięci) „Kontynuuj” wznawia trening z zapisu w bazie
     // (ta sama sesja, zrobione serie) zamiast zakładać drugą sesję „w toku” z 0 seriami.

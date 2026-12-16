@@ -175,6 +175,13 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - client-pain.js: „kontynuuj ostrożnie” tylko przy „Lekko”. client-voice.js: po bólu EXERCISE_COMPLETE = „Ćwiczenie zakończone.”; bezpiecznik 20 s na każdy plik; „Powtórz” instrukcji przewodnika (`repeatOf:'guide'`) może użyć głosu telefonu.
 - Test: test_progress_lab_p2_ui.js.
 
+### P0 — niezawodny zapis serii (test/neo-jarvis-offline-p0, lokalnie)
+- Jeden szkic w telefonie (`cwDraftKey`) = jeden trening. Gdy klientka otwiera INNY trening (`cwOpen`, inny plan/dzień), a poprzedni szkic nie jest potwierdzony przez serwer (`syncState!=='synced'`, także zakończony offline), `cwParkDraft` odkłada go pod `progress-live-client-workout-parked-v1:<uid>:<clientId>:<sessionId>` — wcześniej nowy trening nadpisywał szkic i cały poprzedni trening przepadał.
+- `cwFlushParked` (woła ją `cwFlushLocal`, `online` i `cwResumeSync`) wysyła odłożone szkice przez `cwPersist` z `_parked:true` (wtedy `cwWriteLocal` nic nie zapisuje — bieżący szkic zostaje), po potwierdzeniu usuwa klucz. Powrót do odłożonego treningu (`cwOpen` tego planu/dnia) przenosi go z powrotem do bieżącego szkicu: ta sama sesja, bez drugiego dokumentu.
+- Znane ograniczenie (bez zmian): ten sam trening na dwóch telefonach — zapis to cały dokument sesji, ostatni wysłany stan wygrywa (serie z drugiego telefonu mogą zniknąć). Naprawa wymaga modelu scalania/konfliktów — osobna decyzja.
+- Odłożony trening nie jest pokazywany na „Dzisiaj” jako „czeka na wysłanie” (liczy się dopiero po wysłaniu).
+- Test: test_p0_offline_sync_ui.js (Chromium + atrapa Firestore; A1–A6, B1–B5, C1–C4, D1–D3, E1–E3, S1; PASS/FAIL/KNOWN_LIMIT/NOT_RUN).
+
 ### Progress Strength AI — etap 2 (feature/progress-strength-ai)
 - `progress-strength.js` (ładowany po 08) to warstwa NAD silnikiem 7B `recommendExerciseProgress` (01-core.js zamrożony testem `test_live_ex_cue.js` — nie zmieniać). `composeClientNextSessionBrief` (08) przepuszcza rekomendacje przez `progressStrengthRecs(clientId, items, recs)`.
 - Bezpieczniki (`progressSafety` z SE, tylko odczyt): S1 ból przy ćwiczeniu w 14 dniach bez późniejszego treningu bez bólu → akcja `KONSULTACJA`; S2 ostatni trening z `planSnapshot.readiness.level==='consult'`; S3 ostatni trening z ćwiczeniem niepełny; S7 ostatni trening > 28 dni temu; S8 brak ciężaru (masa ciała) → powtórzenia.
