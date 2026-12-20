@@ -1019,6 +1019,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_voice_offline_cache.js
 
+      - name: Zapis treningu klienta — szkic innego dnia i odmowa zapisu (audyt 20.12)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_sync_safety.js
+
       - name: Progress Strength AI — etap 3 (ocena wysiłku po ćwiczeniu w wyglądzie Prostym)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_strength_ui.js
