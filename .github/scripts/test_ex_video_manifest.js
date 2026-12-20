@@ -358,7 +358,9 @@ ok('barbell row gif is verified clip', /podci%C4%85ganie%20na%20dr%C4%85%C5%BCku
 ok('pendlay has no technique clip', !ctx.exGifUrl({ name: 'Wiosłowanie Pendlay' }));
 ok('rdl has no technique clip', !ctx.exGifUrl({ name: 'Martwy ciąg RDL' }));
 ok('seated db press gif is seated press', /Seated%20Dumbbell%20Shoulder%20Press/i.test(ctx.exGifUrl({ name: 'Wyciskanie hantli siedząc' }) || ''));
-ok('db lateral gif is standing lateral', /Dumbbell%20Lateral%20Raise/i.test(ctx.exGifUrl({ name: 'Unoszenie bokiem' }) || ''));
+// Audyt filmów 20.12.2026: plik „Unoszenie hantli bokiem … (Dumbbell Lateral Raise).mp4” to składanka 6 ćwiczeń — lepiej brak filmu niż zły.
+ok('db lateral has no compilation clip', !/Unoszenie%20hantli%20bokiem%20\(w%20bok\)%20w%20staniu/i.test(ctx.exGifUrl({ name: 'Unoszenie bokiem' }) || ''));
+ok('compilation lateral file is on the lying-filename list', ctx.isKnownLyingMediaFilename('Unoszenie hantli bokiem (w bok) w staniu (Dumbbell Lateral Raise).mp4'));
 ok('upright row gif is upright-row clip', /Upright%20Row/i.test(ctx.exGifUrl({ name: 'Wiosłowanie pionowe' }) || ''));
 ok(
   'one-arm cable lateral gif is low-pulley clip',
