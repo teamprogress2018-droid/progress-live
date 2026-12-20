@@ -1388,8 +1388,9 @@ function cwFindResumable(planId,dayIdx){
   return remote?{sessionId:remote.id,dayName:remote.type,confirmedSets:Number(remote.confirmedSets)||0,syncState:'synced'}:null;
 }
 function cwSyncStateText(cw){
-  if(cw&&cw.syncDenied)return'Serwer nie przyjął zapisu — trening jest bezpieczny w telefonie. Trener dostał informację.';
+  // Najpierw błąd zapisu w telefonie: wtedy nie wolno pisać, że trening jest „bezpieczny w telefonie”.
   if(cw&&cw.syncState==='error')return'Nie potwierdzono zapisu';
+  if(cw&&cw.syncDenied)return'Serwer nie przyjął zapisu — trening jest bezpieczny w telefonie. Trener dostał informację.';
   if(cw&&cw.syncState==='local')return'Zapisano w telefonie ✓ · oczekuje na synchronizację, wyśle się samo';
   return'Zsynchronizowano';
 }

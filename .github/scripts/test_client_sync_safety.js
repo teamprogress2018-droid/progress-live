@@ -102,6 +102,12 @@ const doneDraft = (status) => ({ active: true, phase: 'finish', status, sessionI
     ok('4c. trening nadal w telefonie', t.ctx.cwReadLocal().state.sessionId === 's_old' && t.ctx.cwReadLocal().state.syncDenied === true);
     ok('4d. jedna wiadomość do trenera (stałe id)', t.sent.length === 1 && t.sent[0].id === 'msg_syncfail_s_old' && /serii: 2/.test(t.sent[0].text), JSON.stringify(t.sent));
   }
+  // 4e. Odmowa serwera + brak zapisu w telefonie → komunikat o błędzie, nie „bezpieczny w telefonie”.
+  {
+    const t = makeCtx(async () => true);
+    const cw = Object.assign(doneDraft('completed'), { syncDenied: true, syncState: 'error' });
+    ok('4e. błąd zapisu lokalnego ma pierwszeństwo przed odmową serwera', /Nie potwierdzono zapisu/.test(t.ctx.cwSyncStateText(cw)));
+  }
   // 5. Konflikt zapisu też jest trwałą odmową; zwykły błąd sieci nie.
   {
     const t = makeCtx(async () => { const e = new Error('client-write-conflict'); e.code = 'client-write-conflict'; throw e; });
