@@ -2094,7 +2094,9 @@ const EX_MEDIA_FILENAME_LIES={
   'Rozciąganie mięśnia czworogłowego uda w siadzie (ze hantlą) (Seated Quadriceps Stretch).mp4':1,
   'Rozciąganie mięśnia czworogłowego uda w siadzie na ławce (Seated Quadriceps Stretch).mp4':1,
   'Rozpiętki w leżeniu na podłodze (bez sprzętu ćwiczenie rozciągające klatkę piersiową) (Floor Chest Stretch Lying Chest Opener).mp4':1,
-  'Zgięcie podeszwowe stopy (rozciąganie ścięgna Achillesa mobilizacja stawu skokowego) (Ankle Plantar Flexion Stretch).mp4':1
+  'Zgięcie podeszwowe stopy (rozciąganie ścięgna Achillesa mobilizacja stawu skokowego) (Ankle Plantar Flexion Stretch).mp4':1,
+  // Audyt filmów 20.12.2026 (12 klatek obejrzanych): składanka 6 ćwiczeń (biceps, triceps, barki, klatka, plecy), wznosy bokiem to ok. 1/6 filmu.
+  'Unoszenie hantli bokiem (w bok) w staniu (Dumbbell Lateral Raise).mp4':1
 };
 function exerciseMediaBasename(filename){
   let raw=String(filename||'').split(/[/\\]/).pop()||'';
