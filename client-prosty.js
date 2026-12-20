@@ -568,7 +568,10 @@
     const el=document.getElementById('clive-player-inner');if(el){el.classList.remove('cw-ex-mode');el.innerHTML='';}
     window._csProgressFull=false;window._cgsSub=null;
     if(typeof setClientLiveScreen==='function')setClientLiveScreen(dest);
-    if(typeof notify==='function')notify(d&&d.sync==='synced'?'Trening zapisany ✓ Trener dostanie informację.':'Trening zapisany w telefonie ✓ Wyślemy go, gdy wróci internet.');
+    // W02: o informacji dla trenera mówimy dopiero po potwierdzeniu jej zapisu (notice 'sent'); odmowa serwera — bez obietnic.
+    if(typeof notify==='function')notify(d&&d.sync==='synced'?('Trening zapisany ✓'+(d.notice==='sent'?' Trener dostał informację.':''))
+      :d&&d.denied?'Serwer nie przyjął zapisu. Trening zostaje w telefonie — daj znać trenerowi.'
+      :'Trening zapisany w telefonie ✓ Wyślemy go, gdy wróci internet.');
   }
 
   /* ══════════════════════════ TRENER: wygląd aplikacji + zdanie po treningu ══════════════════════════ */

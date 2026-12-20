@@ -1375,7 +1375,9 @@ function cwFindResumable(planId,dayIdx){
   return remote?{sessionId:remote.id,dayName:remote.type,confirmedSets:Number(remote.confirmedSets)||0,syncState:'synced'}:null;
 }
 function cwSyncStateText(cw){
+  // Kolejność: najpierw błąd zapisu w telefonie, potem trwała odmowa serwera — dopiero potem „czeka na sieć”.
   if(cw&&cw.syncState==='error')return'Nie potwierdzono zapisu';
+  if(cw&&cw.syncDenied)return'Serwer nie przyjął zapisu — trening zostaje w telefonie. Daj znać trenerowi.';
   if(cw&&cw.syncState==='local')return'Zapisano w telefonie ✓ · oczekuje na synchronizację, wyśle się samo';
   return'Zsynchronizowano';
 }
@@ -1389,13 +1391,22 @@ async function cwPersist(cw,status){
     const saved=await clientConfirmWrite('sessions',record,session,['exercises','volume','duration','updatedAt','status','issues','feedback','difficulty','note','confirmedSets','completedAt']);
     requireClientTenantSession(session);
     if(!saved)return false;
-    cw.status=record.status;cw.syncState='synced';
+    cw.status=record.status;cw.syncState='synced';cw.syncDenied=false;
     window.SE=window.SE||[];
     const old=window.SE.find(s=>s.id===record.id);
     if(old)Object.assign(old,record);else window.SE.push(record);
     cwWriteLocal(cw,true);
     return true;
-  }catch(e){if(!localSaved)cw.syncState='error';return false;}
+  }catch(e){
+    if(!localSaved)cw.syncState='error';
+    // W02 (z #621): trwała odmowa (reguły / konflikt dokumentu) nie może udawać „wyśle się samo” — nie wyśle się nigdy.
+    if(cwIsDenied(e)){cw.syncDenied=true;cwWriteLocal(cw,true);}
+    return false;
+  }
+}
+function cwIsDenied(e){
+  const c=String(e&&(e.code||e.message)||'');
+  return c==='permission-denied'||c==='firestore/permission-denied'||c==='client-write-conflict';
 }
 function cwQueuePersist(cw,status){
   if(!cw)return Promise.resolve(false);
@@ -1416,21 +1427,43 @@ function cwParkedKeys(){
 function cwParkedList(){
   return cwParkedKeys().map(k=>{try{const d=JSON.parse(localStorage.getItem(k)||'null');return d&&d.state&&d.state.sessionId?{key:k,state:d.state}:null;}catch(e){return null;}}).filter(Boolean);
 }
+/** Czy szkic trzeba odłożyć (jest niewysłany), zanim w tym miejscu zapisze się inny trening. */
+function cwNeedsPark(draft){const st=draft&&draft.state;return !!(st&&st.sessionId&&st.syncState!=='synced');}
+function cwParkBlockedNote(){
+  if(typeof notify==='function')notify('Poprzedni trening czeka na wysłanie, a w telefonie brakuje miejsca. Połącz się z internetem, żeby go wysłać, i spróbuj ponownie.');
+}
 function cwParkDraft(draft){
   const st=draft&&draft.state;
   if(!st||!st.sessionId||st.syncState==='synced')return false;
   try{localStorage.setItem(cwParkedPrefix()+st.sessionId,JSON.stringify(draft));return true;}catch(e){return false;}
 }
-async function cwFlushParked(){
-  if(typeof navigator!=='undefined'&&navigator.onLine===false)return 0;
-  let sent=0;
-  for(const p of cwParkedList()){
-    const st={...p.state,active:false,syncQueue:Promise.resolve(),_parked:true};
-    const ok=await cwPersist(st,st.status||'in_progress').catch(()=>false);
-    if(ok){try{localStorage.removeItem(p.key);}catch(e){}sent++;}
-  }
-  if(sent&&typeof csDoneRefresh==='function'&&window._cwDone)csDoneRefresh();
-  return sent;
+/* W02: wysyłka odłożonych jest jedna naraz (online, powrót do aplikacji i start mogą ją wołać równocześnie).
+   window._cwFlushingId = sesja, której zapis właśnie leci; cwOpen, wznawiając ją, ustawia swoje zapisy w kolejce
+   ZA tą wysyłką — inaczej spóźniony, starszy stan mógłby nadpisać na serwerze nowsze serie. */
+function cwFlushParked(){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve(0);
+  if(window._cwParkedFlush)return window._cwParkedFlush;
+  const run=(async()=>{
+    let sent=0;const seen=new Set();
+    // Pętla aż do braku nowych: szkic odłożony W TRAKCIE wysyłki (klientka wznowiła inny trening) też wychodzi od razu.
+    for(let list=cwParkedList();list.length;list=cwParkedList().filter(p=>!seen.has(p.key))){
+      for(const p of list){
+        seen.add(p.key);
+        // Wznowiona w międzyczasie (cwOpen zabrał ją z odłożonych) — wysyła ją już bieżący trening.
+        try{if(localStorage.getItem(p.key)==null)continue;}catch(e){}
+        const st={...p.state,active:false,syncQueue:Promise.resolve(),_parked:true};
+        window._cwFlushingId=st.sessionId;
+        const ok=await cwPersist(st,st.status||'in_progress').catch(()=>false);
+        window._cwFlushingId=null;
+        if(ok){try{localStorage.removeItem(p.key);}catch(e){}sent++;}
+      }
+    }
+    if(sent&&typeof csDoneRefresh==='function'&&window._cwDone)csDoneRefresh();
+    return sent;
+  })();
+  window._cwParkedFlush=run;
+  run.finally(()=>{if(window._cwParkedFlush===run)window._cwParkedFlush=null;});
+  return run;
 }
 async function cwFlushLocal(){
   await cwFlushParked();
@@ -1542,8 +1575,10 @@ function cwOpen(planId,dayIdx){
   if(!(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx))){
     const parked=cwParkedList().find(p=>p.state.planId===planId&&Number(p.state.dayIdx)===Number(dayIdx));
     if(parked){
-      if(cached&&cached.sessionId)cwParkDraft(cwReadLocal());
-      try{localStorage.setItem(cwDraftKey(),localStorage.getItem(parked.key));localStorage.removeItem(parked.key);}catch(e){}
+      const cur=cwReadLocal();
+      if(cwNeedsPark(cur)&&!cwParkDraft(cur)){cwParkBlockedNote();return;}
+      try{localStorage.setItem(cwDraftKey(),localStorage.getItem(parked.key));localStorage.removeItem(parked.key);}
+      catch(e){cwParkBlockedNote();return;}
       cached=cwReadLocal()?.state;
     }
   }
@@ -1556,10 +1591,14 @@ function cwOpen(planId,dayIdx){
     // wcześniej nowa sesja z 0 seriami nadpisywała szkic, a offline serie przepadały.
     window._cw={...cached,active:true,restLeft:0,phase:cached.phase==='rest'?'exercise':cached.phase,syncQueue:Promise.resolve(),
       restPaused:false,restPausedMs:0,restEndsAt:0,restResume:null,_resumeRest:cached.restResume||null};
+    // W02: ta sesja właśnie wysyła się jako odłożona — nasze zapisy idą dopiero po tej wysyłce (bez nadpisania nowszych serii).
+    if(window._cwParkedFlush&&window._cwFlushingId===window._cw.sessionId)window._cw.syncQueue=window._cwParkedFlush.then(()=>true,()=>false);
     if(typeof notify==='function')notify(cwSyncStateText(window._cw)+' · wznowiono trening');
   }else{
     // P0: szkic innego, jeszcze niewysłanego treningu odkładamy, zanim nowy trening zapisze się w tym samym miejscu.
-    if(cached&&cached.sessionId)cwParkDraft(cwReadLocal());
+    // W02: gdy odłożenie się nie uda (brak miejsca), nie zaczynamy nowego treningu — inaczej poprzedni przepadłby.
+    const cur=cwReadLocal();
+    if(cwNeedsPark(cur)&&!cwParkDraft(cur)){cwParkBlockedNote();return;}
     const now=new Date();
     // Progress Lab A06-02: na drugim telefonie (albo po wyczyszczeniu pamięci) „Kontynuuj” wznawia trening z zapisu w bazie
     // (ta sama sesja, zrobione serie) zamiast zakładać drugą sesję „w toku” z 0 seriami.
@@ -2259,7 +2298,7 @@ async function cwFinish(force){
       cwRender();
       return false;
     }
-    if(!saved&&typeof notify==='function')notify('Zapisano na urządzeniu. Wyślemy wynik po odzyskaniu połączenia.');
+    if(!saved&&typeof notify==='function')notify(cw.syncDenied?'Serwer nie przyjął zapisu. Trening zostaje w telefonie — daj znać trenerowi.':'Zapisano na urządzeniu. Wyślemy wynik po odzyskaniu połączenia.');
   }catch(e){
     if(typeof notify==='function')notify('Nie udało się zapisać podsumowania. Trening pozostaje do wznowienia.');
     return false;

@@ -2211,7 +2211,7 @@ if(typeof window.addEventListener==='function')window.addEventListener('online',
 /* ---------- Ekran po zapisie: co się zapisało i czy trener dostał informację ---------- */
 function csDoneOpen(cw,noticePromise){
   const st=csFinishStats(cw);
-  window._cwDone={dayName:cw.dayName||'Trening',stats:st,sync:cw.syncState,sessionId:cw.sessionId||'',notice:'sending',noticeId:'msg_'+String(cw.sessionId||'').replace(/[^A-Za-z0-9_.:@-]/g,'_').slice(0,190)};
+  window._cwDone={dayName:cw.dayName||'Trening',stats:st,sync:cw.syncState,denied:!!cw.syncDenied,sessionId:cw.sessionId||'',notice:'sending',noticeId:'msg_'+String(cw.sessionId||'').replace(/[^A-Za-z0-9_.:@-]/g,'_').slice(0,190)};
   const wrap=document.getElementById('clive-player');if(wrap)wrap.hidden=false;
   document.body.classList.add('cw-playing');
   // Progress Tree: stan drzewa przed / po treningu (animacja wzrostu, głos tylko przy włączonym asystencie).
@@ -2233,7 +2233,10 @@ function csDoneRefresh(){
   csDoneRender();
 }
 function csDoneStatusHTML(d){
-  const sync=d.sync==='synced'?{cls:'is-ok',t:'Trening zapisany i zsynchronizowany.'}:{cls:'is-local',t:'Trening zapisany na telefonie. Wyślemy go sami, gdy wróci połączenie.'};
+  // W02: trwała odmowa serwera — nie obiecujemy wysyłki, która się nie uda.
+  const sync=d.sync==='synced'?{cls:'is-ok',t:'Trening zapisany i zsynchronizowany.'}
+    :d.denied?{cls:'is-error',t:'Serwer nie przyjął zapisu treningu. Wynik zostaje w telefonie — daj znać trenerowi.'}
+    :{cls:'is-local',t:'Trening zapisany na telefonie. Wyślemy go sami, gdy wróci połączenie.'};
   const n=d.notice==='sent'?{cls:'is-ok',t:'Trener dostał informację w aplikacji (wiadomość w czacie).'}
     :d.notice==='sending'?{cls:'',t:'Wysyłamy informację do trenera…'}
     :d.notice==='error'?{cls:'is-error',t:'Nie udało się przygotować informacji dla trenera. Napisz do niego w czacie.'}

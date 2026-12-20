@@ -40,6 +40,9 @@ async function boot(page, { keepStorage, server, days } = {}) {
     };
     window.persistById = async (col, o) => {
       window.__writes++;
+      if (window.__delay) await new Promise((r) => setTimeout(r, window.__delay));
+      if (window.__delayOnce) { const d = window.__delayOnce; window.__delayOnce = 0; await new Promise((r) => setTimeout(r, d)); }
+      if (window.__fail === 'denied') { const e = new Error('permission-denied'); e.code = 'permission-denied'; throw e; }
       if (window.__fail) return null;
       const s = load(); const copy = JSON.parse(JSON.stringify(o)); delete copy._fbId; s[col + '/' + o.id] = copy; save(s); return o;
     };
@@ -300,6 +303,94 @@ async function newPage(ctx, errors) {
     verdict('E2', 'pominięcie ćwiczenia w trakcie i powrót do niego', s.length === 1 && doneCount(s[0]) === 2, JSON.stringify(s.map((x) => x.exercises.map((e) => [e.skipped, e.sets.length]))));
   });
   rec('E3', 'aktualizacja aplikacji (service worker) w trakcie treningu', 'NOT_RUN', 'atrapa nie rejestruje service workera; zapis serii nie zależy od SW (localStorage + Firestore) — wymaga testu na urządzeniu');
+
+  /* ---------- F. W02: brak miejsca, wyścig wysyłki z wznowieniem, trwała odmowa (dane syntetyczne) ---------- */
+  const PARKED = 'progress-live-client-workout-parked-v1:';
+  await run('F1', 'brak miejsca w telefonie: start innego dnia nie nadpisuje niewysłanego treningu', async (ctx, page) => {
+    await boot(page); await goOffline(ctx, page, true);
+    await start(page, 0); await saveSet(page, 10); await saveSet(page, 9);
+    const id1 = await page.evaluate(() => window._cw.sessionId);
+    await page.evaluate((pre) => { const orig = Storage.prototype.setItem; window.__origSet = orig;
+      Storage.prototype.setItem = function (k, v) { if (String(k).indexOf(pre) === 0) { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } return orig.call(this, k, v); }; }, PARKED);
+    await page.evaluate(() => cwClose(true)); await start(page, 1);
+    const after = await page.evaluate(() => { const d = cwReadLocal(); return { cur: window._cw && window._cw.sessionId, draftId: d && d.state && d.state.sessionId,
+      draftDone: d && d.state ? d.state.exercises.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0) : -1, note: window._notes.join(' | ') }; });
+    await page.evaluate(() => { Storage.prototype.setItem = window.__origSet; });
+    await goOffline(ctx, page, false); await page.evaluate(() => cwFlushLocal()); await settle(page);
+    const s = await sessions(page); const d1 = s.filter((x) => Number(x.dayIdx) === 0); const d2 = s.filter((x) => Number(x.dayIdx) === 1);
+    verdict('F1', 'brak miejsca w telefonie: start innego dnia nie nadpisuje niewysłanego treningu',
+      after.draftId === id1 && after.draftDone === 2 && /brakuje miejsca/.test(after.note) && d1.length === 1 && doneCount(d1[0]) === 2 && d2.length === 0,
+      JSON.stringify({ draftJestDzien1: after.draftId === id1, draftDone: after.draftDone, komunikat: /brakuje miejsca/.test(after.note), day1: d1.map(doneCount), day2: d2.length }));
+  });
+  await run('F2', 'wznowienie odłożonego treningu w trakcie jego wysyłki (spóźniony zapis nie nadpisuje nowszych serii)', async (ctx, page) => {
+    await boot(page); await goOffline(ctx, page, true);
+    await start(page, 0); await saveSet(page, 10); await saveSet(page, 9);
+    await page.evaluate(() => cwClose(true)); await start(page, 1); await saveSet(page, 8); await page.evaluate(() => cwClose(true));
+    await page.evaluate(() => { window.__delay = 900; });
+    await ctx.setOffline(false);
+    await page.evaluate(() => { window.dispatchEvent(new Event('online')); cwFlushLocal(); });
+    await page.waitForTimeout(150);
+    await start(page, 0); await saveSet(page, 7);
+    await page.waitForTimeout(3500); await settle(page); await page.evaluate(() => { window.__delay = 0; }); await page.waitForTimeout(500);
+    const s = await sessions(page); const d1 = s.filter((x) => Number(x.dayIdx) === 0); const d2 = s.filter((x) => Number(x.dayIdx) === 1);
+    const local = await localDone(page);
+    verdict('F2', 'wznowienie odłożonego treningu w trakcie jego wysyłki (spóźniony zapis nie nadpisuje nowszych serii)',
+      local === 3 && d1.length === 1 && doneCount(d1[0]) === 3 && d2.length === 1 && doneCount(d2[0]) === 1,
+      JSON.stringify({ local, day1: d1.map(doneCount), day2: d2.map(doneCount) }));
+  });
+  await run('F2b', 'wolny pierwszy zapis odłożonego treningu + wznowienie: serwer kończy z nowszym stanem', async (ctx, page) => {
+    await boot(page); await goOffline(ctx, page, true);
+    await start(page, 0); await saveSet(page, 10); await saveSet(page, 9);
+    await page.evaluate(() => cwClose(true)); await start(page, 1); await saveSet(page, 8); await page.evaluate(() => cwClose(true));
+    await page.evaluate(() => { window.__delayOnce = 1500; });
+    await ctx.setOffline(false);
+    await page.evaluate(() => { cwFlushParked(); });
+    await page.waitForTimeout(100);
+    await start(page, 0); await saveSet(page, 7);
+    await page.waitForTimeout(2500); await settle(page);
+    const s = await sessions(page); const d1 = s.filter((x) => Number(x.dayIdx) === 0);
+    verdict('F2b', 'wolny pierwszy zapis odłożonego treningu + wznowienie: serwer kończy z nowszym stanem',
+      d1.length === 1 && doneCount(d1[0]) === 3, JSON.stringify({ day1: d1.map(doneCount), local: await localDone(page) }));
+  });
+  await run('F3', 'trwała odmowa zapisu: uczciwy status, dane w telefonie, po naprawie wysyłka', async (ctx, page) => {
+    await boot(page); await start(page, 0);
+    await page.evaluate(() => { window.__fail = 'denied'; }); await saveSet(page, 10); await settle(page);
+    const a = await page.evaluate(() => { const d = cwReadLocal(); return { denied: !!window._cw.syncDenied, txt: cwSyncStateText(window._cw),
+      localDone: d && d.state ? d.state.exercises.reduce((x, e) => x + e.sets.filter((q) => q.done).length, 0) : -1 }; });
+    await page.evaluate(() => { window.__fail = null; }); await saveSet(page, 9); await settle(page);
+    const b = await page.evaluate(() => ({ denied: !!window._cw.syncDenied, sync: window._cw.syncState }));
+    const s = await sessions(page);
+    verdict('F3', 'trwała odmowa zapisu: uczciwy status, dane w telefonie, po naprawie wysyłka',
+      a.denied && /Serwer nie przyjął/.test(a.txt) && !/wyśle się samo|dostał/.test(a.txt) && a.localDone === 1 && !b.denied && b.sync === 'synced' && s.length === 1 && doneCount(s[0]) === 2,
+      JSON.stringify({ a, b, server: s.map(doneCount) }));
+  });
+  await run('F4', 'odmowa serwera + brak miejsca w telefonie: pierwszeństwo ma „Nie potwierdzono zapisu”', async (ctx, page) => {
+    await boot(page); await start(page, 0); await saveSet(page, 10); await settle(page);
+    const r = await page.evaluate(() => { const orig = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('QuotaExceededError'); };
+      const cw = { ...window._cw, syncDenied: true }; const ok = cwWriteLocal(cw); Storage.prototype.setItem = orig; return { ok, sync: cw.syncState, txt: cwSyncStateText(cw) }; });
+    verdict('F4', 'odmowa serwera + brak miejsca w telefonie: pierwszeństwo ma „Nie potwierdzono zapisu”', r.ok === false && r.sync === 'error' && /Nie potwierdzono zapisu/.test(r.txt), JSON.stringify(r));
+  });
+  await run('F5', 'trwała odmowa dla odłożonego treningu: zostaje odłożony, wysyła się po naprawie', async (ctx, page) => {
+    await boot(page); await goOffline(ctx, page, true);
+    await start(page, 0); await saveSet(page, 10); await saveSet(page, 9);
+    await page.evaluate(() => cwClose(true)); await start(page, 1); await saveSet(page, 8);
+    await page.evaluate(() => { window.__fail = 'denied'; });
+    await goOffline(ctx, page, false); await page.evaluate(() => cwFlushParked()); await settle(page);
+    const parkedAfterDeny = await page.evaluate(() => cwParkedList().length);
+    await page.evaluate(() => { window.__fail = null; }); await page.evaluate(() => cwFlushParked()); await settle(page);
+    const parkedAfterFix = await page.evaluate(() => cwParkedList().length);
+    const s = await sessions(page); const d1 = s.filter((x) => Number(x.dayIdx) === 0);
+    verdict('F5', 'trwała odmowa dla odłożonego treningu: zostaje odłożony, wysyła się po naprawie',
+      parkedAfterDeny === 1 && parkedAfterFix === 0 && d1.length === 1 && doneCount(d1[0]) === 2, JSON.stringify({ parkedAfterDeny, parkedAfterFix, day1: d1.map(doneCount) }));
+  });
+  await run('F6', 'ekran po treningu przy odmowie: bez obietnicy wysyłki i bez „trener dostał”', async (ctx, page) => {
+    await boot(page); await start(page, 0);
+    await page.evaluate(() => { window.__fail = 'denied'; }); await saveSet(page, 10); await finish(page);
+    const r = await page.evaluate(() => { const el = document.querySelector('[data-cs-done-sync]'); return { denied: !!(window._cwDone && window._cwDone.denied),
+      sync: el ? el.textContent : '', notes: window._notes.join(' | ') }; });
+    verdict('F6', 'ekran po treningu przy odmowie: bez obietnicy wysyłki i bez „trener dostał”',
+      r.denied && /Serwer nie przyjął/.test(r.sync) && !/Wyślemy go sami/.test(r.sync) && !/Trener dostał/.test(r.notes), JSON.stringify(r));
+  });
 
   /* ---------- Status zawsze zgodny z prawdą ---------- */
   await run('S1', 'status: offline / błąd zapisu / po synchronizacji', async (ctx, page) => {
