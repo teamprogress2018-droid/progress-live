@@ -253,5 +253,19 @@ ok('S10c. Trening Live (RIR wpisany przez trenera, bez znacznika) → bez zmian'
   ok('S7b. 29 dni o 10:45 → S7 włączony (wcześniej liczone jako 28)', g(29, at(2026, 12, 20, 10, 45)));
   ok('S7c. 28 dni o 23:30 → S7 jeszcze nie (próg > 28 bez zmian)', !g(28, at(2026, 12, 20, 23, 30)));
 }
+
+// S7 — szkic/trening w toku dziś nie jest „ostatnim treningiem” (PR-2 po audycie 20.12).
+{
+  const now = new Date(2026, 11, 20, 10, 0).getTime();
+  const old = { id: 'syn-d0', clientId: 'syn-dr', date: '2026-10-22', source: 'client', status: 'completed', exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] };
+  const sf = (extra) => W.progressSafety('syn-dr', { name: BENCH }, { now, sessions: [old].concat(extra) });
+  ok('S7d. Trening Live trenera dziś (live-draft) nie zeruje przerwy', sf([{ id: 'syn-d1', clientId: 'syn-dr', date: '2026-12-20', source: 'live-draft', sessionActive: true, exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] }]).daysSince === 59);
+  ok('S7e. trening klientki w toku dziś (0 serii) nie zeruje przerwy', sf([{ id: 'syn-d2', clientId: 'syn-dr', date: '2026-12-20', source: 'client', status: 'in_progress', exercises: [{ name: BENCH, sets: [] }] }]).daysSince === 59);
+  ok('S7f. termin z kalendarza i zadanie domowe się nie liczą', sf([{ id: 'syn-d3', clientId: 'syn-dr', date: '2026-12-22', source: 'planned', exercises: [{ name: BENCH, sets: [] }] }, { id: 'syn-d4', clientId: 'syn-dr', date: '2026-12-19', source: 'homework', exercises: [{ name: BENCH, sets: [] }] }]).daysSince === 59);
+  ok('S7g. zakończony trening wczoraj liczy się normalnie (1 dzień)', sf([{ id: 'syn-d5', clientId: 'syn-dr', date: '2026-12-19', source: 'client', status: 'completed', exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] }]).daysSince === 1);
+  ok('S7h. niedokończony trening sprzed 3 dni (in_progress) liczy się jako odbyty', sf([{ id: 'syn-d6', clientId: 'syn-dr', date: '2026-12-17', source: 'client', status: 'in_progress', exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] }]).daysSince === 3);
+  const pain = sf([{ id: 'syn-d7', clientId: 'syn-dr', date: '2026-12-20', source: 'client', status: 'in_progress', issues: [{ exerciseName: BENCH, area: 'bark', level: 'sredni' }], exercises: [{ name: BENCH, sets: [] }] }]);
+  ok('S7i. ból zgłoszony w dzisiejszym treningu w toku dalej włącza S1', pain.pain === true && pain.daysSince === 59);
+}
 console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etapy 2–3, 5): OK');
 process.exit(failed ? 1 : 0);
