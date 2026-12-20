@@ -41,6 +41,14 @@
   const num=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return Number.isFinite(x)?x:null;};
   const key=n=>typeof exerciseNameKey==='function'?exerciseNameKey(n):String(n||'').trim().toLowerCase();
   const tsOf=s=>{const t=Date.parse(String(s&&(s.date||s.createdAt)||'').slice(0,10)+'T12:00:00');return Number.isFinite(t)?t:0;};
+  // Dni kalendarzowe (lokalna data „teraz” vs data treningu), niezależnie od godziny i zmiany czasu.
+  // Dawniej Math.floor((now-południe)/DAY): przed 12:00 wynik był o 1 za mały (29 dni → 28 → S7 się nie włączał).
+  const calDaysSince=(now,s)=>{
+    const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s&&(s.date||s.createdAt)||''));
+    if(!m)return Math.floor((now-tsOf(s))/DAY);
+    const n=new Date(now);
+    return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(+m[1],+m[2]-1,+m[3]))/DAY);
+  };
 
   /** Reguły dla klienta: profil + własne nadpisania trenera (client.progressRules), w bezpiecznych granicach. */
   function progressRulesFor(client){
@@ -87,7 +95,7 @@
     // Prosta ocena wysiłku z ostatnich treningów tego ćwiczenia (najnowsza pierwsza).
     out.efforts=withEx.slice(0,3).map(s=>{const e=(s.exercises||[]).find(x=>exMatches(x,item));return e&&e.effort||'';});
     if(last){
-      out.daysSince=Math.floor((now-tsOf(last))/DAY);
+      out.daysSince=calDaysSince(now,last);
       const r=last.planSnapshot&&last.planSnapshot.readiness;
       out.lowReadiness=!!(r&&(r.level==='consult'||r.pain===true));
       const ex=(last.exercises||[]).find(e=>exMatches(e,item));
