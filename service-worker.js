@@ -58,12 +58,38 @@
 // Wersja 172: cofnięty panel klienta „Prowadzony” (#612) — wraca Dzisiaj D, pasek 5 zakładek, stare podsumowanie treningu.
 // Wersja 173: tryb prosty aplikacji klienta dla początkujących (client-prosty.js / .css, wybór trenera client.appMode).
 // Wersja 174: płynne odliczanie głosem — cyfry z pamięci także po uśpieniu dźwięku na iPhonie, łagodne wejście/wyjście bez trzasków.
-const CACHE_NAME='progress-live-shell-v175';
+// Wersja 176: nagrania lektora (assets/voice/pv/*.mp3) w osobnej, trwałej pamięci — aktualizacja aplikacji ich nie kasuje.
+const CACHE_NAME='progress-live-shell-v176';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
 const SDK_CACHE='progress-live-sdk-v1';
 const SDK_PREFIX='https://www.gstatic.com/firebasejs/12.13.0/';
+/* Nagrania lektora mają w nazwie skrót treści (np. f82725bb66d67571.mp3), więc plik pod danym adresem się nie zmienia.
+   Osobna pamięć, nie kasowana przy aktualizacji powłoki (audyt 20.12, B5): raz pobrane działa offline także po aktualizacji. */
+const VOICE_CACHE='progress-live-voice-v1';
+const VOICE_RE=/\/assets\/voice\/pv\/[a-f0-9]{16}\.mp3$/;
+function voiceResponse(request){
+  const range=request.headers.get('range');
+  return caches.open(VOICE_CACHE).then(cache=>cache.match(request.url).then(hit=>{
+    if(hit)return range?voiceRange(hit,range):hit;
+    // Brak w pamięci: Range idzie do sieci bez zapisu (częściowa odpowiedź), pełny plik — do sieci i do pamięci.
+    if(range)return fetch(request);
+    return fetch(request).then(r=>{if(r.status===200&&r.type==='basic')cache.put(request.url,r.clone());return r;});
+  }));
+}
+/** Safari odtwarza <audio> zapytaniami Range i oczekuje 206 — wycinamy fragment z pełnego pliku w pamięci. */
+function voiceRange(full,range){
+  return full.arrayBuffer().then(buf=>{
+    const m=/bytes=(\d*)-(\d*)/.exec(range||'');const size=buf.byteLength;
+    let start=m&&m[1]!==''?+m[1]:0,end=m&&m[2]!==''?+m[2]:size-1;
+    if(m&&m[1]===''&&m[2]!==''){start=Math.max(0,size-(+m[2]));end=size-1;}
+    if(!(start>=0&&start<size))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+    end=Math.min(end,size-1);
+    return new Response(buf.slice(start,end+1),{status:206,headers:{'Content-Type':full.headers.get('Content-Type')||'audio/mpeg',
+      'Content-Range':'bytes '+start+'-'+end+'/'+size,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
+  });
+}
 const SDK_FILES=['firebase-app.js','firebase-firestore.js','firebase-auth.js','firebase-storage.js','firebase-functions.js'].map(f=>SDK_PREFIX+f);
 async function cacheSdk(){
   try{const cache=await caches.open(SDK_CACHE);
@@ -132,6 +158,7 @@ self.addEventListener('fetch',event=>{
   // Przy sieci SDK idzie zwykłą drogą (pamięć HTTP przeglądarki); kopia z SW tylko bez internetu.
   if(request.url.startsWith(SDK_PREFIX)){if(self.navigator&&self.navigator.onLine===false)event.respondWith(sdkResponse(request));return;}
   if(url.origin!==self.location.origin)return;
+  if(VOICE_RE.test(url.pathname)){event.respondWith(voiceResponse(request));return;}
 
   if(request.mode==='navigate'){
     // Strona błędu (404/500) nie może zastąpić aplikacji w pamięci offline (netFirst zapisuje tylko odpowiedzi OK).

@@ -1015,6 +1015,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_strength.js
 
+      - name: Nagrania lektora offline — trwała pamięć i Range (audyt 20.12)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_voice_offline_cache.js
+
       - name: Progress Strength AI — etap 3 (ocena wysiłku po ćwiczeniu w wyglądzie Prostym)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_strength_ui.js

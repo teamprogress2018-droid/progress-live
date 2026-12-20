@@ -227,9 +227,39 @@ function pvLoadPack(){
     PV.packLc=null;
     // Odliczanie musi grać od razu — pobieramy je z góry (5 krótkich plików).
     if(PV.pack)['pięć','cztery','trzy','dwa','jeden'].forEach(t=>{const f=PV.pack[t];if(f)fetch(PV_PACK_DIR+f).catch(()=>{});});
+    if(PV.pack)pvPackWarm(m);
     return PV.pack;
   }).catch(()=>null);
   return PV.packLoading;
+}
+/* Audyt 20.12 (B5): cała paczka (~12 MB, 513 plików) do pamięci telefonu raz na wersję paczki, w tle, po 2 pliki naraz —
+ * żeby pierwszy trening bez internetu miał głos trenera, a nie syntezę. Tylko aplikacja klienta z głosem trenera,
+ * nie przy „oszczędzaniu danych” ani jawnym połączeniu komórkowym. Pliki trafiają do pamięci service workera (VOICE_CACHE). */
+const PV_WARM_KEY='pl_pv_warm_v1';
+function pvPackWarmAllowed(){
+  try{
+    if(!window._clientAppMode||typeof caches==='undefined'||!navigator.serviceWorker||!navigator.serviceWorker.controller)return false;
+    const s=pvSettings();if(!s.enabled||s.voice!=='trainer')return false;
+    const c=navigator.connection;if(c&&(c.saveData||c.type==='cellular'))return false;
+    return true;
+  }catch(e){return false;}
+}
+function pvPackWarm(m){
+  try{
+    if(PV.warming||!m||!m.items||!pvPackWarmAllowed())return false;
+    const ver=String(m.generatedAt||m.count||'');
+    if(localStorage.getItem(PV_WARM_KEY)===ver)return false;
+    const files=[...new Set(Object.values(m.items))].filter(f=>/^[a-f0-9]{16}\.mp3$/.test(String(f)));
+    PV.warming=true;let i=0,fail=0;
+    const next=()=>{
+      if(i>=files.length)return Promise.resolve();
+      const f=files[i++];
+      return fetch(PV_PACK_DIR+f).then(r=>{if(!r.ok)fail++;}).catch(()=>{fail++;}).then(next);
+    };
+    const go=()=>Promise.all([next(),next()]).then(()=>{PV.warming=false;if(!fail)try{localStorage.setItem(PV_WARM_KEY,ver);}catch(e){}});
+    (window.requestIdleCallback||((f)=>setTimeout(f,4000)))(go);
+    return true;
+  }catch(e){PV.warming=false;return false;}
 }
 /** Prywatne nagrania z imieniem klienta: Firestore clientVoice/{clientId} {items:{tekst:plik}} + Storage client-voice/{trainerId}/{clientId}/plik.
  *  Pliki pobieramy przez getBlob (zalogowane żądanie) do adresów blob: w pamięci — bez publicznych linków. */
@@ -919,4 +949,4 @@ window.pvNum=pvNum;window.pvNumF=pvNumF;window.pvNumGen=pvNumGen;window.pvOrd=pv
 if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)pvLoadClientPack();}catch(e){}},4000));window.pvRestRound=pvRestRound;window.pvMinRound=pvMinRound;
 window.pvSettings=pvSettings;window.pvRateLabel=pvRateLabel;window.pvMinimalAllows=pvMinimalAllows;window.PV_FREQS=PV_FREQS;window.pvSaveSettings=pvSaveSettings;window.pvEmit=pvEmit;window.pvEnqueue=pvEnqueue;window.pvStop=pvStop;window.pvCountdown=pvCountdown;window.pvRegisterSource=pvRegisterSource;
 window.pvUnlockAudio=pvUnlockAudio;window.pvLoadPack=pvLoadPack;window.pvPackSource=pvPackSource;window.pvAfterSet=pvAfterSet;window.pvExStartData=pvExStartData;window.pvRestCompleteData=pvRestCompleteData;window.pvWorkoutStats=pvWorkoutStats;window.pvReturning=pvReturning;
-window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvRepeatLast=pvRepeatLast;window.pvCanRepeat=pvCanRepeat;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvPrefetch=pvPrefetch;window.pvLevel=pvLevel;window.pvSetLevel=pvSetLevel;window.pvSetRate=pvSetRate;window.pvLevelSheetBody=pvLevelSheetBody;window.PV_LEVELS=PV_LEVELS;window.pvPainActive=pvPainActive;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;
+window.pvPackWarm=pvPackWarm;window.pvPackWarmAllowed=pvPackWarmAllowed;window.pvMuteBtnHTML=pvMuteBtnHTML;window.pvRepeatLast=pvRepeatLast;window.pvCanRepeat=pvCanRepeat;window.pvToggleMute=pvToggleMute;window.pvSettingsCardHTML=pvSettingsCardHTML;window.pvPrefetch=pvPrefetch;window.pvLevel=pvLevel;window.pvSetLevel=pvSetLevel;window.pvSetRate=pvSetRate;window.pvLevelSheetBody=pvLevelSheetBody;window.PV_LEVELS=PV_LEVELS;window.pvPainActive=pvPainActive;window.pvSetFromUI=pvSetFromUI;window.pvTest=pvTest;
