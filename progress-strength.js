@@ -81,8 +81,13 @@
     const now=(opts&&opts.now)||Number(window.PS_NOW)||Date.now();
     const sessions=((opts&&opts.sessions)||window.SE||[]).filter(s=>s&&s.clientId===clientId)
       .slice().sort((a,b)=>tsOf(b)-tsOf(a)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
-    // Ostatni trening z tym ćwiczeniem (wykonane serie albo pominięcie).
-    const withEx=sessions.filter(s=>(s.exercises||[]).some(e=>exMatches(e,item)));
+    // Ostatni ODBYTY trening z tym ćwiczeniem (wykonane serie albo pominięcie). Nie liczą się: szkic Treningu Live
+    // trenera, termin z kalendarza, zadanie domowe, trening trwający dziś i sesje z przyszłości — inaczej S7
+    // (powrót po przerwie) gasł dokładnie w chwili, gdy klientka wracała na salę. Ból (S1) nadal z wszystkich sesji.
+    const DRAFT_SRC={'live-draft':1,planned:1,homework:1};
+    const held=s=>!DRAFT_SRC[s.source]&&!s.sessionActive&&calDaysSince(now,s)>=0
+      &&!(s.status==='in_progress'&&calDaysSince(now,s)===0);
+    const withEx=sessions.filter(s=>held(s)&&(s.exercises||[]).some(e=>exMatches(e,item)));
     const last=withEx[0]||null;
     // S1: ból przy tym ćwiczeniu w ostatnich 14 dniach, o ile później nie było treningu tego ćwiczenia bez bólu.
     const painIn=s=>(s.issues||[]).some(x=>isPainIssue(x)&&key(x.exerciseName)===key(item.name))
