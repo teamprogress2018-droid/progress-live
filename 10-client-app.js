@@ -1357,7 +1357,7 @@ function cwWriteLocal(cw,preserveSyncState){
     // Kopia szkicu synchronizowana w tle (nie trwający trening) zachowuje zapisaną przerwę.
     const rr=cw.phase==='rest'&&(cw.restEndsAt||cw.restPaused)?{endsAt:cw.restEndsAt||0,total:cw.restTotal|0,kind:cw.restKind||'',paused:!!cw.restPaused,pausedMs:cw.restPausedMs|0}
       :(cw!==window._cw?(cw.restResume||null):null);
-    localStorage.setItem(cwDraftKey(),JSON.stringify({version:2,state:{...cw,restLeft:0,phase:cw.phase==='rest'?'exercise':cw.phase,restResume:rr},savedAt:new Date().toISOString()}));
+    localStorage.setItem(cw._storeKey||cwDraftKey(),JSON.stringify({version:2,state:{...cw,restLeft:0,phase:cw.phase==='rest'?'exercise':cw.phase,restResume:rr},savedAt:new Date().toISOString()}));
     return true;
   }catch(e){if(!preserveSyncState)cw.syncState='error';return false;}
 }
@@ -1365,6 +1365,21 @@ function cwReadLocal(){
   try{const raw=localStorage.getItem(cwDraftKey());return raw?JSON.parse(raw):null;}catch(e){return null;}
 }
 function cwClearLocal(){try{localStorage.removeItem(cwDraftKey());}catch(e){}}
+/* Audyt 20.12: w telefonie jest jeden szkic na konto. Start innego dnia planu nadpisywał niewysłany trening
+   (np. zakończony offline) — serie przepadały. Taki szkic odkładamy pod osobny klucz i wysyłamy przy cwFlushLocal. */
+function cwStashKey(sessionId){return cwDraftKey()+':s:'+String(sessionId||'');}
+function cwNeedsStash(st){
+  return !!(st&&st.sessionId&&st.syncState!=='synced'&&(cwConfirmedSets(st)>0||['completed','partial'].includes(st.status)));
+}
+function cwStashDraft(st){
+  try{localStorage.setItem(cwStashKey(st.sessionId),JSON.stringify({version:2,state:{...st,active:false,syncQueue:null,_storeKey:cwStashKey(st.sessionId)},savedAt:new Date().toISOString()}));return true;}
+  catch(e){return false;}
+}
+function cwStashedKeys(){
+  const pre=cwDraftKey()+':s:',out=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(pre)===0)out.push(k);}}catch(e){}
+  return out;
+}
 function cwFindResumable(planId,dayIdx){
   const draft=cwReadLocal();
   const state=draft&&draft.state;
@@ -1373,7 +1388,9 @@ function cwFindResumable(planId,dayIdx){
   return remote?{sessionId:remote.id,dayName:remote.type,confirmedSets:Number(remote.confirmedSets)||0,syncState:'synced'}:null;
 }
 function cwSyncStateText(cw){
+  // Najpierw błąd zapisu w telefonie: wtedy nie wolno pisać, że trening jest „bezpieczny w telefonie”.
   if(cw&&cw.syncState==='error')return'Nie potwierdzono zapisu';
+  if(cw&&cw.syncDenied)return'Serwer nie przyjął zapisu — trening jest bezpieczny w telefonie. Trener dostał informację.';
   if(cw&&cw.syncState==='local')return'Zapisano w telefonie ✓ · oczekuje na synchronizację, wyśle się samo';
   return'Zsynchronizowano';
 }
@@ -1387,13 +1404,32 @@ async function cwPersist(cw,status){
     const saved=await clientConfirmWrite('sessions',record,session,['exercises','volume','duration','updatedAt','status','issues','feedback','difficulty','note','confirmedSets','completedAt']);
     requireClientTenantSession(session);
     if(!saved)return false;
-    cw.status=record.status;cw.syncState='synced';
+    cw.status=record.status;cw.syncState='synced';cw.syncDenied=false;
     window.SE=window.SE||[];
     const old=window.SE.find(s=>s.id===record.id);
     if(old)Object.assign(old,record);else window.SE.push(record);
     cwWriteLocal(cw,true);
     return true;
-  }catch(e){if(!localSaved)cw.syncState='error';return false;}
+  }catch(e){
+    if(!localSaved)cw.syncState='error';
+    // Audyt 20.12: trwała odmowa (reguły / konflikt dokumentu) nie może udawać „czeka na sieć” — wtedy nigdy się nie wyśle.
+    if(cwIsDenied(e)){cw.syncDenied=true;cwWriteLocal(cw,true);cwNotifyDenied(cw,e);}
+    return false;
+  }
+}
+function cwIsDenied(e){
+  const c=String(e&&(e.code||e.message)||'');
+  return c==='permission-denied'||c==='firestore/permission-denied'||c==='client-write-conflict';
+}
+/** Jedna wiadomość do trenera na sesję (kolejka telefonu, bez duplikatów po stałym id). */
+function cwNotifyDenied(cw,e){
+  if(!cw||cw._deniedNotified||typeof csOutboxQueue!=='function')return;
+  cw._deniedNotified=true;
+  const id='msg_syncfail_'+String(cw.sessionId||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,80);
+  const code=String(e&&(e.code||e.message)||'');
+  const text='⚠ Nie udało się zapisać treningu na serwerze ('+(cw.dayName||'Trening')+', '+(cw.date||'')+', serii: '+cwConfirmedSets(cw)
+    +'). Wynik jest w telefonie klienta. Kod: '+(code==='client-write-conflict'?'konflikt zapisu':'brak uprawnień')+'.';
+  try{Promise.resolve(csOutboxQueue(id,text,cw.sessionId)).catch(()=>{});}catch(err){}
 }
 function cwQueuePersist(cw,status){
   if(!cw)return Promise.resolve(false);
@@ -1401,7 +1437,19 @@ function cwQueuePersist(cw,status){
   cw.syncQueue=(cw.syncQueue||Promise.resolve()).catch(()=>false).then(()=>cwPersist(cw,cw.status));
   return cw.syncQueue;
 }
+async function cwFlushStashed(){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  for(const k of cwStashedKeys()){
+    let st=null;try{st=JSON.parse(localStorage.getItem(k)||'null')?.state;}catch(e){}
+    if(!st||!st.sessionId){try{localStorage.removeItem(k);}catch(e){}continue;}
+    // _storeKey: zapis lokalny odłożonego treningu trafia pod jego własny klucz, nie nadpisuje bieżącego szkicu.
+    st.syncQueue=Promise.resolve();st._storeKey=k;
+    const ok=await cwPersist(st,st.status||'in_progress');
+    if(ok)try{localStorage.removeItem(k);}catch(e){}
+  }
+}
 async function cwFlushLocal(){
+  try{await cwFlushStashed();}catch(e){}
   const cached=cwReadLocal()?.state;
   if(!cached||!cached.sessionId||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
   cached.active=true;cached.syncQueue=Promise.resolve();
@@ -1505,6 +1553,11 @@ function cwOpen(planId,dayIdx){
   if(!exercises.length){if(typeof notify==='function')notify('Brak ćwiczeń w tym dniu');return;}
   cwClearTimers();
   const cached=cwReadLocal()?.state;
+  const sameDay=cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx);
+  if(cached&&!sameDay&&cwNeedsStash(cached)){
+    if(!cwStashDraft(cached)){if(typeof notify==='function')notify('Poprzedni trening czeka na wysłanie, a w telefonie brak miejsca. Połącz się z internetem i spróbuj ponownie.');return;}
+    if(typeof cwFlushLocal==='function')setTimeout(()=>cwFlushLocal(),0);
+  }
   if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&['completed','partial'].includes(cached.status)){
     if(typeof notify==='function')notify('Ten trening jest zapisany na urządzeniu i czeka na synchronizację');
     return;
