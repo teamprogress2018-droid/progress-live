@@ -415,5 +415,5 @@
   }
   if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)cgLoad();}catch(e){}},4500));
 
-  Object.assign(window,{cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
+  Object.assign(window,{cgMarkSeen,cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
 })();

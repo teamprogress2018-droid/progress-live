@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * TEST: przewodnik 3 kroków wg makiety Piotra (25.12) — gotowe teksty z aplikacji, gdy trener nie opublikował własnych.
+ */
+const { chromium } = require('playwright');
+let failed = 0;
+function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
+const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=progress-guide';
+
+async function boot(page, opts = {}) {
+  await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
+  await page.goto(URL, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(500);
+  await page.evaluate((o) => {
+    try { localStorage.clear(); } catch (e) {}
+    window._uid = 'cs-client'; window._trainerId = 'cs-trainer'; window._clientId = 'c1'; window._clientAppMode = true;
+    window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = { fixture: 'client-flow' };
+    window._notes = []; window.notify = (m) => window._notes.push(m);
+    window._vib = []; try { Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { window._vib.push(p); return true; } }); } catch (e) {}
+    const fs = {};
+    window.__fs = fs; window.__offline = false;
+    window._doc = (_db, col, id) => ({ col, id });
+    window._getDoc = async (ref) => {
+      if (window.__offline) { const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+      const d = fs[ref.col + '/' + ref.id];
+      return { exists: () => !!d, data: () => d && JSON.parse(JSON.stringify(d)) };
+    };
+    window.persistById = async (col, obj) => {
+      if (window.__offline) return null;
+      const c = JSON.parse(JSON.stringify(obj)); delete c._fbId; fs[col + '/' + obj.id] = c; return obj;
+    };
+    const today = todayYmd(); const wd = new Date().getDay();
+    window.CL = [{ id: 'c1', trainerId: 'cs-trainer', name: 'Anna Nowak', status: 'active', preferredWeekdays: [wd], injuries: 'Ból barku przy unoszeniu ręki',
+      warmup: o.warmup ? { items: [{ name: 'Krążenia ramion', dose: '2 × 10' }, { name: 'Mobilizacja bioder', dose: '30 s' }], note: 'Spokojnie, bez bólu' } : null }];
+    const ex = (n, s, r, kg) => ({ name: n, sets: String(s), reps: String(r), kg: String(kg), rest: '90s', rir: '2-3' });
+    window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'cs-trainer', name: 'Full Body', weekKeys: ['w1'], currentWeek: 'w1', startDate: today,
+      days: [{ day: 'Dzień 1', muscles: 'Full Body', exercises: [ex('Wyciskanie hantli', 3, 10, 20), ex('Wiosłowanie', 2, 12, 18), ex('Przysiad goblet', 2, 10, 16), ex('Plank', 1, 30, 0)] }] }];
+    window.SE = []; window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = [];
+    window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
+    enterClientLiveShell();
+  }, opts);
+  await page.waitForTimeout(200);
+}
+
+
+const EX = 'Rozpiętki na maszynie (Butterfly / Pec Deck)';
+async function start(p, o = {}) {
+  await boot(p);
+  await p.evaluate(({ EX, o }) => {
+    CL[0].gender = 'M'; CL[0].appMode = 'simple'; CL[0].appModeAt = '2026-12-01T00:00:00.000Z'; if (o.guideMode) CL[0].guideMode = o.guideMode;
+    PL[0].days[0].exercises.unshift({ name: o.name || EX, sets: '3', reps: '12', kg: '10', rest: '60s', rir: '2-3' });
+    window.__said = []; if (window.speechSynthesis) window.speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 20); };
+    pvSaveSettings({ enabled: true, voice: 'trainer' }); enterClientLiveShell(); csStart('p1', 0);
+  }, { EX, o });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { if (window._cw && window._cw.phase === 'warmup') cwBegin(); }); await p.waitForTimeout(700);
+}
+const step = (p) => p.evaluate(() => (document.querySelector('[data-pg-step]') || { getAttribute: () => '' }).getAttribute('data-pg-step'));
+const txt = (p) => p.evaluate(() => document.querySelector('#clive-player-inner').innerText);
+const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.pg-step button')].every((b) => { const r = b.getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth + 1; }));
+(async () => {
+  const b = await chromium.launch();
+  for (const [w, h] of [[390, 844], [360, 640]]) {
+    const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const p = await c.newPage();
+    const errs = []; p.on('pageerror', (e) => errs.push(e.message)); const tag = w + 'px: ';
+    await start(p);
+    let t = await txt(p);
+    ok(tag + 'krok 1: „Znajdź tę maszynę”, grafika maszyny, nazwa z planu', (await step(p)) === 'find' && /Krok 1 z 3/.test(t) && /Znajdź tę maszynę/.test(t) && t.includes(EX) && /Znalazłem maszynę/.test(t) && /Nie mogę znaleźć tej maszyny/.test(t) && !!(await p.$('.pg-media img[src*="EQ008"]')), t);
+    ok(tag + 'krok 1: opis widoczny bez przewijania', await p.evaluate(() => document.querySelector('[data-pg-find]').getBoundingClientRect().bottom <= document.querySelector('.cs-ex-foot').getBoundingClientRect().top + 1));
+    ok(tag + 'krok 1: jasny podtytuł na ciemnym tle', await p.evaluate(() => getComputedStyle(document.querySelector('.pg-subt')).color === 'rgb(213, 213, 220)'), await p.evaluate(() => getComputedStyle(document.querySelector('.pg-subt')).color));
+    ok(tag + 'krok 1: przyciski ≥ 44 px, nic nie wystaje', await fits(p));
+    ok(tag + 'głos sam mówi, czego szukać', await p.evaluate(() => window.__said.some((x) => /^Znajdź maszynę z siedziskiem/.test(x))));
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g1-' + w + '.png' });
+    await p.tap('[data-pg-primary]'); await p.waitForTimeout(500); t = await txt(p);
+    ok(tag + 'krok 2: lista, ciężar i serie z planu, dwa zbliżenia', (await step(p)) === 'setup' && /Ustaw maszynę/.test(t) && /zgodnie z planem \(10 kg\)/.test(t) && /3 × 12/.test(t) && (await p.$$('.pg-zoom')).length === 2 && (await p.$$('[role="checkbox"]')).length === 3 && await fits(p), t);
+    await p.tap('[role="checkbox"]'); await p.evaluate(() => cwRender()); await p.waitForTimeout(100);
+    ok(tag + 'krok 2: odhaczenie zostaje po odświeżeniu ekranu', (await p.getAttribute('[role="checkbox"]', 'aria-checked')) === 'true');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g2-' + w + '.png' });
+    await p.tap('[data-pg-primary]'); await p.waitForTimeout(500); t = await txt(p);
+    ok(tag + 'krok 3: serie / powtórzenia / ciężar, wskazówki, ból', (await step(p)) === 'technique' && /Tak wykonaj ćwiczenie/.test(t) && /Serie\s*3\s*Powtórzenia\s*12\s*Ciężar\s*10 kg/.test(t) && /Nie odrywaj pleców/.test(t) && /ból — przerwij/.test(t) && await fits(p), t);
+    await p.evaluate(() => { window.__said = []; }); await p.tap('.pg-listen'); await p.waitForTimeout(400);
+    ok(tag + '„Posłuchaj wskazówek” czyta technikę, oddech i błąd', await p.evaluate(() => { const s = window.__said.join(' '); return /Złącz ramiona/.test(s) && /wydech/.test(s) && /Nie odrywaj pleców/.test(s); }), JSON.stringify(await p.evaluate(() => window.__said)));
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g3-' + w + '.png' });
+    await p.tap('[data-pg-primary]'); await p.waitForTimeout(300);
+    ok(tag + '„Rozpocznij pierwszą serię” → zapis serii', !(await step(p)) && !!(await p.$('[data-cs-primary="save"]')));
+    ok(tag + 'bez błędów JS', !errs.length, errs.join());
+    await c.close();
+  }
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await c.newPage();
+  await start(p);
+  const st = await p.evaluate((EX) => { const now = Date.now(); const fresh = () => { const cw = JSON.parse(JSON.stringify(window._cw)); delete cw.pg; return pgStage(cw, 0); };
+    const before = fresh();
+    for (let i = 0; i < 3; i++) SE.push({ id: 'o' + i, clientId: 'c1', trainerId: 'cs-trainer', date: new Date(now - (i + 1) * 864e5).toISOString().slice(0, 10), status: 'completed', source: 'client', exercises: [{ name: EX, sets: [{ reps: 12, kg: 10, done: true }] }] });
+    cgMarkSeen(EX); return { before, after: fresh(), n: cgTimesDone(EX) }; }, EX);
+  ok('po 3 treningach i świeżym „widziane”: od razu seria, bez kroków', st.before === 'find' && st.after === '', JSON.stringify(st));
+  const m = await p.evaluate(() => { const f = (n) => (pgBuiltin(n) || {}).ref || ''; return { v: f('Prostowanie ramion na wyciągu (linka, uchwyt V)'), rope: f('Prostowanie ramion na wyciągu'), hollow: f('Hollow body hold'), kb: f('Martwy ciąg kettlebell'), abd: f('Abdukcja biodra maszyna'), rev: f('Odwrotne rozpiętki maszyna'), rdl1: f('Martwy ciąg RDL jednonóż') }; });
+  ok('instrukcja tylko dla tego samego ćwiczenia (uchwyt V, hollow hold, kettlebell, odwrotne rozpiętki — bez cudzego opisu)', !m.v && m.rope === 'EX045' && !m.hollow && !m.kb && !m.abd && !m.rev && !m.rdl1, JSON.stringify(m));
+  const own = await p.evaluate((EX) => { window.EX_GUIDES = [{ name: EX, guide: { status: 'published', find: 'Własny tekst trenera.', technique: 'T.' } }]; return pgPublished(EX).find; }, EX);
+  ok('przewodnik opublikowany przez trenera ma pierwszeństwo', own === 'Własny tekst trenera.', own);
+  await b.close(); process.exit(failed ? 1 : 0);
+})();

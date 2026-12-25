@@ -11,7 +11,7 @@ let failed = 0; const ok = (n, c, x) => { console.log((c ? 'OK   ' : 'FAIL ') + 
   try {
     await page.goto(URL, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(700);
     const show = (name, mode) => page.evaluate(async ({ name, mode }) => {
-      window._uid = 'u1'; window._trainerId = 't1'; window._clientId = 'c1'; window._clientAppMode = true; window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = {}; localStorage.clear();
+      window._uid = 'u1'; window._trainerId = 't1'; window._clientId = 'c1'; window._clientAppMode = true; window._pgNoBuiltin = true; window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = {}; localStorage.clear();
       window.notify = () => {}; window._doc = (_d, col, id) => ({ col, id }); window._getDoc = async () => ({ exists: () => false, data: () => null }); window.persistById = async (_c, o) => o;
       window.CL = [{ id: 'c1', trainerId: 't1', name: 'Testowa Klientka', status: 'active', level: 'poczatkujacy', guideMode: 'guide', appMode: mode, preferredWeekdays: [new Date().getDay()] }];
       window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 't1', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: todayYmd(), days: [{ day: 'Dzień 1', exercises: [{ name, sets: '3', reps: '10', kg: '', rest: '60s' }] }] }];

@@ -57,7 +57,7 @@ const tap = async (p, sel) => { await p.evaluate((s) => { const b = document.que
     await tap(page, '[data-pg-primary]');
     ok(`${i + 1}. ${n}: „Przygotuj się” z ciężarem z planu (o ile jest)`, (await step(page)) === 'setup');
     await tap(page, '[data-pg-primary]');
-    ok(`${i + 1}. ${n}: „Wykonaj ćwiczenie”: technika, oddychanie, błędy, plan`, (await step(page)) === 'technique' && await page.evaluate(() => !!document.querySelector('[data-pg-breath]') && !!document.querySelector('[data-pg-errors]') && !!document.querySelector('[data-pg-dose]')));
+    ok(`${i + 1}. ${n}: „Wykonaj ćwiczenie”: technika, oddychanie, błędy, plan`, (await step(page)) === 'technique' && await page.evaluate(() => !!document.querySelector('[data-pg-breath]') && !!document.querySelector('[data-pg-tech] li.is-pain') && !!document.querySelector('[data-pg-dose]')));
     await tap(page, '[data-pg-primary]');
     await page.evaluate(() => { window.__pgDone = (window.__pgDone || 0) + ((window._cw.pgLog || []).some((x) => x.step === 'technique' && x.exerciseName === window._cw.exercises[window._cw.exIdx].name) ? 1 : 0); });
     ok(`${i + 1}. ${n}: ekran serii`, !(await step(page)) && !!(await page.$('[data-cs-primary="save"]')));

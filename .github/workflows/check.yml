@@ -1009,6 +1009,9 @@ jobs:
       - name: Progress Guide 1.0 — przewodnik po siłowni, Guide Studio (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_ui.js
+      - name: Przewodnik 3 kroków (znajdź, ustaw, wykonaj) z głosem
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_guide_three_steps_ui.js
       - name: Progress Guide 2.0 — trening demonstracyjny od startu do końca, głos, poziomy prowadzenia (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_demo_ui.js
