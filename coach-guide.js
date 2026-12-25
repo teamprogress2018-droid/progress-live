@@ -296,7 +296,7 @@
           const note=cw.cgNote?`<p class="cg-note" role="status">${esc(cw.cgNote)}</p>`:'';
           if(cw.cgNote)cw.cgNote='';
           const mark='<section class="cs-set" aria-label="Bieżąca seria">';
-          if(cue&&s.cue&&s.mode!=='self'&&html.includes('data-cs-primary="save"')&&html.includes(mark))html=html.replace(mark,cgCueHTML(cw,ex,cue,s)+mark);
+          if(cue&&s.cue&&(typeof csMenuShows!=='function'||csMenuShows('cue'))&&s.mode!=='self'&&html.includes('data-cs-primary="save"')&&html.includes(mark))html=html.replace(mark,cgCueHTML(cw,ex,cue,s)+mark);
           if(note&&html.includes(mark))html=html.replace(mark,note+mark);
           if(s.adv&&html.includes(mark)&&html.includes('data-cs-primary="save"'))html=html.replace(mark,cgLastHTML(cw,ex)+mark);
           return html;

@@ -32,7 +32,7 @@ const wait = (page, ms) => page.waitForTimeout(ms);
     // Głos telefonu (żeby sprawdzić, co asystent mówi — głos trenera bez nagrań milczy).
     localStorage.setItem('pl_pv_v1:c1', JSON.stringify({ voice: 'system' }));
     const today = todayYmd();
-    window.CL = [{ id: 'c1', trainerId: 'cg-trainer', name: 'Anna Nowak', status: 'active', level: 'poczatkujacy', preferredWeekdays: [new Date().getDay()] }];
+    window.CL = [{ id: 'c1', trainerId: 'cg-trainer', name: 'Anna Nowak', status: 'active', workoutMenu: { cue: true }, level: 'poczatkujacy', preferredWeekdays: [new Date().getDay()] }];
     const ex = (n, s, r, kg, note) => ({ name: n, sets: String(s), reps: String(r), kg: String(kg), rest: '60s', note: note || '' });
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'cg-trainer', name: 'Start', weekKeys: ['w1'], currentWeek: 'w1', startDate: today,
       days: [{ day: 'Dzień 1', muscles: 'Full Body', exercises: [ex('Przysiad goblet', 2, 10, 12, 'Schodź wolniej, 3 sekundy w dół'), ex('Pompki', 2, 8, 0)] }] }];

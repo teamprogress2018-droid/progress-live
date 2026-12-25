@@ -564,7 +564,7 @@
         try{
           const sh=cw&&cw.sheet;const ex=cw&&cw.exercises&&cw.exercises[cw.exIdx];
           if(sh&&sh.kind==='menu'&&html&&ex&&pgPublished(ex.name)){
-            const at=html.indexOf('data-cs-menu-help');const s=at>=0?html.lastIndexOf('<button',at):-1;
+            const hp=html.indexOf('data-cs-menu-help');const at=hp>=0?hp:html.indexOf('data-cs-menu-tech');const s=at>=0?html.lastIndexOf('<button',at):-1;
             const b=`<button type="button" class="cs-btn cs-btn-secondary" data-pg-menu onclick="pgOpenSheet()">Przewodnik po ćwiczeniu</button>`;
             if(s>=0)html=html.slice(0,s)+b+html.slice(s);
           }

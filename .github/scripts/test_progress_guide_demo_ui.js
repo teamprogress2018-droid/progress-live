@@ -97,7 +97,7 @@ const tap = async (p, sel) => { await p.evaluate((s) => { const b = document.que
   await p2.reload({ waitUntil: 'load' }); await p2.waitForFunction(() => window._pgDemoBooted && document.querySelector('#screen-clientlive.active'));
   await tap(p2, '[data-cs-s-start], .cs-today .cs-btn-primary');
   await p2.evaluate(() => { if (window._cw && window._cw.phase === 'warmup') cwBegin(); }); await p2.waitForTimeout(500);
-  await p2.evaluate(() => cwMenu()); await p2.waitForTimeout(200);
+  await p2.evaluate(() => { CL[0].workoutMenu = { voice: true }; cwMenu(); }); await p2.waitForTimeout(200);
   ok('menu: „Prowadzenie głosowe: …”', !!(await p2.$('[data-pv-level-open]')));
   await tap(p2, '[data-pv-level-open]');
   const lv = await p2.$$eval('[data-pv-level] input', (xs) => xs.map((x) => x.value));

@@ -1011,6 +1011,14 @@ window.cwEndWorkout=cwEndWorkout;window.cwSkipAsk=cwSkipAsk;window.cwSkipPick=cw
 window.cwSetRir=cwSetRir;window.cwUndoLastSet=cwUndoLastSet;window.cwSheetClose=cwSheetClose;window.cwOpenSheet=cwOpenSheet;
 window.cwSavedBannerHTML=cwSavedBannerHTML;window.cwScheduleSavedHide=cwScheduleSavedHide;window.cwDirtySets=cwDirtySets;window.cwStarted=cwStarted;
 
+/* Menu „Pomoc i opcje” w treningu (Piotr 25.12): te pozycje domyślnie ukryte u klienta; włącza je trener na karcie klienta
+   (client.workoutMenu = {help,voice,repeat,skip,awake,cue}; cue = pasek wskazówki na ekranie ćwiczenia; zapisuje tylko trener — pole spoza listy pól klienta w firestore.rules). */
+const CS_MENU_OPTS=[['help','Mam problem — pomóż mi'],['voice','Prowadzenie głosowe'],['repeat','Powtórz, co powiedział asystent'],['skip','Pomiń ćwiczenie'],['awake','Nie wygaszaj ekranu'],['cue','Pasek pod filmem: wskazówka „W ruchu”, Powtórz, Ból']];
+function csMenuShows(key,c){
+  c=c||(window.CL||[]).find(x=>x&&x.id===window._clientId)||(window.CL||[])[0];
+  return !!(c&&c.workoutMenu&&c.workoutMenu[key]===true);
+}
+window.CS_MENU_OPTS=CS_MENU_OPTS;window.csMenuShows=csMenuShows;
 /** Dolny panel (×/tło zamyka tylko panel; nic nie znika z danych). */
 function csSheetHTML(cw){
   const sh=cw&&cw.sheet;if(!sh)return '';
@@ -1034,16 +1042,16 @@ function csSheetHTML(cw){
     title=cw.phase==='exercise'?'Pomoc i opcje':'Trening';
     const inEx=cw.phase==='exercise';
     const exDone=!ex.skipped&&(ex.sets||[]).length&&(ex.sets||[]).every(x=>x.done);
-    body=`${inEx&&typeof csHelpSheet==='function'?`<button type="button" class="cs-btn cs-btn-secondary" data-cs-menu-help onclick="cwOpenSheet('help')">Mam problem — pomóż mi</button>`:''}
+    body=`${csMenuShows('help')&&inEx&&typeof csHelpSheet==='function'?`<button type="button" class="cs-btn cs-btn-secondary" data-cs-menu-help onclick="cwOpenSheet('help')">Mam problem — pomóż mi</button>`:''}
       ${inEx?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-sheet-first data-cs-menu-tech onclick="cwOpenSheet('tech')">Jak wykonać ćwiczenie — opis i film</button>`:''}
       ${typeof xpShortenAvail==='function'&&xpShortenAvail()?`<button type="button" class="cs-btn cs-btn-ghost" data-xp-shorten-open onclick="cwOpenSheet('xp-shorten')">Mam mniej czasu — skróć resztę</button>`:''}
-      ${typeof pvLevelSheetBody==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-level-open onclick="cwOpenSheet('pv-level')">Prowadzenie głosowe: ${csEsc(((window.PV_LEVELS||[]).find(x=>x[0]===pvLevel())||['','—'])[1])}</button>`:''}
-      ${typeof pvCanRepeat==='function'&&pvCanRepeat()?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-repeat onclick="cwSheetClose();pvRepeatLast()">Powtórz, co powiedział asystent</button>`:''}
+      ${csMenuShows('voice')&&typeof pvLevelSheetBody==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-level-open onclick="cwOpenSheet('pv-level')">Prowadzenie głosowe: ${csEsc(((window.PV_LEVELS||[]).find(x=>x[0]===pvLevel())||['','—'])[1])}</button>`:''}
+      ${csMenuShows('repeat')&&typeof pvCanRepeat==='function'&&pvCanRepeat()?`<button type="button" class="cs-btn cs-btn-ghost" data-pv-repeat onclick="cwSheetClose();pvRepeatLast()">Powtórz, co powiedział asystent</button>`:''}
       ${inEx&&cw.exIdx>0?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwNavGo(-1)">← Poprzednie ćwiczenie</button>`:''}
       ${inEx&&csSwapOptions(cw,ex).list.length?`<button type="button" class="cs-btn cs-btn-ghost" onclick="cwOpenSheet('swap')">Zamień ćwiczenie (np. sprzęt zajęty)</button>`:''}
-      ${inEx&&!exDone&&!ex.skipped?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-skip onclick="cwSkipAsk()">Pomiń ćwiczenie…</button>`:''}
+      ${csMenuShows('skip')&&inEx&&!exDone&&!ex.skipped?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-skip onclick="cwSkipAsk()">Pomiń ćwiczenie…</button>`:''}
       ${typeof cvOpen==='function'?`<button type="button" class="cs-btn cs-btn-ghost" data-cv-open onclick="cvOpen()">🎥 Wyślij film trenerowi</button>`:''}
-      ${csAwakeSupported()?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-awake aria-pressed="${csAwakeOn()?'true':'false'}" onclick="csAwakeToggle()">${csAwakeLabel(csAwakeOn())}</button>`:''}
+      ${csMenuShows('awake')&&csAwakeSupported()?`<button type="button" class="cs-btn cs-btn-ghost" data-cs-awake aria-pressed="${csAwakeOn()?'true':'false'}" onclick="csAwakeToggle()">${csAwakeLabel(csAwakeOn())}</button>`:''}
       <button type="button" class="cs-btn cs-btn-ghost" onclick="cwSheetClose();cwToOverview()">Lista ćwiczeń</button>
       <button type="button" class="cs-btn cs-btn-ghost cs-warn" onclick="cwSheetClose();cwReportProblem()">Zgłoś ból lub problem</button>
       <button type="button" class="cs-btn cs-btn-ghost cs-warn" onclick="cwEndWorkout()">Zakończ trening</button>`;
@@ -1058,7 +1066,7 @@ function csSheetHTML(cw){
         const last=!back&&typeof lastLoadForExercise==='function'?lastLoadForExercise(window._clientId,a):null;
         const sub=back?'z planu':(last&&last.kg?'ostatnio '+csNum(last.kg)+' kg':'pierwszy raz — dobierzesz ciężar');
         return `<button type="button" class="cs-btn cs-btn-ghost cs-swap-opt" data-cs-swap-opt${i===0?' data-cs-sheet-first':''} onclick='cwSheetClose();cwSwapEx(${JSON.stringify(a).replace(/'/g,'&#39;')})'>${th?`<img class="cs-swap-th" src="${csEsc(th)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="cs-swap-t"><b>${csEsc(a)}</b><small>${csEsc(sub)}</small></span></button>`;
-      }).join(''):`<p class="cs-sheet-text" data-cs-swap-none>Trener nie ustawił zamiennika dla tego ćwiczenia. Napisz do trenera albo pomiń ćwiczenie.</p>`}
+      }).join(''):`<p class="cs-sheet-text" data-cs-swap-none>Trener nie ustawił zamiennika dla tego ćwiczenia. Napisz do trenera${csMenuShows('skip')?' albo pomiń ćwiczenie':''}.</p>`}
       <button type="button" class="cs-btn cs-btn-ghost" onclick="cwSheetClose()">Anuluj</button>`;
   }else if(sh.kind==='tech'){
     title='Technika';
@@ -1768,7 +1776,8 @@ function csHaptic(kind){
 /* „Nie wygaszaj ekranu” w trakcie treningu (Wake Lock) — domyślnie włączone, można wyłączyć w Pomoc i opcje.
    Blokada i tak znika po zakończeniu / zamknięciu treningu (cwGuardSync w 10-client-app.js). */
 const CS_AWAKE_KEY='pl_cw_awake_v1';
-function csAwakeOn(){try{return localStorage.getItem(CS_AWAKE_KEY)!=='0';}catch(e){return true;}}
+/* Bez przełącznika w menu ekran zawsze zostaje włączony — dawne „wyłączone” nie może utknąć bez możliwości zmiany. */
+function csAwakeOn(){if(!csMenuShows('awake'))return true;try{return localStorage.getItem(CS_AWAKE_KEY)!=='0';}catch(e){return true;}}
 function csAwakeSupported(){return typeof navigator!=='undefined'&&!!navigator.wakeLock;}
 function csAwakeLabel(on){return 'Nie wygaszaj ekranu: '+(on?'włączone':'wyłączone');}
 function csAwakeToggle(){
