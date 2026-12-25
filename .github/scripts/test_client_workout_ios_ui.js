@@ -35,7 +35,7 @@ async function setup(browser, ph) {
     try { localStorage.clear(); } catch (e) {}
     const today = todayYmd(); const wd = new Date().getDay();
     const add = (y, n) => { const d = new Date(y + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-    window.CL = [{ id: 'c1', trainerId: 'cs-trainer', name: 'Piotr Urbaniak', status: 'active', preferredWeekdays: [wd] }];
+    window.CL = [{ id: 'c1', workoutMenu: { help: true, voice: true, repeat: true, skip: true, awake: true }, trainerId: 'cs-trainer', name: 'Piotr Urbaniak', status: 'active', preferredWeekdays: [wd] }];
     const ex = (n, s, r, kg, rir) => ({ name: n, sets: String(s), reps: String(r), kg: kg ? String(kg) : '', rest: '90s', rir: rir || '', note: 'Kontroluj zakres — nie szarp; klatka na podparciu. Łopatki ściągnięte przez cały ruch.' });
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'cs-trainer', name: 'Full Body', weekKeys: ['w1'], currentWeek: 'w1', startDate: add(today, -30),
       days: [{ day: 'Dzień 1', exercises: [ex('Wiosłowanie na maszynie Hammer (siedząc)', 4, 8, 70, '2-3'), ex('Wyciskanie hantli na ławce płaskiej', 3, 10, 16), ex('Przysiad goblet', 3, 10, 20), ex('Martwy ciąg rumuński', 3, 10, 28), ex('Wyciskanie hantli nad głowę siedząc', 3, 10, 10), ex('Plank', 3, '40', 0)] }] }];

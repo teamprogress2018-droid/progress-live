@@ -20,7 +20,7 @@ let fails=0;let W=0;const ok=(n,c,x)=>{console.log((c?'OK   ':'FAIL ')+W+' px: '
     window.tenantSessionGeneration=1;window._tenantDataReady=true;window._db={fixture:'flow'};window.persistById=async(_c,o)=>o;window._notes=[];window.notify=m=>window._notes.push(m);
     if(clear)try{localStorage.clear();}catch(e){}
     const today=todayYmd(),wd=new Date().getDay();
-    window.CL=[{id:'demo1',trainerId:'demo-trainer',name:'Klient Demo',status:'active',preferredWeekdays:[wd]}];
+    window.CL=[{id:'demo1',workoutMenu:{help:true,voice:true,repeat:true,skip:true,awake:true},trainerId:'demo-trainer',name:'Klient Demo',status:'active',preferredWeekdays:[wd]}];
     window.PL=[{id:'p1',clientId:'demo1',trainerId:'demo-trainer',name:'Demo',weekKeys:['w1'],currentWeek:'w1',startDate:today,
       days:[{day:'Dzień 1',exercises:[
         {name:'Unoszenie bokiem na maszynie (siedząc, z podparciem klatki)',sets:'3',reps:'10-12',kg:'15',rest:'90s',rir:'2.5',rpe:'7.5',tempo:'3-0-1-0',alt:'Unoszenie bokiem z hantlami, Unoszenie bokiem na wyciągu',note:'PRIORYTET: boczny bark — maszyna stabilizuje tułów. Prowadź łokcie lekko przed tułowiem.'},

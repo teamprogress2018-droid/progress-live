@@ -51,7 +51,7 @@ async function bootClient(page, P) {
     window._getDoc = async (ref) => { const d = fs[ref.col + '/' + ref.id]; return { exists: () => !!d, data: () => d && JSON.parse(JSON.stringify(d)) }; };
     window.persistById = async (col, obj) => { if (window.__offline) throw new Error('offline'); const c = JSON.parse(JSON.stringify(obj)); delete c._fbId; fs[col + '/' + obj.id] = c; return obj; };
     const d = (n) => { const x = new Date(todayYmd() + 'T12:00:00'); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
-    window.CL = [{ id: 'c1', trainerId: 'sw-trainer', name: 'Klient', status: 'active', goal: 'redukcja', preferredWeekdays: [new Date().getDay()] }];
+    window.CL = [{ id: 'c1', trainerId: 'sw-trainer', name: 'Klient', status: 'active', workoutMenu: { help: true, voice: true, repeat: true, skip: true, awake: true }, goal: 'redukcja', preferredWeekdays: [new Date().getDay()] }];
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'sw-trainer', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: d(30),
       days: [{ day: 'Dzień A', exercises: [
         { name: 'Ściąganie drążka wyciąg', sets: '2', reps: '10-12', kg: '30', rest: '60s' },

@@ -159,3 +159,8 @@
 .cs-s-effort-btns .cs-btn.is-on { border-color: var(--accent); color: var(--accent-text, var(--accent)); font-weight: 700; }
 /* Progress Strength AI — etap 10: „Pytaj o zapas po ostatniej serii” (0–4+ w jednym rzędzie) */
 .cs-s-rirlast .cs-s-effort-btns { grid-template-columns: repeat(5, 1fr); }
+
+.cgs-menu { border: 0; border-top: 1px solid var(--border); margin: 12px 0 0; padding: 12px 0 0; min-width: 0; }
+.cgs-menu legend { float: left; width: 100%; padding: 0 0 4px; font-weight: 700; font-size: .875rem; }
+.cgs-menu legend + * { clear: both; }
+.cgs-menu .cgs-lock { margin: 0; }
