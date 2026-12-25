@@ -135,6 +135,10 @@
         const d=cwReadLocal();const s=d&&d.state;
         if(s&&s.planId===(slot.plan&&slot.plan.id)&&Number(s.dayIdx)===Number(slot.dayIdx)&&Array.isArray(s.exercises))
           return {done:s.exercises.filter(e=>e&&(e.skipped||((e.sets||[]).length&&(e.sets||[]).every(x=>x&&x.done)))).length,total:s.exercises.length||total};
+        // Wznowienie z bazy (bez szkicu w telefonie): postęp z zapisanych serii, nie „0 z N”.
+        const r=(window.SE||[]).find(x=>x&&x.id===ip.sessionId);
+        if(r&&Array.isArray(r.exercises)&&r.exercises.length)
+          return {done:r.exercises.filter(e=>e&&(e.skipped||((e.sets||[]).length&&(e.sets||[]).length>=((e.plannedSets||[]).length||1)))).length,total:r.exercises.length};
       }catch(e){}
     }
     return {done:0,total};

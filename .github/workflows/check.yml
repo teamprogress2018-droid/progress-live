@@ -979,6 +979,9 @@ jobs:
       - name: Client "Mam problem" help sheet (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_help_ui.js
+      - name: Trening zakończony od razu po ostatniej serii (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_auto_complete_ui.js
       - name: Obraz ćwiczenia przy innej nazwie w planie (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_ex_media_alias_ui.js

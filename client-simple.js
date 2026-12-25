@@ -174,16 +174,19 @@ function csTodayState(c){
   // Rozpoczęty DZIŚ trening z innego dnia planu (np. rotacja przesunęła się po zapisie sesji w toku albo po
   // treningu Live): „Wznów” zostaje, a karta i przycisk dotyczą dnia, który klient faktycznie zaczął.
   if(!inProgress&&slot.plan&&typeof cwFindResumable==='function'){
+    // (tylko zapisy, które naprawdę da się wznowić — cwRemoteResumable)
     const days=slot.plan.days||[];const today=typeof todayYmd==='function'?todayYmd():'';
     const draft=typeof cwReadLocal==='function'?cwReadLocal():null;const ds=draft&&draft.state;
     let idx=null;
     if(ds&&ds.planId===slot.plan.id&&ds.sessionId&&!['completed','partial'].includes(ds.status))idx=Number(ds.dayIdx);
-    else{const r=(window.SE||[]).find(x=>x&&x.clientId===c.id&&x.source==='client'&&x.status==='in_progress'&&x.planId===slot.plan.id&&x.date===today);if(r)idx=Number(r.dayIdx);}
+    else{const r=(window.SE||[]).find(x=>x&&x.clientId===c.id&&x.source==='client'&&x.status==='in_progress'&&(typeof cwRemoteResumable!=='function'||cwRemoteResumable(x))&&x.planId===slot.plan.id&&x.date===today);if(r)idx=Number(r.dayIdx);}
     if(idx!=null&&idx!==Number(slot.dayIdx)&&days[idx]){
       const found=cwFindResumable(slot.plan.id,idx);
       if(found){inProgress=found;slot=Object.assign({},slot,{dayIdx:idx,day:days[idx]});}
     }
   }
+  // Pusty szkic (otwarty i zamknięty trening bez serii) nie zasłania treningu zrobionego dziś.
+  if(inProgress&&!inProgress.completeLocal&&!Number(inProgress.confirmedSets)&&csDoneSessions(c).some(s=>String(s.date).slice(0,10)===csToday()))inProgress=null;
   return {slot,inProgress};
 }
 
@@ -558,7 +561,8 @@ function csWeeksInRow(c){
 function csMotivation(c,extraToday){
   const plan=typeof capClientPlan==='function'?capClientPlan(c):null;
   const target=csWeekTarget(c,plan);
-  const n=csWeekDone(c)+(extraToday?1:0);
+  // Bieżący trening może być już zapisany (cwAutoComplete) — dzisiejszego dnia nie liczymy drugi raz.
+  const n=csWeekDone(c)+(extraToday&&!csDoneDays(c).includes(csToday())?1:0);
   if(n<=0)return 'Nowy tydzień — zacznij od pierwszego treningu. Każdy się liczy.';
   const ord=CS_ORD[n-1];
   if(target&&n>=target)return `Świetnie — to Twój ${ord||n+'.'} trening w tym tygodniu. Plan tygodnia wykonany.`;

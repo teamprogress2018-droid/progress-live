@@ -1365,11 +1365,24 @@ function cwReadLocal(){
   try{const raw=localStorage.getItem(cwDraftKey());return raw?JSON.parse(raw):null;}catch(e){return null;}
 }
 function cwClearLocal(){try{localStorage.removeItem(cwDraftKey());}catch(e){}}
+/** Czy zapis „w toku” z bazy nadaje się do wznowienia: świeży (dziś / wczoraj), ma choć jedną serię i nie ma po nim
+ *  zakończonego treningu. Stary albo pusty zapis nie może udawać trwającego treningu („Trening w toku · 0 z 8” tuż po zakończeniu). */
+function cwRemoteResumable(r){
+  if(!r||r.source!=='client'||r.status!=='in_progress')return false;
+  if(r.date&&String(r.date)<cwDaysAgo(1))return false;
+  if(!Number(r.confirmedSets)&&!(r.exercises||[]).some(e=>e&&(Array.isArray(e.sets)?e.sets.length:0)))return false;
+  const at=x=>String(x.updatedAt||x.createdAt||'');
+  // Bez godziny zapisu nie zgadujemy kolejności w tym samym dniu — trening zostaje do wznowienia.
+  const later=s=>String(s.date||'')>String(r.date||'')||(String(s.date||'')===String(r.date||'')&&!!at(r)&&at(s)>at(r));
+  return !(window.SE||[]).some(s=>s&&s!==r&&s.id!==r.id&&s.clientId===r.clientId&&['client','live'].includes(s.source)
+    &&(s.source==='client'?['completed','partial'].includes(s.status):s.status!=='in_progress')&&later(s));
+}
+window.cwRemoteResumable=cwRemoteResumable;
 function cwFindResumable(planId,dayIdx){
   const draft=cwReadLocal();
   const state=draft&&draft.state;
   if(state&&state.planId===planId&&Number(state.dayIdx)===Number(dayIdx)&&state.sessionId)return {sessionId:state.sessionId,dayName:state.dayName,confirmedSets:cwConfirmedSets(state),syncState:state.syncState||'local',local:true,completeLocal:['completed','partial'].includes(state.status)};
-  const remote=(window.SE||[]).find(s=>s&&s.source==='client'&&s.status==='in_progress'&&s.planId===planId&&Number(s.dayIdx)===Number(dayIdx));
+  const remote=(window.SE||[]).find(s=>cwRemoteResumable(s)&&s.planId===planId&&Number(s.dayIdx)===Number(dayIdx));
   return remote?{sessionId:remote.id,dayName:remote.type,confirmedSets:Number(remote.confirmedSets)||0,syncState:'synced'}:null;
 }
 function cwSyncStateText(cw){
@@ -1401,12 +1414,30 @@ function cwQueuePersist(cw,status){
   cw.syncQueue=(cw.syncQueue||Promise.resolve()).catch(()=>false).then(()=>cwPersist(cw,cw.status));
   return cw.syncQueue;
 }
+/** Po ostatniej serii trening zapisuje się OD RAZU jako zakończony (Piotr 25.12: ekran „Świetna robota!” był przed zapisem,
+ *  więc zamknięcie aplikacji bez dotknięcia przycisku zostawiało trening „w toku” — bez historii i Postępów).
+ *  Serie pominiętych ćwiczeń się nie liczą (status `partial`). Poprawka serii ustawia znów `in_progress`, a kolejne rysowanie ekranu zapisuje ponownie.
+ *  `autoDone` = klient nie dotknął jeszcze „Zakończ” — informację dla trenera wyśle wtedy cwFlushLocal po wyjściu. */
+function cwAutoComplete(cw){
+  if(!window._clientAppMode||!cw||!cw.active||cw.saving||cw.editSet||['completed','partial'].includes(cw.status))return false;
+  if(!cwConfirmedSets(cw))return false;
+  const open=(cw.exercises||[]).filter(e=>e&&!e.skipped).flatMap(e=>e.sets||[]).filter(s=>s&&!s.done).length;
+  if(open&&!(cw.phase==='finish'&&cw.finishOk))return false;
+  cw.autoDone=true;cw.completedAt=new Date().toISOString();
+  cwQueuePersist(cw,cwIncompleteSets(cw)?'partial':'completed');
+  return true;
+}
+window.cwAutoComplete=cwAutoComplete;
 async function cwFlushLocal(){
   const cached=cwReadLocal()?.state;
   if(!cached||!cached.sessionId||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
   cached.active=true;cached.syncQueue=Promise.resolve();
   const ok=await cwPersist(cached,cached.status||'in_progress');
-  if(ok&&['completed','partial'].includes(cached.status))cwClearLocal();
+  if(ok&&['completed','partial'].includes(cached.status)){
+    // W trakcie wysyłki mógł powstać szkic innego treningu — jego nie kasujemy.
+    if(cwReadLocal()?.state?.sessionId===cached.sessionId)cwClearLocal();
+    if(cached.autoDone&&typeof csTrainerNotice==='function'&&typeof csTrainerNoticeText==='function')try{csTrainerNotice(csTrainerNoticeText(cached),cached.sessionId);}catch(e){}
+  }
   if(ok&&window._cwDone&&typeof csDoneRefresh==='function')csDoneRefresh();
   return ok;
 }
@@ -1519,7 +1550,7 @@ function cwOpen(planId,dayIdx){
     const now=new Date();
     // Progress Lab A06-02: na drugim telefonie (albo po wyczyszczeniu pamięci) „Kontynuuj” wznawia trening z zapisu w bazie
     // (ta sama sesja, zrobione serie) zamiast zakładać drugą sesję „w toku” z 0 seriami.
-    const remote=(window.SE||[]).find(r=>r&&r.source==='client'&&r.status==='in_progress'&&r.clientId===window._clientId
+    const remote=(window.SE||[]).find(r=>cwRemoteResumable(r)&&r.clientId===window._clientId
       &&r.planId===planId&&Number(r.dayIdx)===Number(dayIdx)&&String(r.date||'')>=cwDaysAgo(1));
     window._cw={
       active:true,phase:'overview',status:'in_progress',sessionId:newId('s'),
@@ -1574,8 +1605,9 @@ function cwClose(force){
   if(window._cw&&window._cw.active&&window._cw.phase!=='overview'&&window._cw.phase!=='finish'&&window._cw.phase!=='warmup'){
     cwWriteLocal(window._cw);
     cwQueuePersist(window._cw,window._cw.status||'in_progress');
-    if(typeof notify==='function')notify('Trening zapisano do wznowienia');
+    if(typeof notify==='function')notify(window._cw.autoDone&&window._cw.status!=='in_progress'?'Trening zapisany ✓':'Trening zapisano do wznowienia');
   }
+  const auto=window._cw&&window._cw.autoDone&&['completed','partial'].includes(window._cw.status)?window._cw:null;
   cwClearTimers();
   if(typeof csPipExit==='function')try{csPipExit();}catch(e){}
   if(typeof pvStop==='function')pvStop();
@@ -1584,6 +1616,8 @@ function cwClose(force){
   if(wrap)wrap.hidden=true;
   document.body.classList.remove('cw-playing');
   renderClientLive();
+  // Zakończony bez „Zakończ”: domykamy wysyłkę i informację dla trenera, gdy nie zaczęto już innego treningu.
+  if(auto)Promise.resolve(auto.syncQueue).catch(()=>false).then(()=>{if(!window._cw&&cwReadLocal()?.state?.sessionId===auto.sessionId)return cwFlushLocal();}).catch(()=>{});
 }
 
 /** Wznowienie przerwy zapisanej w szkicu (restResume): true = przerwa wróciła z pozostałym czasem albo jako pauza. */
@@ -2027,6 +2061,7 @@ function cwRender(){
   if(!el||!cw)return;
   if(cw.sheet&&!el.querySelector('.cs-sheet-wrap')&&typeof csSheetHTML==='function')el.insertAdjacentHTML('beforeend',csSheetHTML(cw));
   if(cw.phase==='exercise'&&typeof csExFit==='function'){try{csExFit();}catch(e){}requestAnimationFrame(()=>{try{csExFit();}catch(e){}});}
+  try{cwAutoComplete(cw);}catch(e){}
 }
 function cwRenderBase(){
   const el=document.getElementById('clive-player-inner');
@@ -2204,6 +2239,7 @@ async function cwFinish(force){
   const clientId=window._clientId;
   cw.saving=true;
   try{
+    cw.autoDone=false;
     cw.status=missing?'partial':'completed';
     cw.completedAt=new Date().toISOString();
     cw.finishPrompt=false;
