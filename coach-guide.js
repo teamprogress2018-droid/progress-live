@@ -233,6 +233,25 @@
   function cgRepeatVoiceCmd(){cgRepeat();return true;}
 
   /* ---------- widoki ---------- */
+  /** „Od czego zacząć” (Piotr 25.12): jak wygląda ćwiczenie, jakiego sprzętu szukać i co przygotować.
+   *  Grafika maszyny tylko z listy PG_EQUIPMENT bez uwagi `check` (te trener musi najpierw sprawdzić). */
+  const CG_EQ_TEXT={'Własna masa':'Bez maszyny — ćwiczysz z ciężarem własnego ciała.','Hantle':'Hantle','Sztanga':'Sztanga','Kettlebell':'Kettlebell','Wyciąg':'Wyciąg','Maszyna':'Maszyna','Taśmy':'Taśma oporowa','Guma oporowa':'Taśma oporowa'};
+  function cgPrepEquip(ex){
+    const canon=typeof exMediaAlias==='function'?exMediaAlias(ex.name):'';
+    const lib=(canon&&typeof libExerciseByName==='function'?libExerciseByName(canon):null)||(typeof libExerciseByName==='function'?libExerciseByName(ex.name):null);
+    const raw=String((lib&&(lib.eq||lib.equip))||'').trim();
+    let eq=null;
+    if(typeof pgEquipFor==='function')eq=[ex.name,canon,lib&&lib.name].filter(Boolean).map(n=>pgEquipFor(n)).find(Boolean)||null;
+    if(eq&&eq.check)eq=null;
+    return {img:eq&&typeof pgEquipSrc==='function'?pgEquipSrc(eq):'',label:eq?eq.label:(CG_EQ_TEXT[raw]||raw)};
+  }
+  function cgPrepMediaHTML(ex){
+    const eq=cgPrepEquip(ex);
+    const photo=typeof exThumbUrl==='function'?exThumbUrl(ex.name)||'':'';
+    const fig=(src,alt,cap,kind,open)=>src?`<figure class="cg-pm-fig" data-cg-pm="${kind}">${open?`<button type="button" class="cg-pm-btn" aria-label="${esc(alt)} — pokaż opis i film" onclick="cwOpenSheet('tech')">`:''}<img src="${esc(src)}" alt="${open?'':esc(alt)}" onerror="this.closest('figure').remove()">${open?'</button>':''}<figcaption>${esc(cap)}</figcaption></figure>`:'';
+    const pics=fig(eq.img,'Przykładowy sprzęt: '+eq.label,'Szukaj takiego sprzętu','equip',false)+fig(photo,'Jak wygląda ćwiczenie: '+ex.name,'Tak wygląda ćwiczenie','photo',true);
+    return (pics?`<div class="cg-pm">${pics}</div>`:'')+(eq.label?`<p class="cg-pm-eq" data-cg-equip><b>Sprzęt:</b> ${esc(eq.label)}</p>`:'');
+  }
   function cgPrepHTML(cw,ex,cue){
     const n=cw.exercises.length,idx=cw.exIdx;
     const shortName=typeof csShortName==='function'?csShortName(ex.name):ex.name;
@@ -245,6 +264,7 @@
       </div>
       <div class="cs-ex-scroll"><div class="cs-ex-body">
         <p class="cs-ex-sub"><span class="cs-ex-pos">Ćwiczenie ${idx+1} z ${n}</span><span id="cw-clock" class="cs-ex-clock" role="timer" aria-label="Czas treningu">${typeof cwFmt==='function'?cwFmt(cw.elapsed):''}</span></p>
+        ${cgPrepMediaHTML(ex)}
         <h3 class="cg-h">Przygotuj się</h3>
         <ol class="cg-steps">${(cue.prep||[]).map(t=>`<li>${esc(cgDot(t))}</li>`).join('')}</ol>
         ${cue.care?`<p class="cg-care" role="note"><b>Uważaj:</b> ${esc(cgDot(cue.care))}</p>`:''}
@@ -395,5 +415,5 @@
   }
   if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)cgLoad();}catch(e){}},4500));
 
-  Object.assign(window,{cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
+  Object.assign(window,{cgMarkSeen,cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
 })();

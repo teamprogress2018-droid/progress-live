@@ -33,12 +33,44 @@ function exMediaAlias(name){
   if(!notes||/jedno|nad gł|za gł|zza gł|leż|skos|opad|hantl|gum|taśm|kettl/.test(notes))return '';
   return IDX.get(norm(k.replace(/\s*\([^)]*\)/g,' ')))||'';
 }
+/* Zewnętrzna baza zdjęć (free-exercise-db) ma dla części ćwiczeń zdjęcie INNEGO ruchu (np. hollow hold → zwis na drążku,
+ * brzuszki rowerowe → wioślarz). Klucz = zdjęcie, wzorzec = nazwy, do których naprawdę pasuje; null = do żadnej z naszych nazw.
+ * Niepasujące zdjęcie nie jest pokazywane — brak obrazu jest lepszy niż mylący (Piotr 25.12). */
+const PHOTO_ONLY={
+  'Hanging_Pike':/do drążka|toes to bar/,'Running_Treadmill':/bieżni|bieznia|treadmill/,'Walking_Treadmill':null,
+  'Rowing_Stationary':/^wio[śs]larz|ergometr wio/,'Recumbent_Bike':/poziom|recumbent/,'Spider_Crawl':null,'Box_Skip':null,
+  'Barbell_Curl':/biceps sztang|21|ramion ze sztang/,'Standing_Two-Arm_Overhead_Throw':null,
+  'The_Straddle':/rozciąganie w rozkroku|pancake|szeroki rozkrok/,'Crunches':/^brzuszki/,'Standing_Military_Press':/żołniersk|ohp/,
+  'Dumbbell_Step_Ups':/skrzyni/,'Worlds_Greatest_Stretch':/greatest|spiderman/,'Ankle_Circles':/kółka stawem/,'Arm_Circles':/kółka ramionami/,
+  'One-Legged_Cable_Kickback':/kickback/,'Linear_Acceleration_Wall_Drill':null,'Flutter_Kicks':/nożyce/,'Frog_Hops':/żabk/,
+  'Superman':/superman/,'Barbell_Squat':/sztang|low bar|piętami na podwyższeniu/,'Glute_Kickback':/kickback|donkey/,'Thigh_Abductor':/maszyn/,
+  'Barbell_Hip_Thrust':/wypychanie bioder|hip thrust/,'Hamstring_Stretch':/skłon|dwugłow/,'Goblet_Squat':/goblet/,'Front_Incline_Dumbbell_Raise':/unoszenie/,
+  'Kettlebell_Thruster':/thruster|wyciskanie z przysiadu/,'Isometric_Wipers':null,'Cross_Body_Hammer_Curl':/uginanie/,'Lying_Dumbbell_Tricep_Extension':/hantl/,
+  'Overhead_Slam':/znad głowy|o podłogę|slam/,'Russian_Twist':/rosyjski|rotacja tułowia/,'Shoulder_Press_-_With_Bands':/wyciskanie/,'Hack_Squat':/hack/,
+  'Cable_Rear_Delt_Fly':/wyciąg/,'90_90_Hamstring':/90/,'Kettlebell_One-Legged_Deadlift':/jednonóż/,'Barbell_Ab_Rollout':/kółkiem/,
+  'Plank':/^deska/,'Medicine_Ball_Chest_Pass':/z klatki|o ścianę|do partnera/,'Kettlebell_Pistol_Squat':/pistol/
+};
+/* Własne, proste grafiki pozycji (rysowane dla Progress Live). */
+const OWN={'hollow hold':'assets/guide/start/hollow-hold.svg'};
+function libName(ex){
+  const n=typeof ex==='string'?ex:(ex&&ex.name)||'';
+  const l=typeof libExerciseByName==='function'?libExerciseByName(n):null;
+  return norm((l&&l.name)||n);
+}
+function exPhotoFits(url,ex){
+  const m=/free-exercise-db\/main\/exercises\/([^/]+)\//.exec(String(url||''));if(!m)return true;
+  const id=decodeURIComponent(m[1]);if(!Object.prototype.hasOwnProperty.call(PHOTO_ONLY,id))return true;
+  return !!PHOTO_ONLY[id]&&PHOTO_ONLY[id].test(libName(ex));
+}
+window.exPhotoFits=exPhotoFits;
 function wrap(fn){
   const orig=window[fn];if(typeof orig!=='function'||orig._alias)return;
   const w=function(ex){
-    const own=orig.apply(this,arguments);if(own)return own;
+    const own=orig.apply(this,arguments);if(own&&exPhotoFits(own,ex))return own;
+    if(fn==='exThumbUrl'){const o=OWN[libName(ex)];if(o)return o;}
     const lib=exMediaAlias(typeof ex==='string'?ex:ex&&ex.name);
-    return lib?orig.call(this,lib):own;
+    const alt=lib?orig.call(this,lib):'';
+    return alt&&exPhotoFits(alt,lib)?alt:'';
   };
   w._alias=true;window[fn]=w;
 }

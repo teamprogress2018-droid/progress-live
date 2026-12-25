@@ -17,7 +17,7 @@ const SEL = { help: '[data-cs-menu-help]', voice: '[data-pv-level-open]', repeat
     await page.evaluate(() => {
       localStorage.clear(); localStorage.setItem('pl_cw_awake_v1', '0');
       try { Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => ({ addEventListener() {}, release: async () => {} }) } }); } catch (e) {}
-      window._uid = 'u1'; window._trainerId = 't1'; window._clientId = 'c1'; window._clientAppMode = true; window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = {};
+      window._uid = 'u1'; window._trainerId = 't1'; window._clientId = 'c1'; window._clientAppMode = true; window._pgNoBuiltin = true; window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = {};
       window._notes = []; window.notify = (m) => window._notes.push(m); window._doc = (_d, col, id) => ({ col, id }); window._getDoc = async () => ({ exists: () => false, data: () => null });
       window.__save = true; window.persistById = async (_c, o) => (window.__save ? o : null);
       window.CL = [{ id: 'c1', trainerId: 't1', name: 'Testowa Klientka', status: 'active', preferredWeekdays: [new Date().getDay()] }];

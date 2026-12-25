@@ -26,7 +26,7 @@ const wait = (page, ms) => page.waitForTimeout(ms);
     try { localStorage.clear(); } catch (e) {}
     window.__spoken = [];
     try { Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak: (u) => { window.__spoken.push(u.text); setTimeout(() => { u.onend && u.onend(); }, 20); }, cancel: () => {}, getVoices: () => [] } }); } catch (e) {}
-    window._uid = 'cg-client'; window._trainerId = 'cg-trainer'; window._clientId = 'c1'; window._clientAppMode = true;
+    window._uid = 'cg-client'; window._trainerId = 'cg-trainer'; window._clientId = 'c1'; window._clientAppMode = true; window._pgNoBuiltin = true;
     window.tenantSessionGeneration = 1; window._tenantDataReady = true; window._db = { fixture: 'coach-guide' };
     window.__fs = {}; window.persistById = async (col, o) => { window.__fs[col + '/' + o.id] = JSON.parse(JSON.stringify(o)); return o; }; window.notify = () => {};
     // Głos telefonu (żeby sprawdzić, co asystent mówi — głos trenera bez nagrań milczy).

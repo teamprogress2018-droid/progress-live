@@ -62,7 +62,8 @@
 // Wersja 177: menu treningu klienta bez 5 opcji i bez paska wskazówki (większy film); włącza je trener na karcie klienta (client.workoutMenu).
 // Wersja 178: obraz i film ćwiczenia także przy innej nazwie w planie (ex-media-alias.js).
 // Wersja 179: trening zapisuje się jako zakończony od razu po ostatniej serii.
-const CACHE_NAME='progress-live-shell-v179';
+// Wersja 180: krok „Przygotuj się” ze zdjęciem ćwiczenia i sprzętem.
+const CACHE_NAME='progress-live-shell-v181';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
