@@ -558,7 +558,8 @@ function csWeeksInRow(c){
 function csMotivation(c,extraToday){
   const plan=typeof capClientPlan==='function'?capClientPlan(c):null;
   const target=csWeekTarget(c,plan);
-  const n=csWeekDone(c)+(extraToday?1:0);
+  // Bieżący trening może być już zapisany (cwAutoComplete) — dzisiejszego dnia nie liczymy drugi raz.
+  const n=csWeekDone(c)+(extraToday&&!csDoneDays(c).includes(csToday())?1:0);
   if(n<=0)return 'Nowy tydzień — zacznij od pierwszego treningu. Każdy się liczy.';
   const ord=CS_ORD[n-1];
   if(target&&n>=target)return `Świetnie — to Twój ${ord||n+'.'} trening w tym tygodniu. Plan tygodnia wykonany.`;
