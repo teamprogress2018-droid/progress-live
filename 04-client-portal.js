@@ -271,7 +271,10 @@ function capTodaySlot(c){
   const plan=capClientPlan(c);
   const today=typeof todayYmd==='function'?todayYmd():(new Date().toISOString().slice(0,10));
   const sessions=(window.SE||[]).filter(s=>s.clientId===c.id);
-  const doneToday=sessions.find(s=>s.date===today&&(s.source==='client'||s.source==='live'));
+  // Najpierw zakończony trening z dziś, dopiero potem zapis „w toku” (dwie sesje jednego dnia).
+  const ofToday=sessions.filter(s=>s.date===today&&(s.source==='client'||s.source==='live'));
+  const doneToday=ofToday.filter(s=>s.status!=='in_progress').pop()
+    ||ofToday.find(s=>s.source!=='client'||typeof cwRemoteResumable!=='function'||cwRemoteResumable(s));
   const inPerson=sessions.filter(s=>s.date===today&&s.source!=='client');
   if(!plan)return{kind:'noplan',inPerson,plan:null,day:null,dayIdx:0};
   const days=plan.days||[];

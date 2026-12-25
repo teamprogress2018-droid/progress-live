@@ -1365,11 +1365,24 @@ function cwReadLocal(){
   try{const raw=localStorage.getItem(cwDraftKey());return raw?JSON.parse(raw):null;}catch(e){return null;}
 }
 function cwClearLocal(){try{localStorage.removeItem(cwDraftKey());}catch(e){}}
+/** Czy zapis „w toku” z bazy nadaje się do wznowienia: świeży (dziś / wczoraj), ma choć jedną serię i nie ma po nim
+ *  zakończonego treningu. Stary albo pusty zapis nie może udawać trwającego treningu („Trening w toku · 0 z 8” tuż po zakończeniu). */
+function cwRemoteResumable(r){
+  if(!r||r.source!=='client'||r.status!=='in_progress')return false;
+  if(r.date&&String(r.date)<cwDaysAgo(1))return false;
+  if(!Number(r.confirmedSets)&&!(r.exercises||[]).some(e=>e&&(Array.isArray(e.sets)?e.sets.length:0)))return false;
+  const at=x=>String(x.updatedAt||x.createdAt||'');
+  // Bez godziny zapisu nie zgadujemy kolejności w tym samym dniu — trening zostaje do wznowienia.
+  const later=s=>String(s.date||'')>String(r.date||'')||(String(s.date||'')===String(r.date||'')&&!!at(r)&&at(s)>at(r));
+  return !(window.SE||[]).some(s=>s&&s!==r&&s.id!==r.id&&s.clientId===r.clientId&&['client','live'].includes(s.source)
+    &&(s.source==='client'?['completed','partial'].includes(s.status):s.status!=='in_progress')&&later(s));
+}
+window.cwRemoteResumable=cwRemoteResumable;
 function cwFindResumable(planId,dayIdx){
   const draft=cwReadLocal();
   const state=draft&&draft.state;
   if(state&&state.planId===planId&&Number(state.dayIdx)===Number(dayIdx)&&state.sessionId)return {sessionId:state.sessionId,dayName:state.dayName,confirmedSets:cwConfirmedSets(state),syncState:state.syncState||'local',local:true,completeLocal:['completed','partial'].includes(state.status)};
-  const remote=(window.SE||[]).find(s=>s&&s.source==='client'&&s.status==='in_progress'&&s.planId===planId&&Number(s.dayIdx)===Number(dayIdx));
+  const remote=(window.SE||[]).find(s=>cwRemoteResumable(s)&&s.planId===planId&&Number(s.dayIdx)===Number(dayIdx));
   return remote?{sessionId:remote.id,dayName:remote.type,confirmedSets:Number(remote.confirmedSets)||0,syncState:'synced'}:null;
 }
 function cwSyncStateText(cw){
@@ -1537,7 +1550,7 @@ function cwOpen(planId,dayIdx){
     const now=new Date();
     // Progress Lab A06-02: na drugim telefonie (albo po wyczyszczeniu pamięci) „Kontynuuj” wznawia trening z zapisu w bazie
     // (ta sama sesja, zrobione serie) zamiast zakładać drugą sesję „w toku” z 0 seriami.
-    const remote=(window.SE||[]).find(r=>r&&r.source==='client'&&r.status==='in_progress'&&r.clientId===window._clientId
+    const remote=(window.SE||[]).find(r=>cwRemoteResumable(r)&&r.clientId===window._clientId
       &&r.planId===planId&&Number(r.dayIdx)===Number(dayIdx)&&String(r.date||'')>=cwDaysAgo(1));
     window._cw={
       active:true,phase:'overview',status:'in_progress',sessionId:newId('s'),

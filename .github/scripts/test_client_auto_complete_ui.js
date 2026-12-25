@@ -132,6 +132,24 @@ async function newPage(ctx, errors) {
       ok('pominięte ostatnie ćwiczenie: zapis jako częściowy', s.length === 1 && s[0].status === 'partial' && doneCount(s[0]) === 3, st(s)); await ctx.close(); }
     { const ctx = await ctxNew(); let p = await newPage(ctx, errors); await boot(p); await mode(p, 'simple'); await start(p, 0); await all(p, 2);
       p = await reopen(ctx, p, 'simple'); const s = await sessions(p); ok('przerwany w połowie dalej czeka na „Kontynuuj trening”', s.length === 1 && s[0].status === 'in_progress' && await p.evaluate(() => /Kontynuuj trening/.test(document.querySelector('.cs-today').innerText)) && await notices(p) === 0, st(s)); await ctx.close(); }
+    { // „Trening w toku · 0 z 8” tuż po zakończeniu: stare, puste i zastąpione zapisy nie udają trwającego treningu.
+      const ago = (n) => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
+      const S = (id, dayIdx, status, date, at, sets) => ({ id, trainerId: 'p0-trainer', clientId: 'c1', source: 'client', planId: 'p1', dayIdx, status, date, type: 'Dzień', duration: 1, volume: 0, createdAt: at, updatedAt: at, confirmedSets: sets,
+        exercises: ['Przysiad', 'Wiosłowanie'].map((name, i) => ({ name, plannedSets: [{}, {}, {}], sets: Array.from({ length: Math.max(0, Math.min(3, sets - i * 3)) }, () => ({ kg: '20', reps: '10', kind: 'work' })) })) });
+      const view = async (list) => { const ctx = await ctxNew(); const p = await newPage(ctx, errors); const server = {}; const today = await (async () => { await p.goto(URL); return p.evaluate(() => todayYmd()); })(); list(today).forEach((x) => { server['sessions/' + x.id] = x; });
+        await p.close(); const q = await newPage(ctx, errors); await boot(q, { server, days: ['1', '2'] }); await mode(q, 'simple'); const t = await q.evaluate(() => document.querySelector('.cs-today').innerText.replace(/\n+/g, ' | ')); await ctx.close(); return t; };
+      const T = (d, h) => d + 'T' + h + ':00.000Z';
+      let t = await view((d) => [S('a', 0, 'in_progress', ago(9), T(ago(9), '10:00'), 2), S('b', 0, 'completed', d, T(d, '01:00'), 6)]);
+      ok('stary niedokończony trening z tego samego dnia planu nie zasłania dzisiejszego', /Trening zrobiony/.test(t) && !/w toku/.test(t), t);
+      t = await view((d) => [S('a', 1, 'in_progress', d, T(d, '00:10'), 1), S('b', 0, 'completed', d, T(d, '01:00'), 6)]);
+      ok('dzisiejszy porzucony trening innego dnia nie zasłania zakończonego później', /Trening zrobiony/.test(t) && !/w toku/.test(t), t);
+      t = await view((d) => [S('b', 0, 'completed', d, T(d, '00:10'), 6), S('a', 0, 'in_progress', d, T(d, '01:00'), 0)]);
+      ok('pusty zapis po zakończeniu nie pokazuje „w toku”', /Trening zrobiony/.test(t) && !/w toku/.test(t), t);
+      t = await view((d) => [S('a', 0, 'in_progress', d, T(d, '00:10'), 0)]);
+      ok('sam pusty zapis: zwykły „Trening na dziś”, nie „zrobiony”', /Zacznij trening/.test(t), t);
+      t = await view((d) => [S('b', 0, 'completed', d, T(d, '00:10'), 6), S('a', 1, 'in_progress', d, T(d, '01:00'), 3)]);
+      ok('nowy trening zaczęty po zakończonym dalej da się kontynuować, z prawdziwym postępem', /Kontynuuj trening/.test(t) && /1 z 2/.test(t), t);
+    }
     ok('bez błędów JS', !errors.length, errors.join(' | '));
   } finally { await browser.close(); }
   process.exit(failed ? 1 : 0);
