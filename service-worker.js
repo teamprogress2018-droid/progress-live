@@ -60,7 +60,8 @@
 // Wersja 174: płynne odliczanie głosem — cyfry z pamięci także po uśpieniu dźwięku na iPhonie, łagodne wejście/wyjście bez trzasków.
 // Wersja 176: nagrania lektora (assets/voice/pv/*.mp3) w osobnej, trwałej pamięci — aktualizacja aplikacji ich nie kasuje.
 // Wersja 177: menu treningu klienta bez 5 opcji i bez paska wskazówki (większy film); włącza je trener na karcie klienta (client.workoutMenu).
-const CACHE_NAME='progress-live-shell-v177';
+// Wersja 178: obraz i film ćwiczenia także przy innej nazwie w planie (ex-media-alias.js).
+const CACHE_NAME='progress-live-shell-v178';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
