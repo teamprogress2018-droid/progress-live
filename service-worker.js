@@ -67,7 +67,8 @@
 // Wersja 183: trzy kroki przed każdym ćwiczeniem zamiast „Przygotuj się”.
 // Wersja 184: wolny ciężar — od razu „Tak wykonaj ćwiczenie”, bez kroków o maszynie.
 // Wersja 185: spóźnione potwierdzenie zapisu nie cofa zakończonego treningu na „w toku”.
-const CACHE_NAME='progress-live-shell-v185';
+// Wersja 186: W03 — transakcyjny zapis i wykrywanie konfliktu dwóch urządzeń.
+const CACHE_NAME='progress-live-shell-v186';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

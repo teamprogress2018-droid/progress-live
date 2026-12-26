@@ -36,6 +36,9 @@ jobs:
       - name: 1a. Service worker — cache bez duplikatów adresów
         run: node .github/scripts/test_service_worker_cache.js
 
+      - name: W03 — transakcje, konflikty i zachowanie serii
+        run: node .github/scripts/test_workout_w03.js
+
       - name: 1b. Testy wskazówki i filmu przy ćwiczeniu
         run: node .github/scripts/test_coach_media.js
 
@@ -877,9 +880,9 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_sync_ui.js
 
-      - name: 6d1q. P0 zapisu serii — 26 scenariuszy (offline, odłożone treningi, brak miejsca, odmowa zapisu; atrapa Firestore)
+      - name: 6d1q. P0/W03 — zapis serii, dwa urządzenia, offline (atrapa Firestore)
         if: ${{ !cancelled() }}
-        run: node .github/scripts/test_p0_offline_sync_ui.js
+        run: P0_STRICT=1 node .github/scripts/test_p0_offline_sync_ui.js
 
       - name: 6d1q. Scenariusz iPhone 13 w Chromium (ten sam co w workflow WebKit) — nazwy dla VoiceOver, fokus, 44 pt, obrót
         if: ${{ !cancelled() }}

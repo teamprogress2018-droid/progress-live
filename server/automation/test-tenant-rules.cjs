@@ -914,6 +914,44 @@ test('client sessions are tied to assigned plans or homework', async () => {
   denied(await write('sessions/' + collisionId, {...data, id: collisionId}, userA), 'denied preflight never permits claiming an existing foreign ID');
   assert.deepEqual((await db.doc('sessions/' + collisionId).get()).data(), foreign); count++;
 });
+// W03: run the real app's merge/transaction adapter against the loopback emulator and authenticated client rules.
+test('W03 client transaction preserves newer series and merges different sets', async () => {
+  const vm=require('node:vm'),fs=require('node:fs');
+  const source=fs.readFileSync(path.join(__dirname,'../../10-client-app.js'),'utf8');
+  const first=source.indexOf('const CW_W03_FIELDS='),last=source.indexOf('async function cwPersist(cw,status)',first);
+  assert.ok(first>0&&last>first);
+  const context={console,cwCopy:v=>JSON.parse(JSON.stringify(v)),clientTenantError:code=>Object.assign(Error(code),{code}),requireClientTenantSession:()=>{},exerciseSetVolumeKg:es=>es.reduce((n,e)=>n+e.sets.filter(s=>s.done).reduce((a,s)=>a+Number(s.kg)*Number(s.reps),0),0)};
+  context.window=context;vm.createContext(context);vm.runInContext(source.slice(first,last),context);
+  function decode(v){if('nullValue'in v)return null;if('stringValue'in v)return v.stringValue;if('booleanValue'in v)return v.booleanValue;if('integerValue'in v)return Number(v.integerValue);if('doubleValue'in v)return Number(v.doubleValue);if('arrayValue'in v)return (v.arrayValue.values||[]).map(decode);if('mapValue'in v)return unpack(v.mapValue.fields||{});throw Error('Unsupported emulator value');}
+  function unpack(f){return Object.fromEntries(Object.entries(f).map(([k,v])=>[k,decode(v)]));}
+  const plan=run+'-w03-plan',id=run+'-w03-session',docPath='sessions/'+id;
+  await seed('plans/'+plan,clientData({id:plan}));
+  const set=(n,reps,kg=20)=>({setNo:n,kind:'work',kg:String(kg),reps:String(reps),rir:'',rirReported:false,confirmed:true});
+  const base=clientData({id,source:'client',planId:plan,dayIdx:0,date:'2026-12-26',time:'10:00',type:'A',createdAt:'2026-12-26T09:00:00Z',startedAt:'2026-12-26T09:00:00Z',planSnapshot:{exercises:[]},status:'in_progress',duration:1,volume:200,confirmedSets:1,issues:[],feedback:0,difficulty:0,note:'',updatedAt:'2026-12-26T09:01:00Z',exercises:[{name:'Przysiad',sets:[set(1,10)],plannedSets:[set(1,10),set(2,10)]},{name:'Wiosłowanie',sets:[],plannedSets:[set(1,10,18)]}]});
+  denied(await read(docPath,userA),'W03: initial missing read still denied');
+  ok(await write(docPath,base,userA),'W03: initial own create with existing rules');
+  const copy=v=>JSON.parse(JSON.stringify(v));let actor=userA;
+  context._db={fixture:'actual-loopback-emulator'};context._doc=(_db,col,i)=>col+'/'+i;
+  context._runTransaction=async(_db,fn)=>{
+    const begin=await request(':beginTransaction',actor,'POST',{options:{readWrite:{}}});ok(begin,'W03 transaction begins');const transaction=begin.body.transaction;let committed=false;const writes=[];
+    try{
+      const tx={get:async p=>{const r=await request(':batchGet',actor,'POST',{documents:[fullName(p)],transaction});if(r.status===403)throw Object.assign(Error('permission denied'),{code:'permission-denied'});ok(r,'W03 transaction read');const found=r.body.find(row=>row.found)?.found;return {exists:()=>!!found,data:()=>unpack(found.fields||{})};},set:(p,o)=>{writes.push({update:{name:fullName(p),fields:fields(o)},updateMask:{fieldPaths:Object.keys(o)}});return tx;}};
+      const result=await fn(tx);if(writes.length){const commit=await request(':commit',actor,'POST',{transaction,writes});ok(commit,'W03 transaction commit');committed=true;}return result;
+    }finally{if(!committed)await request(':rollback',actor,'POST',{transaction}).catch(()=>{});}
+  };
+  const remote=copy(base);remote.exercises[0].sets.push(set(2,8));remote.confirmedSets=2;remote.volume=360;
+  await context.cwW03Write({_w03Base:base},remote,{});
+  const conflicting=copy(base);conflicting.exercises[0].sets.push(set(2,9));conflicting.confirmedSets=2;conflicting.volume=380;
+  await assert.rejects(context.cwW03Write({_w03Base:base},conflicting,{}),e=>e.code==='client-workout-conflict');count++;
+  assert.equal((await db.doc(docPath).get()).data().exercises[0].sets[1].reps,'8');count++;
+  assert.equal(conflicting.exercises[0].sets[1].reps,'9');count++;
+  const stale=await context.cwW03Write({_w03Base:base},copy(base),{});assert.equal(stale.confirmedSets,2);count++;
+  const independent=copy(base);independent.exercises[1].sets.push(set(1,7,18));independent.confirmedSets=2;independent.volume=326;
+  const merged=await context.cwW03Write({_w03Base:base},independent,{});assert.equal(merged.confirmedSets,3);count++;
+  const actual=(await db.doc(docPath).get()).data();assert.equal(actual.exercises[0].sets[1].reps,'8');assert.equal(actual.exercises[1].sets[0].reps,'7');assert.equal(actual.confirmedSets,3);count+=3;
+  actor=sibling;await assert.rejects(context.cwW03Write({_w03Base:base},independent,{}),e=>e.code==='permission-denied');count++;
+  assert.deepEqual((await db.doc(docPath).get()).data(),actual);count++;
+});
 test('homework continuation is bounded and cannot replay under another ID', async () => {
   const parentId = run + '-parent', nextId = parentId + '_next';
   const parent = clientData({id: parentId, kind: 'homework', status: 'done', repeatLeft: 3,
@@ -1139,14 +1177,16 @@ test('vision notes: trainer writes, own client reads; meal logs: client writes o
   denied(await write('mealLogs/ml_' + clientSibling + '_' + date, ml({id: 'ml_' + clientSibling + '_' + date, clientId: clientSibling}), userA), 'client cannot write another client log');
 });
 (async () => {
-  let failed = 0;
+  let failed = 0, executed = 0;
   try {
     await setup();
     for (const {name, fn} of tests) {
+      if(process.env.W03_ONLY==='1'&&!name.startsWith('W03 '))continue;
+      executed++;
       try { await fn(); console.log('PASS ' + name); }
       catch (error) { failed++; console.error('FAIL ' + name + '\n' + error.stack); }
     }
-    console.log(count + ' rule assertions across ' + tests.length + ' scenarios; failures: ' + failed);
+    console.log(count + ' rule assertions across ' + executed + ' scenarios; failures: ' + failed);
     if (failed) process.exitCode = 1;
   } finally {
     await db.terminate();
