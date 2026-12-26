@@ -64,7 +64,8 @@
 // Wersja 179: trening zapisuje się jako zakończony od razu po ostatniej serii.
 // Wersja 180: krok „Przygotuj się” ze zdjęciem ćwiczenia i sprzętem.
 // Wersja 182: niewysłany trening nie jest nadpisywany przez kolejny; SDK Firebase z pamięci także przy „online” bez działającej sieci.
-const CACHE_NAME='progress-live-shell-v182';
+// Wersja 183: trzy kroki przed każdym ćwiczeniem zamiast „Przygotuj się”.
+const CACHE_NAME='progress-live-shell-v183';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

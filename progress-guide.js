@@ -28,7 +28,7 @@
       anatomy:{primary:'mięsień piersiowy większy, ze szczególnym udziałem części obojczykowej',synergist:'przednia część mięśnia naramiennego, triceps',stabilizer:'mięśnie stożka rotatorów i stabilizatory łopatki',antagonist:''}},
     {ref:'EX013',name:'Ściąganie drążka wyciąg',title:'Ściąganie drążka do klatki',equipment:'Wyciąg górny, drążek, siedzisko i blokada ud',
       find:'Poszukaj maszyny z siedziskiem, blokadą na uda oraz długim drążkiem zawieszonym nad głową.',
-      setup:'Ustaw blokadę ud, wybierz ciężar z planu i chwyć drążek.',
+      setup:'Ustaw blokadę ud, wybierz ciężar z planu i chwyć drążek.',checks:['Ustaw blokadę ud (kolana stabilnie pod wałkami).','{kg}','Usiądź i chwyć drążek.'],
       technique:'Prowadź łokcie w dół, przyciągając drążek w kierunku górnej części klatki piersiowej. Powoli wróć do pozycji początkowej.',
       breath:'Wykonaj wydech podczas przyciągania drążka i wdech podczas powrotu.',
       errors:'Nie szarp drążkiem, nie odchylaj nadmiernie tułowia i nie przyciągaj drążka za kark.',
@@ -153,8 +153,8 @@
     {id:'EQ001',label:'Maszyna do prostowania nóg',ex:['Wyprosty nóg maszyna','Wyprosty nóg jednonóż']},
     {id:'EQ002',label:'Maszyna do uginania nóg siedząc',ex:['Uginanie nóg siedząc','Uginanie nóg maszyna'],check:'Sprawdź ułożenie wałków: przy uginaniu nogi leżą na wałku, a drugi wałek jest za łydkami.'},
     {id:'EQ003',label:'Suwnica 45°',ex:['Wyciskanie nogami','Wyciskanie nogami jednonóż']},
-    {id:'EQ004',label:'Wyciąg górny (ściąganie drążka)',ex:['Ściąganie drążka wyciąg'],check:'Na maszynie jest tabliczka z mięśniami — sprawdź, czy oznaczenia są poprawne.'},
-    {id:'EQ005',label:'Wyciąg dolny (wiosłowanie siedząc)',ex:['Wiosłowanie wyciągiem siedząc'],check:'Na maszynie jest tabliczka z mięśniami — sprawdź, czy oznaczenia są poprawne.'},
+    {id:'EQ004',label:'Wyciąg górny (ściąganie drążka)',ex:['Ściąganie drążka wyciąg','Ściąganie drążka szerokim chwytem','Ściąganie drążka podchwytem']},
+    {id:'EQ005',label:'Wyciąg dolny (wiosłowanie siedząc)',ex:['Wiosłowanie wyciągiem siedząc']},
     {id:'EQ006',label:'Brama wielofunkcyjna (dwa wyciągi)',ex:['Prostowanie tricepsa wyciąg','Wyciskanie Pallofa','Ściąganie do twarzy (face pull)','Rozpiętki na wyciągu','Rozpiętki na wyciągu w poziomie','Odwodzenie biodra na wyciągu']},
     {id:'EQ007',label:'Maszyna Smitha',ex:['Przysiad w bramie Smith','Wyciskanie w bramie Smith','Wyciskanie wąskim chwytem w Smith']},
     {id:'EQ008',label:'Butterfly (pec deck)',ex:['Butterfly (peck deck)','Odwrotne rozpiętki maszyna']},
@@ -165,8 +165,9 @@
     {id:'EQ013',label:'Maszyna do wypychania bioder (hip thrust)',ex:['Wypychanie bioder (hip thrust)'],check:'W bibliotece hip thrust jest ze sztangą — ta grafika pasuje tylko, jeśli robicie go na maszynie.'},
     {id:'EQ014',label:'Maszyna do przysiadu hack',ex:['Przysiad hack maszyna']}
   ];
+  const PG_RATIO={EQ003:1024/683,EQ004:875/1024,EQ005:1024/683,EQ013:1024/683,EQ014:1024/683};
   /* Co ustawić na maszynie: [podpis, x, y] = środek zbliżenia na grafice (ułamek szerokości / wysokości). */
-  const PG_SPOTS={EQ001:[['Wałek',.245,.635],['Ciężar',.483,.48]],EQ003:[['Oparcie',.908,.72],['Obciążenie',.29,.31]],EQ006:[['Wysokość wyciągu',.21,.333],['Ciężar',.302,.733]],
+  const PG_SPOTS={EQ004:[['Blokada ud',.61,.61],['Ciężar',.342,.68]],EQ005:[['Oparcie stóp',.42,.67],['Ciężar',.265,.61]],EQ001:[['Wałek',.245,.635],['Ciężar',.483,.48]],EQ003:[['Oparcie',.908,.72],['Obciążenie',.29,.31]],EQ006:[['Wysokość wyciągu',.21,.333],['Ciężar',.302,.733]],
     EQ008:[['Siedzisko',.68,.765],['Ciężar',.28,.685]],EQ009:[['Siedzisko',.458,.77],['Ciężar',.325,.62]],EQ010:[['Siedzisko',.44,.767],['Ciężar',.304,.632]]};
   function pgEquipFor(name){const k=key(name);return PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===k))||null;}
   function pgEquipSrc(eq){return eq?PG_EQ_DIR+eq.id+'.webp':'';}
@@ -186,10 +187,13 @@
   }
   function pgGuide(name){const d=pgDocFor(name);return d&&d.guide&&typeof d.guide==='object'?d.guide:null;}
   /** To samo ćwiczenie pod inną nazwą — tylko z jawnej listy (nigdy „podobne” z wyszukiwarki biblioteki: zła instrukcja jest gorsza niż żadna). */
-  const PG_ALIAS={'Butterfly (peck deck)':['Butterfly','Pec deck','Peck deck','Rozpiętki na maszynie','Rozpiętki na maszynie (Butterfly / Pec Deck)','Rozpiętki na maszynie (Pec Deck)','Rozpiętki na maszynie (Butterfly)','Rozpiętki maszyna']};
+  const PG_ALIAS={'Ściąganie drążka wyciąg':['Ściąganie drążka do klatki','Ściąganie drążka szerokim chwytem'],
+    'Butterfly (peck deck)':['Butterfly','Pec deck','Peck deck','Rozpiętki na maszynie','Rozpiętki na maszynie (Butterfly / Pec Deck)','Rozpiętki na maszynie (Pec Deck)','Rozpiętki na maszynie (Butterfly)','Rozpiętki maszyna']};
   function pgNames(name){
     const k=key(name);const out=[name];
     Object.keys(PG_ALIAS).forEach(n=>{if(PG_ALIAS[n].some(x=>key(x)===k))out.push(n);});
+    // Wyciąg górny nachwytem / szeroko — ta sama maszyna i ten sam ruch (nie: podchwyt, wąski, neutralny, jednorącz).
+    if(/^ściąganie (drążka )?(z )?wyciągu górnego( do klatki)?( (szerok|nachwyt).*)?$/i.test(String(name||'').trim())&&!/jednor|wąsk|podchwyt|neutral|kark/i.test(name))out.push('Ściąganie drążka wyciąg');
     const m=typeof exMediaAlias==='function'?exMediaAlias(name):'';
     // Opis tricepsa mówi o linie — przy uchwycie V lub drążku byłby mylący.
     if(m&&!(m==='Prostowanie tricepsa wyciąg'&&/uchwyt|drąż|gryf/i.test(name)))out.push(m);
@@ -201,9 +205,34 @@
     if(!window._clientAppMode||window._pgNoBuiltin)return null;
     try{if(typeof cgSettings==='function'&&cgSettings().mode==='self')return null;}catch(e){}
     const names=pgNames(name);
-    const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return null;
+    const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return pgAuto(name);
     const eq=[p.name].concat(names).map(pgEquipFor).find(Boolean);
     return Object.assign({status:'published',builtin:true,title:name},p,{title:name,img:eq&&!eq.check?pgEquipSrc(eq):'',equipmentRef:eq&&!eq.check?eq.id:''});
+  }
+  /* Kroki dla KAŻDEGO ćwiczenia, które miało ekran „Przygotuj się” (Piotr 26.12). Technika = wskazówki trenera (exerciseCues) albo opis
+   * z biblioteki — nic nie dopisujemy o ruchu; znalezienie i ustawienie to ogólne zdania zależne od rodzaju sprzętu. */
+  const PG_KIND={
+    machine:['Poszukaj maszyny podobnej do tej na siłowni.','Dopasuj siedzisko i podpórki do swojego wzrostu. Sprawdź, czy bolec ciężaru jest wsunięty do końca.'],
+    cable:['Poszukaj wyciągu: stos ciężarków, linka i uchwyt.','Załóż uchwyt z planu. Sprawdź, czy bolec ciężaru jest wsunięty do końca.'],
+    dumbbell:['Podejdź do stojaka z hantlami.','Weź hantle z ciężarem z planu. Zrób sobie wolne miejsce wokół.'],
+    barbell:['Znajdź sztangę i wolne stanowisko.','Załóż talerze i zabezpiecz je zaciskami. Zrób sobie wolne miejsce wokół.'],
+    kettlebell:['Znajdź kettlebell z ciężarem z planu.','Postaw kettlebell na równym podłożu. Zrób sobie wolne miejsce wokół.'],
+    band:['Znajdź taśmę oporową.','Sprawdź, czy taśma nie jest uszkodzona. Zrób sobie wolne miejsce wokół.'],
+    body:['Nie potrzebujesz maszyny. Znajdź wolne miejsce i matę.','Zrób sobie wolne miejsce wokół. Zobacz, jak wygląda ćwiczenie, zanim zaczniesz.'],
+    other:['Przygotuj sprzęt do tego ćwiczenia. Jeśli nie wiesz, czego szukać, zapytaj trenera.','Sprawdź sprzęt i zrób sobie wolne miejsce wokół.']};
+  function pgKind(label){const t=String(label||'').toLowerCase();
+    return /własna masa|własnego ciała|bez maszyny/.test(t)?'body':/maszyn|suwnic|butterfly|abduk|adduk|smith/.test(t)?'machine':/wyciąg|bram/.test(t)?'cable':/hant/.test(t)?'dumbbell':/kettlebell/.test(t)?'kettlebell':/sztang|gryf/.test(t)?'barbell':/taśm|gum/.test(t)?'band':'other';}
+  function pgAuto(name){
+    if(typeof cgCue!=='function'||typeof cgPrepEquip!=='function')return null;
+    const cue=cgCue(name);if(!cue||!(cue.prep||[]).length)return null;
+    const eq=cgPrepEquip({name});const kind=pgKind(eq.label);const lib=cue.source==='library';
+    const dot=t=>{t=String(t||'').trim();return t&&!/[.!?]$/.test(t)?t+'.':t;};
+    const tip=lib&&typeof csTechHowTip==='function'?String(csTechHowTip({name})||'').replace(/\s+/g,' ').trim():'';
+    const move=lib?[dot(tip)]:(cue.move&&cue.move.length?cue.move:cue.prep).map(dot);
+    const ref=(PG_EQUIPMENT.find(e=>eq.img&&pgEquipSrc(e)===eq.img)||{}).id||'';
+    return {status:'published',builtin:true,auto:true,kind,name,title:name,equipment:kind==='body'?'':eq.label,find:PG_KIND[kind][0],
+      setup:lib?PG_KIND[kind][1]:cue.prep.map(dot).join(' '),technique:move.join(' '),breath:'',errors:dot(cue.care),img:eq.img,equipmentRef:ref,
+      cueLines:lib?{}:{setup:cue.prep.map(dot),technique:move}};
   }
   /** Przewodnik widoczny dla klienta: opublikowany przez trenera, a bez niego gotowy z aplikacji. */
   function pgPublished(name){
@@ -244,17 +273,29 @@
   }
   const pgG=(f,m,n)=>{const g=pgGender();return g==='f'?f:g==='m'?m:n;};
 
+  /* Nowe kroki mają własne „widziane”: obejrzany wcześniej stary ekran „Przygotuj się” nie może ich ukryć (Piotr 26.12). */
+  function pgSeenKey(){return 'pl_pg_seen_v2:'+(window._clientId||'guest');}
+  function pgSeenMap(){try{return JSON.parse(localStorage.getItem(pgSeenKey())||'{}')||{};}catch(e){return {};}}
+  function pgMarkSeen(name){const m=pgSeenMap();m[key(name)]=Date.now();try{localStorage.setItem(pgSeenKey(),JSON.stringify(m));}catch(e){}}
+  /** Pierwsze 3 treningi z ćwiczeniem zawsze, potem raz w tygodniu. */
+  function pgDue(name){const last=Number(pgSeenMap()[key(name)]||0);return (typeof cgTimesDone==='function'?cgTimesDone(name):0)<3||!last||Date.now()-last>=7*864e5;}
   /** Etap przewodnika dla ćwiczenia: 'find' | 'setup' | 'technique' | '' (zwykły ekran serii). */
   function pgStage(cw,idx){
-    if(!cw||cw.phase!=='exercise'||cw.editSet||!pgGuided())return '';
+    if(!cw||cw.phase!=='exercise'||cw.editSet)return '';
     const ex=cw.exercises&&cw.exercises[idx];if(!ex||ex.skipped)return '';
     if((ex.sets||[]).some(s=>s&&s.done))return '';
     const g=pgPublished(ex.name);if(!g)return '';
+    // Wygląd Pełny i ćwiczenia bez własnego przewodnika: kroki dokładnie wtedy, gdy byłby ekran „Przygotuj się”.
+    if(!pgGuided()||g.auto){
+      if(!g.builtin||typeof cgCue!=='function')return '';
+      if(!cw.pg||cw.pg[idx]==null){const q=cgCue(ex.name);if(!q||!(q.prep||[]).length||(cw.cgPrep&&cw.cgPrep[idx]))return '';}
+    }
+    if(g.builtin&&typeof cgSettings==='function'&&!cgSettings().prep)return '';
     cw.pg=cw.pg||{};
     let st=cw.pg[idx];
     if(st==null){
       // Gotowy przewodnik: pierwsze 3 treningi z ćwiczeniem, potem przypomnienie raz w tygodniu (jak „Przygotuj się”).
-      st=g.builtin&&typeof cgPrepDue==='function'&&!cgPrepDue(ex.name)?'done':pgStepsOf(cw,idx,g)[0];
+      st=g.builtin&&!pgDue(ex.name)?'done':pgStepsOf(cw,idx,g)[0];
       cw.pg[idx]=st;
     }
     if(st==='done')return '';
@@ -313,7 +354,9 @@
       const exKey='ex:'+cw.exIdx;
       pvDropStale(exKey);
     }catch(e){}
-    return pvEnqueue({text,kind:'guide',prio:force?70:45,ttl:30000,key:force?'':k});
+    // Wskazówki trenera z jego nagraniami — tylko gdy każde zdanie ma nagranie (inaczej część by zniknęła).
+    const cl=g.cueLines&&g.cueLines[st];const rec=cl&&cl.length&&window.CG&&cl.every(t=>window.CG.urls[t])?{cgLines:cl}:{};
+    return pvEnqueue({...rec,text,kind:'guide',prio:force?70:45,ttl:30000,key:force?'':k});
   }
   /** Plan do czytania na głos: liczebniki słowami („dwie serie po dziesięć powtórzeń, dwanaście kilogramów”). */
   function pgDoseSpoken(ex){
@@ -339,9 +382,9 @@
   function icon(k,s){return typeof csIcon==='function'?csIcon(k,s):'';}
   /* Wygląd kroków (makieta Piotra 11.12): ciemna karta „KROK k/n”, duży tytuł, duże zdjęcie, podpis z głośnikiem.
    * Przesunięcie palcem w lewo = dalej (jak główny przycisk), w prawo = poprzedni krok. Ostatni krok → ekran serii. */
-  function pgIsMachine(g){return /maszyn|wyciąg|wyciag|suwnic|butterfly|brama/i.test(g.equipment||'');}
+  function pgIsMachine(g){if(g.kind)return g.kind==='machine'||g.kind==='cable';return /maszyn|wyciąg|wyciag|suwnic|butterfly|brama/i.test(g.equipment||'');}
   function pgTitle(st,g){
-    if(st==='find')return pgIsMachine(g)?'Znajdź tę maszynę':'Znajdź sprzęt';
+    if(st==='find')return g.kind==='body'?'Znajdź miejsce':g.kind==='other'?'Przygotuj sprzęt':pgIsMachine(g)?'Znajdź tę maszynę':'Znajdź sprzęt';
     if(st==='setup')return pgIsMachine(g)?'Ustaw maszynę':'Przygotuj się';
     return 'Tak wykonaj ćwiczenie';
   }
@@ -353,8 +396,11 @@
   }
   /** Lista do odhaczenia przed serią: zdania z ustawienia + ciężar z planu. */
   function pgSetupItems(ex,g){
-    const items=pgSentences(g.setup);const kg=pgPlan(ex).kg;
-    if(kg&&!items.some(t=>/ciężar|obciąż/i.test(t)))items.splice(Math.min(1,items.length),0,'Ustaw ciężar zgodnie z planem ('+kg+').');
+    const kg=pgPlan(ex).kg;const load=kg?'Ustaw ciężar zgodnie z planem ('+kg+').':'Ustaw ciężar zgodnie z planem.';
+    // Lista ma własną, krótszą postać (g.checks) tylko przy gotowych tekstach — głos czyta pełne zdanie z `setup`.
+    if(g.builtin&&Array.isArray(g.checks))return g.checks.map(t=>t==='{kg}'?load:t);
+    const items=pgSentences(g.setup);
+    if(kg&&/kg$/.test(kg)&&!items.some(t=>/ciężarem z planu|ciężar z planu/i.test(t)))items.splice(Math.min(1,items.length),0,load);
     return items;
   }
   function pgCheck(i,el){
@@ -362,48 +408,61 @@
     if(el){el.setAttribute('aria-checked',m[i]?'true':'false');}
     if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw,true);}catch(e){}
   }
+  /** Krok 2 wg makiety: szeroki kadr na regulację ze strzałką, a w lupie po prawej stos z ciężarem. Bez podpisów na obrazie (są w alt i na liście). */
+  const PG_ARROW='<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><path d="M4 40C16 34 28 26 38 18l-7-7 29-7-9 28-6-7C34 33 20 39 4 40Z" fill="#e53935" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
   function pgZoomHTML(g){
     const spots=PG_SPOTS[g.equipmentRef];if(!spots||!g.img||g.img!==PG_EQ_DIR+g.equipmentRef+'.webp')return '';
-    const Z=3;const pos=v=>Math.max(0,Math.min(1,(v*Z-.5)/(Z-1)));const at=v=>(v*Z-pos(v)*(Z-1))*100;
-    return `<div class="pg-zooms" data-pg-zooms>${spots.map(([l,x,y])=>`<figure class="pg-zoom" role="img" aria-label="Zbliżenie: ${esc(l)}" style="background-image:url('${esc(g.img)}');background-size:${Z*100}%;background-position:${(pos(x)*100).toFixed(1)}% ${(pos(y)*100).toFixed(1)}%"><i style="left:${at(x).toFixed(1)}%;top:${at(y).toFixed(1)}%"></i><figcaption>${esc(l)}</figcaption></figure>`).join('')}</div>`;
+    const R=PG_RATIO[g.equipmentRef]||1024/936;const [m,l]=spots;
+    // kadr: środek punktu m w (tx,ty) ramki o proporcjach A; Z = ile razy obraz szerszy od ramki
+    const box=(x,y,Z,A,tx,ty)=>{const w=Z,h=Z/R*A;const px=Math.max(0,Math.min(1,(x*w-tx)/(w-1))),py=Math.max(0,Math.min(1,(y*h-ty)/(h-1)));return {css:`background-size:${Z*100}% auto;background-position:${(px*100).toFixed(1)}% ${(py*100).toFixed(1)}%`,x:(x*w-px*(w-1))*100,y:(y*h-py*(h-1))*100};};
+    const A=1.5,p=box(m[1],m[2],1.7,A,.36,.46),q=box(l[1],l[2],4.6,1,.5,.5);const img=`background-image:url('${esc(g.img)}');`;
+    return `<div class="pg-media pg-zooms" data-pg-zooms role="img" aria-label="Zbliżenie: ${esc(m[0])} i ${esc(l[0])}" style="${img}${p.css}">
+      <span class="pg-arrow" style="left:${p.x.toFixed(1)}%;top:${p.y.toFixed(1)}%">${PG_ARROW}</span>
+      <span class="pg-zoom pg-lens" style="${img}${q.css}"></span><span class="pg-zoom pg-arrow is-lens">${PG_ARROW}</span>
+      <span class="pg-zcap">${esc(m[0])}</span><span class="pg-zcap is-lens">${esc(l[0])}</span></div>`;
   }
   function pgMissing(label){return `<div class="pg-media is-none" data-pg-media="none" role="note"><span>${esc(label)}</span><small>Materiał w przygotowaniu</small></div>`;}
   function pgImg(src,alt,cap){return `<figure class="pg-media" data-pg-media="img"><img src="${esc(src)}" alt="${esc(alt)}" onerror="this.closest('.pg-media').classList.add('is-broken');this.remove()">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;}
   function pgMediaHTML(st,ex,g){
     if(st==='find'){
       const im=pgEquipImage(ex,g);
-      if(!im)return pgMissing('Zdjęcie sprzętu');
-      return pgImg(im.src,g.equipment||ex.name,im.kind==='studio'?'Sprzęt w Twoim studiu':im.kind==='universal'?'Przykładowy sprzęt':'Ilustracja ćwiczenia');
+      if(!im)return g.auto?'':pgMissing('Zdjęcie sprzętu');
+      return pgImg(im.src,g.equipment||ex.name,im.kind==='studio'?'Sprzęt w Twoim studiu':im.kind==='universal'?(g.builtin?'':'Przykładowy sprzęt'):'Ilustracja ćwiczenia');
     }
     if(st==='setup'){
       if(g.setupImg)return pgImg(g.setupImg,'Przygotowanie stanowiska','');
       const z=pgZoomHTML(g);if(z)return z;
       const im=g.builtin?pgEquipImage(ex,g):null;
-      return im?pgImg(im.src,g.equipment||ex.name,''):pgMissing('Zdjęcie przygotowania stanowiska');
+      return im?pgImg(im.src,g.equipment||ex.name,''):g.auto?'':pgMissing('Zdjęcie przygotowania stanowiska');
     }
+    // Bez internetu film (Dysk Google) byłby czarnym polem — pokazujemy zapisaną grafikę maszyny.
+    if(g.builtin&&g.img&&typeof navigator!=='undefined'&&navigator.onLine===false)return pgImg(g.img,g.equipment||ex.name,'Film zobaczysz, gdy wróci internet');
     const vk=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     if(vk&&typeof csInlineVideoHTML==='function')return `<div class="pg-media pg-video" data-pg-video="${vk}">${csInlineVideoHTML(ex).replace(/\scontrols autoplay/,' controls autoplay muted loop')}</div>`;
     if(!g.startImg&&!g.endImg&&g.builtin){const t=typeof exThumbUrl==='function'?exThumbUrl(ex)||exThumbUrl(ex.name):'';if(t)return pgImg(t,'Jak wygląda ćwiczenie: '+ex.name,'');}
     if(g.startImg||g.endImg)return `<div class="pg-media pg-pair" data-pg-media="pair">${g.startImg?`<figure><img src="${esc(g.startImg)}" alt="Pozycja początkowa"><figcaption>START</figcaption></figure>`:''}${g.endImg?`<figure><img src="${esc(g.endImg)}" alt="Pozycja końcowa"><figcaption>KONIEC</figcaption></figure>`:''}</div>`;
-    return pgMissing('Film lub ilustracja START / KONIEC');
+    return g.auto?'':pgMissing('Film lub ilustracja START / KONIEC');
   }
   function pgStepHTML(cw,ex,st,g){
     const steps=pgStepsOf(cw,cw.exIdx,g);const no=Math.max(1,steps.indexOf(st)+1);const of=steps.length;
     const n=cw.exercises.length;
     const plan=pgPlan(ex);const machine=pgIsMachine(g);
     const say=`<button type="button" class="pg-listen" data-pg-repeat aria-label="Posłuchaj wskazówek trenera" onclick="pgRepeat()"><span class="pg-listen-ico">${pgSpeakerSVG()}</span><span>Posłuchaj wskazówek trenera</span><span class="pg-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>`;
-    const tile=(k,l,v)=>v?`<div class="pg-tile" data-pg-tile="${k}"><small>${esc(l)}</small><b>${esc(v)}</b></div>`:'';
+    const TI={sets:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l7-7"/>',reps:'<path d="M4 11a8 8 0 0 1 14-4l2 2M20 5v4h-4M20 13a8 8 0 0 1-14 4l-2-2M4 19v-4h4"/>',load:'<path d="M7 9h10l2.5 11h-15z"/><circle cx="12" cy="6" r="3"/>',plan:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',dose:'<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>'};
+    const ti=k=>`<svg class="pg-ti" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]||''}</svg>`;
+    const mini=`<button type="button" class="pg-listen is-mini" data-pg-repeat aria-label="Posłuchaj wskazówek trenera" onclick="pgRepeat()"><span class="pg-listen-ico">${pgSpeakerSVG()}</span></button>`;
+    const tile=(k,l,v,ic)=>v?`<div class="pg-tile" data-pg-tile="${k}">${ti(ic||k)}<small>${esc(l)}</small><b>${esc(v)}</b></div>`:'';
     let extra='',primary='',foot2='';
     if(st==='find'){
-      extra=`<p class="pg-lead" data-pg-find>${esc(g.find)}</p>${g.equipment?`<p class="pg-note" data-pg-equip><b>Sprzęt:</b> ${esc(g.equipment)}</p>`:''}${g.location?`<p class="pg-note" data-pg-loc><b>W studiu:</b> ${esc(g.location)}</p>`:''}
-        <button type="button" class="pg-link-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button>`;
+      extra=`<p class="pg-lead" data-pg-find>${esc(g.find)}</p>${g.equipment&&!(g.builtin&&g.img)?`<p class="pg-note" data-pg-equip><b>Sprzęt:</b> ${esc(g.equipment)}</p>`:''}${g.location?`<p class="pg-note" data-pg-loc><b>W studiu:</b> ${esc(g.location)}</p>`:''}
+        ${g.kind==='body'?'':`<button type="button" class="pg-link-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button>`}`;
       if(pgPref()==='auto')extra+=`<button type="button" class="pg-link-btn" data-pg-known="1" onclick="pgSetKnown(true)">Znam to ćwiczenie — pokaż wszystko na jednym ekranie</button>`;
-      primary=machine?pgG('Znalazłam maszynę','Znalazłem maszynę','Mam maszynę'):pgG('Znalazłam sprzęt','Znalazłem sprzęt','Mam sprzęt');
-      foot2=`<button type="button" class="cs-btn pg-second" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">${machine?'Nie mogę znaleźć tej maszyny':'Nie mogę znaleźć sprzętu'}</button>`;
+      primary=g.kind==='body'?'Mam miejsce':g.kind==='other'?'Sprzęt gotowy':machine?pgG('Znalazłam maszynę','Znalazłem maszynę','Mam maszynę'):pgG('Znalazłam sprzęt','Znalazłem sprzęt','Mam sprzęt');
+      foot2=g.kind==='body'?'':`<button type="button" class="cs-btn pg-second" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg> ${machine?'Nie mogę znaleźć tej maszyny':'Nie mogę znaleźć sprzętu'}</button>`;
     }else if(st==='setup'){
       const chk=(cw.pgChk||{})[cw.exIdx]||{};
       extra=`<ul class="pg-checks" data-pg-setup>${pgSetupItems(ex,g).map((t,i)=>`<li><button type="button" role="checkbox" aria-checked="${chk[i]?'true':'false'}" class="pg-check-btn" onclick="pgCheck(${i},this)"><span class="pg-box" aria-hidden="true">✓</span><span>${esc(t)}</span></button></li>`).join('')}</ul>
-        <div class="pg-tiles">${tile('load','Twój ciężar (wg planu)',plan.kg)}${tile('dose','Serie × powtórzenia',plan.reps?plan.sets+' × '+plan.reps:String(plan.sets))}</div>`;
+        <div class="pg-tiles is-joined">${tile('load','Twój ciężar (wg planu)',plan.kg,'plan')}${tile('dose','Serie × powtórzenia',plan.reps?plan.sets+' × '+plan.reps:String(plan.sets))}</div>`;
       primary=machine?'Maszyna przygotowana':'Stanowisko gotowe';
     }else{
       const tips=pgSentences(g.technique).concat(g.errors?[pgFirst(g.errors)]:[]);
@@ -415,6 +474,7 @@
         <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>`;
       primary='Rozpocznij pierwszą serię';
     }
+    if(g.builtin&&st===steps[0]&&st!=='one')extra+=`<button type="button" class="pg-link-btn" data-pg-off onclick="cgSkipPrepStep()">Nie pokazuj tych kroków</button>`;
     if(st==='one'){
       const s1=(ex.sets||[]).find(x=>!x.done)||{};const kg=String(s1.kg==null?'':s1.kg).trim();const unit=typeof exLoadUnit==='function'?exLoadUnit(ex):'kg';
       const sec=(f,l)=>g[f]?`<h4 class="pg-one-h">${esc(l)}</h4><p class="pg-note" data-pg-one="${f}">${esc(g[f])}</p>`:'';
@@ -453,17 +513,18 @@
     return `<div class="cs-ex pg-step" data-pg-step="${esc(st)}">
       <div class="cs-ex-top pg-top">
         <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${icon('back',24)}</button>
-        <p class="pg-brand"><b>PROGRESS <em>LIVE</em></b><span>Ćwiczenie ${cw.exIdx+1}/${n}</span></p>
+<p class="pg-brand"><b>PROGRESS <em>LIVE</em></b><span data-pg-stepno aria-label="Krok ${no} z ${of}, ćwiczenie ${cw.exIdx+1} z ${n}">Krok ${no} z ${of}</span></p>
         ${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}
         <button type="button" class="cs-help-btn" data-cs-help aria-label="Pomoc i opcje" onclick="cwMenu()">?</button>
       </div>
-      <div class="pg-prog"><p data-pg-stepno>Krok ${no} z ${of}</p><div class="pg-bars" aria-hidden="true">${steps.map((x,i)=>`<span class="${i<no?'is-on':''}"></span>`).join('')}</div></div>
+      <div class="pg-prog"><div class="pg-bars" aria-hidden="true">${steps.map((x,i)=>`<span class="${i<no?'is-on':''}"></span>`).join('')}</div></div>
       <div class="cs-ex-scroll pg-scroll" data-pg-swipe><div class="cs-ex-body">
         <section class="pg-card" aria-labelledby="pg-h">
           <h3 class="pg-h" id="pg-h">${esc(pgTitle(st,g))}</h3>
           <p class="pg-subt">${esc(sub)}</p>
+          ${st==='find'?'':mini}
           ${pgMediaHTML(st,ex,g)}
-          ${say}
+          ${st==='find'?say:''}
           ${extra}
         </section>
       </div></div>
@@ -475,7 +536,7 @@
   function pgStepsOf(cw,idx,g){
     const ex=cw.exercises[idx];const mode=pgPref();
     if(mode==='one'||(mode==='auto'&&pgKnown(ex.name)))return ['one'];
-    const list=[];if(g.find)list.push('find');if(g.setup)list.push('setup');list.push('technique');
+    const list=[];if(g.find&&(typeof csMenuShows!=='function'||csMenuShows('find')))list.push('find');if(g.setup)list.push('setup');list.push('technique');
     return list;
   }
   /** Krok wstecz (przesunięcie w prawo). */
@@ -516,6 +577,8 @@
     if(typeof pvUnlockAudio==='function')try{pvUnlockAudio();}catch(e){}
     cw.pg[cw.exIdx]=pgNext(st,g,cw,cw.exIdx);
     cw.pgLog=(cw.pgLog||[]).concat([{exerciseName:ex.name,step:st,at:new Date().toISOString()}]);
+    // Kroki zastępują „Przygotuj się” — bez tego ekran pokazałby się jeszcze raz zaraz po nich.
+    if(cw.pg[cw.exIdx]==='done'){pgMarkSeen(ex.name);cw.cgPrep=cw.cgPrep||{};cw.cgPrep[cw.exIdx]=1;}
     if(cw.pg[cw.exIdx]==='done'&&typeof cgMarkSeen==='function')try{cgMarkSeen(ex.name);}catch(e){}
     if(typeof cwWriteLocal==='function')try{cwWriteLocal(cw);}catch(e){}
     if(typeof cwRender==='function')cwRender();
@@ -587,6 +650,11 @@
   }
 
   /* ---------- Wpięcie w istniejący trening ---------- */
+  /** Grafiki wszystkich ćwiczeń treningu od razu do pamięci (service worker): kroki mają obraz także, gdy w trakcie zniknie internet. */
+  function pgPrefetchImgs(cw){
+    if(typeof Image!=='function'||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
+    const seen={};(cw.exercises||[]).forEach(e=>{try{const g=pgPublished(e.name);const s=g&&g.img;if(s&&!seen[s]){seen[s]=1;(new Image()).src=s;}}catch(x){}});
+  }
   function pgInstallClient(){
     // Fala przy „Posłuchaj…” rusza się tylko, gdy głos naprawdę mówi.
     if(!window._pgWave&&typeof setInterval==='function'&&typeof document!=='undefined')window._pgWave=setInterval(()=>{
@@ -596,6 +664,7 @@
     if(typeof oEx==='function'&&!oEx._pg){
       const w=function(cw,ex){
         try{
+          if(cw&&!cw.pgImgs){cw.pgImgs=1;pgPrefetchImgs(cw);}
           const st=cw&&ex?pgStage(cw,cw.exIdx):'';
           if(st){const g=pgPublished(ex.name);setTimeout(()=>{try{if(window._cw===cw&&pgStage(cw,cw.exIdx)===st)pgSay(st,ex,g);}catch(e){}},0);return pgStepHTML(cw,ex,st,g);}
         }catch(e){}

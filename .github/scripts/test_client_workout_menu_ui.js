@@ -36,7 +36,7 @@ const SEL = { help: '[data-cs-menu-help]', voice: '[data-pv-level-open]', repeat
     ok('ikona „Zgłoś problem” zostaje na ekranie ćwiczenia', await page.evaluate(() => { cwSheetClose(); return !!document.querySelector('[data-cs-problem]'); }));
     ok('stare „wyłączone” wygaszanie nie zostaje zablokowane', await page.evaluate(() => csAwakeOn()));
     await page.evaluate(() => { const h = document.createElement('div'); h.id = 'cp-body'; h.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:16px;background:var(--bg,#fff)'; document.body.appendChild(h); h.innerHTML = cgsTrainerCardHTML(CL[0]); });
-    ok('trener widzi 6 wyłączonych przełączników', await page.evaluate(() => { const i = [...document.querySelectorAll('[data-act="cgs-menu"]')]; return i.length === 6 && i.every((x) => !x.checked); }));
+    ok('trener widzi 7 przełączników (włączony najwyżej „Znajdź maszynę” — wg poziomu)', await page.evaluate(() => { const i = [...document.querySelectorAll('[data-act="cgs-menu"]')]; return i.length === 7 && i.every((x) => x.checked === (x.dataset.key === 'find' && !['sredni', 'zaawansowany'].includes(CL[0].level))); }));
     for (const k of Object.keys(SEL)) {
       await page.click(`[data-act="cgs-menu"][data-key="${k}"]`); await page.waitForTimeout(80);
       m = await menu(); ok('trener włącza „' + k + '” → klient widzi', m[k] === true, JSON.stringify(m)); await page.evaluate(() => cwSheetClose());

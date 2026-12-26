@@ -96,7 +96,7 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     await setup(page, {});
     ok(tag + 'start ćwiczenia z przewodnikiem: krok „Znajdź sprzęt”', (await step(page)) === 'find', await step(page));
     let t = await txt(page);
-    ok(tag + 'Znajdź sprzęt: Krok 1 z 3, tytuł, zdjęcie lub uczciwy brak, sprzęt, podpis z głośnikiem', /Krok 1 z 3/.test(t) && /Znajdź sprzęt/.test(t) && /Hantel lub kettlebell/.test(t) && /PROGRESS LIVE/.test(t) && /Ćwiczenie 1\/5/.test(t) && !!(await page.$('.pg-media')) && !!(await page.$('.pg-listen')), t.slice(0, 400));
+    ok(tag + 'Znajdź sprzęt: Krok 1 z 3, tytuł, zdjęcie lub uczciwy brak, sprzęt, podpis z głośnikiem', /Krok 1 z 3/.test(t) && /Znajdź sprzęt/.test(t) && /Hantel lub kettlebell/.test(t) && /PROGRESS LIVE/.test(t) && /ćwiczenie 1 z 5/.test(await page.getAttribute('[data-pg-stepno]', 'aria-label')) && !!(await page.$('.pg-media')) && !!(await page.$('.pg-listen')), t.slice(0, 400));
     const sizes = await page.$$eval('[data-pg-primary], [data-pg-nofind], [data-pg-busy], .pg-listen', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.right)]; }));
     ok(tag + '4 przyciski ≥ 44 px i w ekranie', sizes.length === 4 && sizes.every(([w, h, r]) => w >= 44 && h >= 44 && r <= vp.width + 1), JSON.stringify(sizes));
     ok(tag + 'jeden główny przycisk „Znalazłam sprzęt”', (await page.$$('#clive-player-inner .cs-btn-primary')).length === 1 && /Znalazłam sprzęt/.test(await page.$eval('[data-pg-primary]', (b) => b.innerText)));
