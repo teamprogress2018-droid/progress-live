@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
 
 const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=p0-sync';
 const results = [];
+const selected=id=>!process.env.P0_ONLY||process.env.P0_ONLY.split(',').includes(id);
 function rec(id, name, status, detail) {
   results.push({ id, name, status, detail: detail || '' });
   console.log((status === 'PASS' ? 'PASS ' : status === 'FAIL' ? 'FAIL ' : status === 'KNOWN_LIMIT' ? 'LIMIT' : 'SKIP ') + ' ' + id + ' ' + name + (detail ? ' — ' + detail : ''));
@@ -45,6 +46,22 @@ async function boot(page, { keepStorage, server, days } = {}) {
       if (window.__fail === 'denied') { const e = new Error('permission-denied'); e.code = 'permission-denied'; throw e; }
       if (window.__fail) return null;
       const s = load(); const copy = JSON.parse(JSON.stringify(o)); delete copy._fbId; s[col + '/' + o.id] = copy; save(s); return o;
+    };
+    // Atrapa transakcji: odczyt, odroczony commit, sprawdzenie wersji i ponowienie callbacku jak w Firestore.
+    window._runTransaction = async (_db, fn) => {
+      for(let attempt=0;attempt<5;attempt++){
+        const reads=new Map(),writes=[];
+        const tx={get:async ref=>{const snap=await window._getDoc(ref);reads.set(ref.col+'/'+ref.id,JSON.stringify(snap.exists()?snap.data():null));return snap;},set:(ref,obj,opts)=>{writes.push({key:ref.col+'/'+ref.id,obj:JSON.parse(JSON.stringify(obj)),merge:!!(opts&&opts.merge)});return tx;}};
+        const result=await fn(tx);if(!writes.length)return result;
+        if(window.__delay)await new Promise(r=>setTimeout(r,window.__delay));
+        if(window.__delayOnce){const d=window.__delayOnce;window.__delayOnce=0;await new Promise(r=>setTimeout(r,d));}
+        if(window.__fail==='denied'){const e=new Error('permission-denied');e.code='permission-denied';throw e;}
+        if(window.__fail){const e=new Error('unavailable');e.code='unavailable';throw e;}
+        const now=load();if([...reads].some(([key,v])=>JSON.stringify(now[key]||null)!==v))continue;
+        for(const w of writes){window.__writes++;now[w.key]=w.merge?{...(now[w.key]||{}),...w.obj}:w.obj;}
+        save(now);return result;
+      }
+      throw new Error('transaction-retry-limit');
     };
     window.__server = () => load();
     const today = todayYmd(); const wd = new Date().getDay();
@@ -113,6 +130,7 @@ async function newPage(ctx, errors) {
     return { ctx, page };
   };
   const run = async (id, name, fn) => {
+    if(!selected(id))return;
     let ctx;
     try { const f = await fresh(); ctx = f.ctx; await fn(f.ctx, f.page); }
     catch (e) { rec(id, name, 'FAIL', 'wyjątek testu: ' + (e && e.message || e).toString().slice(0, 200)); }
@@ -260,6 +278,7 @@ async function newPage(ctx, errors) {
   /* ---------- D. Dwa urządzenia ---------- */
   rec('D1', 'klientka i trener zapisują tę samą sesję', 'NOT_RUN', 'Trening Live trenera zapisuje własny dokument sesji (source trener/sala), nie dokument klientki — brak wspólnego zapisu do porównania w tym środowisku');
   async function twoDevices(id, name, staleOnly) {
+    if(!selected(id))return;
     let A, B;
     try {
       A = await fresh(); B = await fresh();
@@ -277,13 +296,40 @@ async function newPage(ctx, errors) {
       const s = await A.page.evaluate(() => Object.values(window.__server()).filter((x) => x.source === 'client'));
       const bSets = doneCount(Object.values(srvB).find((x) => x.source === 'client'));
       const final = s.length ? doneCount(s[0]) : 0;
-      const lost = final < bSets;
-      rec(id, name, lost ? 'KNOWN_LIMIT' : 'PASS', JSON.stringify({ bRestored, serwerPoB: bSets, serwerPoA: final, utraconeSerieB: Math.max(0, bSets - final) }));
+      const local=await A.page.evaluate(()=>({done:window._cw.exercises.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0),conflict:!!window._cw.syncConflict,txt:cwSyncStateText(window._cw),draft:JSON.parse(localStorage.getItem(cwDraftKey())||'null')}));
+      const sameServer=s.length===1&&JSON.stringify(s[0].exercises)===JSON.stringify(Object.values(srvB).find(x=>x.source==='client').exercises);
+      // D2: różne wyniki tej samej serii wymagają decyzji człowieka; obie wersje zostają nietknięte.
+      // D3: samo odświeżenie starego stanu nie może cofnąć bazy; stary telefon wczytuje nowe serie.
+      const panel=staleOnly?'':await A.page.evaluate(()=>{const e=document.querySelector('[data-cw-w03-conflict]');return e?e.textContent:'';});
+      const preserved=staleOnly?local.done===bSets&&!local.conflict:local.conflict&&local.done===2&&local.draft?.state?.exercises[0].sets[1].reps==='9'&&/Inne urządzenie/.test(local.txt)&&panel.includes('20 kg × 9')&&panel.includes(String(Object.values(srvB).find(x=>x.source==='client').exercises[0].sets[1].kg)+' kg × 8');
+      verdict(id,name,sameServer&&final===bSets&&preserved,JSON.stringify({bRestored,serwerPoB:bSets,serwerPoA:final,localDone:local.done,conflict:local.conflict,txt:local.txt}));
+      if(!staleOnly&&process.env.W03_SHOT_DIR){await A.page.evaluate(()=>{const d=document.querySelector('[data-cw-w03-conflict] details');if(d)d.open=true;});await A.page.screenshot({path:require('node:path').join(process.env.W03_SHOT_DIR,'W03-konflikt.png')});}
     } catch (e) { rec(id, name, 'FAIL', 'wyjątek testu: ' + String(e.message || e).slice(0, 200)); }
     finally { if (A) await A.ctx.close().catch(() => {}); if (B) await B.ctx.close().catch(() => {}); }
   }
   await twoDevices('D2', 'dwa telefony klientki: A offline, B dopisuje serie, A wysyła później', false);
   await twoDevices('D3', 'stara sesja na drugim urządzeniu wysyła starszy stan', true);
+  if(selected('D4')){
+    let A,B;try{
+      A=await fresh();B=await fresh();await boot(A.page);await start(A.page,0);await saveSet(A.page,10,20);await settle(A.page);
+      await goOffline(A.ctx,A.page,true);await saveSet(A.page,9,20);
+      const base=await A.page.evaluate(()=>window.__server());await boot(B.page,{server:base});await start(B.page,0);
+      await B.page.evaluate(()=>{window._cw.exIdx=1;window._cw.phase='exercise';cwRender();});await saveSet(B.page,7,18);await settle(B.page);
+      const fromB=await B.page.evaluate(()=>window.__server());await A.page.evaluate(s=>localStorage.setItem('__fakeFs',JSON.stringify(s)),fromB);
+      await goOffline(A.ctx,A.page,false);await settle(A.page);
+      const sr=await sessions(A.page),local=await localDone(A.page),conflict=await A.page.evaluate(()=>!!window._cw.syncConflict);
+      const values=sr[0]?.exercises.map(e=>e.sets.map(s=>s.reps));
+      verdict('D4','różne serie z dwóch telefonów są scalone bez duplikatów',sr.length===1&&JSON.stringify(values)===JSON.stringify([['10','9'],['7']])&&local===3&&!conflict,JSON.stringify({values,local,conflict}));
+    }catch(e){rec('D4','różne serie','FAIL',String(e));}finally{if(A)await A.ctx.close();if(B)await B.ctx.close();}
+  }
+  await run('D5','starszy zapis nie cofa zakończonego treningu',async(ctx,page)=>{
+    await boot(page);await start(page,0);await saveSet(page,10,20);await settle(page);
+    await page.evaluate(()=>{const s=window.__server();const k=Object.keys(s).find(k=>k.startsWith('sessions/'));s[k].status='completed';s[k].completedAt=new Date().toISOString();localStorage.setItem('__fakeFs',JSON.stringify(s));});
+    await page.evaluate(()=>cwQueuePersist(window._cw,'in_progress'));await settle(page);
+    const sr=await sessions(page);const local=await page.evaluate(()=>({status:window._cw.status,conflict:!!window._cw.syncConflict}));
+    verdict('D5','zakończony rekord pozostaje zakończony',sr.length===1&&sr[0].status==='completed'&&local.status==='completed'&&!local.conflict,JSON.stringify({remote:sr[0]?.status,local}));
+  });
+
 
   /* ---------- E. Długie i nietypowe ---------- */
   await run('E1', 'trening 40 serii z przerwami sieci co 10 serii', async (ctx, page) => {

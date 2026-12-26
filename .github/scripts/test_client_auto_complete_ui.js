@@ -3,6 +3,7 @@
 /** Trening zapisuje się jako zakończony OD RAZU po ostatniej serii — zamknięcie aplikacji na „Świetna robota!” niczego nie gubi.
  *  Atrapa Firestore w localStorage strony, dane syntetyczne. */
 const { chromium } = require('playwright');
+const fakeTransaction = require('./fixtures/fake-transaction.js');
 const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=autodone';
 let failed = 0;
 const ok = (n, c, x) => { console.log((c ? 'OK   ' : 'FAIL ') + n + (c || !x ? '' : ' — ' + x)); if (!c) failed++; };
@@ -10,6 +11,7 @@ const ok = (n, c, x) => { console.log((c ? 'OK   ' : 'FAIL ') + n + (c || !x ? '
 async function boot(page, { keepStorage, server, days } = {}) {
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
   await page.route('https://drive.google.com/**', (r) => r.abort());
+  await page.addInitScript(fakeTransaction);
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(400);
   await page.evaluate(({ keep, server, days }) => {

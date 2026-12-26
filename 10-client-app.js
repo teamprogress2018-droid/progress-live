@@ -1348,11 +1348,18 @@ function cwBuildRecord(cw,status){
     issues:(cw.issues||[]).slice(),feedback:Math.max(0,Math.min(5,Number(cw.feel)||0)),difficulty:Number(cw.rating)||0,note:cw.note||'',confirmedSets:total
   });
 }
+function cwW03Own(cw){
+  if(!cw||!window._uid||!window._clientId||!window._trainerId)return false;
+  const owner={uid:window._uid,clientId:window._clientId,trainerId:window._trainerId};
+  if(cw._w03Owner&&Object.keys(owner).some(k=>cw._w03Owner[k]!==owner[k]))return false;
+  if(cw._w03Base&&(cw._w03Base.clientId!==owner.clientId||cw._w03Base.trainerId!==owner.trainerId))return false;
+  cw._w03Owner=owner;return true;
+}
 function cwWriteLocal(cw,preserveSyncState){
-  if(!cw)return false;
+  if(!cwW03Own(cw))return false;
   // P0: odłożony szkic innego treningu (wysyłany z cwFlushParked) nie może nadpisać bieżącego szkicu w telefonie.
   if(cw._parked)return true;
-  if(!preserveSyncState)cw.syncState='local';
+  if(!preserveSyncState)cw.syncState=cw.syncConflict?'error':'local';
   try{
     if(!window.localStorage)throw new Error('local-storage-unavailable');
     // Przerwa w toku: zapisujemy jej koniec (albo pozostały czas pauzy), żeby po ponownym otwarciu aplikacji wróciła z właściwym czasem.
@@ -1389,34 +1396,176 @@ function cwFindResumable(planId,dayIdx){
 }
 function cwSyncStateText(cw){
   // Kolejność: najpierw błąd zapisu w telefonie, potem trwała odmowa serwera — dopiero potem „czeka na sieć”.
+  if(cw&&cw.syncConflict)return cw.syncConflictSaved===false?'Konflikt zapisu; brak potwierdzonej kopii w telefonie. Nie zamykaj aplikacji, daj znać trenerowi.':'Inne urządzenie ma inny zapis. Twoje serie pozostają w telefonie; niczego nie nadpisano. Porównaj z trenerem.';
   if(cw&&cw.syncState==='error')return'Nie potwierdzono zapisu';
   if(cw&&cw.syncDenied)return'Serwer nie przyjął zapisu — trening zostaje w telefonie. Daj znać trenerowi.';
   if(cw&&cw.syncState==='local')return'Zapisano w telefonie ✓ · oczekuje na synchronizację, wyśle się samo';
   return'Zsynchronizowano';
 }
+/* W03: porównanie trzech wersji (ostatni potwierdzony stan telefonu, lokalny zapis,
+ * aktualny stan serwera). Transakcja odczytuje i zapisuje TEN SAM dokument atomowo.
+ * Bez zmiany schematu Firestore; kopia bazowa i konflikt są wyłącznie w szkicu telefonu. */
+const CW_W03_FIELDS=['exercises','issues','feedback','difficulty','note','status','completedAt'];
+const CW_W03_ID=['id','trainerId','clientId','source','planId','dayIdx','date','time','type','createdAt','startedAt','planSnapshot'];
+function cwW03Same(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const ak=Object.keys(a),bk=Object.keys(b);
+  return ak.length===bk.length&&ak.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&cwW03Same(a[k],b[k]));
+}
+function cwW03SameData(a,b){return !!a&&!!b&&CW_W03_FIELDS.every(k=>cwW03Same(a[k],b[k]));}
+function cwW03Conflict(remote){const e=clientTenantError('client-workout-conflict');e.remote=remote?cwCopy(remote):null;return e;}
+function cwW03VerifyIdentity(local,remote){
+  if(!remote||local.source!=='client'||remote.source!=='client'||!CW_W03_ID.every(k=>cwW03Same(local[k],remote[k])))throw clientTenantError('client-write-conflict');
+}
+function cwW03Pick(b,l,r,remote){
+  if(cwW03Same(l,r)||cwW03Same(r,b))return l;
+  if(cwW03Same(l,b))return r;
+  throw cwW03Conflict(remote);
+}
+function cwW03SetKey(s){return s&&s.setNo!=null&&String(s.setNo).trim()!==''?JSON.stringify([String(s.setNo),s.kind||'work']):'';}
+function cwW03SetMap(arr,remote){
+  const out=new Map();
+  for(const s of arr||[]){const k=cwW03SetKey(s);if(!k||out.has(k))throw cwW03Conflict(remote);out.set(k,s);}
+  return out;
+}
+function cwW03MergeSets(b,l,r,planned,remote){
+  const bm=cwW03SetMap(b,remote),lm=cwW03SetMap(l,remote),rm=cwW03SetMap(r,remote);
+  const order=[...(planned||[]).map(cwW03SetKey),...rm.keys(),...lm.keys(),...bm.keys()];
+  const result=[];
+  for(const k of new Set(order.filter(Boolean))){const s=cwW03Pick(bm.get(k),lm.get(k),rm.get(k),remote);if(s!==undefined)result.push(s);}
+  return result;
+}
+function cwW03MergeExercises(base,local,remote){
+  const b=base.exercises,l=local.exercises,r=remote.exercises;
+  if(cwW03Same(l,b))return r;
+  if(cwW03Same(r,b)||cwW03Same(l,r))return l;
+  if(!Array.isArray(b)||!Array.isArray(l)||!Array.isArray(r)||b.length!==l.length||b.length!==r.length)throw cwW03Conflict(remote);
+  return b.map((be,i)=>{
+    const le=l[i],re=r[i];if(cwW03Same(le,be))return re;if(cwW03Same(re,be)||cwW03Same(le,re))return le;
+    if(!be||!le||!re)throw cwW03Conflict(remote);
+    // Nie mieszaj wyników różnych wariantów ćwiczenia, planu ani pominiętych stanowisk.
+    const meta=e=>Object.fromEntries(Object.entries(e).filter(([k])=>k!=='sets'));
+    if(!cwW03Same(meta(be),meta(le))||!cwW03Same(meta(be),meta(re)))throw cwW03Conflict(remote);
+    return {...le,sets:cwW03MergeSets(be.sets,le.sets,re.sets,be.plannedSets,remote)};
+  });
+}
+function cwW03Resolve(base,local,remote){
+  if(!remote){if(base)throw cwW03Conflict(null);return local;}
+  cwW03VerifyIdentity(local,remote);
+  // Utracone potwierdzenie: ponowny zapis identycznych wyników niczego nie zmienia.
+  if(cwW03SameData(local,remote))return remote;
+  if(!base)throw cwW03Conflict(remote);
+  cwW03VerifyIdentity(base,remote);
+  if(cwW03SameData(base,remote))return {...remote,...local,duration:Math.max(Number(remote.duration)||0,Number(local.duration)||0)};
+  if(cwW03SameData(base,local))return remote; // Nie nadpisuj nowszego treningu samym ponowieniem synchronizacji.
+  // Zmiana statusu zakończonego treningu na drugim telefonie i jednoczesna edycja serii: decyzja człowieka.
+  const terminal=s=>s==='completed'||s==='partial';
+  if((terminal(remote.status)&&remote.status!==base.status&&!cwW03Same(local.exercises,base.exercises))||
+    (terminal(local.status)&&local.status!==base.status&&!cwW03Same(remote.exercises,base.exercises)))throw cwW03Conflict(remote);
+  const next={...remote,...local,exercises:cwW03MergeExercises(base,local,remote)};
+  for(const k of CW_W03_FIELDS.filter(k=>k!=='exercises')){
+    const v=cwW03Pick(base[k],local[k],remote[k],remote);if(v===undefined)delete next[k];else next[k]=v;
+  }
+  next.confirmedSets=next.exercises.reduce((n,e)=>n+(e.sets||[]).length,0);
+  next.volume=Math.round(typeof exerciseSetVolumeKg==='function'?exerciseSetVolumeKg(next.exercises.map(e=>({...e,sets:(e.sets||[]).map(s=>({...s,done:true}))}))):0);
+  next.duration=Math.max(Number(local.duration)||0,Number(remote.duration)||0);
+  return next;
+}
+async function cwW03Write(cw,entry,session){
+  requireClientTenantSession(session);
+  if(!window._db||typeof window._doc!=='function')return null;
+  // Starsze ATRAPY UI nie uruchamiają SDK. Rzeczywista aplikacja nie może przejść na nieatomowy zapis.
+  if(typeof window._runTransaction!=='function'){
+    if(window._db.fixture||Object.getPrototypeOf(window._db)===Object.prototype&&typeof window._setDoc!=='function')return clientConfirmWrite('sessions',entry,session,['exercises','volume','duration','updatedAt','status','issues','feedback','difficulty','note','confirmedSets','completedAt']);
+    throw clientTenantError('client-workout-transaction-unavailable');
+  }
+  const ref=window._doc(window._db,'sessions',entry.id),base=cw._w03Base||null;
+  let missingReadDenied=false;
+  try{
+    const saved=await window._runTransaction(window._db,async tx=>{
+      missingReadDenied=false;requireClientTenantSession(session);
+      let snap;try{snap=await tx.get(ref);}catch(e){missingReadDenied=e.code==='permission-denied'||e.code==='firestore/permission-denied';throw e;}
+      requireClientTenantSession(session);
+      const remote=snap.exists()?snap.data():null;
+      const next=cwW03Resolve(base,entry,remote);
+      if(next!==remote){const payload={...next};delete payload._fbId;tx.set(ref,payload,{merge:true});}
+      return {...next,_fbId:entry.id};
+    });
+    requireClientTenantSession(session);return saved;
+  }catch(e){
+    // Obecne reguły nie pozwalają klientowi odczytać nieistniejącego rekordu. Wyłącznie PIERWSZY zapis
+    // nowego, losowego ID (nieznanego innemu urządzeniu) używa dotychczasowej ścieżki tworzenia.
+    // Wznowienie / utrata potwierdzenia po istniejącym zapisie zawsze wraca do transakcji.
+    const known=(window.SE||[]).some(s=>s.id===entry.id);
+    if(missingReadDenied&&!base&&!cw._restoredRemote&&cw._w03Fresh!==false&&!known){
+      requireClientTenantSession(session);
+      return clientConfirmWrite('sessions',entry,session,[]);
+    }
+    throw e;
+  }
+}
+/* Po sukcesie transakcji wczytaj dodatkowe potwierdzone serie bez zgadywania wariantu ruchu.
+ * Jeśli w międzyczasie klientka wpisuje dane, pozostaw szkic i nie udawaj synchronizacji. */
+function cwW03Adopt(cw,sent,saved){
+  if(cwW03SameData(sent,saved))return true;
+  if(cw.editSet||(typeof cwDirtySets==='function'&&cwDirtySets(cw).length))return false;
+  const ex=cw.exercises||[],re=saved.exercises||[];
+  if(ex.length!==re.length)return false;
+  // Najpierw pełna weryfikacja; w razie błędu nie zmieniaj żadnego pola lokalnego.
+  for(let i=0;i<ex.length;i++){
+    if(!re[i]||ex[i].name!==re[i].name||!Array.isArray(re[i].sets))return false;
+    const keys=new Set((ex[i].sets||[]).map(cwW03SetKey));
+    if(re[i].sets.some(s=>!keys.has(cwW03SetKey(s))))return false;
+  }
+  for(let i=0;i<ex.length;i++){
+    const done=new Map((re[i].sets||[]).map(s=>[cwW03SetKey(s),s]));
+    for(const st of ex[i].sets||[]){const v=done.get(cwW03SetKey(st));st.done=!!v;if(v){st.kg=v.kg;st.reps=v.reps;st.rir=v.rir||'';st.rirReported=!!v.rirReported;}}
+    ex[i].skipped=!!re[i].skipped;ex[i].skipReason=re[i].skipReason||'';if(re[i].effort)ex[i].effort=re[i].effort;
+  }
+  cw.status=saved.status||cw.status;cw.issues=cwCopy(saved.issues||[]);cw.feel=saved.feedback||0;cw.rating=saved.difficulty||0;cw.note=saved.note||'';
+  if(saved.completedAt)cw.completedAt=saved.completedAt;
+  if(['completed','partial'].includes(cw.status)){cw.phase='finish';cw.autoDone=false;cw.restLeft=0;if(window._cw===cw)cwClearTimers();}
+  else{const next=ex.findIndex(e=>!e.skipped&&(e.sets||[]).some(s=>!s.done));if(next>=0)cw.exIdx=next;}
+  return true;
+}
+
 async function cwPersist(cw,status){
-  if(!cw||!window._clientAppMode)return false;
+  if(!cw||!window._clientAppMode||!cwW03Own(cw))return false;
   const localSaved=cwWriteLocal(cw);
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;
   try{
     const session=captureClientTenantSession();requireClientTenantSession(session);
     const record=cwBuildRecord(cw,status||cw.status||'in_progress');
     const rev=cw._rev|0;
-    const saved=await clientConfirmWrite('sessions',record,session,['exercises','volume','duration','updatedAt','status','issues','feedback','difficulty','note','confirmedSets','completedAt']);
+    const saved=await cwW03Write(cw,record,session);
     requireClientTenantSession(session);
     if(!saved)return false;
     // Odpowiedź serwera dotyczy stanu SPRZED wysyłki. Gdy w tym czasie klient zakończył trening albo zapisał kolejną serię,
     // spóźnione potwierdzenie nie może cofnąć statusu na „w toku” ani udawać, że nowsze serie są już wysłane (Piotr 26.12).
     if(!cw.status)cw.status=record.status;
-    if((cw._rev|0)===rev)cw.syncState='synced';
-    cw.syncDenied=false;
+    cw._w03Fresh=false;cw.syncDenied=false;
+    const latest=(cw._rev|0)===rev;
+    if(latest&&!cwW03Adopt(cw,record,saved)){
+      // Serwer chroniony, ale w telefonie mogą być nowsze/niezatwierdzone pola. Zostaw całą kopię.
+      cw._w03Base=cwCopy(record);cw.syncConflict=true;cw.syncConflictSaved=localSaved;cw._w03Conflict={remote:cwCopy(saved),local:cwCopy(cwBuildRecord(cw,cw.status))};cw.syncState='error';cwWriteLocal(cw,true);
+      if(window._cw===cw&&typeof cwRender==='function')cwRender();return false;
+    }
+    // Jeśli podczas transakcji użytkownik dopisał serię, nowy stan opiera się na wysłanej wersji.
+    cw._w03Base=cwCopy(latest?saved:record);cw.syncConflict=false;delete cw.syncConflictSaved;delete cw._w03Conflict;
+    if(latest)cw.syncState='synced';
     window.SE=window.SE||[];
-    const old=window.SE.find(s=>s.id===record.id);
-    if(old)Object.assign(old,record);else window.SE.push(record);
+    const old=window.SE.find(s=>s.id===saved.id);
+    if(old)Object.assign(old,saved);else window.SE.push(saved);
     cwWriteLocal(cw,true);
+    if(latest&&window._cw===cw&&!cwW03SameData(record,saved)&&typeof cwRender==='function')cwRender();
     return true;
   }catch(e){
     if(!localSaved)cw.syncState='error';
+    if(e&&e.code==='client-workout-conflict'){
+      cw.syncConflict=true;cw.syncConflictSaved=localSaved;cw._w03Conflict={remote:e.remote||null};cw.syncState='error';cwWriteLocal(cw,true);
+      if(window._cw===cw&&typeof cwRender==='function')cwRender();return false;
+    }
     // W02 (z #621): trwała odmowa (reguły / konflikt dokumentu) nie może udawać „wyśle się samo” — nie wyśle się nigdy.
     if(cwIsDenied(e)){cw.syncDenied=true;cwWriteLocal(cw,true);}
     return false;
@@ -1427,7 +1576,7 @@ function cwIsDenied(e){
   return c==='permission-denied'||c==='firestore/permission-denied'||c==='client-write-conflict';
 }
 function cwQueuePersist(cw,status){
-  if(!cw)return Promise.resolve(false);
+  if(!cwW03Own(cw))return Promise.resolve(false);
   cw.status=status||cw.status||'in_progress';cw._rev=(cw._rev|0)+1;cwWriteLocal(cw);
   cw.syncQueue=(cw.syncQueue||Promise.resolve()).catch(()=>false).then(()=>cwPersist(cw,cw.status));
   return cw.syncQueue;
@@ -1488,9 +1637,17 @@ function cwFlushParked(){
         // Wznowiona w międzyczasie (cwOpen zabrał ją z odłożonych) — wysyła ją już bieżący trening.
         try{if(localStorage.getItem(p.key)==null)continue;}catch(e){}
         const st={...p.state,active:false,syncQueue:Promise.resolve(),_parked:true};
+        // Jeżeli klientka wznowi ten sam szkic w czasie transakcji, jej kolejka czeka poniżej na flush.
+        // Przekazujemy potwierdzoną kopię wyjściową, nie wersję zmodyfikowaną przez obce urządzenie.
+        if(!cwW03Own(st))continue;
+        const parkedSent=cwBuildRecord(st,st.status||'in_progress');
         window._cwFlushingId=st.sessionId;
         const ok=await cwPersist(st,st.status||'in_progress').catch(()=>false);
+        if(ok&&window._cw&&window._cw.sessionId===st.sessionId&&cwW03Own(window._cw)){
+          window._cw._w03Base=cwCopy(parkedSent);window._cw._w03Fresh=false;cwWriteLocal(window._cw,true);
+        }
         window._cwFlushingId=null;
+        if(!ok&&st.syncConflict){try{if(localStorage.getItem(p.key)!=null)localStorage.setItem(p.key,JSON.stringify({version:2,state:{...p.state,syncConflict:true,syncConflictSaved:true,syncState:'error',_w03Conflict:st._w03Conflict}}));}catch(e){}}
         if(ok){
           try{localStorage.removeItem(p.key);}catch(e){}sent++;
           // Zakończony sam po ostatniej serii i odłożony: informacja dla trenera jak w cwFlushLocal.
@@ -1518,7 +1675,21 @@ async function cwHealStuck(){
     try{
       const session=captureClientTenantSession();requireClientTenantSession(session);
       const next=Object.assign({},r,{status:todo.length<ex.length?'partial':'completed',completedAt:r.completedAt||r.updatedAt||new Date().toISOString()});
-      if(await clientConfirmWrite('sessions',next,session,['status','completedAt'])){requireClientTenantSession(session);r.status=next.status;r.completedAt=next.completedAt;n++;}
+      let saved;
+      if(typeof window._runTransaction==='function'){
+        const ref=window._doc(window._db,'sessions',r.id);
+        saved=await window._runTransaction(window._db,async tx=>{
+          requireClientTenantSession(session);const snap=await tx.get(ref);requireClientTenantSession(session);
+          if(!snap.exists())return null;const fresh=snap.data();cwW03VerifyIdentity(r,fresh);
+          // Ponownie sprawdź stan w transakcji; nie zapisuj starej tablicy serii ani nie domykaj zmienionego treningu.
+          if(fresh.status!=='in_progress'||!cwW03Same(r.exercises,fresh.exercises))return null;
+          const patch={status:next.status,completedAt:fresh.completedAt||fresh.updatedAt||next.completedAt};
+          tx.set(ref,patch,{merge:true});return {...fresh,...patch};
+        });
+      }else if(window._db&&(window._db.fixture||Object.getPrototypeOf(window._db)===Object.prototype&&typeof window._setDoc!=='function')){
+        saved=await clientConfirmWrite('sessions',next,session,['status','completedAt']);
+      }
+      if(saved){requireClientTenantSession(session);Object.assign(r,saved);n++;}
     }catch(e){/* następna próba przy kolejnym otwarciu */}
   }
   if(n&&!window._cw&&!window._cwDone&&typeof renderClientLive==='function')renderClientLive();
@@ -1652,7 +1823,7 @@ function cwOpen(planId,dayIdx){
       cached=cwReadLocal()?.state;
     }
   }
-  if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&['completed','partial'].includes(cached.status)){
+  if(cached&&cached.planId===planId&&Number(cached.dayIdx)===Number(dayIdx)&&['completed','partial'].includes(cached.status)&&!cached.syncConflict){
     if(typeof notify==='function')notify('Ten trening jest zapisany na urządzeniu i czeka na synchronizację');
     return;
   }
@@ -1675,7 +1846,7 @@ function cwOpen(planId,dayIdx){
     const remote=(window.SE||[]).find(r=>cwRemoteResumable(r)&&r.clientId===window._clientId
       &&r.planId===planId&&Number(r.dayIdx)===Number(dayIdx)&&String(r.date||'')>=cwDaysAgo(1));
     window._cw={
-      active:true,phase:'overview',status:'in_progress',sessionId:newId('s'),
+      active:true,phase:'overview',status:'in_progress',sessionId:newId('s'),_w03Fresh:true,
       planId,dayIdx,dayName:typeof capDayLabel==='function'?capDayLabel(day,dayIdx):('Dzień '+(dayIdx+1)),
       planName:plan.name||'Plan',exercises,planSnapshot:cwPlanSnapshot(exercises),
       exIdx:0,restLeft:0,rating:0,note:'',issues:[],date:todayYmd(),
@@ -1697,7 +1868,7 @@ function cwDaysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return typeof 
 function cwRestoreRemote(cw,r){
   try{
     cw.date=r.date||cw.date;cw.time=r.time||cw.time;cw.createdAt=r.createdAt||cw.createdAt;cw.startedAtIso=r.startedAt||cw.startedAtIso;
-    cw.issues=Array.isArray(r.issues)?r.issues.slice():[];cw.syncState='synced';cw._restoredRemote=true;
+    cw.issues=Array.isArray(r.issues)?r.issues.slice():[];cw.syncState='synced';cw._restoredRemote=true;cw._w03Fresh=false;cw._w03Base=cwCopy(r);
     const snap=r.planSnapshot||{};
     // planSnapshot jest niezmienny w regułach — bierzemy dokładnie ten z bazy.
     if(Array.isArray(snap.exercises))cw.planSnapshot=snap.exercises;
@@ -2175,12 +2346,27 @@ function cwToggleVideo(){
 window.cwToggleVideo=cwToggleVideo;
 
 /** Render + dolny panel (wyjście, pominięcie, menu) na każdym etapie treningu. */
+// Konflikt pokazuje obie wersje wyłącznie do odczytu na koncie klienta. Bez automatycznego wyboru ani usuwania.
+function cwW03ConflictPanel(cw){
+  if(!cw||!cw.syncConflict)return '';
+  const local=cwLoggedExercises(cw),remote=cw._w03Conflict?.remote?.exercises||[],rows=[];
+  const fmt=s=>s?String(s.kg||'—')+' kg × '+String(s.reps||'—'):'brak serii';
+  for(let i=0;i<Math.max(local.length,remote.length);i++){
+    const a=local[i]||{},b=remote[i]||{};
+    const label=a.name===b.name?a.name:((a.name||'—')+' / '+(b.name||'—'));
+    const am=new Map((a.sets||[]).map(st=>[cwW03SetKey(st),st])),bm=new Map((b.sets||[]).map(st=>[cwW03SetKey(st),st]));
+    for(const k of new Set([...am.keys(),...bm.keys()])){const x=am.get(k),y=bm.get(k);if(cwW03Same(x,y)&&a.name===b.name)continue;
+      rows.push('<li><b>'+escHtml(label)+' · Seria '+escHtml(String((x||y)?.setNo||'—'))+'</b><br>Ten telefon: '+escHtml(fmt(x))+'<br>Serwer: '+escHtml(fmt(y))+'</li>');}
+  }
+  return '<aside class="cw-sync-state is-error" data-cw-w03-conflict role="status" aria-live="polite" style="display:block;flex:none;text-align:left;box-sizing:border-box;width:auto;max-width:100%;max-height:32vh;overflow:auto;background:#fff3dc;color:#8b2f09;border:1px solid #d6a35c;border-radius:12px;margin:8px 0;padding:12px;font-size:13px;line-height:1.35"><b>⚠ Zapis wymaga porównania</b><p style="margin:6px 0">'+escHtml(cwSyncStateText(cw))+'</p>'+(rows.length?'<details><summary style="min-height:44px;display:list-item;padding:8px 0;cursor:pointer;font-weight:700">Pokaż różnice w seriach</summary><ul style="padding-left:20px;margin:4px 0">'+rows.join('')+'</ul></details>':'')+'</aside>';
+}
 function cwRender(){
   // Okienko z filmem (client-pip.js) idzie za bieżącym ćwiczeniem — przed rysowaniem, żeby ramka znała stan.
   if(typeof csPipSync==='function')try{csPipSync();}catch(e){}
   cwRenderBase();
   const el=document.getElementById('clive-player-inner');const cw=window._cw;
   if(!el||!cw)return;
+  if(cw.syncConflict&&!el.querySelector('[data-cw-w03-conflict]')){const host=el.querySelector('.cs-ex-body,.cw-rest,.cs-finish-ask,.cs-finish')||el;host.insertAdjacentHTML('afterbegin',cwW03ConflictPanel(cw));}
   if(cw.sheet&&!el.querySelector('.cs-sheet-wrap')&&typeof csSheetHTML==='function')el.insertAdjacentHTML('beforeend',csSheetHTML(cw));
   if(cw.phase==='exercise'&&typeof csExFit==='function'){try{csExFit();}catch(e){}requestAnimationFrame(()=>{try{csExFit();}catch(e){}});}
   try{cwAutoComplete(cw);}catch(e){}
@@ -2368,6 +2554,9 @@ async function cwFinish(force){
     // Progress Lab A06-04: przy słabym zasięgu zapis potrafi wisieć bez końca — po CW_FINISH_WAIT_MS kończymy ścieżką
     // „zapisano na urządzeniu” (szkic zostaje w telefonie, zapis dokończy się w tle albo przy następnym starcie).
     const saved=await Promise.race([cwQueuePersist(cw,cw.status),new Promise(r=>setTimeout(()=>r(false),window.CW_FINISH_WAIT_MS||4500))]);
+    if(!saved&&cw.syncConflict){
+      if(typeof notify==='function')notify(cwSyncStateText(cw));cwRender();return false;
+    }
     if(!saved&&cw.syncState==='error'){
       if(typeof notify==='function')notify('Nie udało się potwierdzić zapisu. Trening pozostaje otwarty — sprawdź połączenie i spróbuj ponownie.');
       cwRender();
