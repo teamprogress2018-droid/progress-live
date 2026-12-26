@@ -299,6 +299,8 @@
       cw.pg[idx]=st;
     }
     if(st==='done')return '';
+    // Trening zaczęty przed zmianą kroków (aktualizacja, przełącznik trenera): krok, którego już nie ma → pierwszy dostępny.
+    const have=pgStepsOf(cw,idx,g);if(have.indexOf(st)<0)st=cw.pg[idx]=have[0];
     // Krok „Przygotuj się” z prowadzenia (coach-guide.js) jest tu zastąpiony stanowiskiem z przewodnika.
     cw.cgPrep=cw.cgPrep||{};cw.cgPrep[idx]=1;
     return st;
@@ -467,6 +469,7 @@
     }else{
       const tips=pgSentences(g.technique).concat(g.errors?[pgFirst(g.errors)]:[]);
       extra=`<div class="pg-tiles" data-pg-dose aria-label="${esc(pgDoseText(ex))}">${tile('sets','Serie',String(plan.sets))}${tile('reps','Powtórzenia',plan.reps)}${tile('load','Ciężar',plan.kg)}</div>
+        ${steps.length===1&&g.setup&&!(g.auto&&!(g.cueLines&&g.cueLines.setup))?`<p class="pg-note" data-pg-start><b>Na start:</b> ${esc(g.setup)}</p>`:''}
         <ul class="pg-tips" data-pg-tech>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}<li class="is-pain">Jeśli pojawi się ból — przerwij ćwiczenie.</li></ul>
         ${g.breath?`<p class="pg-note pg-breath" data-pg-breath><b>Oddychanie:</b> ${esc(g.breath)}</p>`:''}
         ${g.errors&&pgSentences(g.errors).length>1?`<p class="pg-note pg-errors" data-pg-errors><b>Unikaj:</b> ${esc(pgSentences(g.errors).slice(1).join(' '))}</p>`:''}
@@ -513,11 +516,11 @@
     return `<div class="cs-ex pg-step" data-pg-step="${esc(st)}">
       <div class="cs-ex-top pg-top">
         <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${icon('back',24)}</button>
-<p class="pg-brand"><b>PROGRESS <em>LIVE</em></b><span data-pg-stepno aria-label="Krok ${no} z ${of}, ćwiczenie ${cw.exIdx+1} z ${n}">Krok ${no} z ${of}</span></p>
+<p class="pg-brand"><b>PROGRESS <em>LIVE</em></b><span data-pg-stepno aria-label="${of>1?`Krok ${no} z ${of}, ćwiczenie`:'Ćwiczenie'} ${cw.exIdx+1} z ${n}">${of>1?`Krok ${no} z ${of}`:`Ćwiczenie ${cw.exIdx+1} z ${n}`}</span></p>
         ${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}
         <button type="button" class="cs-help-btn" data-cs-help aria-label="Pomoc i opcje" onclick="cwMenu()">?</button>
       </div>
-      <div class="pg-prog"><div class="pg-bars" aria-hidden="true">${steps.map((x,i)=>`<span class="${i<no?'is-on':''}"></span>`).join('')}</div></div>
+      ${of>1?`<div class="pg-prog"><div class="pg-bars" aria-hidden="true">${steps.map((x,i)=>`<span class="${i<no?'is-on':''}"></span>`).join('')}</div></div>`:''}
       <div class="cs-ex-scroll pg-scroll" data-pg-swipe><div class="cs-ex-body">
         <section class="pg-card" aria-labelledby="pg-h">
           <h3 class="pg-h" id="pg-h">${esc(pgTitle(st,g))}</h3>
@@ -536,6 +539,9 @@
   function pgStepsOf(cw,idx,g){
     const ex=cw.exercises[idx];const mode=pgPref();
     if(mode==='one'||(mode==='auto'&&pgKnown(ex.name)))return ['one'];
+    // Wolny ciężar, taśma, masa ciała: nie ma czego szukać ani ustawiać — od razu „Tak wykonaj ćwiczenie” (Piotr 26.12).
+    // Przewodnik napisany przez trenera w Guide Studio zostaje taki, jaki jest.
+    if(g.builtin&&!pgIsMachine(g))return ['technique'];
     const list=[];if(g.find&&(typeof csMenuShows!=='function'||csMenuShows('find')))list.push('find');if(g.setup)list.push('setup');list.push('technique');
     return list;
   }
