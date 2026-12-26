@@ -8,7 +8,9 @@ const fs=require('fs'),path=require('path'),os=require('os');
  const shots=process.env.LIVE_READABLE_SHOT_DIR||path.join(os.tmpdir(),'live-readable');
  fs.mkdirSync(shots,{recursive:true});
  try{
-  const page=await browser.newPage();
+  // Bez service workera: od wersji 182 pośredniczy w pobieraniu SDK Firebase, więc omijałby blokadę z page.route
+  // przy kolejnych wczytaniach — prawdziwe Firebase chowało wtedy ekran trenera (brak zalogowanego).
+  const page=await browser.newPage({serviceWorkers:'block'});
   for(const [width,height] of [[1366,768],[1024,768],[390,844]]){
    await page.setViewportSize({width,height});
    await page.route('https://www.gstatic.com/firebasejs/**', route => route.abort());
