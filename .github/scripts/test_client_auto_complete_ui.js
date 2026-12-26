@@ -150,6 +150,30 @@ async function newPage(ctx, errors) {
       t = await view((d) => [S('b', 0, 'completed', d, T(d, '00:10'), 6), S('a', 1, 'in_progress', d, T(d, '01:00'), 3)]);
       ok('nowy trening zaczęty po zakończonym dalej da się kontynuować, z prawdziwym postępem', /Kontynuuj trening/.test(t) && /1 z 2/.test(t), t);
     }
+    {
+    const ctx26 = await browser.newContext({ viewport: { width: 390, height: 844 } }); const page = await ctx26.newPage(); page.on('pageerror', (e) => errors.push(e.message));
+    // 26.12: spóźnione potwierdzenie wcześniejszej serii cofało zakończony trening na „w toku” (serie klikane jedna po drugiej).
+    for (const delay of [30, 500]) {
+      await boot(page); await page.evaluate((d) => { window.__delay = d; csStart('p1', 0); cwStartFlow(); }, delay);
+      const r = await page.evaluate(async (d) => {
+        const w = (ms) => new Promise((x) => setTimeout(x, ms)); if (window._cw.phase === 'warmup') cwBegin(); const cw = window._cw;
+        for (let e = 0; e < cw.exercises.length; e++) for (let i = 0; i < cw.exercises[e].sets.length; i++) { cw.exIdx = e; cw.phase = 'exercise'; if (cw.pg) cw.pg[e] = 'done'; Object.assign(cw.exercises[e].sets[i], { kg: '20', reps: '10' }); cw._tapLockUntil = 0; try { window._cwTapLockUntil = 0; } catch (x) {} cwSaveSet(i); await w(20); }
+        cwRender(); const local = cw.status; cwClose(true); await w(d * 9 + 700); return { local, server: Object.values(window.__server()).filter((x) => x.source === 'client').map((x) => x.status + '/' + x.confirmedSets) };
+      }, delay);
+      ok('szybkie serie, potwierdzenie po ' + delay + ' ms: na serwerze „ukończony” z kompletem serii', r.local === 'completed' && r.server.join() === 'completed/6', JSON.stringify(r));
+    }
+    {
+      await boot(page);
+      const r = await page.evaluate(async () => {
+        const d = todayYmd(); const set = { kg: '20', reps: '10', confirmed: true }; const mk = (id, n, x) => Object.assign({ id, clientId: 'c1', trainerId: 'p0-trainer', source: 'client', planId: 'p1', dayIdx: 0, date: d, status: 'in_progress', updatedAt: d + 'T08:00:00.000Z', confirmedSets: n, exercises: [{ name: 'Przysiad', plannedSets: [1, 2, 3], sets: Array(n).fill(set) }] }, x || {});
+        const rows = [mk('pelny', 3), mk('czesc', 2), mk('obcy', 3, { clientId: 'c2' }), mk('stary', 3, { date: '2020-01-01' })];
+        const fs = {}; rows.forEach((x) => { fs['sessions/' + x.id] = x; }); localStorage.setItem('__fakeFs', JSON.stringify(fs)); window.SE = rows; localStorage.removeItem(cwDraftKey());
+        await cwHealStuck(); const s = window.__server(); return { st: rows.map((x) => s['sessions/' + x.id].status).join(), at: s['sessions/pelny'].completedAt, sets: s['sessions/pelny'].exercises[0].sets.length };
+      });
+      ok('utknięty trening z kompletem serii domyka się sam; niepełny, cudzy i stary — bez zmian', r.st === 'completed,in_progress,in_progress,in_progress' && /T08:00/.test(r.at) && r.sets === 3, JSON.stringify(r));
+    }
+    await ctx26.close();
+    }
     ok('bez błędów JS', !errors.length, errors.join(' | '));
   } finally { await browser.close(); }
   process.exit(failed ? 1 : 0);
