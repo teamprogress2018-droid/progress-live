@@ -199,3 +199,11 @@
 .pg-step[data-pg-step="technique"] .pg-card .pg-subt { font-size: .875rem; }
 @media (max-width: 374px) { .pg-step[data-pg-step="technique"]:not(.pg-one) .pg-h { font-size: 1.1875rem; } }
 .pg-step .pg-lens { aspect-ratio: 1; }
+
+/* Podpis tylko dla lokalnej grafiki zapasowej, nie drugi blok ani nie film. */
+.cs-video-frame{position:relative;}
+.pg-series-caption{position:absolute;top:5px;left:8px;max-width:calc(100% - 16px);background:#151515e8;color:white;border-radius:4px;padding:2px 6px;font-size:11px;line-height:1.2;pointer-events:none;z-index:1;}
+.pg-series-caption[hidden],.cs-a-video.no-media .pg-series-caption,.cs-a-video.cg-novid .pg-series-caption{display:none!important;}
+
+/* Nie przycinaj maszyny ani pozycji START/KONIEC. Zdjęcia trenera i filmy bez zmian. */
+.cs-a-video .cs-video-frame img[data-pg-illustration]{object-fit:contain!important;object-position:center!important;background:#0f0f11;}

@@ -237,11 +237,11 @@
    *  Grafika maszyny tylko z listy PG_EQUIPMENT bez uwagi `check` (te trener musi najpierw sprawdzić). */
   const CG_EQ_TEXT={'Własna masa':'Bez maszyny — ćwiczysz z ciężarem własnego ciała.','Hantle':'Hantle','Sztanga':'Sztanga','Kettlebell':'Kettlebell','Wyciąg':'Wyciąg','Maszyna':'Maszyna','Taśmy':'Taśma oporowa','Guma oporowa':'Taśma oporowa'};
   function cgPrepEquip(ex){
-    const canon=typeof exMediaAlias==='function'?exMediaAlias(ex.name):'';
+    const canon=typeof exMediaExactAlias==='function'?exMediaExactAlias(ex.name):'';
     const lib=(canon&&typeof libExerciseByName==='function'?libExerciseByName(canon):null)||(typeof libExerciseByName==='function'?libExerciseByName(ex.name):null);
     const raw=String((lib&&(lib.eq||lib.equip))||'').trim();
     let eq=null;
-    if(typeof pgEquipFor==='function')eq=[ex.name,canon,lib&&lib.name].filter(Boolean).map(n=>pgEquipFor(n)).find(Boolean)||null;
+    if(typeof pgEquipFor==='function'){const exact=lib&&String(lib.name||'').trim().toLowerCase()===String(ex.name||'').trim().toLowerCase()?lib.name:'';eq=[ex.name,canon,exact].filter(Boolean).map(n=>pgEquipFor(n)).find(Boolean)||null;}
     if(eq&&eq.check)eq=null;
     return {img:eq&&typeof pgEquipSrc==='function'?pgEquipSrc(eq):'',label:eq?eq.label:(CG_EQ_TEXT[raw]||raw)};
   }

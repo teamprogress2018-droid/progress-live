@@ -305,10 +305,12 @@
       return k&&r?k+' × '+r:(r?r+' '+plural(Number.parseFloat(r)||0,'powtórzenie','powtórzenia','powtórzeń'):k);
     })();
     // Film / zdjęcie: ta sama ramka co w pełnej aplikacji (▶ w ramce, ⤢ pełny ekran).
-    const media=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+    const originalMedia=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+    const still=typeof pgSeriesVisual==='function'?pgSeriesVisual(ex.name,originalMedia):null;
+    const media=still?still.src:originalMedia;
     const vidKind=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     const playing=vidKind&&cw.inlineVid===idx;
-    const frameInner=playing&&typeof csInlineVideoHTML==='function'?csInlineVideoHTML(ex):(media?`<img src="${esc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:'');
+    const frameInner=playing&&typeof csInlineVideoHTML==='function'?csInlineVideoHTML(ex):(still&&typeof pgSeriesImgHTML==='function'?pgSeriesImgHTML(still):(media?`<img src="${esc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:''));
     const video=(media||vidKind)?`<div class="cs-a-video cs-s-media${media||playing?'':' no-media'}${playing?' is-playing':''}" data-cs-vframe data-cs-video>
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:'▶'}</span>`:'<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>'}</button>`}

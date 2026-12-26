@@ -240,7 +240,7 @@ const txt = (page) => page.evaluate(() => document.getElementById('clive-player-
     const sv2 = await page.evaluate(() => window.__saved.slice(-1)[0]);
     ok('Equipment: zapis guide.img = assets/guide/equipment/EQ001.webp, equipmentRef EQ001', sv2 && sv2[1].guide.img === 'assets/guide/equipment/EQ001.webp' && sv2[1].guide.equipmentRef === 'EQ001', JSON.stringify(sv2 && sv2[1].guide).slice(0, 200));
     const loaded = await page.evaluate(async () => { const all = PG_EQUIPMENT.map((e) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 500); i.onerror = () => r(false); i.src = pgEquipSrc(e); })); return (await Promise.all(all)).filter(Boolean).length; });
-    ok('Equipment: wszystkie 14 grafik się wczytują', loaded === 14, String(loaded));
+    ok('Equipment: wszystkie 36 grafik się wczytują (bez braków)', loaded === 36 && await page.evaluate(() => PG_EQUIPMENT.length === 36 && new Set(PG_EQUIPMENT.map(e=>e.id)).size === 36), String(loaded));
     ok('Equipment: każde przypisane ćwiczenie istnieje w bibliotece', await page.evaluate(() => PG_EQUIPMENT.every((e) => e.ex.every((n) => (typeof DEF_EX !== 'undefined' ? DEF_EX : []).concat(typeof PROGRESS_BASE !== 'undefined' ? PROGRESS_BASE : []).some((x) => x && x.name === n)))));
     ok('Pilotaż: 10 ćwiczeń na maszynach ma teksty (5 części) i grafikę maszyny', await page.evaluate(() => PG_PILOT_MACHINES.length === 10 && PG_PILOT_MACHINES.every((n) => { const p = pgPilotFor(n); return p && ['find', 'setup', 'technique', 'breath', 'errors'].every((f) => p[f]) && pgEquipFor(n); })));
     ok('Studio: bez błędów JS', errors.length === 0, errors.join(' | '));

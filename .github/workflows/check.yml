@@ -36,6 +36,9 @@ jobs:
       - name: 1a. Service worker — cache bez duplikatów adresów
         run: node .github/scripts/test_service_worker_cache.js
 
+      - name: Progress Equipment RED — mapowanie, pliki i cache offline
+        run: node .github/scripts/test_equipment_red.js
+
       - name: 1b. Testy wskazówki i filmu przy ćwiczeniu
         run: node .github/scripts/test_coach_media.js
 
@@ -1016,6 +1019,9 @@ jobs:
       - name: Przewodnik 3 kroków (znajdź, ustaw, wykonaj) z głosem
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_guide_three_steps_ui.js
+      - name: Progress Equipment RED — fallback obrazu na rzeczywistym ekranie serii (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_equipment_red_ui.js
       - name: Progress Guide 2.0 — trening demonstracyjny od startu do końca, głos, poziomy prowadzenia (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_demo_ui.js
