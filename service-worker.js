@@ -66,7 +66,8 @@
 // Wersja 182: niewysłany trening nie jest nadpisywany przez kolejny; SDK Firebase z pamięci także przy „online” bez działającej sieci.
 // Wersja 183: trzy kroki przed każdym ćwiczeniem zamiast „Przygotuj się”.
 // Wersja 184: wolny ciężar — od razu „Tak wykonaj ćwiczenie”, bez kroków o maszynie.
-const CACHE_NAME='progress-live-shell-v184';
+// Wersja 185: uzupełnione lokalne grafiki Progress Equipment RED, z cache offline bez zmian danych treningu.
+const CACHE_NAME='progress-live-shell-v185';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
@@ -112,6 +113,16 @@ const APP_SHELL=[
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'
 ];
 
+const GUIDE_VISUALS=[
+  ...Array.from({length:36},(_,i)=>'./assets/guide/equipment/EQ'+String(i+1).padStart(3,'0')+'.webp'),
+  ...['EX-EZ-CURL','EX-FACE-PULL'].flatMap(id=>['pair','start','end'].map(p=>'./assets/guide/start/'+id+'-'+p+'.webp'))
+];
+// W razie braku pojedynczego pliku utrzymaj działającą powłokę; pozostałe obrazy są dostępne offline.
+async function cacheGuideVisuals(){
+  try{const c=await caches.open(CACHE_NAME);
+    await Promise.all(uniqueShellUrls(GUIDE_VISUALS,self.registration.scope).map(u=>fetch(u).then(r=>r.ok?c.put(u,r):null).catch(()=>null)));
+  }catch(e){}
+}
 async function cacheAppShell(){
   const cache=await caches.open(CACHE_NAME);
   // Odczytujemy tylko publiczny dokument aplikacji i zapisujemy wymienione
@@ -133,7 +144,7 @@ function uniqueShellUrls(refs,scope){
 }
 
 self.addEventListener('install',event=>{
-  event.waitUntil(Promise.all([cacheAppShell(),cacheSdk()]).then(()=>self.skipWaiting()));
+  event.waitUntil(Promise.all([cacheAppShell(),cacheSdk(),cacheGuideVisuals()]).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate',event=>{

@@ -241,7 +241,7 @@
     const lib=(canon&&typeof libExerciseByName==='function'?libExerciseByName(canon):null)||(typeof libExerciseByName==='function'?libExerciseByName(ex.name):null);
     const raw=String((lib&&(lib.eq||lib.equip))||'').trim();
     let eq=null;
-    if(typeof pgEquipFor==='function')eq=[ex.name,canon,lib&&lib.name].filter(Boolean).map(n=>pgEquipFor(n)).find(Boolean)||null;
+    if(typeof pgEquipFor==='function'){const exact=lib&&String(lib.name||'').trim().toLowerCase()===String(ex.name||'').trim().toLowerCase()?lib.name:'';eq=[ex.name,canon,exact].filter(Boolean).map(n=>pgEquipFor(n)).find(Boolean)||null;}
     if(eq&&eq.check)eq=null;
     return {img:eq&&typeof pgEquipSrc==='function'?pgEquipSrc(eq):'',label:eq?eq.label:(CG_EQ_TEXT[raw]||raw)};
   }

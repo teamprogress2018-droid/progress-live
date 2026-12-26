@@ -1560,7 +1560,9 @@ function cwSimpleExerciseHTML(cw,ex){
     if(!last&&!sug)return '';
     return `<p class="cs-plan-line cs-a-info" data-cs-target>${last?`<span data-cs-last>Ostatnio: <b>${csEsc(last)}</b></span>`:''}${last&&sug?'<i aria-hidden="true">|</i>':''}${sug?`<span data-cs-prog>Sugestia: <b>${csEsc(sug)}</b></span>`:''}</p>`;
   })();
-  const media=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+  const originalMedia=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+    const still=typeof pgSeriesVisual==='function'?pgSeriesVisual(ex.name,originalMedia):null;
+    const media=still?still.src:originalMedia;
   const rirOpen=!!(ex.rirRequired||rirPicked||cw.showRirQ);
   const rirGoal=hasRir?csRirFriendly(ex.rir):'';
   // „Szczegóły serii” na żądanie (ekran z filmem, 3.12): ostatni wynik i sugestia, zakres z planu, tempo i zapas (RIR).
@@ -1608,7 +1610,7 @@ function cwSimpleExerciseHTML(cw,ex){
   // Film w małym okienku (client-pip.js): ramka pokazuje tylko informację + „Wróć do ramki”.
   const inPip=typeof csPipActiveFor==='function'&&csPipActiveFor(idx);
   const pipBtn=!inPip&&typeof csPipBtnHTML==='function'?csPipBtnHTML(ex):'';
-  const frameInner=inPip?csPipNoteHTML(ex):playing?csInlineVideoHTML(ex):(media?`<img src="${csEsc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:'');
+  const frameInner=inPip?csPipNoteHTML(ex):playing?csInlineVideoHTML(ex):(still&&typeof pgSeriesImgHTML==='function'?pgSeriesImgHTML(still):(media?`<img src="${csEsc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:''));
   const video=(media||vidKind)?`<div class="cs-a-video${media||playing||inPip?'':' no-media'}${playing?' is-playing':''}${inPip?' is-pip':''}" data-cs-vframe data-cs-video>
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing||inPip?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:`<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>`}</button>`}

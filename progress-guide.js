@@ -151,19 +151,41 @@
   const PG_EQ_DIR='assets/guide/equipment/';
   const PG_EQUIPMENT=[
     {id:'EQ001',label:'Maszyna do prostowania nóg',ex:['Wyprosty nóg maszyna','Wyprosty nóg jednonóż']},
-    {id:'EQ002',label:'Maszyna do uginania nóg siedząc',ex:['Uginanie nóg siedząc','Uginanie nóg maszyna'],check:'Sprawdź ułożenie wałków: przy uginaniu nogi leżą na wałku, a drugi wałek jest za łydkami.'},
-    {id:'EQ003',label:'Suwnica 45°',ex:['Wyciskanie nogami','Wyciskanie nogami jednonóż']},
-    {id:'EQ004',label:'Wyciąg górny (ściąganie drążka)',ex:['Ściąganie drążka wyciąg','Ściąganie drążka szerokim chwytem','Ściąganie drążka podchwytem']},
-    {id:'EQ005',label:'Wyciąg dolny (wiosłowanie siedząc)',ex:['Wiosłowanie wyciągiem siedząc']},
-    {id:'EQ006',label:'Brama wielofunkcyjna (dwa wyciągi)',ex:['Prostowanie tricepsa wyciąg','Wyciskanie Pallofa','Ściąganie do twarzy (face pull)','Rozpiętki na wyciągu','Rozpiętki na wyciągu w poziomie','Odwodzenie biodra na wyciągu']},
-    {id:'EQ007',label:'Maszyna Smitha',ex:['Przysiad w bramie Smith','Wyciskanie w bramie Smith','Wyciskanie wąskim chwytem w Smith']},
-    {id:'EQ008',label:'Butterfly (pec deck)',ex:['Butterfly (peck deck)','Odwrotne rozpiętki maszyna']},
-    {id:'EQ009',label:'Maszyna do wyciskania na klatkę (chest press)',ex:['Wyciskanie na maszynie','Wyciskanie na maszynie skos+']},
-    {id:'EQ010',label:'Maszyna do wyciskania nad głowę (shoulder press)',ex:['Wyciskanie barków maszyna']},
+    {id:'EQ002',label:'Maszyna do uginania nóg siedząc',ex:['Uginanie nóg siedząc'],check:'Sprawdź ułożenie wałków: przy uginaniu nogi leżą na wałku, a drugi wałek jest za łydkami.'},
+    {id:'EQ003',label:'Suwnica 45°',ex:["Wyciskanie nogami","Wyciskanie nogami jednonóż","Wspięcia na palce na suwnicy"]},
+    {id:'EQ004',label:'Wyciąg górny (ściąganie drążka)',ex:["Ściąganie drążka wyciąg","Ściąganie drążka szerokim chwytem","Ściąganie drążka podchwytem","Ściąganie drążka wąskim chwytem","Ściąganie drążka jednorącz"]},
+    {id:'EQ005',label:'Wyciąg dolny (wiosłowanie siedząc)',ex:["Wiosłowanie wyciągiem siedząc"]},
+    {id:'EQ006',label:'Brama wielofunkcyjna (dwa wyciągi)',ex:["Prostowanie tricepsa wyciąg","Wyciskanie Pallofa","Ściąganie do twarzy (face pull)","Rozpiętki na wyciągu","Rozpiętki na wyciągu w poziomie","Odwodzenie biodra na wyciągu","Krzyżowanie wyciągów góra–dół","Krzyżowanie wyciągów dół–góra","Ściąganie prostymi rękami","Unoszenie wyciągiem bokiem","Unoszenie bokiem na wyciągu jednorącz","Uginanie na wyciągu","Uginanie Bayesian","Prostowanie za głowę wyciąg","Prostowanie linką","Prostowanie jednorącz wyciąg","Kickback pośladki","Pull-through wyciąg","Woodchop wyciąg","Rozpiętki na bramie na ławce skośnej","Rozpiętki jednorącz wyciąg","Wiosłowanie wyciągiem jednorącz","Unoszenie przodem na wyciągu","Odwrotne rozpiętki na wyciągu","Rotacja zewnętrzna na wyciągu","Rotacja wewnętrzna barku","Uginanie młotkowe na wyciągu","Uginanie z linką","Kickback na wyciągu","Brzuszki na wyciągu","Siekanie wyciągiem w rozkroku","Siekanie i unoszenie wyciągiem w rozkroku","Rotacja siekaniem wyciągiem w rozkroku","Uginanie na modlitewniku na wyciągu","Uginanie ramion bokiem na wyciągu","Uginanie ramion jednorącz na górnym wyciągu","Uginanie ramion na górnym wyciągu nad głową","Uginanie ramion na wyciągu na ławce skośnej","Uginanie ramion nachwytem na wyciągu","Face pull na wyciągu (linka z uchwytami)"]},
+    {id:'EQ007',label:'Maszyna Smitha',ex:["Przysiad w bramie Smith","Wyciskanie w bramie Smith","Wyciskanie wąskim chwytem w Smith"]},
+    {id:'EQ008',label:'Butterfly (pec deck)',ex:["Butterfly (peck deck)","Odwrotne rozpiętki maszyna"]},
+    {id:'EQ009',label:'Maszyna do wyciskania na klatkę (chest press)',ex:["Wyciskanie na maszynie","Wyciskanie na maszynie skos+"]},
+    {id:'EQ010',label:'Maszyna do wyciskania nad głowę (shoulder press)',ex:["Wyciskanie barków maszyna"]},
     {id:'EQ011',label:'Maszyna do odwodzenia nóg (abduktor)',ex:['Abdukcja biodra maszyna'],check:'Abduktor i adduktor wyglądają podobnie — sprawdź, czy poduszki są po zewnętrznej stronie ud.'},
     {id:'EQ012',label:'Maszyna do przywodzenia nóg (adduktor)',ex:['Przywodzenie biodra maszyna'],check:'Sprawdź, czy poduszki są po wewnętrznej stronie ud.'},
-    {id:'EQ013',label:'Maszyna do wypychania bioder (hip thrust)',ex:['Wypychanie bioder (hip thrust)'],check:'W bibliotece hip thrust jest ze sztangą — ta grafika pasuje tylko, jeśli robicie go na maszynie.'},
-    {id:'EQ014',label:'Maszyna do przysiadu hack',ex:['Przysiad hack maszyna']}
+    {id:'EQ013',label:'Maszyna do wypychania bioder (hip thrust)',ex:["Wypychanie bioder na maszynie"],check:'W bibliotece hip thrust jest ze sztangą — ta grafika pasuje tylko, jeśli robicie go na maszynie.'},
+    {id:'EQ014',label:'Maszyna do przysiadu hack',ex:["Przysiad hack maszyna"]},
+    {"id":"EQ015","label":"Maszyna do uginania nóg leżąc","ex":["Uginanie nóg leżąc","Uginanie nóg w leżeniu na maszynie"],"red":true},
+    {"id":"EQ016","label":"Maszyna do wiosłowania z podparciem klatki","ex":["Wiosłowanie na maszynie"],"red":true},
+    {"id":"EQ017","label":"Maszyna do dipów / tricepsa siedząc","ex":["Dipy triceps maszyna"],"red":true,"check":"Ustal, czy używana jest maszyna do dipów siedząc, czy maszyna wspomagająca podciąganie/dipy."},
+    {"id":"EQ018","label":"Maszyna do uginania ramion","ex":["Uginanie na maszynie"],"red":true,"check":"Potwierdź wariant uginania ramion na maszynie i podparcie ramion."},
+    {"id":"EQ019","label":"Maszyna do prostowania ramion","ex":["Prostowanie tricepsa na maszynie"],"red":true,"check":"Potwierdź wariant prostowania ramion; nie jest to dip press."},
+    {"id":"EQ020","label":"Maszyna do unoszenia ramion bokiem","ex":["Unoszenie bokiem na maszynie"],"red":true},
+    {"id":"EQ021","label":"Maszyna do wspięć na palce siedząc","ex":["Wspięcia na palce siedząc"],"red":true},
+    {"id":"EQ022","label":"Maszyna do wspięć na palce stojąc","ex":["Wspięcia na palce stojąc"],"red":true},
+    {"id":"EQ023","label":"Maszyna do przysiadu z pasem","ex":["Przysiad z pasem"],"red":true},
+    {"id":"EQ024","label":"Maszyna reverse hyper","ex":["Odwrócone prostowanie tułowia"],"red":true,"check":"Potwierdź, czy używacie modelu reverse hyper z wahadłem."},
+    {"id":"EQ025","label":"Maszyna do kickback pośladków","ex":["Kickback na maszynie"],"red":true},
+    {"id":"EQ026","label":"Maszyna do spięć brzucha","ex":["Brzuszki na maszynie"],"red":true},
+    {"id":"EQ027","label":"Maszyna / ławka GHD","ex":["GHD wyprost bioder","GHD wyprost bioder ze sztangą","GHD wyprost bioder z pauzą","GHD wyprost bioder z piłką","GHD Russian hip extension","GHD wyprost bioder jednonóż"],"red":true},
+    {"id":"EQ028","label":"Maszyna do unoszenia barków","ex":["Unoszenie barków na maszynie"],"red":true,"check":"Potwierdź konstrukcję maszyny do unoszenia barków."},
+    {"id":"EQ029","label":"Maszyna cardio — ergometr narciarski","ex":["Ergometr narciarski"],"red":true},
+    {"id":"EQ030","label":"Maszyna cardio — schody","ex":["Schody"],"red":true},
+    {"id":"EQ031","label":"Maszyna cardio — rower stacjonarny","ex":["Rower stacjonarny"],"red":true},
+    {"id":"EQ032","label":"Maszyna cardio — rower poziomy","ex":["Rower poziomy"],"red":true},
+    {"id":"EQ033","label":"Maszyna cardio — Airbike","ex":["Airbike"],"red":true},
+    {"id":"EQ034","label":"Maszyna cardio — wioślarz","ex":["Wioślarz","Uginanie ud na wioślarzu"],"red":true},
+    {"id":"EQ035","label":"Maszyna cardio — orbitrek","ex":["Orbitrek"],"red":true},
+    {"id":"EQ036","label":"Maszyna cardio — bieżnia","ex":["Bieżnia"],"red":true}
   ];
   const PG_RATIO={EQ003:1024/683,EQ004:875/1024,EQ005:1024/683,EQ013:1024/683,EQ014:1024/683};
   /* Co ustawić na maszynie: [podpis, x, y] = środek zbliżenia na grafice (ułamek szerokości / wysokości). */
@@ -171,6 +193,45 @@
     EQ008:[['Siedzisko',.68,.765],['Ciężar',.28,.685]],EQ009:[['Siedzisko',.458,.77],['Ciężar',.325,.62]],EQ010:[['Siedzisko',.44,.767],['Ciężar',.304,.632]]};
   function pgEquipFor(name){const k=key(name);return PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===k))||null;}
   function pgEquipSrc(eq){return eq?PG_EQ_DIR+eq.id+'.webp':'';}
+  const PG_TECH_DIR='assets/guide/start/';
+  const PG_RED_TECH=[
+    {id:'EX-EZ-CURL',ex:['Uginanie gryfem łamanym','Uginanie ramion ze sztangą EZ (stojąc)','Uginanie ramion ze sztangą łamaną stojąc','Uginanie ramion ze sztangą łamaną','Uginanie EZ','EZ bar curl']},
+    {id:'EX-FACE-PULL',ex:['Ściąganie do twarzy (face pull)','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)','Przyciąganie liny do twarzy','Przyciąganie linki do twarzy']}
+  ];
+  function pgTechniqueArt(name){
+    const t=PG_RED_TECH.find(e=>e.ex.some(n=>key(n)===key(name)));
+    return t?{pair:PG_TECH_DIR+t.id+'-pair.webp',startImg:PG_TECH_DIR+t.id+'-start.webp',endImg:PG_TECH_DIR+t.id+'-end.webp'}:null;
+  }
+  function pgSeriesFallback(name){
+    const art=pgTechniqueArt(name);
+    if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC'};
+    // Do sprzętu tylko jawna nazwa lub jawny alias; nie zgadujemy wariantu z fuzzy matching.
+    const alias=typeof exMediaAlias==='function'?exMediaAlias(name):'';
+    const eq=pgEquipFor(name)||(alias?pgEquipFor(alias):null);
+    if(eq&&!eq.check)return {src:pgEquipSrc(eq),kind:'equipment',label:'Przykładowa maszyna — nie pokaz ruchu'};
+    return null;
+  }
+  function pgSeriesVisual(name,preferred){
+    const asset=pgSeriesFallback(name);
+    const offline=typeof navigator!=='undefined'&&navigator.onLine===false;
+    const source=(!preferred||offline)&&asset?asset:{src:preferred||'',kind:'existing',label:''};
+    return Object.assign({},source,{fallback:asset&&source.src!==asset.src?asset.src:'',fallbackLabel:asset?asset.label:''});
+  }
+  function pgSeriesImgHTML(v){
+    if(!v||!v.src)return '';
+    return `<img src="${esc(v.src)}" alt="${esc(v.label)}" loading="lazy" data-pg-series-image data-pg-fallback="${esc(v.fallback||'')}" data-pg-fallback-label="${esc(v.fallbackLabel||'')}" onerror="pgSeriesImageError(this)"><span class="pg-series-caption" data-pg-series-caption${v.label?'':' hidden'}>${esc(v.label)}</span>`;
+  }
+  function pgSeriesImageError(img){
+    const next=img.dataset.pgFallback,label=img.dataset.pgFallbackLabel||'';
+    if(next&&img.getAttribute('src')!==next){
+      delete img.dataset.pgFallback;img.alt=label;
+      const cap=img.parentElement.querySelector('[data-pg-series-caption]');if(cap){cap.textContent=label;cap.hidden=!label;}
+      img.src=next;return;
+    }
+    const frame=img.closest('.cs-a-video');if(frame)frame.classList.add('no-media');
+    img.remove();
+  }
+
   const PG_STATUSES=[['none','Brak materiału'],['prep','W przygotowaniu'],['review','Do weryfikacji'],['approved','Zatwierdzony'],['published','Opublikowany']];
   const PG_TEXTS=[['find','Znajdź sprzęt','Jak rozpoznać sprzęt (bez lokalizacji, chyba że ją znasz).'],['setup','Przygotuj stanowisko','Ustawienie i pozycja.'],
     ['technique','Technika','Jak wykonać ruch.'],['breath','Oddychanie','Kiedy wdech, kiedy wydech.'],['errors','Najczęstsze błędy','Czego unikać.']];
@@ -207,7 +268,7 @@
     const names=pgNames(name);
     const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return pgAuto(name);
     const eq=[p.name].concat(names).map(pgEquipFor).find(Boolean);
-    return Object.assign({status:'published',builtin:true,title:name},p,{title:name,img:eq&&!eq.check?pgEquipSrc(eq):'',equipmentRef:eq&&!eq.check?eq.id:''});
+    return Object.assign({status:'published',builtin:true,title:name},p,{title:name,img:eq&&!eq.check?pgEquipSrc(eq):'',equipmentRef:eq&&!eq.check?eq.id:''},pgTechniqueArt(name)||{});
   }
   /* Kroki dla KAŻDEGO ćwiczenia, które miało ekran „Przygotuj się” (Piotr 26.12). Technika = wskazówki trenera (exerciseCues) albo opis
    * z biblioteki — nic nie dopisujemy o ruchu; znalezienie i ustawienie to ogólne zdania zależne od rodzaju sprzętu. */
@@ -230,9 +291,11 @@
     const tip=lib&&typeof csTechHowTip==='function'?String(csTechHowTip({name})||'').replace(/\s+/g,' ').trim():'';
     const move=lib?[dot(tip)]:(cue.move&&cue.move.length?cue.move:cue.prep).map(dot);
     const ref=(PG_EQUIPMENT.find(e=>eq.img&&pgEquipSrc(e)===eq.img)||{}).id||'';
-    return {status:'published',builtin:true,auto:true,kind,name,title:name,equipment:kind==='body'?'':eq.label,find:PG_KIND[kind][0],
-      setup:lib?PG_KIND[kind][1]:cue.prep.map(dot).join(' '),technique:move.join(' '),breath:'',errors:dot(cue.care),img:eq.img,equipmentRef:ref,
-      cueLines:lib?{}:{setup:cue.prep.map(dot),technique:move}};
+    const device=PG_EQUIPMENT.find(e=>e.id===ref);
+    const setup=lib&&device&&device.red?'Dopasuj ustawienie stanowiska zgodnie z zaleceniami trenera. Sprawdź stabilność sprzętu i elementów regulacyjnych.':lib?PG_KIND[kind][1]:cue.prep.map(dot).join(' ');
+    return Object.assign({status:'published',builtin:true,auto:true,kind,name,title:name,equipment:kind==='body'?'':eq.label,find:PG_KIND[kind][0],
+      setup,technique:move.join(' '),breath:'',errors:dot(cue.care),img:eq.img,equipmentRef:ref,
+      cueLines:lib?{}:{setup:cue.prep.map(dot),technique:move}},pgTechniqueArt(name)||{});
   }
   /** Przewodnik widoczny dla klienta: opublikowany przez trenera, a bez niego gotowy z aplikacji. */
   function pgPublished(name){
@@ -429,7 +492,7 @@
     if(st==='find'){
       const im=pgEquipImage(ex,g);
       if(!im)return g.auto?'':pgMissing('Zdjęcie sprzętu');
-      return pgImg(im.src,g.equipment||ex.name,im.kind==='studio'?'Sprzęt w Twoim studiu':im.kind==='universal'?(g.builtin?'':'Przykładowy sprzęt'):'Ilustracja ćwiczenia');
+      return pgImg(im.src,g.equipment||ex.name,im.kind==='studio'?'Sprzęt w Twoim studiu':im.kind==='universal'?(g.builtin&&!PG_EQUIPMENT.some(e=>e.id===g.equipmentRef&&e.red)?'':'Przykładowy sprzęt'):'Ilustracja ćwiczenia');
     }
     if(st==='setup'){
       if(g.setupImg)return pgImg(g.setupImg,'Przygotowanie stanowiska','');
@@ -438,7 +501,11 @@
       return im?pgImg(im.src,g.equipment||ex.name,''):g.auto?'':pgMissing('Zdjęcie przygotowania stanowiska');
     }
     // Bez internetu film (Dysk Google) byłby czarnym polem — pokazujemy zapisaną grafikę maszyny.
-    if(g.builtin&&g.img&&typeof navigator!=='undefined'&&navigator.onLine===false)return pgImg(g.img,g.equipment||ex.name,'Film zobaczysz, gdy wróci internet');
+    const localArt=g.builtin?pgTechniqueArt(ex.name):null;
+    if(g.builtin&&typeof navigator!=='undefined'&&navigator.onLine===false){
+      if(localArt)return pgImg(localArt.pair,ex.name,'START / KONIEC · film po powrocie internetu');
+      if(g.img)return pgImg(g.img,g.equipment||ex.name,'Film zobaczysz, gdy wróci internet');
+    }
     const vk=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     if(vk&&typeof csInlineVideoHTML==='function')return `<div class="pg-media pg-video" data-pg-video="${vk}">${csInlineVideoHTML(ex).replace(/\scontrols autoplay/,' controls autoplay muted loop')}</div>`;
     if(!g.startImg&&!g.endImg&&g.builtin){const t=typeof exThumbUrl==='function'?exThumbUrl(ex)||exThumbUrl(ex.name):'';if(t)return pgImg(t,'Jak wygląda ćwiczenie: '+ex.name,'');}
@@ -919,7 +986,7 @@
     uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{pgCheck,pgBuiltin,pgSetupItems,pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
+  Object.assign(window,{pgTechniqueArt,pgSeriesFallback,pgSeriesVisual,pgSeriesImgHTML,pgSeriesImageError,pgCheck,pgBuiltin,pgSetupItems,pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
   pgInstallClient();
 })();
