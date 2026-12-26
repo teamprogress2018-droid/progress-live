@@ -8,6 +8,7 @@
  * zamknięcie i ponowne otwarcie aplikacji → wznowienie treningu i ponowna wysyłka.
  */
 const { chromium } = require('playwright');
+const fakeTransaction = require('./fixtures/fake-transaction.js');
 
 let failed = 0;
 function ok(name, cond, extra) {
@@ -20,6 +21,7 @@ const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.
 // tryby awarii sterowane z testu. Żadnych prawdziwych danych ani sieci.
 async function boot(page, { keepStorage } = {}) {
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
+  await page.addInitScript(fakeTransaction);
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   await page.evaluate((keep) => {

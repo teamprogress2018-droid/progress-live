@@ -812,6 +812,8 @@
     window.persistById=noop;window.clientConfirmWrite=async(col,entry)=>Object.assign({},entry,{_fbId:entry&&entry.id});
     window._setDoc=async()=>{};window._updateDoc=async()=>{};window._add=async()=>({id:'demo'});window._del=async()=>{};
     window._doc=(_db,col,id)=>({col,id});window._getDoc=async()=>({exists:()=>false,data:()=>null});
+    // W03: demo nie ma bazy — bez tego zapis treningu próbowałby prawdziwej transakcji Firestore i „Zakończ” by odmawiało.
+    window._runTransaction=undefined;
     window._uid='pg-demo';window._trainerId='pg-demo-trainer';window._clientId='pg-demo-client';window._clientAppMode=true;
     window.tenantSessionGeneration=(window.tenantSessionGeneration||0)+1;window._tenantDataReady=true;window._db={fixture:'pg-demo'};
     const rows=pgDemoRows();
