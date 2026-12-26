@@ -20,6 +20,10 @@ function ok(name, cond, extra) {
   const browser = await chromium.launch({ headless: process.env.LAYOUT_HEADED !== '1' });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.setDefaultTimeout(20000);
+  // Zdjęcia z zewnętrznej bazy (GitHub raw) podaje test: sprawdzamy, że aplikacja wskazuje właściwy adres i pokazuje obraz,
+  // a nie to, czy obcy serwer akurat odpowiada (26.12: dwa czerwone przebiegi z rzędu przez brak odpowiedzi).
+  const photo = require('fs').readFileSync(path.join(__dirname, '../../apple-touch-icon.png'));
+  await page.route(/raw\.githubusercontent\.com|free-exercise-db/i, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: photo }));
   await page.goto('http://localhost:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
 

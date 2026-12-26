@@ -129,7 +129,20 @@ const session = () => ({ uid: 'off-client', generation: 1 });
   const sdkUrls = [...idx.matchAll(/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/(firebase-[a-z]+\.js)/g)];
   ok('SW: wersja SDK zgodna z index.html', sdkUrls.length >= 5 && sdkUrls.every((m) => sw.includes("firebasejs/" + m[1] + "/")), sdkUrls.map((m) => m[1]).join(','));
   ok('SW: wszystkie moduły SDK w precache', sdkUrls.every((m) => sw.includes("'" + m[2] + "'")));
-  ok('SW: bez internetu SDK z pamięci, przy sieci zwykłą drogą', /request\.url\.startsWith\(SDK_PREFIX\)\)\{if\(self\.navigator&&self\.navigator\.onLine===false\)event\.respondWith\(sdkResponse/.test(sw));
+  // Zachowanie, nie zapis kodu: uruchamiamy obsługę `fetch` service workera z podstawioną siecią i pamięcią.
+  const swSdk = async (onLine, net) => {
+    const L = {}; let netCalls = 0; const url = 'https://www.gstatic.com/firebasejs/' + sdkUrls[0][1] + '/firebase-app.js';
+    const cache = { match: async () => 'z-pamięci', put: async () => {} };
+    const ctx = { URL: globalThis.URL, Response: { error: () => 'błąd' }, setTimeout, clearTimeout, Promise, caches: { open: async () => cache, match: async () => 'z-pamięci' },
+      fetch: async () => { netCalls++; if (!net) throw new TypeError('Failed to fetch'); return 'z-sieci'; },
+      self: { navigator: { onLine }, location: new globalThis.URL('http://localhost/'), registration: { scope: 'http://localhost/' }, addEventListener: (n, h) => { L[n] = h; } } };
+    require('vm').runInNewContext(sw, ctx); let out = null;
+    L.fetch({ request: { method: 'GET', url, mode: 'cors', headers: { get: () => null } }, respondWith: (p) => { out = p; } });
+    return { res: await out, netCalls };
+  };
+  const s1 = await swSdk(false, false), s2 = await swSdk(true, true), s3 = await swSdk(true, false);
+  ok('SW: bez internetu SDK z pamięci, przy sieci zwykłą drogą', s1.res === 'z-pamięci' && s1.netCalls === 0 && s2.res === 'z-sieci', JSON.stringify([s1, s2]));
+  ok('SW: telefon „online”, ale sieć nie działa → SDK z pamięci (nie ekran logowania)', s3.res === 'z-pamięci' && s3.netCalls === 1, JSON.stringify(s3));
   ok('SW: aktualizacja nie kasuje pamięci SDK', /key\.startsWith\('progress-live-sdk-'\)&&key!==SDK_CACHE/.test(sw));
   ok('index.html: client-offline.js po 10-client-app.js', idx.indexOf('client-offline.js') > idx.indexOf('src="10-client-app.js'));
 

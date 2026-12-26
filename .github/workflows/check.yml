@@ -877,6 +877,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_sync_ui.js
 
+      - name: 6d1q. P0 zapisu serii — 26 scenariuszy (offline, odłożone treningi, brak miejsca, odmowa zapisu; atrapa Firestore)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_p0_offline_sync_ui.js
+
       - name: 6d1q. Scenariusz iPhone 13 w Chromium (ten sam co w workflow WebKit) — nazwy dla VoiceOver, fokus, 44 pt, obrót
         if: ${{ !cancelled() }}
         env:
