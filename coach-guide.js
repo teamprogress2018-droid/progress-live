@@ -237,7 +237,7 @@
    *  Grafika maszyny tylko z listy PG_EQUIPMENT bez uwagi `check` (te trener musi najpierw sprawdzić). */
   const CG_EQ_TEXT={'Własna masa':'Bez maszyny — ćwiczysz z ciężarem własnego ciała.','Hantle':'Hantle','Sztanga':'Sztanga','Kettlebell':'Kettlebell','Wyciąg':'Wyciąg','Maszyna':'Maszyna','Taśmy':'Taśma oporowa','Guma oporowa':'Taśma oporowa'};
   function cgPrepEquip(ex){
-    const canon=typeof exMediaAlias==='function'?exMediaAlias(ex.name):'';
+    const canon=typeof exMediaExactAlias==='function'?exMediaExactAlias(ex.name):'';
     const lib=(canon&&typeof libExerciseByName==='function'?libExerciseByName(canon):null)||(typeof libExerciseByName==='function'?libExerciseByName(ex.name):null);
     const raw=String((lib&&(lib.eq||lib.equip))||'').trim();
     let eq=null;

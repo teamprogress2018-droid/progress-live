@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const MAP={
-  'Prostowanie tricepsa wyciąg':['Prostowanie ramion na wyciągu','Prostowanie ramion na wyciągu górnym','Prostowanie ramion wyciąg','Prostowanie przedramion na wyciągu','Prostowanie przedramion na wyciągu górnym'],
+  'Prostowanie tricepsa wyciąg':['Prostowanie ramion na wyciągu','Prostowanie ramion na wyciągu górnym','Prostowanie ramion wyciąg','Prostowanie przedramion na wyciągu','Prostowanie przedramion na wyciągu górnym','Prostowanie ramion na wyciągu (linka, uchwyt V)'],
   'Wyprosty nóg maszyna':['Prostowanie nóg na maszynie','Prostowanie nóg maszyna','Prostowanie nóg siedząc','Prostowanie nóg na maszynie siedząc','Prostowanie nóg w siadzie na maszynie'],
   'Wyciskanie nogami':['Wyciskanie na suwnicy','Wyciskanie nogami na suwnicy','Wypychanie nóg na suwnicy','Wypychanie na suwnicy','Wyciskanie nóg na suwnicy'],
   'Przysiad hack maszyna':['Hack przysiad','Hack squat','Przysiad hack','Przysiad na suwnicy hack','Przysiad na hack maszynie'],
@@ -21,6 +21,7 @@ const MAP={
   'Wypychanie bioder na maszynie':['Hip thrust na maszynie'],
   'Brzuszki na wyciągu':['Spięcia brzucha na wyciągu','Allahy','Allachy'],
   'Rozpiętki na wyciągu':['Rozpiętki na bramie'],
+  'Butterfly (peck deck)':['Butterfly','Pec deck','Peck deck','Rozpiętki na maszynie','Rozpiętki na maszynie (Butterfly / Pec Deck)','Rozpiętki na maszynie (Pec Deck)','Rozpiętki na maszynie (Butterfly)','Rozpiętki maszyna'],
   'Martwy ciąg klasyczny':['Martwy ciąg','Martwy ciąg ze sztangą'],
   'Wyciskanie żołnierskie OHP':['OHP ze sztangą','OHP']
 };
@@ -33,7 +34,9 @@ function exMediaAlias(name){
   if(IDX.has(k))return IDX.get(k);
   const notes=(k.match(/\([^)]*\)/g)||[]).join(' ');
   if(!notes||/jedno|nad gł|za gł|zza gł|leż|skos|opad|hantl|gum|taśm|kettl/.test(notes))return '';
-  return IDX.get(norm(k.replace(/\s*\([^)]*\)/g,' ')))||'';
+  const found=IDX.get(norm(k.replace(/\s*\([^)]*\)/g,' ')))||'';
+  // Pec deck z nieznanym dopiskiem może oznaczać inny wariant. Tylko jawne aliasy.
+  return found==='Butterfly (peck deck)'?'':found;
 }
 /* Zewnętrzna baza zdjęć (free-exercise-db) ma dla części ćwiczeń zdjęcie INNEGO ruchu (np. hollow hold → zwis na drążku,
  * brzuszki rowerowe → wioślarz). Klucz = zdjęcie, wzorzec = nazwy, do których naprawdę pasuje; null = do żadnej z naszych nazw.
@@ -78,4 +81,6 @@ function wrap(fn){
 }
 wrap('exGifUrl');wrap('exThumbUrl');
 window.exMediaAlias=exMediaAlias;
+// Sprzęt musi pasować do całej nazwy. Nie usuwaj dowolnych dopisków w nawiasach.
+window.exMediaExactAlias=name=>IDX.get(norm(name))||'';
 })();

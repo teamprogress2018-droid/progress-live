@@ -1401,10 +1401,15 @@ async function cwPersist(cw,status){
   try{
     const session=captureClientTenantSession();requireClientTenantSession(session);
     const record=cwBuildRecord(cw,status||cw.status||'in_progress');
+    const rev=cw._rev|0;
     const saved=await clientConfirmWrite('sessions',record,session,['exercises','volume','duration','updatedAt','status','issues','feedback','difficulty','note','confirmedSets','completedAt']);
     requireClientTenantSession(session);
     if(!saved)return false;
-    cw.status=record.status;cw.syncState='synced';cw.syncDenied=false;
+    // Odpowiedź serwera dotyczy stanu SPRZED wysyłki. Gdy w tym czasie klient zakończył trening albo zapisał kolejną serię,
+    // spóźnione potwierdzenie nie może cofnąć statusu na „w toku” ani udawać, że nowsze serie są już wysłane (Piotr 26.12).
+    if(!cw.status)cw.status=record.status;
+    if((cw._rev|0)===rev)cw.syncState='synced';
+    cw.syncDenied=false;
     window.SE=window.SE||[];
     const old=window.SE.find(s=>s.id===record.id);
     if(old)Object.assign(old,record);else window.SE.push(record);
@@ -1423,7 +1428,7 @@ function cwIsDenied(e){
 }
 function cwQueuePersist(cw,status){
   if(!cw)return Promise.resolve(false);
-  cw.status=status||cw.status||'in_progress';cwWriteLocal(cw);
+  cw.status=status||cw.status||'in_progress';cw._rev=(cw._rev|0)+1;cwWriteLocal(cw);
   cw.syncQueue=(cw.syncQueue||Promise.resolve()).catch(()=>false).then(()=>cwPersist(cw,cw.status));
   return cw.syncQueue;
 }
@@ -1431,6 +1436,10 @@ function cwQueuePersist(cw,status){
  *  więc zamknięcie aplikacji bez dotknięcia przycisku zostawiało trening „w toku” — bez historii i Postępów).
  *  Serie pominiętych ćwiczeń się nie liczą (status `partial`). Poprawka serii ustawia znów `in_progress`, a kolejne rysowanie ekranu zapisuje ponownie.
  *  `autoDone` = klient nie dotknął jeszcze „Zakończ” — informację dla trenera wyśle wtedy cwFlushLocal po wyjściu. */
+function cwAllSetsDone(cw){
+  const sets=((cw&&cw.exercises)||[]).filter(e=>e&&!e.skipped).flatMap(e=>e.sets||[]).filter(Boolean);
+  return sets.length>0&&sets.every(x=>x.done)&&cwConfirmedSets(cw)>0;
+}
 function cwAutoComplete(cw){
   if(!window._clientAppMode||!cw||!cw.active||cw.saving||cw.editSet||['completed','partial'].includes(cw.status))return false;
   if(!cwConfirmedSets(cw))return false;
@@ -1496,11 +1505,37 @@ function cwFlushParked(){
   run.finally(()=>{if(window._cwParkedFlush===run)window._cwParkedFlush=null;});
   return run;
 }
+/** Treningi z ostatnich 14 dni, które mają na serwerze wszystkie serie, a zostały „w toku” (błąd sprzed v185), domykamy same.
+ *  Zmieniamy tylko status i godzinę zakończenia (= ostatni zapis serii); serii ani dat nie ruszamy. Trwający trening pomijamy. */
+async function cwHealStuck(){
+  if(!window._clientAppMode||(typeof navigator!=='undefined'&&navigator.onLine===false)||typeof cwDaysAgo!=='function')return 0;
+  const busy=new Set([window._cw&&window._cw.sessionId,cwReadLocal()?.state?.sessionId].concat(cwParkedList().map(p=>p.state.sessionId)).filter(Boolean));
+  let n=0;
+  for(const r of (window.SE||[]).slice()){
+    if(!r||r.source!=='client'||r.status!=='in_progress'||r.clientId!==window._clientId||busy.has(r.id)||String(r.date||'')<cwDaysAgo(14))continue;
+    const ex=(r.exercises||[]).filter(Boolean),todo=ex.filter(e=>!e.skipped);
+    if(!todo.length||!todo.every(e=>(e.plannedSets||[]).length&&(e.sets||[]).length>=e.plannedSets.length))continue;
+    try{
+      const session=captureClientTenantSession();requireClientTenantSession(session);
+      const next=Object.assign({},r,{status:todo.length<ex.length?'partial':'completed',completedAt:r.completedAt||r.updatedAt||new Date().toISOString()});
+      if(await clientConfirmWrite('sessions',next,session,['status','completedAt'])){requireClientTenantSession(session);r.status=next.status;r.completedAt=next.completedAt;n++;}
+    }catch(e){/* następna próba przy kolejnym otwarciu */}
+  }
+  if(n&&!window._cw&&!window._cwDone&&typeof renderClientLive==='function')renderClientLive();
+  return n;
+}
+window.cwHealStuck=cwHealStuck;
 async function cwFlushLocal(){
   await cwFlushParked();
+  await cwHealStuck();
   const cached=cwReadLocal()?.state;
   if(!cached||!cached.sessionId||(typeof navigator!=='undefined'&&navigator.onLine===false))return false;
   cached.active=true;cached.syncQueue=Promise.resolve();
+  // Naprawa treningów, które utknęły „w toku” mimo zapisanych wszystkich serii: domykamy je przy najbliższej wysyłce.
+  if(cwAllSetsDone(cached)&&!['completed','partial'].includes(cached.status)){
+    cached.status=cwIncompleteSets(cached)?'partial':'completed';cached.autoDone=true;
+    cached.completedAt=cached.completedAt||new Date().toISOString();
+  }
   const ok=await cwPersist(cached,cached.status||'in_progress');
   if(ok&&['completed','partial'].includes(cached.status)){
     // W trakcie wysyłki mógł powstać szkic innego treningu — jego nie kasujemy.

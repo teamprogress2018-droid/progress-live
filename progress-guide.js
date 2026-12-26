@@ -155,7 +155,7 @@
     {id:'EQ003',label:'Suwnica 45°',ex:["Wyciskanie nogami","Wyciskanie nogami jednonóż","Wspięcia na palce na suwnicy"]},
     {id:'EQ004',label:'Wyciąg górny (ściąganie drążka)',ex:["Ściąganie drążka wyciąg","Ściąganie drążka szerokim chwytem","Ściąganie drążka podchwytem","Ściąganie drążka wąskim chwytem","Ściąganie drążka jednorącz"]},
     {id:'EQ005',label:'Wyciąg dolny (wiosłowanie siedząc)',ex:["Wiosłowanie wyciągiem siedząc"]},
-    {id:'EQ006',label:'Brama wielofunkcyjna (dwa wyciągi)',ex:["Prostowanie tricepsa wyciąg","Wyciskanie Pallofa","Ściąganie do twarzy (face pull)","Rozpiętki na wyciągu","Rozpiętki na wyciągu w poziomie","Odwodzenie biodra na wyciągu","Krzyżowanie wyciągów góra–dół","Krzyżowanie wyciągów dół–góra","Ściąganie prostymi rękami","Unoszenie wyciągiem bokiem","Unoszenie bokiem na wyciągu jednorącz","Uginanie na wyciągu","Uginanie Bayesian","Prostowanie za głowę wyciąg","Prostowanie linką","Prostowanie jednorącz wyciąg","Kickback pośladki","Pull-through wyciąg","Woodchop wyciąg","Rozpiętki na bramie na ławce skośnej","Rozpiętki jednorącz wyciąg","Wiosłowanie wyciągiem jednorącz","Unoszenie przodem na wyciągu","Odwrotne rozpiętki na wyciągu","Rotacja zewnętrzna na wyciągu","Rotacja wewnętrzna barku","Uginanie młotkowe na wyciągu","Uginanie z linką","Kickback na wyciągu","Brzuszki na wyciągu","Siekanie wyciągiem w rozkroku","Siekanie i unoszenie wyciągiem w rozkroku","Rotacja siekaniem wyciągiem w rozkroku","Uginanie na modlitewniku na wyciągu","Uginanie ramion bokiem na wyciągu","Uginanie ramion jednorącz na górnym wyciągu","Uginanie ramion na górnym wyciągu nad głową","Uginanie ramion na wyciągu na ławce skośnej","Uginanie ramion nachwytem na wyciągu","Face pull na wyciągu (linka z uchwytami)"]},
+    {id:'EQ006',label:'Brama wielofunkcyjna (dwa wyciągi)',ex:["Prostowanie tricepsa wyciąg","Wyciskanie Pallofa","Ściąganie do twarzy (face pull)","Rozpiętki na wyciągu","Rozpiętki na wyciągu w poziomie","Odwodzenie biodra na wyciągu","Krzyżowanie wyciągów góra–dół","Krzyżowanie wyciągów dół–góra","Ściąganie prostymi rękami","Unoszenie wyciągiem bokiem","Unoszenie bokiem na wyciągu jednorącz","Uginanie na wyciągu","Uginanie Bayesian","Prostowanie za głowę wyciąg","Prostowanie linką","Prostowanie jednorącz wyciąg","Kickback pośladki","Pull-through wyciąg","Woodchop wyciąg","Rozpiętki na bramie na ławce skośnej","Rozpiętki jednorącz wyciąg","Wiosłowanie wyciągiem jednorącz","Unoszenie przodem na wyciągu","Odwrotne rozpiętki na wyciągu","Rotacja zewnętrzna na wyciągu","Rotacja wewnętrzna barku","Uginanie młotkowe na wyciągu","Uginanie z linką","Kickback na wyciągu","Brzuszki na wyciągu","Siekanie wyciągiem w rozkroku","Siekanie i unoszenie wyciągiem w rozkroku","Rotacja siekaniem wyciągiem w rozkroku","Uginanie na modlitewniku na wyciągu","Uginanie ramion bokiem na wyciągu","Uginanie ramion jednorącz na górnym wyciągu","Uginanie ramion na górnym wyciągu nad głową","Uginanie ramion na wyciągu na ławce skośnej","Uginanie ramion nachwytem na wyciągu"]},
     {id:'EQ007',label:'Maszyna Smitha',ex:["Przysiad w bramie Smith","Wyciskanie w bramie Smith","Wyciskanie wąskim chwytem w Smith"]},
     {id:'EQ008',label:'Butterfly (pec deck)',ex:["Butterfly (peck deck)","Odwrotne rozpiętki maszyna"]},
     {id:'EQ009',label:'Maszyna do wyciskania na klatkę (chest press)',ex:["Wyciskanie na maszynie","Wyciskanie na maszynie skos+"]},
@@ -164,7 +164,7 @@
     {id:'EQ012',label:'Maszyna do przywodzenia nóg (adduktor)',ex:['Przywodzenie biodra maszyna'],check:'Sprawdź, czy poduszki są po wewnętrznej stronie ud.'},
     {id:'EQ013',label:'Maszyna do wypychania bioder (hip thrust)',ex:["Wypychanie bioder na maszynie"],check:'W bibliotece hip thrust jest ze sztangą — ta grafika pasuje tylko, jeśli robicie go na maszynie.'},
     {id:'EQ014',label:'Maszyna do przysiadu hack',ex:["Przysiad hack maszyna"]},
-    {"id":"EQ015","label":"Maszyna do uginania nóg leżąc","ex":["Uginanie nóg leżąc","Uginanie nóg w leżeniu na maszynie"],"red":true},
+    {"id":"EQ015","label":"Maszyna do uginania nóg leżąc","ex":["Uginanie nóg leżąc"],"red":true},
     {"id":"EQ016","label":"Maszyna do wiosłowania z podparciem klatki","ex":["Wiosłowanie na maszynie"],"red":true},
     {"id":"EQ017","label":"Maszyna do dipów / tricepsa siedząc","ex":["Dipy triceps maszyna"],"red":true,"check":"Ustal, czy używana jest maszyna do dipów siedząc, czy maszyna wspomagająca podciąganie/dipy."},
     {"id":"EQ018","label":"Maszyna do uginania ramion","ex":["Uginanie na maszynie"],"red":true,"check":"Potwierdź wariant uginania ramion na maszynie i podparcie ramion."},
@@ -191,7 +191,11 @@
   /* Co ustawić na maszynie: [podpis, x, y] = środek zbliżenia na grafice (ułamek szerokości / wysokości). */
   const PG_SPOTS={EQ004:[['Blokada ud',.61,.61],['Ciężar',.342,.68]],EQ005:[['Oparcie stóp',.42,.67],['Ciężar',.265,.61]],EQ001:[['Wałek',.245,.635],['Ciężar',.483,.48]],EQ003:[['Oparcie',.908,.72],['Obciążenie',.29,.31]],EQ006:[['Wysokość wyciągu',.21,.333],['Ciężar',.302,.733]],
     EQ008:[['Siedzisko',.68,.765],['Ciężar',.28,.685]],EQ009:[['Siedzisko',.458,.77],['Ciężar',.325,.62]],EQ010:[['Siedzisko',.44,.767],['Ciężar',.304,.632]]};
-  function pgEquipFor(name){const k=key(name);return PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===k))||null;}
+  function pgEquipFor(name){
+    const k=key(name);const direct=PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===k));if(direct)return direct;
+    const alias=typeof exMediaExactAlias==='function'?exMediaExactAlias(name):'';
+    return alias?PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===key(alias)))||null:null;
+  }
   function pgEquipSrc(eq){return eq?PG_EQ_DIR+eq.id+'.webp':'';}
   const PG_TECH_DIR='assets/guide/start/';
   const PG_RED_TECH=[
@@ -206,8 +210,7 @@
     const art=pgTechniqueArt(name);
     if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC'};
     // Do sprzętu tylko jawna nazwa lub jawny alias; nie zgadujemy wariantu z fuzzy matching.
-    const alias=typeof exMediaAlias==='function'?exMediaAlias(name):'';
-    const eq=pgEquipFor(name)||(alias?pgEquipFor(alias):null);
+    const eq=pgEquipFor(name);
     if(eq&&!eq.check)return {src:pgEquipSrc(eq),kind:'equipment',label:'Przykładowa maszyna — nie pokaz ruchu'};
     return null;
   }
@@ -219,12 +222,12 @@
   }
   function pgSeriesImgHTML(v){
     if(!v||!v.src)return '';
-    return `<img src="${esc(v.src)}" alt="${esc(v.label)}" loading="lazy" data-pg-series-image data-pg-fallback="${esc(v.fallback||'')}" data-pg-fallback-label="${esc(v.fallbackLabel||'')}" onerror="pgSeriesImageError(this)"><span class="pg-series-caption" data-pg-series-caption${v.label?'':' hidden'}>${esc(v.label)}</span>`;
+    return `<img src="${esc(v.src)}" alt="${esc(v.label)}" loading="lazy" data-pg-series-image${v.kind==='equipment'||v.kind==='technique'?' data-pg-illustration':''} data-pg-fallback="${esc(v.fallback||'')}" data-pg-fallback-label="${esc(v.fallbackLabel||'')}" onerror="pgSeriesImageError(this)"><span class="pg-series-caption" data-pg-series-caption${v.label?'':' hidden'}>${esc(v.label)}</span>`;
   }
   function pgSeriesImageError(img){
     const next=img.dataset.pgFallback,label=img.dataset.pgFallbackLabel||'';
     if(next&&img.getAttribute('src')!==next){
-      delete img.dataset.pgFallback;img.alt=label;
+      delete img.dataset.pgFallback;img.dataset.pgIllustration='';img.alt=label;
       const cap=img.parentElement.querySelector('[data-pg-series-caption]');if(cap){cap.textContent=label;cap.hidden=!label;}
       img.src=next;return;
     }
