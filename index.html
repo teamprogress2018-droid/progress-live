@@ -272,6 +272,10 @@
         </button>
       </div>
     </div>
+    <button type="button" class="sidebar-logout" id="sidebar-client-view" onclick="switchTrainerToClientApp()" title="Zobacz aplikację tak jak klient" style="display:none">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      Aplikacja klienta
+    </button>
     <button class="sidebar-logout" onclick="doSignOut()" title="Wyloguj się">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       Wyloguj się
@@ -4617,7 +4621,7 @@ onAuthStateChanged(auth,(user)=>{
     document.getElementById('auth-password').value='';
     if(typeof window.showAppLoading==='function')window.showAppLoading(true);
     Promise.resolve(bootApp(session)).then(ready=>{
-      if(ready&&tenantSessionIsCurrent(session)){window._tenantBootComplete=true;appRoot.style.display='';}
+      if(ready&&tenantSessionIsCurrent(session)){window._tenantBootComplete=true;appRoot.style.display='';syncClientViewSwitch(session);}
     }).catch(e=>showTenantBootError(e,session)).finally(()=>{
       if(tenantSessionIsCurrent(session)&&typeof window.showAppLoading==='function')window.showAppLoading(false);
     });
@@ -4649,6 +4653,34 @@ function showTenantBootError(error,session){
   if(typeof window.landingOpenAuth==='function')window.landingOpenAuth();
 }
 
+/** Czy konto ma nadaną rolę trenera (trainerRoles/{uid}). Bez sieci, po 4 s albo przy błędzie: nie — zostaje aplikacja klienta. */
+async function accountHasTrainerRole(uid){
+  if(!uid||!window._db||typeof window._getDoc!=='function'||typeof window._doc!=='function')return false;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;
+  let timer=null;
+  try{
+    const wait=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),4000);});
+    const snap=await Promise.race([window._getDoc(window._doc(window._db,'trainerRoles',uid)),wait]);
+    const d=snap&&snap.exists()?snap.data():null;
+    return !!(d&&d.uid===uid&&d.role==='trainer'&&d.enabled===true);
+  }catch(e){return false;}finally{if(timer)clearTimeout(timer);}
+}
+
+/** „Aplikacja klienta” w menu trenera: tylko gdy to samo konto jest też klientem (clientAccounts/{uid}). */
+async function syncClientViewSwitch(session){
+  const btn=document.getElementById('sidebar-client-view');if(!btn)return;
+  btn.style.display='none';
+  if(window._clientAppMode||typeof window._getDoc!=='function'||typeof window._doc!=='function')return;
+  try{
+    const snap=await window._getDoc(window._doc(window._db,'clientAccounts',session.uid));
+    if(tenantSessionIsCurrent(session)&&!window._clientAppMode)btn.style.display=snap.exists()?'':'none';
+  }catch(e){}
+}
+window.switchTrainerToClientApp=function(){
+  try{sessionStorage.setItem('pl_auth_mode','client');}catch(e){}
+  location.reload();
+};
+
 async function bootApp(session=captureTenantSession()){
   if(!tenantSessionIsCurrent(session))return false;
   let preferredMode='';
@@ -4660,10 +4692,22 @@ async function bootApp(session=captureTenantSession()){
     document.body.classList.remove('client-app-mode');
     return load(session);
   }
+  // Świeża rejestracja z zaproszenia zawsze otwiera aplikację klienta.
+  const registering=!!window._clientRegistrationPromise;
   if(window._clientRegistrationPromise)await window._clientRegistrationPromise;
   if(!tenantSessionIsCurrent(session))return false;
+  // Konto trenera, które jest też testowym klientem: domyślnie panel trenera (chyba że wybrano „Aplikacja klienta”).
+  const roleCheck=registering||preferredMode==='client'?Promise.resolve(false):accountHasTrainerRole(session.uid);
   if(typeof window.fetchClientAccount!=='function')throw new Error('client-account-loader-unavailable');
   const acc=await window.fetchClientAccount(session.uid,session);
+  if(!tenantSessionIsCurrent(session))return false;
+  if(acc&&await roleCheck){
+    if(!tenantSessionIsCurrent(session))return false;
+    window._clientTenantBinding=null;
+    window._clientAppMode=false;
+    document.body.classList.remove('client-app-mode');
+    return load(session);
+  }
   if(!tenantSessionIsCurrent(session))return false;
   if(acc){
     if(typeof window.loadClientApp!=='function')throw new Error('client-app-loader-unavailable');
