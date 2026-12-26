@@ -104,13 +104,13 @@ const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
   const rec = await p.evaluate(() => PG_PILOT.filter((g) => g.find && g.setup && g.technique).filter((g) => ['find', 'setup', 'technique'].some((st) => pgLines(st, { name: g.name, sets: [] }, g, 'extended').slice(st === 'find' ? 1 : 0).filter(Boolean).join(' ').split(/(?<=[.!?])\s+/).some((x) => !(PV.pack || {})[x]))).map((g) => g.name));
   ok('wszystkie gotowe przewodniki mają komplet nagrań trenera', rec.length === 0, rec.join());
   // Każde ćwiczenie z ekranem „Przygotuj się” ma teraz trzy kroki — w obu wyglądach, bez powtórki starego ekranu na końcu.
-  for (const [mode, name, title, first] of [['pro', 'Ściąganie wyciągu górnego szerokim nachwytem', 'Znajdź tę maszynę', 'EQ004'], ['pro', 'Hollow body hold', 'Znajdź miejsce', ''], ['simple', 'Martwy ciąg kettlebell', 'Znajdź sprzęt', '']]) {
+  for (const [mode, name, title, first] of [['pro', 'Ściąganie wyciągu górnego szerokim nachwytem', 'Znajdź tę maszynę', 'EQ004'], ['pro', 'Hollow body hold', 'Tak wykonaj ćwiczenie', ''], ['simple', 'Martwy ciąg kettlebell', 'Tak wykonaj ćwiczenie', ''], ['simple', 'Wyciskanie hantli nad głowę siedząc (przód barku)', 'Tak wykonaj ćwiczenie', ''], ['simple', 'Wyciskanie sztangi leżąc', 'Tak wykonaj ćwiczenie', '']]) {
     await start(p, { name, guideMode: 'guide' });
     await p.evaluate((m) => { CL[0].appMode = m; CL[0].appModeAt = '2026-12-20T00:00:00.000Z'; Object.assign(window._cw, { pg: {}, cgPrep: {}, cgDue: {} }); cwRender(); }, mode); await p.waitForTimeout(200);
     const t1 = await txt(p); const img = await p.evaluate(() => (document.querySelector('.pg-media img') || { getAttribute: () => '' }).getAttribute('src'));
-    const seen = []; for (let k = 0; k < 3; k++) { seen.push(await step(p)); await p.tap('[data-pg-primary]'); await p.waitForTimeout(200); }
+    const want = first ? 'find,setup,technique' : 'technique'; const seen = []; for (let k = 0; k < (first ? 3 : 1); k++) { seen.push(await step(p)); await p.tap('[data-pg-primary]'); await p.waitForTimeout(200); }
     const after = await p.evaluate(() => ({ prep: !!document.querySelector('[data-cg-prep]'), save: !!document.querySelector('[data-cs-primary="save"]') }));
-    ok('kroki „' + name + '” (' + mode + ')', t1.includes(title) && String(img).includes(first) && seen.join() === 'find,setup,technique' && !after.prep && after.save, JSON.stringify({ seen, img, after }));
+    ok('kroki „' + name + '” (' + mode + ')', t1.includes(title) && String(img || '').includes(first) && seen.join() === want && (!!first || (!/Krok \d/.test(t1) && !/Znajdź|Ustaw maszynę/.test(t1))) && !after.prep && after.save, JSON.stringify({ seen, img, after }));
   }
   await start(p, { name: 'Ściąganie wyciągu górnego szerokim chwytem (maszyna)', guideMode: 'guide' });
   ok('dokładna nazwa z planu Piotra → maszyna EQ004', !!(await p.$('.pg-media img[src*="EQ004"]')) && (await step(p)) === 'find');
