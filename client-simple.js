@@ -1017,9 +1017,11 @@ window.cwSavedBannerHTML=cwSavedBannerHTML;window.cwScheduleSavedHide=cwSchedule
 
 /* Menu „Pomoc i opcje” w treningu (Piotr 25.12): te pozycje domyślnie ukryte u klienta; włącza je trener na karcie klienta
    (client.workoutMenu = {help,voice,repeat,skip,awake,cue}; cue = pasek wskazówki na ekranie ćwiczenia; zapisuje tylko trener — pole spoza listy pól klienta w firestore.rules). */
-const CS_MENU_OPTS=[['help','Mam problem — pomóż mi'],['voice','Prowadzenie głosowe'],['repeat','Powtórz, co powiedział asystent'],['skip','Pomiń ćwiczenie'],['awake','Nie wygaszaj ekranu'],['cue','Pasek pod filmem: wskazówka „W ruchu”, Powtórz, Ból']];
+const CS_MENU_OPTS=[['help','Mam problem — pomóż mi'],['voice','Prowadzenie głosowe'],['repeat','Powtórz, co powiedział asystent'],['skip','Pomiń ćwiczenie'],['awake','Nie wygaszaj ekranu'],['cue','Pasek pod filmem: wskazówka „W ruchu”, Powtórz, Ból'],['find','Krok „Znajdź maszynę” przed ćwiczeniem (bez wyboru: tylko początkujący)']];
 function csMenuShows(key,c){
   c=c||(window.CL||[]).find(x=>x&&x.id===window._clientId)||(window.CL||[])[0];
+  // „Znajdź maszynę”: dopóki trener nie wybierze sam, widzą go początkujący; średni i zaawansowani zaczynają od „Ustaw maszynę” (Piotr 26.12).
+  if(key==='find'&&!(c&&c.workoutMenu&&typeof c.workoutMenu.find==='boolean'))return !(c&&['sredni','zaawansowany'].includes(String(c.level||'')));
   return !!(c&&c.workoutMenu&&c.workoutMenu[key]===true);
 }
 window.CS_MENU_OPTS=CS_MENU_OPTS;window.csMenuShows=csMenuShows;

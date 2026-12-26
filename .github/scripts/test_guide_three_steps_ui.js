@@ -78,7 +78,7 @@ const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
     ok(tag + 'nagranie trenera samo mówi, czego szukać (nie głos telefonu)', await p.evaluate(() => /Znajdź maszynę z siedziskiem, oparciem i dwoma/.test(window.__heard()) && !window.__said.some((x) => /^Znajdź maszynę/.test(x))), await p.evaluate(() => window.__heard() + ' | telefon: ' + window.__said.join(' ')));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g1-' + w + '.png' });
     await p.tap('[data-pg-primary]'); await p.waitForTimeout(500); t = await txt(p);
-    ok(tag + 'krok 2: lista, ciężar i serie z planu, dwa zbliżenia', (await step(p)) === 'setup' && /Ustaw maszynę/.test(t) && /zgodnie z planem \(10 kg\)/.test(t) && /3 × 12/.test(t) && (await p.$$('.pg-zoom')).length === 2 && (await p.$$('[role="checkbox"]')).length === 3 && await fits(p), t);
+    ok(tag + 'krok 2: lista, ciężar i serie z planu, lupa i dwie strzałki', (await step(p)) === 'setup' && /Ustaw maszynę/.test(t) && /zgodnie z planem \(10 kg\)/.test(t) && /3 × 12/.test(t) && !!(await p.$('.pg-lens')) && (await p.$$('.pg-arrow')).length === 2 && (await p.$$('[role="checkbox"]')).length === 3 && await fits(p), t);
     await p.tap('[role="checkbox"]'); await p.evaluate(() => cwRender()); await p.waitForTimeout(100);
     ok(tag + 'krok 2: odhaczenie zostaje po odświeżeniu ekranu', (await p.getAttribute('[role="checkbox"]', 'aria-checked')) === 'true');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g2-' + w + '.png' });
@@ -97,12 +97,32 @@ const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
   const st = await p.evaluate((EX) => { const now = Date.now(); const fresh = () => { const cw = JSON.parse(JSON.stringify(window._cw)); delete cw.pg; return pgStage(cw, 0); };
     const before = fresh();
     for (let i = 0; i < 3; i++) SE.push({ id: 'o' + i, clientId: 'c1', trainerId: 'cs-trainer', date: new Date(now - (i + 1) * 864e5).toISOString().slice(0, 10), status: 'completed', source: 'client', exercises: [{ name: EX, sets: [{ reps: 12, kg: 10, done: true }] }] });
-    cgMarkSeen(EX); return { before, after: fresh(), n: cgTimesDone(EX) }; }, EX);
-  ok('po 3 treningach i świeżym „widziane”: od razu seria, bez kroków', st.before === 'find' && st.after === '', JSON.stringify(st));
-  const m = await p.evaluate(() => { const f = (n) => (pgBuiltin(n) || {}).ref || ''; return { v: f('Prostowanie ramion na wyciągu (linka, uchwyt V)'), rope: f('Prostowanie ramion na wyciągu'), hollow: f('Hollow body hold'), kb: f('Martwy ciąg kettlebell'), abd: f('Abdukcja biodra maszyna'), rev: f('Odwrotne rozpiętki maszyna'), rdl1: f('Martwy ciąg RDL jednonóż') }; });
-  ok('instrukcja tylko dla tego samego ćwiczenia (uchwyt V, hollow hold, kettlebell, odwrotne rozpiętki — bez cudzego opisu)', !m.v && m.rope === 'EX045' && !m.hollow && !m.kb && !m.abd && !m.rev && !m.rdl1, JSON.stringify(m));
+    cgMarkSeen(EX); const oldSeen = fresh(); localStorage.setItem('pl_pg_seen_v2:' + window._clientId, JSON.stringify({ [EX.toLowerCase()]: now })); return { before, oldSeen, after: fresh(), n: cgTimesDone(EX) }; }, EX);
+  ok('po 3 treningach i świeżym „widziane”: od razu seria, bez kroków', st.before === 'find' && st.oldSeen === 'find' && st.after === '', JSON.stringify(st));
+  const m = await p.evaluate(() => { const f = (n) => (pgBuiltin(n) || {}).ref || ''; return { v: f('Prostowanie ramion na wyciągu (linka, uchwyt V)'), rope: f('Prostowanie ramion na wyciągu'), hollow: f('Hollow body hold'), kb: f('Martwy ciąg kettlebell'), latNarrow: f('Ściąganie drążka wąskim chwytem'), latUnder: f('Ściąganie wyciągu górnego podchwytem'), lat: f('Ściąganie wyciągu górnego szerokim nachwytem'), abd: f('Abdukcja biodra maszyna'), rev: f('Odwrotne rozpiętki maszyna'), rdl1: f('Martwy ciąg RDL jednonóż') }; });
+  ok('instrukcja tylko dla tego samego ćwiczenia (uchwyt V, hollow hold, kettlebell, odwrotne rozpiętki — bez cudzego opisu)', !m.v && m.rope === 'EX045' && !m.hollow && !m.kb && !m.latNarrow && !m.latUnder && m.lat === 'EX013' && !m.abd && !m.rev && !m.rdl1, JSON.stringify(m));
   const rec = await p.evaluate(() => PG_PILOT.filter((g) => g.find && g.setup && g.technique).filter((g) => ['find', 'setup', 'technique'].some((st) => pgLines(st, { name: g.name, sets: [] }, g, 'extended').slice(st === 'find' ? 1 : 0).filter(Boolean).join(' ').split(/(?<=[.!?])\s+/).some((x) => !(PV.pack || {})[x]))).map((g) => g.name));
   ok('wszystkie gotowe przewodniki mają komplet nagrań trenera', rec.length === 0, rec.join());
+  // Każde ćwiczenie z ekranem „Przygotuj się” ma teraz trzy kroki — w obu wyglądach, bez powtórki starego ekranu na końcu.
+  for (const [mode, name, title, first] of [['pro', 'Ściąganie wyciągu górnego szerokim nachwytem', 'Znajdź tę maszynę', 'EQ004'], ['pro', 'Hollow body hold', 'Znajdź miejsce', ''], ['simple', 'Martwy ciąg kettlebell', 'Znajdź sprzęt', '']]) {
+    await start(p, { name, guideMode: 'guide' });
+    await p.evaluate((m) => { CL[0].appMode = m; CL[0].appModeAt = '2026-12-20T00:00:00.000Z'; Object.assign(window._cw, { pg: {}, cgPrep: {}, cgDue: {} }); cwRender(); }, mode); await p.waitForTimeout(200);
+    const t1 = await txt(p); const img = await p.evaluate(() => (document.querySelector('.pg-media img') || { getAttribute: () => '' }).getAttribute('src'));
+    const seen = []; for (let k = 0; k < 3; k++) { seen.push(await step(p)); await p.tap('[data-pg-primary]'); await p.waitForTimeout(200); }
+    const after = await p.evaluate(() => ({ prep: !!document.querySelector('[data-cg-prep]'), save: !!document.querySelector('[data-cs-primary="save"]') }));
+    ok('kroki „' + name + '” (' + mode + ')', t1.includes(title) && String(img).includes(first) && seen.join() === 'find,setup,technique' && !after.prep && after.save, JSON.stringify({ seen, img, after }));
+  }
+  await start(p, { name: 'Ściąganie wyciągu górnego szerokim chwytem (maszyna)', guideMode: 'guide' });
+  ok('dokładna nazwa z planu Piotra → maszyna EQ004', !!(await p.$('.pg-media img[src*="EQ004"]')) && (await step(p)) === 'find');
+  await p.tap('[data-pg-primary]'); await p.waitForTimeout(200); await c.setOffline(true); await p.tap('[data-pg-primary]'); await p.waitForTimeout(300);
+  ok('bez internetu krok 3 ma grafikę zamiast czarnego filmu', /Film zobaczysz, gdy wróci internet/.test(await txt(p)) && !(await p.$('.pg-video'))); await c.setOffline(false);
+  const run2 = async (level, find) => { await start(p, { guideMode: 'guide' }); return p.evaluate(({ level, find }) => { CL[0].level = level; if (find != null) CL[0].workoutMenu = { find }; Object.assign(window._cw, { pg: {}, cgPrep: {} }); cwRender(); return { step: (document.querySelector('[data-pg-step]') || { dataset: {} }).dataset.pgStep, of: (document.querySelector('[data-pg-stepno]') || {}).textContent }; }, { level, find }); };
+  const lv = { beg: await run2('poczatkujacy'), adv: await run2('zaawansowany'), advOn: await run2('zaawansowany', true), begOff: await run2('poczatkujacy', false) };
+  ok('zaawansowany bez „Znajdź maszynę” (2 kroki), trener może włączyć lub wyłączyć', lv.beg.step === 'find' && lv.adv.step === 'setup' && /1 z 2/.test(lv.adv.of) && lv.advOn.step === 'find' && lv.begOff.step === 'setup', JSON.stringify(lv));
+  await start(p, { name: 'Hollow body hold', guideMode: 'guide' }); const hb = await txt(p);
+  ok('ćwiczenie bez sprzętu: nic o maszynie', !/maszyn[ęy]/i.test(hb.replace(/Nie potrzebujesz maszyny/, '')), hb);
+  await p.tap('[data-pg-off]'); await p.waitForTimeout(300);
+  ok('„Nie pokazuj tych kroków” wyłącza kroki od razu', !(await step(p)) && !(await p.$('[data-cg-prep]')));
   const own = await p.evaluate((EX) => { window.EX_GUIDES = [{ name: EX, guide: { status: 'published', find: 'Własny tekst trenera.', technique: 'T.' } }]; return pgPublished(EX).find; }, EX);
   ok('przewodnik opublikowany przez trenera ma pierwszeństwo', own === 'Własny tekst trenera.', own);
   await b.close(); process.exit(failed ? 1 : 0);

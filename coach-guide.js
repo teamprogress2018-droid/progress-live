@@ -215,7 +215,7 @@
   function cgSkipPrepStep(){
     const s=cgSettings();const raw=cgRaw();const over=CG_DEFAULTS[raw.mode]&&raw.over?{...raw.over}:{};
     over.prep=false;cgSave({mode:s.mode,over});
-    const cw=window._cw;if(cw){cw.cgPrep=cw.cgPrep||{};cw.cgPrep[cw.exIdx]=1;cw.cgNote='Krok „Przygotuj się” wyłączony. Włączysz go w „Pomoc i opcje” → Prowadzenie.';}
+    const cw=window._cw;if(cw){cw.cgPrep=cw.cgPrep||{};cw.cgPrep[cw.exIdx]=1;cw.cgNote='Kroki przed ćwiczeniem wyłączone. Włączysz je w „Pomoc i opcje” → Prowadzenie.';}
     cgRerender();
   }
   /** „↻ Powtórz”: wskazówka jeszcze raz (głosem, jeśli można), bez względu na to, czy już padła. */
@@ -415,5 +415,5 @@
   }
   if(typeof window.addEventListener==='function')window.addEventListener('load',()=>setTimeout(()=>{try{if(window._clientAppMode)cgLoad();}catch(e){}},4500));
 
-  Object.assign(window,{cgMarkSeen,cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
+  Object.assign(window,{cgPrepEquip,cgMarkSeen,cgLocked,cgCue,cgLibCue,cgProfileCardHTML,cgLastHTML,cgSaveAccount,cgSettings,cgSetMode,cgToggle,cgLoad,cgPrefetch,cgPrepDue,cgPrepNeeded,cgTimesDone,cgReady,cgSkipPrepStep,cgRepeat,cgRepeatVoiceCmd,cgVoiceSource,cgMoveLine,CG_DEFAULTS,CG_HONEST});
 })();
