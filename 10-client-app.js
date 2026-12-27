@@ -1567,13 +1567,23 @@ async function cwPersist(cw,status){
       if(window._cw===cw&&typeof cwRender==='function')cwRender();return false;
     }
     // W02 (z #621): trwała odmowa (reguły / konflikt dokumentu) nie może udawać „wyśle się samo” — nie wyśle się nigdy.
-    if(cwIsDenied(e)){cw.syncDenied=true;cwWriteLocal(cw,true);}
+    if(cwIsDenied(e)){cw.syncDenied=true;cwWriteLocal(cw,true);cwNotifyDenied(cw,e);}
     return false;
   }
 }
 function cwIsDenied(e){
   const c=String(e&&(e.code||e.message)||'');
   return c==='permission-denied'||c==='firestore/permission-denied'||c==='client-write-conflict';
+}
+/** Trwała odmowa zapisu (#621): jedna wiadomość do trenera na sesję (kolejka telefonu, stałe id — bez duplikatów). */
+function cwNotifyDenied(cw,e){
+  if(!cw||cw._deniedNotified||typeof csOutboxQueue!=='function')return;
+  cw._deniedNotified=true;
+  const id='msg_syncfail_'+String(cw.sessionId||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,80);
+  const code=String(e&&(e.code||e.message)||'');
+  const text='⚠ Nie udało się zapisać treningu na serwerze ('+(cw.dayName||'Trening')+', '+(cw.date||'')+', serii: '+cwConfirmedSets(cw)
+    +'). Wynik jest w telefonie klienta. Kod: '+(code==='client-write-conflict'?'konflikt zapisu':'brak uprawnień')+'.';
+  try{Promise.resolve(csOutboxQueue(id,text,cw.sessionId)).catch(()=>{});}catch(err){}
 }
 function cwQueuePersist(cw,status){
   if(!cwW03Own(cw))return Promise.resolve(false);
