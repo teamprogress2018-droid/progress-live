@@ -215,6 +215,8 @@
     return null;
   }
   function pgSeriesVisual(name,preferred){
+    const photo=typeof window.progressPhotoFor==='function'?window.progressPhotoFor(name):null;
+    if(photo){const backup=pgSeriesFallback(name);return {src:photo.pair,kind:'technique',label:window.progressPhotoLabel(photo),fallback:backup?backup.src:photo.thumb,fallbackLabel:backup?backup.label:'Ilustracja ćwiczenia'};}
     const asset=pgSeriesFallback(name);
     const offline=typeof navigator!=='undefined'&&navigator.onLine===false;
     const source=(!preferred||offline)&&asset?asset:{src:preferred||'',kind:'existing',label:''};
@@ -540,12 +542,15 @@
     }
     // Bez internetu film (Dysk Google) byłby czarnym polem — pokazujemy zapisaną grafikę maszyny.
     const localArt=g.builtin?pgTechniqueArt(ex.name):null;
+    const photo=g.builtin&&typeof window.progressPhotoFor==='function'?window.progressPhotoFor(ex.name):null;
+    if(photo&&typeof navigator!=='undefined'&&navigator.onLine===false)return pgImg(photo.pair,ex.name,window.progressPhotoLabel(photo));
     if(g.builtin&&typeof navigator!=='undefined'&&navigator.onLine===false){
       if(localArt)return pgImg(localArt.pair,ex.name,'START / KONIEC · film po powrocie internetu');
       if(g.img)return pgImg(g.img,g.equipment||ex.name,'Film zobaczysz, gdy wróci internet');
     }
     const vk=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     if(vk&&typeof csInlineVideoHTML==='function')return `<div class="pg-media pg-video" data-pg-video="${vk}">${csInlineVideoHTML(ex).replace(/\scontrols autoplay/,' controls autoplay muted loop')}</div>`;
+    if(photo)return pgImg(photo.pair,ex.name,window.progressPhotoLabel(photo));
     if(!g.startImg&&!g.endImg&&g.builtin){const t=typeof exThumbUrl==='function'?exThumbUrl(ex)||exThumbUrl(ex.name):'';if(t)return pgImg(t,'Jak wygląda ćwiczenie: '+ex.name,'');}
     if(g.startImg||g.endImg)return `<div class="pg-media pg-pair" data-pg-media="pair">${g.startImg?`<figure><img src="${esc(g.startImg)}" alt="Pozycja początkowa"><figcaption>START</figcaption></figure>`:''}${g.endImg?`<figure><img src="${esc(g.endImg)}" alt="Pozycja końcowa"><figcaption>KONIEC</figcaption></figure>`:''}</div>`;
     return g.auto?'':pgMissing('Film lub ilustracja START / KONIEC');
