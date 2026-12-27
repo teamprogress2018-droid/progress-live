@@ -36,6 +36,12 @@ jobs:
       - name: 1a. Service worker — cache bez duplikatów adresów
         run: node .github/scripts/test_service_worker_cache.js
 
+      - name: Progress Equipment RED — mapowanie, pliki i cache offline
+        run: node .github/scripts/test_equipment_red.js
+
+      - name: W03 — transakcje, konflikty i zachowanie serii
+        run: node .github/scripts/test_workout_w03.js
+
       - name: 1b. Testy wskazówki i filmu przy ćwiczeniu
         run: node .github/scripts/test_coach_media.js
 
@@ -880,6 +886,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_sync_ui.js
 
+      - name: 6d1q. P0/W03 — zapis serii, dwa urządzenia, offline (atrapa Firestore)
+        if: ${{ !cancelled() }}
+        run: P0_STRICT=1 node .github/scripts/test_p0_offline_sync_ui.js
+
       - name: 6d1q. Scenariusz iPhone 13 w Chromium (ten sam co w workflow WebKit) — nazwy dla VoiceOver, fokus, 44 pt, obrót
         if: ${{ !cancelled() }}
         env:
@@ -982,6 +992,18 @@ jobs:
       - name: Client "Mam problem" help sheet (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_client_help_ui.js
+      - name: Krok „Przygotuj się” ze zdjęciem i sprzętem (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_coach_prep_media_ui.js
+      - name: Trening zakończony od razu po ostatniej serii (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_auto_complete_ui.js
+      - name: Obraz ćwiczenia przy innej nazwie w planie (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_ex_media_alias_ui.js
+      - name: Menu treningu klienta — opcje włączane przez trenera (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_client_workout_menu_ui.js
       - name: UX 3.0 sprint 2 — tydzień programu, karta programu, pauza przerwy (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_ux3_sprint2_ui.js
@@ -1000,6 +1022,15 @@ jobs:
       - name: Progress Guide 1.0 — przewodnik po siłowni, Guide Studio (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_ui.js
+      - name: Przewodnik 3 kroków (znajdź, ustaw, wykonaj) z głosem
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_guide_three_steps_ui.js
+      - name: Maszyna przed serią 1 przy nieznanej nazwie ćwiczenia + lista braków dla trenera
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_guide_unknown_equipment_ui.js
+      - name: Progress Equipment RED — fallback obrazu na rzeczywistym ekranie serii (UI)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_equipment_red_ui.js
       - name: Progress Guide 2.0 — trening demonstracyjny od startu do końca, głos, poziomy prowadzenia (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_guide_demo_ui.js
@@ -1017,6 +1048,10 @@ jobs:
       - name: Progress Strength AI — etap 2 (bezpieczniki i reguły progresji, 20 przypadków na danych syntetycznych)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_progress_strength.js
+
+      - name: Nagrania lektora offline — trwała pamięć i Range (audyt 20.12)
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_voice_offline_cache.js
 
       - name: Progress Strength AI — etap 3 (ocena wysiłku po ćwiczeniu w wyglądzie Prostym)
         if: ${{ !cancelled() }}

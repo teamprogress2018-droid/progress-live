@@ -72,7 +72,7 @@ function dynamicLines(W){
   for(let n=2;n<=31;n++)out.push('To Twój '+W.pvOrd(n)+' trening w tym miesiącu.');
   return out;
 }
-/* Progress Guide: instrukcje ćwiczeń z treningu demonstracyjnego (PG_DEMO_EX), zdanie po zdaniu — tak samo, jak dzieli je
+/* Progress Guide: instrukcje wszystkich gotowych przewodników (PG_PILOT), zdanie po zdaniu — tak samo, jak dzieli je
  * pvPackSource. Ton: czysty model v4 bez wskazówki w nawiasie (Piotr wybrał tę wersję 12.12: „najbardziej zbliżony”). */
 const TONE_GUIDE='';
 function pgCtx(){
@@ -92,7 +92,7 @@ function guideLines(){
   const ctx={console,localStorage:{getItem:()=>null,setItem(){}},location:{search:''},document:undefined};ctx.window=ctx;
   vm.createContext(ctx);vm.runInContext(fs.readFileSync('progress-guide.js','utf8'),ctx);
   const out=[];
-  (ctx.PG_DEMO_EX||[]).forEach(([n])=>{const p=ctx.pgPilotFor(n);if(!p)return;
+  (ctx.PG_PILOT||[]).filter(p=>p.find&&p.setup&&p.technique).forEach(p=>{
     const first=t=>{const m=String(t||'').trim().match(/^.*?[.!?](\s|$)/);return m?m[0].trim():String(t||'').trim();};
     [p.find,p.setup,p.technique,p.breath,first(p.errors)].forEach(t=>String(t||'').split(/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean).forEach(x=>out.push(x)));});
   return out;

@@ -6,12 +6,14 @@
  * (1 ćwiczenie × 2 serie), wariant w zapisie sesji i w wiadomości dla trenera; karta trenera: włącz, reguła, podgląd, zapis.
  */
 const { chromium } = require('playwright');
+const fakeTransaction = require('./fixtures/fake-transaction.js');
 let failed = 0;
 function ok(name, cond, extra) { if (!cond) { console.error('FAIL ' + name + (extra ? ' — ' + extra : '')); failed++; } else console.log('OK   ' + name); }
 const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.html?nocache=client-express';
 
 async function boot(page, opts = {}) {
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
+  await page.addInitScript(fakeTransaction);
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   await page.evaluate((o) => {

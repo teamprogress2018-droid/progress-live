@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Hollow hold: leżenie na plecach, lędźwie na macie, uniesione barki i proste nogi">
+<rect width="600" height="600" fill="#fff"/>
+<rect x="60" y="398" width="480" height="20" rx="10" fill="#c62828"/>
+<g fill="none" stroke="#2b2f36" stroke-linecap="round" stroke-linejoin="round">
+<path d="M318 366 Q262 374 206 330" stroke-width="54"/>
+<path d="M322 364 L424 338 L512 306" stroke-width="38"/>
+<path d="M512 306 L534 290" stroke-width="24"/>
+<path d="M206 322 L140 272 L84 226" stroke-width="24"/>
+</g>
+<circle cx="164" cy="314" r="31" fill="#2b2f36"/>
+<path d="M286 470 V436 M274 448 L286 434 L298 448" fill="none" stroke="#c62828" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="286" y="506" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="700" fill="#2b2f36">Lędźwie na macie</text>
+</svg>

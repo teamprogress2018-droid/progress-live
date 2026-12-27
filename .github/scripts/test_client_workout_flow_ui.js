@@ -11,6 +11,7 @@
  * 7) bez sieci nic nie ginie: trening i informacja czekają w telefonie i wysyłają się po powrocie połączenia.
  */
 const { chromium } = require('playwright');
+const fakeTransaction = require('./fixtures/fake-transaction.js');
 
 let failed = 0;
 function ok(name, cond, extra) {
@@ -21,6 +22,7 @@ const URL = 'http://localhost:' + (process.env.LAYOUT_PORT || '8080') + '/index.
 
 async function boot(page, opts = {}) {
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
+  await page.addInitScript(fakeTransaction);
   await page.goto(URL, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(500);
   await page.evaluate((o) => {

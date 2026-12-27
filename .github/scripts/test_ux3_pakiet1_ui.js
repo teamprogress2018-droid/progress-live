@@ -28,7 +28,7 @@ async function boot(page, o) {
     window._setDoc = async () => {};
     window.persistById = async (c, obj) => obj;
     const wd = new Date().getDay();
-    window.CL = [Object.assign({ id: 'c1', trainerId: 't1', name: 'Anna Nowak', status: 'active', preferredWeekdays: [wd] }, o.client || {})];
+    window.CL = [Object.assign({ id: 'c1', trainerId: 't1', name: 'Anna Nowak', status: 'active', workoutMenu: { help: true, voice: true, repeat: true, skip: true, awake: true }, preferredWeekdays: [wd] }, o.client || {})];
     const ex = (n, kg) => ({ name: n, sets: '3', reps: '10', kg: String(kg), rest: '45s' });
     window.PL = [Object.assign({ id: 'p1', clientId: 'c1', trainerId: 't1', name: 'Full Body', weekKeys: ['w1'], currentWeek: 'w1', startDate: todayYmd(),
       days: [{ day: 'Trening A', exercises: [ex('Przysiad Goblet', 8), ex('Wiosłowanie hantlą', 8)] }] }, o.plan || {})];

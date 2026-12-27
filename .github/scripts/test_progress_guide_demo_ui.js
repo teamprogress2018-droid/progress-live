@@ -57,7 +57,7 @@ const tap = async (p, sel) => { await p.evaluate((s) => { const b = document.que
     await tap(page, '[data-pg-primary]');
     ok(`${i + 1}. ${n}: „Przygotuj się” z ciężarem z planu (o ile jest)`, (await step(page)) === 'setup');
     await tap(page, '[data-pg-primary]');
-    ok(`${i + 1}. ${n}: „Wykonaj ćwiczenie”: technika, oddychanie, błędy, plan`, (await step(page)) === 'technique' && await page.evaluate(() => !!document.querySelector('[data-pg-breath]') && !!document.querySelector('[data-pg-errors]') && !!document.querySelector('[data-pg-dose]')));
+    ok(`${i + 1}. ${n}: „Wykonaj ćwiczenie”: technika, oddychanie, błędy, plan`, (await step(page)) === 'technique' && await page.evaluate(() => !!document.querySelector('[data-pg-breath]') && !!document.querySelector('[data-pg-tech] li.is-pain') && !!document.querySelector('[data-pg-dose]')));
     await tap(page, '[data-pg-primary]');
     await page.evaluate(() => { window.__pgDone = (window.__pgDone || 0) + ((window._cw.pgLog || []).some((x) => x.step === 'technique' && x.exerciseName === window._cw.exercises[window._cw.exIdx].name) ? 1 : 0); });
     ok(`${i + 1}. ${n}: ekran serii`, !(await step(page)) && !!(await page.$('[data-cs-primary="save"]')));
@@ -97,7 +97,7 @@ const tap = async (p, sel) => { await p.evaluate((s) => { const b = document.que
   await p2.reload({ waitUntil: 'load' }); await p2.waitForFunction(() => window._pgDemoBooted && document.querySelector('#screen-clientlive.active'));
   await tap(p2, '[data-cs-s-start], .cs-today .cs-btn-primary');
   await p2.evaluate(() => { if (window._cw && window._cw.phase === 'warmup') cwBegin(); }); await p2.waitForTimeout(500);
-  await p2.evaluate(() => cwMenu()); await p2.waitForTimeout(200);
+  await p2.evaluate(() => { CL[0].workoutMenu = { voice: true }; cwMenu(); }); await p2.waitForTimeout(200);
   ok('menu: „Prowadzenie głosowe: …”', !!(await p2.$('[data-pv-level-open]')));
   await tap(p2, '[data-pv-level-open]');
   const lv = await p2.$$eval('[data-pv-level] input', (xs) => xs.map((x) => x.value));

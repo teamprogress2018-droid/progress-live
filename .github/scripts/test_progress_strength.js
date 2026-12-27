@@ -33,7 +33,9 @@ const { serializeLoggedExercise, composeClientNextSessionBrief, recommendExercis
 ok('warstwa załadowana, silnik 7B nietknięty (D16 w treści)', typeof W.progressStrengthRecs === 'function' && /zadany strop powtórzeń osiągnięty przy RIR ≥ 2/.test(core));
 
 const DAY = 864e5;
-const ymd = (daysAgo) => new Date(Date.now() - daysAgo * DAY).toISOString().slice(0, 10);
+// Data lokalna (nie toISOString — to UTC i po północy/przed 1:00 dawało inny dzień niż silnik).
+const localYmd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const ymd = (daysAgo) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); return localYmd(d); };
 let sid = 0;
 function sess(cid, daysAgo, exs, extra) {
   const date = ymd(daysAgo);
@@ -233,5 +235,37 @@ ok('S10b. klient sam podał zapas (rirReported) → DODAJ CIĘŻAR jak dotąd', 
 setup('syn-s10c', plan810, [28, 21, 14, 7].map((d) => rirSess('syn-s10c', d, null, 'live')));
 r = rec('syn-s10c', BENCH);
 ok('S10c. Trening Live (RIR wpisany przez trenera, bez znacznika) → bez zmian', r && r.action === 'DODAJ CIĘŻAR', r && r.action);
+
+// S7 — dni kalendarzowe: wynik nie zależy od godziny (przed/po południu) ani od zmiany czasu.
+{
+  const at = (y, mo, d, h, mi) => new Date(y, mo - 1, d, h, mi || 0).getTime();
+  const daysBack = (now, n) => { const d = new Date(now); d.setDate(d.getDate() - n); return localYmd(d); };
+  const one = (date) => [{ id: 'syn-cal', clientId: 'syn-cal', date, createdAt: date + 'T10:00:00', exercises: [{ name: BENCH, sets: [{ kg: 80, reps: 10, done: true }] }] }];
+  const nows = [['zima 00:30', at(2026, 12, 20, 0, 30)], ['zima 10:45', at(2026, 12, 20, 10, 45)], ['zima 12:00', at(2026, 12, 20, 12, 0)], ['zima 23:30', at(2026, 12, 20, 23, 30)],
+    ['po zmianie na letni 09:00', at(2026, 4, 15, 9, 0)], ['po zmianie na zimowy 09:00', at(2026, 11, 15, 9, 0)], ['dzień po zmianie 01:30', at(2026, 10, 26, 1, 30)]];
+  let bad = [];
+  nows.forEach(([label, now]) => [28, 29, 59].forEach((n) => {
+    const s = W.progressSafety('syn-cal', { name: BENCH }, { now, sessions: one(daysBack(now, n)) });
+    if (s.daysSince !== n) bad.push(label + ' n=' + n + ' → ' + s.daysSince);
+  }));
+  ok('S7a. dni kalendarzowe 28/29/59 o 00:30, 10:45, 12:00, 23:30 i przy zmianie czasu', !bad.length, bad.join('; '));
+  const g = (n, now) => { const sf = W.progressSafety('syn-cal', { name: BENCH }, { now, sessions: one(daysBack(now, n)) }); return sf.daysSince > 28; };
+  ok('S7b. 29 dni o 10:45 → S7 włączony (wcześniej liczone jako 28)', g(29, at(2026, 12, 20, 10, 45)));
+  ok('S7c. 28 dni o 23:30 → S7 jeszcze nie (próg > 28 bez zmian)', !g(28, at(2026, 12, 20, 23, 30)));
+}
+
+// S7 — szkic/trening w toku dziś nie jest „ostatnim treningiem” (PR-2 po audycie 20.12).
+{
+  const now = new Date(2026, 11, 20, 10, 0).getTime();
+  const old = { id: 'syn-d0', clientId: 'syn-dr', date: '2026-10-22', source: 'client', status: 'completed', exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] };
+  const sf = (extra) => W.progressSafety('syn-dr', { name: BENCH }, { now, sessions: [old].concat(extra) });
+  ok('S7d. Trening Live trenera dziś (live-draft) nie zeruje przerwy', sf([{ id: 'syn-d1', clientId: 'syn-dr', date: '2026-12-20', source: 'live-draft', sessionActive: true, exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] }]).daysSince === 59);
+  ok('S7e. trening klientki w toku dziś (0 serii) nie zeruje przerwy', sf([{ id: 'syn-d2', clientId: 'syn-dr', date: '2026-12-20', source: 'client', status: 'in_progress', exercises: [{ name: BENCH, sets: [] }] }]).daysSince === 59);
+  ok('S7f. termin z kalendarza i zadanie domowe się nie liczą', sf([{ id: 'syn-d3', clientId: 'syn-dr', date: '2026-12-22', source: 'planned', exercises: [{ name: BENCH, sets: [] }] }, { id: 'syn-d4', clientId: 'syn-dr', date: '2026-12-19', source: 'homework', exercises: [{ name: BENCH, sets: [] }] }]).daysSince === 59);
+  ok('S7g. zakończony trening wczoraj liczy się normalnie (1 dzień)', sf([{ id: 'syn-d5', clientId: 'syn-dr', date: '2026-12-19', source: 'client', status: 'completed', exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] }]).daysSince === 1);
+  ok('S7h. niedokończony trening sprzed 3 dni (in_progress) liczy się jako odbyty', sf([{ id: 'syn-d6', clientId: 'syn-dr', date: '2026-12-17', source: 'client', status: 'in_progress', exercises: [{ name: BENCH, sets: [{ kg: 40, reps: 10 }] }] }]).daysSince === 3);
+  const pain = sf([{ id: 'syn-d7', clientId: 'syn-dr', date: '2026-12-20', source: 'client', status: 'in_progress', issues: [{ exerciseName: BENCH, area: 'bark', level: 'sredni' }], exercises: [{ name: BENCH, sets: [] }] }]);
+  ok('S7i. ból zgłoszony w dzisiejszym treningu w toku dalej włącza S1', pain.pain === true && pain.daysSince === 59);
+}
 console.log(failed ? failed + ' FAIL' : 'Progress Strength AI (etapy 2–3, 5): OK');
 process.exit(failed ? 1 : 0);

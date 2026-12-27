@@ -44,9 +44,20 @@
     }
     csThemeApply();
   }
+  /* Trening w wyglądzie Prostym jest ciemny od kroków przewodnika po serie i przerwy (Piotr 27.12), żeby ekran nie przeskakiwał
+   * z czarnego na biały. Nic nie zapisujemy: po wyjściu z treningu wraca poprzedni motyw. Klient, który sam wybrał jasny, ma jasny. */
+  let beforeWorkout='';
+  const inWorkout=()=>live()&&document.body.classList.contains('cw-playing')&&csThemeChoice()!=='light'&&typeof cgsOn==='function'&&!!cgsOn();
+  function csThemeWorkout(){
+    try{
+      if(inWorkout()){if(csThemeCurrent()!=='dark'){beforeWorkout='light';setMode('dark');}}
+      else if(beforeWorkout){const m=csThemeChoice()||beforeWorkout;beforeWorkout='';setMode(m);}
+    }catch(e){}
+  }
+  new MutationObserver(csThemeWorkout).observe(document.body,{attributes:true,attributeFilter:['class']});
   const origBrand=window.applyBrandTheme;
   if(typeof origBrand==='function'&&!origBrand._csTheme){
-    const wrapped=function(){const r=origBrand.apply(this,arguments);const m=csThemeChoice();if(m&&live())setMode(m);return r;};
+    const wrapped=function(){const r=origBrand.apply(this,arguments);const m=csThemeChoice();if(m&&live())setMode(m);csThemeWorkout();return r;};
     wrapped._csTheme=true;window.applyBrandTheme=wrapped;
   }
   const origAcct=window.csAccountMenuEnsure;

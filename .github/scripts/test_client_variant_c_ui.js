@@ -30,7 +30,7 @@ async function openWorkout(browser, w, h) {
     try { localStorage.clear(); } catch (e) {}
     const today = todayYmd();
     const add = (y, n) => { const d = new Date(y + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-    window.CL = [{ id: 'c1', trainerId: 'vc-trainer', name: 'Anna Nowak', status: 'active', preferredWeekdays: [new Date().getDay()] }];
+    window.CL = [{ id: 'c1', workoutMenu: { help: true, voice: true, repeat: true, skip: true, awake: true }, trainerId: 'vc-trainer', name: 'Anna Nowak', status: 'active', preferredWeekdays: [new Date().getDay()] }];
     const ex = (n, s, r, kg) => ({ name: n, sets: String(s), reps: String(r), kg: kg ? String(kg) : '', rest: '90s' });
     window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 'vc-trainer', name: 'Full Body A', weekKeys: ['w1'], currentWeek: 'w1', startDate: add(today, -40),
       days: [{ day: 'Dzień 1', muscles: 'Full Body', exercises: [ex('Wyciskanie sztangi na ławce płaskiej', 4, 11, 57.5), ex('Przysiad goblet', 3, '10-12', 20)] }] }];
