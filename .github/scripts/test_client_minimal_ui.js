@@ -19,6 +19,7 @@
  * Zrzuty: VARIANT_A_SHOTS (domyślnie katalog tymczasowy).
  */
 const { chromium } = require('playwright');
+const fakeTransaction = require('./fixtures/fake-transaction.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -76,6 +77,7 @@ async function setup(browser, P) {
 }
 
 async function boot(page, P) {
+  await page.addInitScript(fakeTransaction);
   await page.goto(URL, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
   await page.evaluate((P) => {
     window._uid = 'va-client'; window._trainerId = 'va-trainer'; window._clientId = 'c1'; window._clientAppMode = true;

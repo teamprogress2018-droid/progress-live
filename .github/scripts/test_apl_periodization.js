@@ -111,5 +111,39 @@ keys.forEach((k, i) => { col[k] = { r: colW[i], kg: '10' }; });
 c.aplRepairPlanRepCaps({ weekKeys: keys, phases: hypPh, progression: 'linear', days: [{ exercises: [col] }] });
 const colFix = keys.map(k => col[k].r).join(' ');
 ok('naprawa: zlane „12” odtworzone z progresji', colFix === '9-12 10-12 11-12 12 9-12 10-12 11-12 9-12', colFix);
+// Serie bez skoków (zgłoszenie 15.12.2026: 3 → 5 → 6 → 5 serii w planie 12 tyg.): w bloku stałe albo +1, spadek tylko w deloadzie.
+const k12 = Array.from({ length: 12 }, (_, i) => 'w' + (i + 1));
+const smoothOk = (ex, ks, phs) => {
+  let prev = null;
+  return ks.every((k, i) => {
+    const s = parseInt(ex[k].s, 10);
+    if (/deload/i.test(phs[k])) { prev = null; return true; }
+    if (i === 0 && s !== parseInt(ex.sets, 10)) return false;
+    const good = prev == null || (s >= prev && s <= prev + 1);
+    prev = s; return good && s <= parseInt(ex.sets, 10) + 1;
+  });
+};
+for (const goal of ['masa', 'redukcja', 'sila']) for (const m of ['FBW', 'PPL']) for (const t of ['linear', 'double', 'block', 'wave']) for (const base of ['3', '4', '5']) {
+  const phs = c.aplPhasesForPlan(m, 12, k12, goal);
+  const ex = { name: 'Ściąganie drążka wyciąg', sets: base, reps: '10-12', rest: '90s', rpe: '7.5', kg: '25' };
+  c.aplComputeProgression(ex, k12, phs, t);
+  if (!smoothOk(ex, k12, phs)) ok('serie płynnie: ' + [goal, m, t, base].join(' '), false, k12.map(k => ex[k].s).join(' '));
+}
+ok('serie płynnie we wszystkich celach / metodach / progresjach (12 tyg.)', true);
+{
+  const phs = c.aplPhasesForPlan('FBW', 12, k12, 'redukcja');
+  const ex = { name: 'Ściąganie drążka wyciąg', sets: '5', reps: '10-12', rest: '90s', rpe: '7.5', kg: '25' };
+  c.aplComputeProgression(ex, k12, phs, 'double');
+  const seq = k12.map(k => ex[k].s).join(' ');
+  ok('12 tyg. FBW: 5 5 5 5 6 6 6 6 | deload 3 | 5 5 5 (bez 6 → 5 przed deloadem)', seq === '5 5 5 5 6 6 6 6 3 5 5 5', seq);
+  const saved = { source: 'ai', weekKeys: k12, phases: phs, days: [{ exercises: [{ name: 'x', sets: '5', reps: '10-12' }] }] };
+  [3, 5, 5, 5, 6, 6, 5, 5, 3, 5, 5, 5].forEach((v, i) => { saved.days[0].exercises[0][k12[i]] = { s: String(v), r: '10-12' }; });
+  c.aplRepairPlanSets(saved);
+  const fixed = k12.map(k => saved.days[0].exercises[0][k].s).join(' ');
+  ok('naprawa zapisanego planu z generatora: 3 5 5 5 6 6 5 5 → 3 4 5 5 6 6 6 6', fixed === '3 4 5 5 6 6 6 6 3 5 5 5', fixed);
+  const manual = JSON.parse(JSON.stringify(saved)); manual.source = 'manual';
+  [3, 5, 5].forEach((v, i) => { manual.days[0].exercises[0][k12[i]].s = String(v); });
+  ok('plan ręczny trenera nie jest ruszany', c.aplRepairPlanSets(manual) === 0 && manual.days[0].exercises[0].w2.s === '5');
+}
 if (failed) { console.error(failed + ' failed'); process.exit(1); }
 console.log('\nAll periodization checks passed');

@@ -25,7 +25,7 @@ function makeCtx(writeImpl) {
     getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k),
     key: (i) => [...store.keys()][i] || null, get length() { return store.size; }
   };
-  const W = { _uid: 'u1', _clientId: 'c1', _clientAppMode: true, SE: [], PL: [], addEventListener() {} };
+  const W = { _uid: 'u1', _clientId: 'c1', _trainerId: 't1', _clientAppMode: true, _db: { fixture: true }, _doc: () => ({}), SE: [], PL: [], addEventListener() {} };
   W.window = W; W.localStorage = localStorage;
   const sent = [], writes = [];
   const ctx = {
@@ -33,14 +33,14 @@ function makeCtx(writeImpl) {
     navigator: { onLine: true }, document: { getElementById: () => null, body: { classList: { add() {}, remove() {} } } }, cwResumeRest: () => false, cwRender: () => {},
     withTrainer: (x) => Object.assign({ trainerId: 't1' }, x), todayYmd: () => '2026-12-20', newId: (p) => p + '_' + Math.random().toString(36).slice(2, 8),
     captureClientTenantSession: () => ({}), requireClientTenantSession: () => {},
-    clientConfirmWrite: async (col, rec) => { writes.push(rec); return writeImpl(rec); },
+    clientConfirmWrite: async (col, rec) => { writes.push(rec); const r = await writeImpl(rec); return r === true ? Object.assign({}, rec) : r; },
     csOutboxQueue: async (id, text) => { sent.push({ id, text }); return 'sent'; },
     notify: () => {}, cwClearTimers: () => {}, cwPlanWeek: () => null, mapPlanExercisesForClient: (ex) => ex.map((e) => Object.assign({}, e)),
     cwDaysAgo: () => '2026-12-19', capDayLabel: (d, i) => 'Dzień ' + (i + 1), cwRestoreRemote: () => {}
   };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  vm.runInContext(src.slice(a, b) + '\n' + src.slice(c, d) + '\nthis.cwOpen=cwOpen;this.cwPersist=cwPersist;this.cwWriteLocal=cwWriteLocal;this.cwReadLocal=cwReadLocal;this.cwStashedKeys=cwStashedKeys;this.cwSyncStateText=cwSyncStateText;', ctx);
+  vm.runInContext(src.slice(a, b) + '\n' + src.slice(c, d) + '\nthis.cwOpen=cwOpen;this.cwPersist=cwPersist;this.cwWriteLocal=cwWriteLocal;this.cwReadLocal=cwReadLocal;this.cwParkedKeys=cwParkedKeys;this.cwSyncStateText=cwSyncStateText;', ctx);
   return { ctx, W, store, sent, writes };
 }
 const plan = { id: 'p1', name: 'Plan', days: [{ exercises: [{ name: 'Przysiad', sets: [{ kg: 20, reps: 10 }] }] }, { exercises: [{ name: 'Wiosło', sets: [{ kg: 20, reps: 10 }] }] }] };
@@ -57,14 +57,14 @@ const doneDraft = (status) => ({ active: true, phase: 'finish', status, sessionI
     t.ctx.navigator.onLine = false;
     t.ctx.cwOpen('p1', 1);
     t.ctx.cwWriteLocal(t.W._cw);
-    const keys = t.ctx.cwStashedKeys();
-    ok('1a. szkic z niewysłanym treningiem odłożony pod osobny klucz', keys.length === 1 && /:s:s_old$/.test(keys[0]), keys.join(','));
+    const keys = t.ctx.cwParkedKeys();
+    ok('1a. szkic z niewysłanym treningiem odłożony pod osobny klucz', keys.length === 1 && /:s_old$/.test(keys[0]), keys.join(','));
     ok('1b. bieżący szkic to nowy trening (dzień 2)', t.ctx.cwReadLocal().state.dayIdx === 1);
     const stashed = JSON.parse(t.store.get(keys[0])).state;
     ok('1c. odłożony trening ma obie serie', stashed.exercises[0].sets.filter((s) => s.done).length === 2);
     online = true; t.ctx.navigator.onLine = true;
     await t.W.cwFlushLocal();
-    ok('1d. po powrocie sieci odłożony trening wysłany i klucz usunięty', t.writes.some((r) => r.id === 's_old' && r.status === 'completed') && t.ctx.cwStashedKeys().length === 0);
+    ok('1d. po powrocie sieci odłożony trening wysłany i klucz usunięty', t.writes.some((r) => r.id === 's_old' && r.status === 'completed') && t.ctx.cwParkedKeys().length === 0);
     ok('1e. bieżący szkic (dzień 2) dalej w telefonie', t.ctx.cwReadLocal().state.dayIdx === 1);
   }
   // 2. Szkic zsynchronizowany albo bez serii nie jest odkładany.
@@ -73,13 +73,13 @@ const doneDraft = (status) => ({ active: true, phase: 'finish', status, sessionI
     t.W.PL = [plan];
     t.ctx.cwWriteLocal(Object.assign(doneDraft('in_progress'), { exercises: [{ name: 'Przysiad', sets: [{ kg: 20, reps: 10 }] }] }));
     t.ctx.cwOpen('p1', 1);
-    ok('2a. szkic bez zrobionych serii nie jest odkładany', t.ctx.cwStashedKeys().length === 0);
+    ok('2a. W02: każdy niepotwierdzony szkic jest odkładany, także bez serii (nic nie ginie)', t.ctx.cwParkedKeys().length === 1);
     const u = makeCtx(async () => true);
     u.W.PL = [plan];
     const syn = doneDraft('completed'); u.ctx.cwWriteLocal(syn, true);
     const raw = JSON.parse(u.store.get([...u.store.keys()][0])); raw.state.syncState = 'synced'; u.store.set([...u.store.keys()][0], JSON.stringify(raw));
     u.ctx.cwOpen('p1', 1);
-    ok('2b. zsynchronizowany szkic nie jest odkładany', u.ctx.cwStashedKeys().length === 0);
+    ok('2b. zsynchronizowany szkic nie jest odkładany', u.ctx.cwParkedKeys().length === 0);
   }
   // 3. Ten sam dzień, trening zakończony offline → dotychczasowe zachowanie (komunikat, bez nowej sesji).
   {
@@ -87,7 +87,7 @@ const doneDraft = (status) => ({ active: true, phase: 'finish', status, sessionI
     t.W.PL = [plan];
     t.ctx.cwWriteLocal(doneDraft('completed'));
     t.ctx.cwOpen('p1', 0);
-    ok('3. ten sam dzień: bez nowej sesji i bez odkładania', !t.W._cw && t.ctx.cwStashedKeys().length === 0);
+    ok('3. ten sam dzień: bez nowej sesji i bez odkładania', !t.W._cw && t.ctx.cwParkedKeys().length === 0);
   }
   // 4. Odmowa reguł → syncDenied, tekst inny niż „wyśle się samo”, jedna wiadomość do trenera.
   {

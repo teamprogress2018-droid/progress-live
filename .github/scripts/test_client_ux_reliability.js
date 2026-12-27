@@ -18,13 +18,14 @@ function ok(name, condition) {
 }
 
 const writeLocalSource = live.match(/function cwWriteLocal\(cw,preserveSyncState\)\{[\s\S]*?\n\}/);
+const ownSource = live.match(/function cwW03Own\(cw\)\{[\s\S]*?\n\}/);
 const syncTextSource = live.match(/function cwSyncStateText\(cw\)\{[\s\S]*?\n\}/);
-ok('local draft and sync status helpers exist', !!writeLocalSource && !!syncTextSource);
-if (writeLocalSource && syncTextSource) {
+ok('local draft and sync status helpers exist', !!writeLocalSource && !!syncTextSource && !!ownSource);
+if (writeLocalSource && syncTextSource && ownSource) {
   const storage = { value: '', setItem(key, value) { this.value = value; } };
-  const window = { localStorage: storage };
+  const window = { localStorage: storage, _uid: 'test-user', _clientId: 'test-client', _trainerId: 'test-trainer' };
   const context = vm.createContext({ window, localStorage: storage, cwDraftKey: () => 'draft', JSON, Date });
-  vm.runInContext(writeLocalSource[0] + '\n' + syncTextSource[0], context);
+  vm.runInContext(ownSource[0] + '\n' + writeLocalSource[0] + '\n' + syncTextSource[0], context);
   const savedDraft = { syncState: 'synced', exercises: [], phase: 'exercise' };
   ok('successful device save confirms local status', context.cwWriteLocal(savedDraft) && savedDraft.syncState === 'local' && JSON.parse(storage.value).state.syncState === 'local');
   const failingStorage = { setItem() { throw new Error('quota'); } };
@@ -36,6 +37,8 @@ if (writeLocalSource && syncTextSource) {
   context.window.localStorage = storage;
   context.localStorage = storage;
   ok('confirmed server status survives local cache write', context.cwWriteLocal(failedDraft, true) && failedDraft.syncState === 'synced');
+  const before = storage.value; window._uid = 'different-user';
+  ok('old workout cannot write a draft under a different account', !context.cwWriteLocal(failedDraft) && storage.value === before);
 }
 
 const latestPlan = plans.match(/function latestClientPlan\(clientId\)\{[\s\S]*?\n\}/);

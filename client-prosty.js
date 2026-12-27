@@ -135,6 +135,10 @@
         const d=cwReadLocal();const s=d&&d.state;
         if(s&&s.planId===(slot.plan&&slot.plan.id)&&Number(s.dayIdx)===Number(slot.dayIdx)&&Array.isArray(s.exercises))
           return {done:s.exercises.filter(e=>e&&(e.skipped||((e.sets||[]).length&&(e.sets||[]).every(x=>x&&x.done)))).length,total:s.exercises.length||total};
+        // Wznowienie z bazy (bez szkicu w telefonie): postęp z zapisanych serii, nie „0 z N”.
+        const r=(window.SE||[]).find(x=>x&&x.id===ip.sessionId);
+        if(r&&Array.isArray(r.exercises)&&r.exercises.length)
+          return {done:r.exercises.filter(e=>e&&(e.skipped||((e.sets||[]).length&&(e.sets||[]).length>=((e.plannedSets||[]).length||1)))).length,total:r.exercises.length};
       }catch(e){}
     }
     return {done:0,total};
@@ -301,10 +305,12 @@
       return k&&r?k+' × '+r:(r?r+' '+plural(Number.parseFloat(r)||0,'powtórzenie','powtórzenia','powtórzeń'):k);
     })();
     // Film / zdjęcie: ta sama ramka co w pełnej aplikacji (▶ w ramce, ⤢ pełny ekran).
-    const media=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+    const originalMedia=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+    const still=typeof pgSeriesVisual==='function'?pgSeriesVisual(ex.name,originalMedia):null;
+    const media=still?still.src:originalMedia;
     const vidKind=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     const playing=vidKind&&cw.inlineVid===idx;
-    const frameInner=playing&&typeof csInlineVideoHTML==='function'?csInlineVideoHTML(ex):(media?`<img src="${esc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:'');
+    const frameInner=playing&&typeof csInlineVideoHTML==='function'?csInlineVideoHTML(ex):(still&&typeof pgSeriesImgHTML==='function'?pgSeriesImgHTML(still):(media?`<img src="${esc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:''));
     const video=(media||vidKind)?`<div class="cs-a-video cs-s-media${media||playing?'':' no-media'}${playing?' is-playing':''}" data-cs-vframe data-cs-video>
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:'▶'}</span>`:'<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>'}</button>`}
@@ -568,11 +574,21 @@
     const el=document.getElementById('clive-player-inner');if(el){el.classList.remove('cw-ex-mode');el.innerHTML='';}
     window._csProgressFull=false;window._cgsSub=null;
     if(typeof setClientLiveScreen==='function')setClientLiveScreen(dest);
-    if(typeof notify==='function')notify(d&&d.sync==='synced'?'Trening zapisany ✓ Trener dostanie informację.':'Trening zapisany w telefonie ✓ Wyślemy go, gdy wróci internet.');
+    // W02: o informacji dla trenera mówimy dopiero po potwierdzeniu jej zapisu (notice 'sent'); odmowa serwera — bez obietnic.
+    if(typeof notify==='function')notify(d&&d.sync==='synced'?('Trening zapisany ✓'+(d.notice==='sent'?' Trener dostał informację.':''))
+      :d&&d.denied?'Serwer nie przyjął zapisu. Trening zostaje w telefonie — daj znać trenerowi.'
+      :'Trening zapisany w telefonie ✓ Wyślemy go, gdy wróci internet.');
   }
 
   /* ══════════════════════════ TRENER: wygląd aplikacji + zdanie po treningu ══════════════════════════ */
   const byId=id=>typeof clientById==='function'?clientById(id):(window.CL||[]).find(x=>x&&x.id===id);
+  /** Opcje menu „Pomoc i opcje” w treningu klienta — domyślnie ukryte, trener włącza je pojedynczo. */
+  function menuOptsHTML(c,busy){
+    const opts=window.CS_MENU_OPTS||[];if(!opts.length)return '';
+    return `<fieldset class="cgs-menu" data-cgs-menu><legend>Dodatkowe opcje w treningu klienta</legend>
+      ${opts.map(([k,l])=>`<label class="cgs-lock"><input type="checkbox" data-act="cgs-menu" data-cid="${esc(c.id)}" data-key="${k}"${csMenuShows(k,c)?' checked':''}${busy?' disabled':''}> ${esc(l)}</label>`).join('')}
+      <p class="wu-sub">Zaznaczone widzi klient w treningu: w „Pomoc i opcje” albo na ekranie ćwiczenia. Zmiana działa po ponownym otwarciu aplikacji.</p></fieldset>`;
+  }
   function trainerCardHTML(c){
     const simple=cgsMode(c)==='simple';
     const pref=c.appModeLock!==true?cgsPref(c):null;const byClient=!!(pref&&pref.at>String(c.appModeAt||''));
@@ -593,6 +609,7 @@
           ${ed.error?`<p class="wu-err" role="alert">${esc(ed.error)}</p>`:''}
           <div class="wu-actions"><button type="button" class="btn btn-ghost" data-act="cgs-msg-cancel">Anuluj</button><button type="button" class="btn btn-primary" data-act="cgs-msg-save"${ed.saving?' disabled':''}>${ed.saving?'Zapisuję…':'Zapisz'}</button></div>`
         :`<p class="wu-sub">Po treningu klient widzi „Świetna robota!”${msg?` i Twoje zdanie: „${esc(msg)}”`:' i zdanie aplikacji o realizacji tygodnia'}. <button type="button" class="btn btn-ghost btn-sm" data-act="cgs-msg-edit" data-cid="${esc(c.id)}">${msg?'Zmień zdanie':'Dodaj swoje zdanie'}</button></p>`):''}
+      ${menuOptsHTML(c,busy)}
     </section>`;
   }
   function trainerCardRender(c){
@@ -626,6 +643,14 @@
       const ok=await saveClient(c,()=>{c.appModeLock=lock;if(lock){c.appMode=eff;c.appModeAt=new Date().toISOString();}},()=>{c.appModeLock=prev;c.appModeAt=prevAt;});
       window._cgsSaving=null;trainerCardRender(c);
       if(typeof notify==='function')notify(ok?(lock?'Klient nie zmieni już wyglądu sam':'Klient może sam zmienić wygląd'):'Nie udało się zapisać. Sprawdź połączenie.');
+    });
+    uiAction('cgs-menu',async d=>{
+      const c=byId(d.cid);const opt=(window.CS_MENU_OPTS||[]).find(o=>o[0]===d.key);if(!c||!opt||window._cgsSaving)return;
+      const prev=c.workoutMenu,on=!csMenuShows(d.key,c);
+      window._cgsSaving=c.id;trainerCardRender(c);
+      const ok=await saveClient(c,()=>{c.workoutMenu={...(prev||{}),[d.key]:on};},()=>{c.workoutMenu=prev;});
+      window._cgsSaving=null;trainerCardRender(c);
+      if(typeof notify==='function')notify(ok?`„${opt[1]}” — ${on?'widoczne':'ukryte'} u klienta`:'Nie udało się zapisać. Sprawdź połączenie.');
     });
     uiAction('cgs-msg-edit',d=>{const c=byId(d.cid);if(!c)return;window._cgsMsgEdit={clientId:c.id,text:String(c.finishMsg&&c.finishMsg.text||'')};trainerCardRender(c);const i=document.getElementById('cgs-msg-in');if(i)i.focus();});
     uiAction('cgs-msg-cancel',()=>{const st=window._cgsMsgEdit;const c=st&&byId(st.clientId);window._cgsMsgEdit=null;if(c)trainerCardRender(c);});
@@ -722,6 +747,13 @@
       if(!scroll||!grid)return;
       const over=scroll.scrollHeight-scroll.clientHeight;
       if(vf&&!vf.classList.contains('is-playing')&&over>0){const nh=Math.max(120,Math.floor(vf.offsetHeight-over-1));if(nh<vf.offsetHeight)vf.style.height=nh+'px';}
+      // Wolne miejsce nad przyciskiem dostaje film — najwyżej do kwadratu (YouTube / Dysk w ramce zostają w proporcji 16:9).
+      else if(vf&&over<=0&&!vf.classList.contains('no-media')&&!vf.querySelector('iframe')){
+        const last=scroll.querySelector('.cs-ex-body').lastElementChild,z=vf.getBoundingClientRect().height/(vf.offsetHeight||1)||1;
+        const free=Math.floor((scroll.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom)/z)-16;
+        if(free>8)vf.style.height=Math.max(vf.offsetHeight,Math.min(vf.offsetWidth,vf.offsetHeight+free))+'px';
+        const o2=scroll.scrollHeight-scroll.clientHeight;if(o2>0)vf.style.height=Math.max(120,vf.offsetHeight-o2)+'px';
+      }
       const b=grid.getBoundingClientRect(),sc=scroll.getBoundingClientRect();if(b.bottom>sc.bottom)scroll.scrollTop+=b.bottom-sc.bottom+8;
     });
     w('cwSaveSet',o=>function(setIdx){

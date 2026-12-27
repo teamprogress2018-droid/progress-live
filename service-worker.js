@@ -59,7 +59,19 @@
 // Wersja 173: tryb prosty aplikacji klienta dla początkujących (client-prosty.js / .css, wybór trenera client.appMode).
 // Wersja 174: płynne odliczanie głosem — cyfry z pamięci także po uśpieniu dźwięku na iPhonie, łagodne wejście/wyjście bez trzasków.
 // Wersja 176: nagrania lektora (assets/voice/pv/*.mp3) w osobnej, trwałej pamięci — aktualizacja aplikacji ich nie kasuje.
-const CACHE_NAME='progress-live-shell-v176';
+// Wersja 177: menu treningu klienta bez 5 opcji i bez paska wskazówki (większy film); włącza je trener na karcie klienta (client.workoutMenu).
+// Wersja 178: obraz i film ćwiczenia także przy innej nazwie w planie (ex-media-alias.js).
+// Wersja 179: trening zapisuje się jako zakończony od razu po ostatniej serii.
+// Wersja 180: krok „Przygotuj się” ze zdjęciem ćwiczenia i sprzętem.
+// Wersja 182: niewysłany trening nie jest nadpisywany przez kolejny; SDK Firebase z pamięci także przy „online” bez działającej sieci.
+// Wersja 183: trzy kroki przed każdym ćwiczeniem zamiast „Przygotuj się”.
+// Wersja 184: wolny ciężar — od razu „Tak wykonaj ćwiczenie”, bez kroków o maszynie.
+// Wersja 185: spóźnione potwierdzenie zapisu nie cofa zakończonego treningu na „w toku”.
+// Wersja 186: lokalne grafiki Progress Equipment RED i dokładne aliasy sprzętu.
+// Wersja 187: W03 — transakcyjny zapis i wykrywanie konfliktu dwóch urządzeń.
+// Wersja 189: wydruk planu 12 tyg. czytelny, serie bez skoków z tygodnia na tydzień (#617).
+// Wersja 190: trwała odmowa zapisu treningu — jedna wiadomość do trenera (#621).
+const CACHE_NAME='progress-live-shell-v190';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
@@ -105,6 +117,16 @@ const APP_SHELL=[
   './theme.css', './manifest.json', './favicon.svg', './apple-touch-icon.png'
 ];
 
+const GUIDE_VISUALS=[
+  ...Array.from({length:36},(_,i)=>'./assets/guide/equipment/EQ'+String(i+1).padStart(3,'0')+'.webp'),
+  ...['EX-EZ-CURL','EX-FACE-PULL'].flatMap(id=>['pair','start','end'].map(p=>'./assets/guide/start/'+id+'-'+p+'.webp'))
+];
+// W razie braku pojedynczego pliku utrzymaj działającą powłokę; pozostałe obrazy są dostępne offline.
+async function cacheGuideVisuals(){
+  try{const c=await caches.open(CACHE_NAME);
+    await Promise.all(uniqueShellUrls(GUIDE_VISUALS,self.registration.scope).map(u=>fetch(u).then(r=>r.ok?c.put(u,r):null).catch(()=>null)));
+  }catch(e){}
+}
 async function cacheAppShell(){
   const cache=await caches.open(CACHE_NAME);
   // Odczytujemy tylko publiczny dokument aplikacji i zapisujemy wymienione
@@ -126,7 +148,7 @@ function uniqueShellUrls(refs,scope){
 }
 
 self.addEventListener('install',event=>{
-  event.waitUntil(Promise.all([cacheAppShell(),cacheSdk()]).then(()=>self.skipWaiting()));
+  event.waitUntil(Promise.all([cacheAppShell(),cacheSdk(),cacheGuideVisuals()]).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate',event=>{
@@ -155,8 +177,8 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
-  // Przy sieci SDK idzie zwykłą drogą (pamięć HTTP przeglądarki); kopia z SW tylko bez internetu.
-  if(request.url.startsWith(SDK_PREFIX)){if(self.navigator&&self.navigator.onLine===false)event.respondWith(sdkResponse(request));return;}
+  // Przy sieci SDK idzie zwykłą drogą (pamięć HTTP przeglądarki); kopia z SW bez internetu albo gdy sieć zawiedzie mimo „online”.
+  if(request.url.startsWith(SDK_PREFIX)){event.respondWith(self.navigator&&self.navigator.onLine===false?sdkResponse(request):fetch(request).catch(()=>caches.open(SDK_CACHE).then(c=>c.match(request.url)).then(hit=>hit||Response.error())));return;}
   if(url.origin!==self.location.origin)return;
   if(VOICE_RE.test(url.pathname)){event.respondWith(voiceResponse(request));return;}
 
