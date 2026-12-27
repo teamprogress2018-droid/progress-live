@@ -191,8 +191,13 @@
   /* Co ustawić na maszynie: [podpis, x, y] = środek zbliżenia na grafice (ułamek szerokości / wysokości). */
   const PG_SPOTS={EQ004:[['Blokada ud',.61,.61],['Ciężar',.342,.68]],EQ005:[['Oparcie stóp',.42,.67],['Ciężar',.265,.61]],EQ001:[['Wałek',.245,.635],['Ciężar',.483,.48]],EQ003:[['Oparcie',.908,.72],['Obciążenie',.29,.31]],EQ006:[['Wysokość wyciągu',.21,.333],['Ciężar',.302,.733]],
     EQ008:[['Siedzisko',.68,.765],['Ciężar',.28,.685]],EQ009:[['Siedzisko',.458,.77],['Ciężar',.325,.62]],EQ010:[['Siedzisko',.44,.767],['Ciężar',.304,.632]]};
+  /** Zatwierdzone zdjęcie ruchu i maszyna dla nazwy z planu (progress-exercise-photos.js). */
+  function pgLook(name){return typeof window.progressLook==='function'?window.progressLook(name):{photo:null,eq:''};}
+  /** Zdjęcie z ogólnych baz (nie od trenera i nie nasze) — w treningu ustępuje naszym grafikom (Piotr 27.12). */
+  function pgIsStock(u){return /free-exercise-db|^(\.\/)?assets\/ex\/|i\.ytimg\.com/.test(String(u||''));}
   function pgEquipFor(name){
     const k=key(name);const direct=PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===k));if(direct)return direct;
+    const look=pgLook(name).eq;if(look)return PG_EQUIPMENT.find(e=>e.id===look)||null;
     const alias=typeof exMediaExactAlias==='function'?exMediaExactAlias(name):'';
     return alias?PG_EQUIPMENT.find(e=>e.ex.some(n=>key(n)===key(alias)))||null:null;
   }
@@ -209,6 +214,8 @@
   function pgSeriesFallback(name){
     const art=pgTechniqueArt(name);
     if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC',first:PG_RED_TECH.some(e=>e.first&&e.ex.some(n=>key(n)===key(name)))};
+    const own=pgLook(name).photo;
+    if(own)return {src:own.pair,kind:'technique',label:typeof window.progressPhotoLabel==='function'?window.progressPhotoLabel(own):'Ilustracja ruchu'};
     // Do sprzętu tylko jawna nazwa lub jawny alias; nie zgadujemy wariantu z fuzzy matching.
     const eq=pgEquipFor(name);
     if(eq&&!eq.check)return {src:pgEquipSrc(eq),kind:'equipment',label:'Przykładowa maszyna — nie pokaz ruchu'};
@@ -220,7 +227,7 @@
     const asset=pgSeriesFallback(name);
     const offline=typeof navigator!=='undefined'&&navigator.onLine===false;
     // `first`: nasza grafika START / KONIEC przed obrazem z biblioteki (face pull, Piotr 27.12).
-    const source=asset&&(!preferred||offline||asset.first)?asset:{src:preferred||'',kind:'existing',label:''};
+    const source=asset&&(!preferred||offline||asset.first||pgIsStock(preferred))?asset:{src:preferred||'',kind:'existing',label:''};
     return Object.assign({},source,{fallback:asset&&source.src!==asset.src?asset.src:'',fallbackLabel:asset?asset.label:''});
   }
   function pgSeriesImgHTML(v){
@@ -266,13 +273,22 @@
     if(m&&!(m==='Prostowanie tricepsa wyciąg'&&/uchwyt|drąż|gryf/i.test(name)))out.push(m);
     return [...new Set(out.filter(Boolean))];
   }
+  /* Maszyny na talerze: ogólne zdanie o bolcu ciężaru i siedzisku byłoby tu nieprawdziwe. */
+  const PG_PLATES=['EQ003','EQ007','EQ014'];
+  function pgWithMachine(name,g){
+    if(!g)return g;
+    const eq=pgLook(name).eq&&pgEquipFor(name);
+    if(eq&&!eq.check&&(!g.img||g.equipmentRef!==eq.id))g=Object.assign({},g,{img:pgEquipSrc(eq),equipmentRef:eq.id,equipment:eq.label,kind:pgKind(eq.label)==='other'?'machine':pgKind(eq.label)});
+    if(PG_PLATES.includes(g.equipmentRef)&&/bolec ciężaru/.test(g.setup||''))g=Object.assign({},g,{setup:PG_KIND.barbell[1]});
+    return g;
+  }
   /** Gotowy przewodnik z aplikacji (PG_PILOT, teksty zaakceptowane przez Piotra 26.12), gdy trener nie opublikował własnego w Guide Studio.
    *  Wyłączony przy prowadzeniu „Samodzielnie”. Grafika maszyny tylko bez uwagi `check`. */
   function pgBuiltin(name){
     if(!window._clientAppMode||window._pgNoBuiltin)return null;
     try{if(typeof cgSettings==='function'&&cgSettings().mode==='self')return null;}catch(e){}
     const names=pgNames(name);
-    const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return pgAuto(name)||pgBasic(name);
+    const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return pgWithMachine(name,pgAuto(name)||pgBasic(name));
     const eq=[p.name].concat(names).map(pgEquipFor).find(Boolean);
     return Object.assign({status:'published',builtin:true,title:name},p,{title:name,img:eq&&!eq.check?pgEquipSrc(eq):'',equipmentRef:eq&&!eq.check?eq.id:''},pgTechniqueArt(name)||{});
   }
@@ -527,6 +543,22 @@
       <span class="pg-zoom pg-lens" style="${img}${q.css}"></span><span class="pg-zoom pg-arrow is-lens">${PG_ARROW}</span>
       <span class="pg-zcap">${esc(m[0])}</span><span class="pg-zcap is-lens">${esc(l[0])}</span></div>`;
   }
+  /** Nasza grafika ruchu (START / KONIEC) — bez samej maszyny. */
+  function pgOwnMove(name){const f=pgSeriesFallback(name);return f&&f.kind==='technique'?f:null;}
+  /** Plik nie działa (np. pusty w bibliotece): nasza grafika zamiast komunikatu, a gdy jej nie ma — bez pustej ramki. */
+  function pgMediaFailed(el){
+    const cw=window._cw;const ex=cw&&cw.exercises&&cw.exercises[cw.exIdx];if(!ex)return;
+    const box=el.closest('.pg-step .pg-media');const inline=!box&&el.closest('.cs-s-media')&&el.closest('[data-cs-inline-player]');
+    if(!box&&!inline)return;
+    if(typeof navigator==='undefined'||navigator.onLine!==false){if(ex.gif&&inlineSrc(el)===ex.gif)ex.gif='';else if(ex.video&&inlineSrc(el)===ex.video)ex.video='';}
+    if(inline){cw.inlineVid=null;setTimeout(()=>{if(window._cw===cw&&typeof cwRender==='function')cwRender();},0);return;}
+    const tried=(box.dataset.pgTried||'')+'|'+(el.getAttribute('src')||'');
+    const next=[pgOwnMove(ex.name),pgSeriesFallback(ex.name)].find(f=>f&&!tried.includes(f.src));
+    if(next){box.insertAdjacentHTML('afterend',pgImg(next.src,ex.name,box.closest('[data-pg-step="technique"]')?next.label:''));const n=box.nextElementSibling;if(n)n.dataset.pgTried=tried;}
+    box.remove();
+  }
+  function inlineSrc(el){return String(el.getAttribute('src')||'');}
+  if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('error',e=>{const el=e.target;if(el&&/^(IMG|VIDEO)$/.test(el.tagName||''))try{pgMediaFailed(el);}catch(x){}},true);
   function pgMissing(label){return `<div class="pg-media is-none" data-pg-media="none" role="note"><span>${esc(label)}</span><small>Materiał w przygotowaniu</small></div>`;}
   function pgImg(src,alt,cap){return `<figure class="pg-media" data-pg-media="img"><img src="${esc(src)}" alt="${esc(alt)}" onerror="this.closest('.pg-media').classList.add('is-broken');this.remove()">${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`;}
   function pgMediaHTML(st,ex,g){
@@ -550,6 +582,9 @@
       if(g.img)return pgImg(g.img,g.equipment||ex.name,'Film zobaczysz, gdy wróci internet');
     }
     const vk=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
+    // Animacja z ogólnej bazy ustępuje naszemu zdjęciu ruchu; film i animacja od trenera zostają.
+    const mine=g.builtin&&!(g.startImg&&!localArt)?pgOwnMove(ex.name):null;
+    if(mine&&(!vk||(vk==='gif'&&pgIsStock(ex.gif))))return pgImg(mine.src,ex.name,mine.label);
     if(vk&&typeof csInlineVideoHTML==='function')return `<div class="pg-media pg-video" data-pg-video="${vk}">${csInlineVideoHTML(ex).replace(/\scontrols autoplay/,' controls autoplay muted loop')}</div>`;
     if(photo)return pgImg(photo.pair,ex.name,window.progressPhotoLabel(photo));
     if(!g.startImg&&!g.endImg&&g.builtin){const t=typeof exThumbUrl==='function'?exThumbUrl(ex)||exThumbUrl(ex.name):'';if(t)return pgImg(t,'Jak wygląda ćwiczenie: '+ex.name,'');}
@@ -581,11 +616,11 @@
       const tips=pgSentences(g.technique).concat(g.errors?[pgFirst(g.errors)]:[]);
       extra=`<div class="pg-tiles" data-pg-dose aria-label="${esc(pgDoseText(ex))}">${tile('sets','Serie',String(plan.sets))}${tile('reps','Powtórzenia',plan.reps)}${tile('load','Ciężar',plan.kg)}</div>
         ${steps.length===1&&g.setup&&!(g.auto&&!(g.cueLines&&g.cueLines.setup))?`<p class="pg-note" data-pg-start><b>Na start:</b> ${esc(g.setup)}</p>`:''}
-        <ul class="pg-tips" data-pg-tech>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}<li class="is-pain">Jeśli pojawi się ból — przerwij ćwiczenie.</li></ul>
+        ${tips.length?`<ul class="pg-tips" data-pg-tech>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
         ${g.breath?`<p class="pg-note pg-breath" data-pg-breath><b>Oddychanie:</b> ${esc(g.breath)}</p>`:''}
         ${g.errors&&pgSentences(g.errors).length>1?`<p class="pg-note pg-errors" data-pg-errors><b>Unikaj:</b> ${esc(pgSentences(g.errors).slice(1).join(' '))}</p>`:''}
         ${pgHasAnatomy(g)?`<div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-muscles onclick="cwOpenSheet('help-pg-muscles')">Jakie mięśnie pracują?</button></div>`:''}
-        <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>`;
+        `;
       primary='Rozpocznij pierwszą serię';
     }
     if(g.builtin&&st===steps[0]&&st!=='one')extra+=`<button type="button" class="pg-link-btn" data-pg-off onclick="cgSkipPrepStep()">Nie pokazuj tych kroków</button>`;
@@ -615,7 +650,6 @@
           <div class="pg-row"><button type="button" class="pg-chip-btn" data-pg-nofind onclick="cwOpenSheet('help-pg-nofind')">Nie mogę znaleźć</button><button type="button" class="pg-chip-btn" data-pg-busy onclick="chGo&&chGo('busy')">Sprzęt jest zajęty</button>
           ${pgHasAnatomy(g)?`<button type="button" class="pg-chip-btn" data-pg-muscles onclick="cwOpenSheet('help-pg-muscles')">Jakie mięśnie pracują?</button>`:''}</div>
           ${pgPref()==='auto'?`<button type="button" class="pg-link-btn" data-pg-known="0" onclick="pgSetKnown(false)">Pokaż krok po kroku</button>`:''}
-          <p class="pg-honest">Aplikacja nie ocenia Twojej techniki. Instrukcje są ogólne — w razie wątpliwości zapytaj trenera.</p>
         </section>
       </div></div>
       <div class="cs-ex-foot"><button type="button" class="cs-btn cs-btn-primary" data-pg-primary="ready" onclick="pgAdvance()">${icon('check',22)}<span>${esc(pgG('Jestem gotowa','Jestem gotowy','Jestem gotowy/a'))}</span></button></div>
@@ -623,7 +657,7 @@
       return one;
     }
     const pk={find:'found',setup:'setup',technique:'ready'}[st];
-    const sub=st==='find'?(g.title||ex.name):st==='setup'?'Przygotuj sprzęt do ćwiczenia.':'Zobacz prawidłowy ruch i najważniejsze wskazówki.';
+    const sub=st==='find'?(g.title||ex.name):st==='setup'?'Przygotuj sprzęt do ćwiczenia.':(pgSentences(g.technique).length?'Zobacz prawidłowy ruch i najważniejsze wskazówki.':'Zobacz prawidłowy ruch.');
     return `<div class="cs-ex pg-step" data-pg-step="${esc(st)}">
       <div class="cs-ex-top pg-top">
         <button type="button" class="cs-back-btn" aria-label="Wróć do listy ćwiczeń" onclick="cwBack()">${icon('back',24)}</button>
@@ -1038,7 +1072,7 @@
     uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{pgBasic,pgPlanGaps,pgTechniqueArt,pgSeriesFallback,pgSeriesVisual,pgSeriesImgHTML,pgSeriesImageError,pgCheck,pgBuiltin,pgSetupItems,pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
+  Object.assign(window,{pgIsStock,pgOwnMove,pgBasic,pgPlanGaps,pgTechniqueArt,pgSeriesFallback,pgSeriesVisual,pgSeriesImgHTML,pgSeriesImageError,pgCheck,pgBuiltin,pgSetupItems,pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
   // Trener: w profilu klienta → Plan widać, przy których ćwiczeniach klient nie zobaczy maszyny.
   const planOrig=window.renderCPPlan;

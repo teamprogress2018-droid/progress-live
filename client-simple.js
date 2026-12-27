@@ -1883,7 +1883,7 @@ function cwSaveSet(setIdx){
     if(carried){if(typeof cwWriteLocal==='function')cwWriteLocal(cw);if(cw.phase==='rest')cwRender();}
     // Wpis dużo większy niż plan (np. 120 zamiast 12) — podpowiedź, że to mogła być pomyłka.
     const pk=Number(String(origKg).replace(',','.')),nk=Number(newKg.replace(',','.'));
-    if(pk>0&&nk>=pk*3&&typeof notify==='function')notify('Zapisano '+newKg+' kg — plan to '+origKg+' kg. Jeśli to pomyłka, popraw serię (Edytuj ostatnią serię).');
+    if(pk>0&&nk>=pk*3&&typeof notify==='function')notify('Zapisano '+newKg+' kg — plan to '+origKg+' kg. Jeśli to pomyłka, popraw serię (dotknij „Zapisano serię”).');
   }
 }
 /** Cofnięcie zapisanej serii z „Historii serii”. */

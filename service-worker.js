@@ -72,7 +72,8 @@
 // Wersja 189: wydruk planu 12 tyg. czytelny, serie bez skoków z tygodnia na tydzień (#617).
 // Wersja 190: trwała odmowa zapisu treningu — jedna wiadomość do trenera (#621).
 // Wersja 191: Face pull — właściwe zdjęcie i film zamiast animacji z hantlami (#638).
-const CACHE_NAME='progress-live-shell-v191';
+// Wersja 192: czysty ekran treningu — nasze zdjęcia maszyn i ruchu, prostsza przerwa.
+const CACHE_NAME='progress-live-shell-v192';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */

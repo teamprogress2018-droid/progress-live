@@ -146,9 +146,9 @@
 .cgs-lock input { width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 auto; }
 
 /* Progress Lab A07-08: wyciszenie głosu na ekranie przerwy (Prosty). */
-.cs-s-rest-top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: 100%; }
+.cs-s-rest-top { display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; width: 100%; }
 .cs-s-rest-top .cs-s-rest-h { grid-column: 2; text-align: center; }
-.cs-s-rest-top .pv-mute { grid-column: 3; justify-self: end; }
+.cs-s-rest-tools { grid-column: 3; justify-self: end; display: flex; align-items: center; }
 
 /* Progress Strength AI — ocena wysiłku po ćwiczeniu (ekran przerwy, Prosty). */
 .cs-s-effort { width: 100%; margin: 4px 0 8px; text-align: center; }
@@ -164,3 +164,16 @@
 .cgs-menu legend { float: left; width: 100%; padding: 0 0 4px; font-weight: 700; font-size: .875rem; }
 .cgs-menu legend + * { clear: both; }
 .cgs-menu .cgs-lock { margin: 0; }
+
+/* Przerwa (Piotr 27.12): poniżej zegara iPhone'a, cały blok „Następne ćwiczenie” widoczny, „Jestem gotowy” na samym dole. */
+.cw-ex-mode .cs-s-rest .cs-ex-scroll { padding-top: calc(6px + var(--cs-sat, 0px)); padding-bottom: 10px; }
+.cs-s-rest .cs-s-rest-body { gap: 12px; padding: 0 4px; }
+button.cs-s-saved { min-height: 44px; border: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.cs-s-saved:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cs-s-next { box-sizing: border-box; }
+.cs-s-next .cs-s-next-ico { display: grid; margin: 0; color: var(--accent-text, var(--accent)); }
+.cs-s-next > div { min-width: 0; }
+.cs-s-next span:not(.cs-s-next-ico) { overflow-wrap: anywhere; }
+html.cs-short-win { --cs-sab: 0px; }
+@media (max-height: 860px) { .cs-s-rest .cs-s-ring { width: min(48vw, 186px); } .cs-s-rest .cs-s-rest-h { font-size: 2rem; } }
+@media (max-height: 700px) { .cs-s-rest .cs-s-ring { width: min(40vw, 150px); } .cs-s-rest .cs-s-ring .cs-rest-clock { font-size: 2.25rem; } .cs-s-rest .cs-s-rest-body { gap: 8px; } .cs-s-rest .cs-s-rest-h { font-size: 1.625rem; } .cs-s-rest-adj .cs-btn { min-height: 46px; } }

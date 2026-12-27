@@ -83,7 +83,7 @@ const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
     ok(tag + 'krok 2: odhaczenie zostaje po odświeżeniu ekranu', (await p.getAttribute('[role="checkbox"]', 'aria-checked')) === 'true');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g2-' + w + '.png' });
     await p.tap('[data-pg-primary]'); await p.waitForTimeout(500); t = await txt(p);
-    ok(tag + 'krok 3: serie / powtórzenia / ciężar, wskazówki, ból', (await step(p)) === 'technique' && /Tak wykonaj ćwiczenie/.test(t) && /Serie\s*3\s*Powtórzenia\s*12\s*Ciężar\s*10 kg/.test(t) && /Nie odrywaj pleców/.test(t) && /ból — przerwij/.test(t) && await fits(p), t);
+    ok(tag + 'krok 3: serie / powtórzenia / ciężar, wskazówki, bez dopisku o bólu', (await step(p)) === 'technique' && /Tak wykonaj ćwiczenie/.test(t) && /Serie\s*3\s*Powtórzenia\s*12\s*Ciężar\s*10 kg/.test(t) && /Nie odrywaj pleców/.test(t) && !/ból — przerwij/.test(t) && await fits(p), t);
     await p.evaluate(() => { window.__said = []; window.__files = []; }); await p.tap('.pg-listen'); await p.waitForTimeout(700);
     ok(tag + '„Posłuchaj wskazówek” czyta technikę, oddech i błąd', await p.evaluate(() => { const s = window.__heard(); return /Złącz ramiona/.test(s) && /wydech/.test(s) && /Nie odrywaj pleców/.test(s) && !window.__said.length; }), await p.evaluate(() => window.__heard() + ' | telefon: ' + window.__said.join(' ')));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/g3-' + w + '.png' });
