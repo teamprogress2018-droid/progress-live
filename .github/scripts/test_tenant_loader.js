@@ -122,6 +122,24 @@ await test('explicit trainer mode bypasses a same-UID client account and loads t
   assert.equal(h.calls.queries.length,40);
 });
 
+await test('an account that is both trainer and client opens the trainer panel unless the client view was chosen',async()=>{
+  const make=(role,mode,extra={})=>{let client=0;const h=harness({sessionStorage:{getItem:key=>key==='pl_auth_mode'?mode:null},globals:{
+    setTimeout,_db:{},_doc:(_db,col,id)=>({col,id}),
+    _getDoc:async ref=>{if(role==='error')throw new Error('offline');return {exists:()=>ref.col==='trainerRoles'&&!!role,data:()=>role};},
+    fetchClientAccount:async()=>({clientId:'c',trainerId:'shared'}),loadClientApp:async()=>{client++;return true;},...extra}});
+    return {h,client:()=>client};};
+  const good={uid:'shared',role:'trainer',enabled:true};
+  const boot=async(role,mode,extra,prep)=>{const x=make(role,mode,extra);const session=x.h.signIn('shared');if(prep)prep(x.h);assert.equal(await x.h.ctx.bootApp(session),true);return {client:x.client(),trainer:x.h.ctx._tenantLoadedUid==='shared'};};
+  assert.deepEqual(await boot(good,null),{client:0,trainer:true});
+  assert.deepEqual(await boot(good,'client'),{client:1,trainer:false});
+  assert.deepEqual(await boot(null,null),{client:1,trainer:false},'ordinary client');
+  assert.deepEqual(await boot({...good,enabled:false},null),{client:1,trainer:false},'disabled role');
+  assert.deepEqual(await boot({...good,uid:'other'},null),{client:1,trainer:false},'foreign role');
+  assert.deepEqual(await boot('error',null),{client:1,trainer:false},'role read failure');
+  assert.deepEqual(await boot(good,null,{navigator:{onLine:false}}),{client:1,trainer:false},'offline');
+  assert.deepEqual(await boot(good,null,{},h=>{h.ctx._clientRegistrationPromise=Promise.resolve();}),{client:1,trainer:false},'fresh invite registration');
+});
+
 await test('client registration is awaited before role routing, and registration failure blocks boot',async()=>{
   const gate=deferred();let lookedUp=0,clientLoaded=0;
   const h=harness({globals:{fetchClientAccount:async()=>{lookedUp++;return {clientId:'c',trainerId:'owner'};},loadClientApp:async(acc,session)=>{assert.equal(acc.clientId,'c');assert.equal(session.uid,'client-user');clientLoaded++;return true;}}});
