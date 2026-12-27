@@ -8,6 +8,7 @@ let failed = 0; const ok = (n, c, x) => { console.log((c ? 'OK   ' : 'FAIL ') + 
   const b = await chromium.launch(); const errors = []; let broken = false;
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/^https:\/\//, (r) => (r.request().resourceType() === 'image' && !broken ? r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#fff"/><circle cx="300" cy="300" r="280" fill="none" stroke="#888" stroke-width="12"/></svg>' }) : r.abort()));
+  await page.route('**/assets/guide/progress-photos/**', r => broken ? r.abort() : r.continue());
   try {
     await page.goto(URL, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(700);
     const show = (name, mode) => page.evaluate(async ({ name, mode }) => {

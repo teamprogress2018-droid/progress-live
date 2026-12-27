@@ -19,10 +19,21 @@ const NAME = 'Prostowanie ramion na wyciągu (linka, uchwyt V)';
         ['Ściąganie drążka do klatki', 'Ściąganie drążka wyciąg'], ['Wznosy bokiem na wyciągu', 'Unoszenie wyciągiem bokiem'], ['Wznosy bokiem z hantlami', 'Unoszenie bokiem'], ['Odwodzenie nóg na maszynie', 'Abdukcja biodra maszyna'],
         ['Przywodzenie nóg na maszynie', 'Przywodzenie biodra maszyna'], ['Hip thrust na maszynie', 'Wypychanie bioder na maszynie'], ['Allahy', 'Brzuszki na wyciągu'], ['Martwy ciąg', 'Martwy ciąg klasyczny'], ['OHP ze sztangą', 'Wyciskanie żołnierskie OHP'],
         ['Rozpiętki na bramie', 'Rozpiętki na wyciągu'], ['Przyciąganie liny do twarzy', 'Ściąganie do twarzy (face pull)'], ['Przyciąganie wyciągu dolnego do brzucha', 'Wiosłowanie wyciągiem siedząc']];
-      return { bad: pairs.filter(([a, l]) => !same(a, l)).map((x) => x.join(' ≠ ')), libNull: libExerciseByName(N),
+      // Z nową biblioteką zdjęcia dla dokładnych nazw mają pierwszeństwo.
+      // Alias zachowuje poprzednie medium, bez automatycznego przypisywania nowej fotografii innego uchwytu/rozstawu.
+      const photoFor=window.progressPhotoFor;
+      window.progressPhotoFor=()=>null;
+      const oldBad=pairs.filter(([a,l])=>!same(a,l)).map(x=>x.join(' ≠ '));
+      const legacy=pairs.map(([a,l])=>[a,l,exThumbUrl(a),exGifUrl(a)]);
+      window.progressPhotoFor=photoFor;
+      const changed=legacy.filter(([a,l,thumb,film])=>exThumbUrl(a)!==thumb||exGifUrl(a)!==film);
+      const wrongNew=legacy.filter(([a])=>/assets\/guide\/progress-photos\//.test(exThumbUrl(a)));
+      return { bad:oldBad,changed,wrongNew,newExact:!!photoFor('Prostowanie tricepsa wyciąg')&&exThumbUrl('Prostowanie tricepsa wyciąg')===photoFor('Prostowanie tricepsa wyciąg').thumb,libNull: libExerciseByName(N),
         other: ['Prostowanie ramion na wyciągu (nad głową)', 'Prostowanie ramion na wyciągu (jednorącz)', 'Martwy ciąg (hantle)', 'Zupełnie nieznane ćwiczenie'].map((n) => exMediaAlias(n)).filter(Boolean) };
     }, NAME);
     ok('inne nazwy tych samych ćwiczeń mają obraz i film z biblioteki', !r.bad.length, r.bad.join(' | '));
+    ok('alias zachowuje dotychczasowe medium i film',!r.changed.length,JSON.stringify(r.changed));
+    ok('nowa fotografia tylko dla dokładnej nazwy, nie wariantu aliasu V',r.newExact&&!r.wrongNew.length,JSON.stringify(r.wrongNew));
     ok('inny wariant ruchu nie dostaje cudzego obrazu', !r.other.length, r.other.join());
     ok('dopasowanie do biblioteki (progresja, historia) bez zmian', r.libNull === null);
     ok('własny materiał trenera ma pierwszeństwo', await page.evaluate((N) => { window.EX_GIF_REMOTE = { [exerciseMediaKey(N)]: 'https://example.com/wlasny.gif' }; const u = exThumbUrl(N); window.EX_GIF_REMOTE = {}; return u === 'https://example.com/wlasny.gif'; }, NAME));

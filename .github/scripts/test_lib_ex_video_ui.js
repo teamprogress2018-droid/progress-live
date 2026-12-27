@@ -59,7 +59,7 @@ function ok(name, cond, extra) {
   });
   await page.screenshot({ path: path.join(shotDir, 'lib_bench_card.png') });
   ok('bench card rendered', card.found, JSON.stringify(card));
-  ok('bench card uses still photo', /free-exercise-db|githubusercontent/i.test(card.img) && !/\.mp4/i.test(card.img), card.img);
+  ok('bench card uses still photo', card.img === 'assets/guide/progress-photos/barbell-bench-press-thumb.webp' && !/\.mp4/i.test(card.img), card.img);
   ok('bench card has no video tag', !card.hasVideo);
 
   await page.evaluate(() => {
@@ -92,7 +92,7 @@ function ok(name, cond, extra) {
   await page.screenshot({ path: path.join(shotDir, 'lib_hack_squat_card.png') });
   ok('hack squat card rendered', hack.found, JSON.stringify(hack));
   // Od 23.10 (6c9b6d5, aea1645) karty biblioteki pokazują zdjęcie z bazy ćwiczeń; GIF techniki jest w szczegółach.
-  ok('hack squat card uses database photo', /Hack_Squat\/0\.jpg/.test(hack.img) && !/\.mp4/i.test(hack.img), hack.img);
+  ok('hack squat card uses approved local photo', hack.img === 'assets/guide/progress-photos/hack-squat-sled-thumb.webp' && !/\.mp4/i.test(hack.img), hack.img);
   ok('hack squat photo loaded', hack.complete && hack.w > 0 && hack.h > 0, JSON.stringify(hack));
   ok('hack squat card has no video tag', !hack.hasVideo);
 
@@ -256,7 +256,7 @@ function ok(name, cond, extra) {
   });
   await page.screenshot({ path: path.join(shotDir, 'lib_pec_deck_card.png') });
   ok('pec deck card rendered', pecCard.found, JSON.stringify(pecCard));
-  ok('pec deck card uses database photo', /Butterfly\/0\.jpg/.test(pecCard.img) && !/\.mp4/i.test(pecCard.img), pecCard.img);
+  ok('pec deck card uses approved local photo', pecCard.img === 'assets/guide/progress-photos/pec-deck-forearm-pad-thumb.webp' && !/\.mp4/i.test(pecCard.img), pecCard.img);
   ok('pec deck card has no video tag', !pecCard.hasVideo);
 
   await page.evaluate(() => {
@@ -503,7 +503,7 @@ function ok(name, cond, extra) {
   await page.screenshot({ path: path.join(shotDir, 'lib_glute_kickback_card.png') });
   ok(
     'glute kickback card uses still photo',
-    gluteCard.found && /free-exercise-db|githubusercontent/.test(gluteCard.img) && !/\.mp4/i.test(gluteCard.img) && gluteCard.w > 0,
+    gluteCard.found && gluteCard.img === 'assets/guide/progress-photos/standing-cable-glute-kickback-thumb.webp' && !/\.mp4/i.test(gluteCard.img) && gluteCard.w > 0,
     JSON.stringify(gluteCard)
   );
 
@@ -658,7 +658,7 @@ function ok(name, cond, extra) {
   await page.screenshot({ path: path.join(shotDir, 'lib_bi_hammer_card.png') });
   ok(
     'hammer card uses still photo',
-    hammerCard.found && /free-exercise-db|githubusercontent/.test(hammerCard.img) && !/\.mp4/i.test(hammerCard.img) && hammerCard.w > 0,
+    hammerCard.found && hammerCard.img === 'assets/guide/progress-photos/hammer-curl-thumb.webp' && !/\.mp4/i.test(hammerCard.img) && hammerCard.w > 0,
     JSON.stringify(hammerCard)
   );
 
@@ -666,7 +666,7 @@ function ok(name, cond, extra) {
   await page.screenshot({ path: path.join(shotDir, 'lib_tri_pushdown_card.png') });
   ok(
     'bar pushdown card uses still photo',
-    triCard.found && /free-exercise-db|githubusercontent/.test(triCard.img) && !/\.mp4/i.test(triCard.img) && triCard.w > 0,
+    triCard.found && triCard.img === 'assets/guide/progress-photos/straight-bar-pushdown-thumb.webp' && !/\.mp4/i.test(triCard.img) && triCard.w > 0,
     JSON.stringify(triCard)
   );
 
@@ -674,7 +674,7 @@ function ok(name, cond, extra) {
   await page.screenshot({ path: path.join(shotDir, 'lib_shoulder_lateral_card.png') });
   ok(
     'db lateral card uses still photo',
-    shoulderCard.found && /free-exercise-db|githubusercontent/.test(shoulderCard.img) && !/\.mp4/i.test(shoulderCard.img) && shoulderCard.w > 0,
+    shoulderCard.found && shoulderCard.img === 'assets/guide/progress-photos/lateral-raise-thumb.webp' && !/\.mp4/i.test(shoulderCard.img) && shoulderCard.w > 0,
     JSON.stringify(shoulderCard)
   );
 

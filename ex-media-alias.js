@@ -74,7 +74,8 @@ function wrap(fn){
     const own=orig.apply(this,arguments);if(own&&exPhotoFits(own,ex))return own;
     if(fn==='exThumbUrl'){const o=OWN[libName(ex)];if(o)return o;}
     const lib=exMediaAlias(typeof ex==='string'?ex:ex&&ex.name);
-    const alt=lib?orig.call(this,lib):'';
+    // Zachowaj istniejący materiał pod aliasem; nowa fotografia wymaga dokładnej nazwy wariantu.
+    const alt=lib?orig.call(this,lib,fn==='exThumbUrl'?{legacyPhoto:true}:undefined):'';
     return alt&&exPhotoFits(alt,lib)?alt:'';
   };
   w._alias=true;window[fn]=w;

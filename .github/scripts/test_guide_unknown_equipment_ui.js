@@ -59,11 +59,13 @@ const next = async (p) => { await p.click('[data-pg-primary]'); await p.waitForT
     await p.waitForTimeout(400);
     return p.evaluate((FP) => { const lib = 'Ściąganie do twarzy (face pull)'; const im = document.querySelector('#clive-player-inner .cs-s-media img');
       const mapped = mapPlanExercisesForClient([{ name: FP, sets: '3', reps: '14' }], 'c1', PL[0], PL[0].days[0])[0] || {};
+      const photo = exThumbUrl(lib);
       const good = 'https://firebasestorage.googleapis.com/v0/b/x/o/nowy-face-pull.webp?alt=media'; const urls = [FP, lib].flatMap((n) => [exThumbUrl(n), exGifUrl(n), assignedExVideoUrl(n), exGifMapLookup(n)]).concat(mapped.gif, mapped.video).map((x) => String(x || ''));
       window.EX_PREVIEW_REMOTE = { 'ściąganie do twarzy (face pull)': good }; const swapped = exThumbUrl(lib) === good;
-      return { im: im ? im.getAttribute('src') : '', urls, swapped }; }, FP); })();
+      return { im: im ? im.getAttribute('src') : '', urls, swapped, photo }; }, FP); })();
   ok('face pull: w serii nasza grafika START / KONIEC', /EX-FACE-PULL-pair/.test(bad.im), bad.im);
   ok('face pull: animacja z hantlami nigdzie nie wraca', !bad.urls.some((u) => /0a9e95d9|mvjhirjl/.test(u)) && bad.urls.some((u) => /Cable%20Face%20Pull/.test(u)), JSON.stringify(bad.urls));
+  ok('face pull: nowe zdjęcie z zestawu 92 nie jest zasłonięte', /progress-photos\/face-pull-rope/.test(bad.photo), bad.photo);
   ok('face pull: nowy plik wgrany w bibliotece działa', bad.swapped); await shot('8-face-pull');
   await p.evaluate(() => cwClose(true));
 
