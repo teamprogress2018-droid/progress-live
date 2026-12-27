@@ -251,5 +251,7 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 - `pgBasic` (gdy brak `PG_PILOT` i `pgAuto`): kroki „Znajdź / Ustaw” dla ćwiczeń na maszynie i wyciągu, tylko wygląd Prosty i z włączonym `prep`. Grafika wyłącznie przy sprzęcie rozpoznanym dokładnie (`pgEquipFor` bez `check`); przy samej nazwie („na wyciągu”, „na maszynie”) krok bez zdjęcia. Techniki nie dopisujemy: krok „Tak wykonaj” tylko, gdy jest film, zdjęcie albo START/KONIEC (`pgHasLook`). Wolny ciężar bez zmian.
 
 **Ciemny trening w wyglądzie Prostym (27.12, client-theme.js `csThemeWorkout`):** gdy `body.cw-playing` i `cgsOn()`, a klient nie wybrał sam jasnego motywu, ekran jest ciemny od kroków przewodnika po serie i przerwy. Nic nie zapisuje się jako wybór klienta; po wyjściu wraca poprzedni motyw. Wygląd Pełny bez zmian. Test: `test_guide_unknown_equipment_ui.js`.
+
+**Złe pliki w bibliotece trenera (27.12, 01-core.js `EX_WRONG_MEDIA_FILES`):** dokładne pliki przypisane do innego ruchu są pomijane we wszystkich wyszukiwaniach obrazu i filmu; nowy plik działa od razu. Face pull w serii pokazuje własną grafikę START / KONIEC (`first` w `PG_RED_TECH`). Test: `test_guide_unknown_equipment_ui.js`.
 - `pgPlanGaps` + karta `#pg-gaps` w profilu klienta → Plan: ćwiczenia, przy których klient nie zobaczy grafiki maszyny.
 - Test: test_guide_unknown_equipment_ui.js.

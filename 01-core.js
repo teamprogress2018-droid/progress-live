@@ -2272,15 +2272,25 @@ function exerciseLookupKeys(name){
 }
 window.exerciseLookupKeys=exerciseLookupKeys;
 
+/* Pliki z biblioteki trenera przypisane do złego ruchu (Piotr 27.12): do „Ściąganie do twarzy (face pull)” trafiła animacja
+ * odwrotnych rozpiętek z hantlami. Pomijamy dokładnie te pliki, więc wchodzi następne, właściwe źródło; nowy plik wgrany
+ * w bibliotece działa od razu. */
+const EX_WRONG_MEDIA_FILES=[
+  '0a9e95d9c8fb2aedd0f59dcde70df6a98de2d3a9ca9998e3f486648f576c8997',
+  'sciaganie-do-twarzy-face-pull-mvjhirjl-100-card'
+];
+function isWrongExerciseMediaUrl(url){const u=String(url||'');return EX_WRONG_MEDIA_FILES.some(f=>u.includes(f));}
+window.isWrongExerciseMediaUrl=isWrongExerciseMediaUrl;
+
 function mediaMapGet(map,name){
   if(!map||typeof map!=='object')return '';
   const keys=typeof exerciseLookupKeys==='function'?exerciseLookupKeys(name):[exerciseMediaKey(name),exerciseSlug(name)];
   for(let i=0;i<keys.length;i++){
     const k=keys[i];
     if(!k||/^\d+$/.test(k))continue;
-    if(map[k])return map[k];
+    if(map[k]&&!isWrongExerciseMediaUrl(map[k]))return map[k];
   }
-  if(name&&!/^\d+$/.test(String(name))&&map[name])return map[name];
+  if(name&&!/^\d+$/.test(String(name))&&map[name]&&!isWrongExerciseMediaUrl(map[name]))return map[name];
   return '';
 }
 
