@@ -272,13 +272,13 @@
         </button>
       </div>
     </div>
-    <button type="button" class="sidebar-logout" id="sidebar-client-view" onclick="switchTrainerToClientApp()" title="Zobacz aplikację tak jak klient" style="display:none">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-      Aplikacja klienta
-    </button>
     <button class="sidebar-logout" onclick="doSignOut()" title="Wyloguj się">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       Wyloguj się
+    </button>
+    <button type="button" class="sidebar-logout" id="sidebar-client-view" onclick="switchTrainerToClientApp()" title="Zobacz aplikację tak jak klient" style="display:none">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      Mój widok klienta
     </button>
   </div>
 </aside>
@@ -4666,7 +4666,7 @@ async function accountHasTrainerRole(uid){
   }catch(e){return false;}finally{if(timer)clearTimeout(timer);}
 }
 
-/** „Aplikacja klienta” w menu trenera: tylko gdy to samo konto jest też klientem (clientAccounts/{uid}). */
+/** „Mój widok klienta” w menu trenera: tylko gdy to samo konto jest też klientem (clientAccounts/{uid}). */
 async function syncClientViewSwitch(session){
   const btn=document.getElementById('sidebar-client-view');if(!btn)return;
   btn.style.display='none';
@@ -4696,7 +4696,7 @@ async function bootApp(session=captureTenantSession()){
   const registering=!!window._clientRegistrationPromise;
   if(window._clientRegistrationPromise)await window._clientRegistrationPromise;
   if(!tenantSessionIsCurrent(session))return false;
-  // Konto trenera, które jest też testowym klientem: domyślnie panel trenera (chyba że wybrano „Aplikacja klienta”).
+  // Konto trenera, które jest też testowym klientem: domyślnie panel trenera (chyba że wybrano „Mój widok klienta”).
   const roleCheck=registering||preferredMode==='client'?Promise.resolve(false):accountHasTrainerRole(session.uid);
   if(typeof window.fetchClientAccount!=='function')throw new Error('client-account-loader-unavailable');
   const acc=await window.fetchClientAccount(session.uid,session);
