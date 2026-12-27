@@ -272,12 +272,64 @@ window.aplRepairPlanRepCaps=aplRepairPlanRepCaps;
 /** Po wczytaniu danych: popraw zapisane plany trenera i zapisz tylko te, które się zmieniły. */
 function aplRepairSavedPlanLoads(){
   const fixed=[];
-  (window.PL||[]).forEach(p=>{try{const a=aplRepairPlanLoads(p),b=aplRepairPlanRepCaps(p);if(a||b)fixed.push(p);}catch(e){}});
+  (window.PL||[]).forEach(p=>{try{const a=aplRepairPlanLoads(p),b=aplRepairPlanRepCaps(p),c=aplRepairPlanSets(p);if(a||b||c)fixed.push(p);}catch(e){}});
   if(fixed.length&&typeof persistById==='function')fixed.forEach(p=>{try{persistById('plans',p);}catch(e){}});
   return fixed.length;
 }
 window.aplRepairPlanLoads=aplRepairPlanLoads;
 window.aplRepairSavedPlanLoads=aplRepairSavedPlanLoads;
+
+/**
+ * Serie z tygodnia na tydzień bez skoków (zasada trenera + książki: Helms PR4 — objętość dokładamy stopniowo,
+ * Bompa — w bloku objętość nie spada przed rozładowaniem). W obrębie bloku (od startu / od deloadu do następnego
+ * deloadu) serie są stałe albo rosną najwyżej o 1 na tydzień i nigdy nie spadają; deload = mniej serii;
+ * po deloadzie blok zaczyna się od serii startowych. Działa na gotowych komórkach tygodni (ex[wk].s).
+ * Zwraca liczbę zmienionych komórek.
+ */
+function aplSmoothWeekSets(ex,weekKeys,phasesMap,opts){
+  const keys=weekKeys||[];
+  const isDel=k=>/deload|rozład/i.test(String((phasesMap||{})[k]||''));
+  const num=v=>{const m=/^\s*(\d+)\s*$/.exec(String(v==null?'':v));return m?+m[1]:null;};
+  const start=num(ex&&ex.sets);
+  const cap=start!=null&&!(opts&&opts.noCap)?start+1:Infinity;
+  let prev=null,changed=0;
+  keys.forEach((k,i)=>{
+    const c=ex&&ex[k];if(!c||typeof c!=='object')return;
+    const v=num(c.s);
+    if(v==null){prev=null;return;}
+    if(isDel(k)){prev=null;return;}
+    let n=v;
+    if(prev==null){
+      // Tydzień 1 = serie startowe ćwiczenia; po deloadzie blok zaczyna się od nowa.
+      if(start!=null&&i===0)n=start;
+    }else{
+      if(n<prev)n=prev;
+      if(n>prev+1)n=prev+1;
+    }
+    if(n>cap)n=Math.max(prev==null?n:prev,cap);
+    if(n!==v){c.s=String(n);changed++;}
+    prev=n;
+  });
+  return changed;
+}
+window.aplSmoothWeekSets=aplSmoothWeekSets;
+/** Zapisane plany z generatora: serie skaczące w bloku (np. 3 → 5 → 6 → 5) wyrównane tą samą zasadą. Ręcznych planów nie rusza. */
+function aplRepairPlanSets(plan){
+  if(!plan||plan.source!=='ai')return 0;
+  const keys=plan.weekKeys||[];
+  if(keys.length<2)return 0;
+  let changed=0;
+  (plan.days||[]).forEach(d=>(d.exercises||[]).forEach(ex=>{
+    if(!ex||typeof ex!=='object')return;
+    // Stary plan: serie startowe = pierwszy tydzień (tak widzi je klient), limit +1 liczony od niego.
+    const first=ex[keys[0]]&&/^\d+$/.test(String(ex[keys[0]].s||'').trim())?String(ex[keys[0]].s).trim():null;
+    const probe=first?Object.assign({},ex,{sets:first}):ex;
+    const n=aplSmoothWeekSets(probe,keys,plan.phases||{},{noCap:true});
+    if(n){changed+=n;if(probe!==ex)keys.forEach(k=>{if(ex[k]&&probe[k])ex[k].s=probe[k].s;});}
+  }));
+  return changed;
+}
+window.aplRepairPlanSets=aplRepairPlanSets;
 
 function aplComputeProgression(ex,weekKeys,phasesMap,progressionType){
   const repCap=aplRepCap(ex);
@@ -370,6 +422,7 @@ function aplComputeProgression(ex,weekKeys,phasesMap,progressionType){
     }
     ex[wk]={s,r,rest,rpe:String(rpe),rir:rir===''?'':String(rir),kg};
   });
+  aplSmoothWeekSets(ex,weekKeys,phasesMap);
 }
 
 function initAplangen(){
@@ -3310,6 +3363,19 @@ tbody tr:nth-child(even) td.is-deload{background:#e3f8ea;}
 .pp-up{color:#067647;font-size:6.5pt;}.pp-dn{color:#b42318;font-size:6.5pt;}
 .pp-foot{margin-top:6px;font-size:7pt;color:#6b7280;display:flex;justify-content:space-between;gap:14px;}
 .pp-foot span:last-child{white-space:nowrap;}
+.pp-dense th.pp-ex{width:19%;}
+.pp-dense th.pp-rest,.pp-dense td.pp-rest{width:32pt;white-space:normal;font-size:7.6pt;}
+.pp-dense th.pp-n,.pp-dense td.pp-n{width:14pt;}
+.pp-dense thead th{font-size:7pt;padding:2pt 1pt;}
+.pp-dense thead th small{font-size:5.9pt;line-height:1.1;overflow-wrap:anywhere;hyphens:auto;}
+.pp-dense td.pp-wk{padding:2pt 1pt;}
+.pp-dense td.pp-wk b{font-size:8.4pt;letter-spacing:-0.15px;}
+.pp-dense td.pp-wk span{font-size:6.6pt;line-height:1.25;}
+.pp-dense td.pp-exc .pp-name{font-size:8.2pt;}
+.pp-dense td.pp-exc .pp-tip{font-size:6.6pt;}
+.pp-xdense td.pp-wk b{font-size:7.8pt;letter-spacing:-0.25px;}
+.pp-xdense td.pp-wk span{font-size:6.3pt;}
+.pp-xdense .pp-up,.pp-xdense .pp-dn{font-size:5.5pt;}
 `;
 function planPdfPrintHTML(root){
   if(!root)return '';
@@ -3323,15 +3389,22 @@ function planPdfPrintHTML(root){
     return `<div><b>${esc(h)}:</b> ${lis?`<ul>${lis}</ul>`:esc(txt(b.querySelector('p')))}</div>`;
   }).join('');
   const used=new Map();
+  // Liczba tygodni decyduje o gęstości: do 8 kolumn jak dotąd, 9–10 i 11–12 coraz ciaśniej (RPE i kg w osobnych liniach),
+  // powyżej 12 tabela dnia dzieli się na bloki tygodni (kolumna ćwiczeń powtarza się w każdym bloku).
+  const weekCount=Math.max(0,...[...root.querySelectorAll('.plan-pdf-day')].map(day=>Math.max(0,day.querySelectorAll('.plan-pdf-cycle thead th').length-1)));
+  const density=weekCount>10?' pp-dense pp-xdense':(weekCount>8?' pp-dense':'');
+  const chunkSize=weekCount>12?Math.ceil(weekCount/Math.ceil(weekCount/10)):Math.max(1,weekCount);
   const days=[...root.querySelectorAll('.plan-pdf-day')].map(day=>{
     const head=txt(day.querySelector('.plan-pdf-day-h')?.firstChild);
     const ths=[...day.querySelectorAll('.plan-pdf-cycle thead th')].slice(1);
+    const colLabels=[];
     const cols=ths.map(th=>{
       const ph=txt(th.querySelector('.plan-pdf-phase'));
       const label=txt(th).replace(ph,'').replace(/Tydzień\s*/i,'T').trim();
-      return `<th class="${th.classList.contains('is-deload')?'is-deload':''}">${esc(label)}${ph?`<small>${esc(ph)}</small>`:''}</th>`;
-    }).join('');
-    const rows=[...day.querySelectorAll('.plan-pdf-cycle tr.plan-pdf-row')].map((tr,i)=>{
+      colLabels.push(label);
+      return `<th class="pp-wkh${th.classList.contains('is-deload')?' is-deload':''}">${esc(label)}${ph?`<small>${esc(ph)}</small>`:''}</th>`;
+    });
+    const rowData=[...day.querySelectorAll('.plan-pdf-cycle tr.plan-pdf-row')].map((tr,i)=>{
       const tds=[...tr.children];
       const exTd=tds[0];
       const tipRow=tr.nextElementSibling&&tr.nextElementSibling.classList.contains('plan-pdf-tiprow')?tr.nextElementSibling:null;
@@ -3348,22 +3421,33 @@ function planPdfPrintHTML(root){
         const sr=td.querySelector('.plan-pdf-wk-sr');
         const arrow=sr&&sr.querySelector('.plan-pdf-arrow-up')?'<i class="pp-up">▲</i>':(sr&&sr.querySelector('.plan-pdf-arrow-dn')?'<i class="pp-dn">▼</i>':'');
         const srTxt=txt(sr).replace(/[▲▼]/g,'').replace(/-/g,'–');
-        const extra=[txt(td.querySelector('.plan-pdf-wk-rpe')),txt(td.querySelector('.plan-pdf-wk-kg'))].filter(Boolean).join(' · ');
+        const extraParts=[txt(td.querySelector('.plan-pdf-wk-rpe')),txt(td.querySelector('.plan-pdf-wk-kg'))].filter(Boolean);
+        // Gęsty wydruk: RPE i ciężar w osobnych liniach, żeby nie wchodziły na sąsiednią kolumnę.
+        const extra=density?extraParts.map(esc).join('<br>'):esc(extraParts.join(' · '));
         const tags=[...td.querySelectorAll('.plan-pdf-wk-int')].map(t=>{const d=PLAN_PDF_INT_SIMPLE[t.getAttribute('data-int')]||{};return `<em class="pp-wint" style="color:${d.color||'#c81e1e'};border-color:${d.color||'#c81e1e'};background:${d.bg||'#fff1f1'}">${esc(d.label||txt(t).replace(/^⚡\s*/,''))}</em>`;}).join('');
         const first=td.querySelector('.plan-pdf-wk-int');const fd=first?(PLAN_PDF_INT_SIMPLE[first.getAttribute('data-int')]||{}):null;
-        return `<td class="pp-wk${td.classList.contains('is-deload')?' is-deload':''}"${fd?` style="box-shadow:inset 0 -2.5pt 0 ${fd.color};background:${fd.bg}"`:''}><b>${esc(srTxt)}${arrow}</b>${extra?`<span>${esc(extra)}</span>`:''}${tags}</td>`;
-      }).join('');
-      return `<tr><td class="pp-n">${i+1}</td><td class="pp-exc"><div class="pp-name">${pri?'<span class="pp-pri">PRIORYTET</span>':''}${esc(txt(exTd.querySelector('.plan-pdf-ex-name')))}</div>${tip?`<div class="pp-tip">${esc(tip)}</div>`:''}${ints}</td><td class="pp-rest">${esc(rest)}</td>${wks}</tr>`;
+        return `<td class="pp-wk${td.classList.contains('is-deload')?' is-deload':''}"${fd?` style="box-shadow:inset 0 -2.5pt 0 ${fd.color};background:${fd.bg}"`:''}><b>${esc(srTxt)}${arrow}</b>${extra?`<span>${extra}</span>`:''}${tags}</td>`;
+      });
+      const lead=`<td class="pp-n">${i+1}</td><td class="pp-exc"><div class="pp-name">${pri?'<span class="pp-pri">PRIORYTET</span>':''}${esc(txt(exTd.querySelector('.plan-pdf-ex-name')))}</div>${tip?`<div class="pp-tip">${esc(tip)}</div>`:''}${ints}</td><td class="pp-rest">${esc(rest)}</td>`;
+      return{lead,wks};
+    });
+    const parts=[];
+    for(let a=0;a<Math.max(1,cols.length);a+=chunkSize)parts.push([a,Math.min(cols.length,a+chunkSize)]);
+    return parts.map(([a,b],pi)=>{
+      const range=parts.length>1?` · ${colLabels[a]}–${colLabels[b-1]}`:'';
+      const rows=rowData.map(r=>`<tr>${r.lead}${r.wks.slice(a,b).join('')}</tr>`).join('');
+      return `<section class="pp-day"><div class="pp-day-h">${esc(head)}${esc(range)}</div><table><thead><tr><th class="pp-n">#</th><th class="pp-ex">Ćwiczenie</th><th class="pp-rest">Pauza</th>${cols.slice(a,b).join('')}</tr></thead><tbody>${rows}</tbody></table></section>`;
     }).join('');
-    return `<section class="pp-day"><div class="pp-day-h">${esc(head)}</div><table><thead><tr><th class="pp-n">#</th><th class="pp-ex">Ćwiczenie</th><th class="pp-rest">Pauza</th>${cols}</tr></thead><tbody>${rows}</tbody></table></section>`;
   }).join('');
   const foot=txt(root.querySelector('.plan-pdf-foot'));
   return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>${esc(title||'Plan treningowy')}</title><style>${PLAN_PDF_PRINT_CSS}</style></head><body>
+<div class="pp-doc${density}">
 <div class="pp-head"><div><div class="pp-title">PLAN TRENINGOWY</div><div class="pp-sub">${esc(title)}</div></div><div class="pp-meta">${kpis}</div></div>
 ${boxes?`<div class="pp-info">${boxes}</div>`:''}
 ${days}
 ${used.size?`<section class="pp-legend"><div class="pp-legend-h">⚡ Metody intensyfikacji — jak je wykonać</div>${[...used.values()].map(u=>`<div class="pp-legend-i" style="border-left-color:${u.color};background:${u.bg}"><b style="color:${u.color}">${esc(u.label)}</b><span>${esc(u.simple)}</span></div>`).join('')}<div class="pp-legend-note">Kolorowa kratka w tygodniu = w tym tygodniu robisz tę metodę (zwykle w ostatniej serii). Kratka bez koloru = zwykłe serie.</div></section>`:''}
 <div class="pp-foot"><span>W komórce: serie × powtórzenia, pod spodem RPE i ciężar. ▲ ▼ zmiana względem poprzedniego tygodnia. Zielona kolumna = deload. Kolor i ⚡ = metoda intensyfikacji (objaśnienie na końcu).</span><span>${esc(foot)}</span></div>
+</div>
 </body></html>`;
 }
 function planPdfPrint(){
