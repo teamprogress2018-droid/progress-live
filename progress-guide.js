@@ -200,15 +200,15 @@
   const PG_TECH_DIR='assets/guide/start/';
   const PG_RED_TECH=[
     {id:'EX-EZ-CURL',ex:['Uginanie gryfem łamanym','Uginanie ramion ze sztangą EZ (stojąc)','Uginanie ramion ze sztangą łamaną stojąc','Uginanie ramion ze sztangą łamaną','Uginanie EZ','EZ bar curl']},
-    {id:'EX-FACE-PULL',ex:['Ściąganie do twarzy (face pull)','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)','Face pull na wyciągu (linka z rozgałęzieniem)','Face pull na wyciągu (linka)','Face pull na wyciągu','Przyciąganie liny do twarzy','Przyciąganie linki do twarzy']}
+    {id:'EX-FACE-PULL',first:true,ex:['Ściąganie do twarzy (face pull)','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)','Face pull na wyciągu (linka z rozgałęzieniem)','Face pull na wyciągu (linka)','Face pull na wyciągu','Przyciąganie liny do twarzy','Przyciąganie linki do twarzy']}
   ];
   function pgTechniqueArt(name){
     const t=PG_RED_TECH.find(e=>e.ex.some(n=>key(n)===key(name)));
-    return t?{pair:PG_TECH_DIR+t.id+'-pair.webp',startImg:PG_TECH_DIR+t.id+'-start.webp',endImg:PG_TECH_DIR+t.id+'-end.webp'}:null;
+    return t?{first:!!t.first,pair:PG_TECH_DIR+t.id+'-pair.webp',startImg:PG_TECH_DIR+t.id+'-start.webp',endImg:PG_TECH_DIR+t.id+'-end.webp'}:null;
   }
   function pgSeriesFallback(name){
     const art=pgTechniqueArt(name);
-    if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC'};
+    if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC',first:art.first};
     // Do sprzętu tylko jawna nazwa lub jawny alias; nie zgadujemy wariantu z fuzzy matching.
     const eq=pgEquipFor(name);
     if(eq&&!eq.check)return {src:pgEquipSrc(eq),kind:'equipment',label:'Przykładowa maszyna — nie pokaz ruchu'};
@@ -217,7 +217,8 @@
   function pgSeriesVisual(name,preferred){
     const asset=pgSeriesFallback(name);
     const offline=typeof navigator!=='undefined'&&navigator.onLine===false;
-    const source=(!preferred||offline)&&asset?asset:{src:preferred||'',kind:'existing',label:''};
+    // `first`: nasza grafika START / KONIEC przed obrazem z biblioteki (face pull, Piotr 27.12).
+    const source=asset&&(!preferred||offline||asset.first)?asset:{src:preferred||'',kind:'existing',label:''};
     return Object.assign({},source,{fallback:asset&&source.src!==asset.src?asset.src:'',fallbackLabel:asset?asset.label:''});
   }
   function pgSeriesImgHTML(v){

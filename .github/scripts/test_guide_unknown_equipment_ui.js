@@ -50,6 +50,23 @@ const next = async (p) => { await p.click('[data-pg-primary]'); await p.waitForT
   await p.evaluate(() => { csThemeSet('light'); csStart('p1', 0); }); await p.waitForTimeout(300); ok('klient, który sam wybrał jasny, ma jasny trening', (await theme()) === 'light');
   await p.evaluate(() => { cwClose(true); csThemeSet('dark'); csStart('p1', 0); }); await p.waitForTimeout(200); await p.evaluate(() => cwClose(true)); await p.waitForTimeout(200); ok('wybór „ciemny” zostaje po treningu', (await theme()) === 'dark');
 
+  // Biblioteka trenera ma przy face pullu animację z hantlami: nigdzie jej nie pokazujemy, a właściwe materiały działają.
+  const bad = await (async () => { await p.evaluate(() => {
+    const f = 'https://firebasestorage.googleapis.com/v0/b/x/o/'; const k = 'ściąganie do twarzy (face pull)';
+    window.EX_GIF_REMOTE = { [k]: f + '0a9e95d9c8fb2aedd0f59dcde70df6a98de2d3a9ca9998e3f486648f576c8997.gif?alt=media' };
+    window.EX_PREVIEW_REMOTE = { [k]: f + 'card-previews%2Fsciaganie-do-twarzy-face-pull-mvjhirjl-100-card.webp?alt=media' };
+    csStart('p1', 0); const cw = window._cw; if (cw && cw.phase === 'warmup') cwBegin(); cw.pg = { 0: 'done' }; cw.exercises[0].sets.forEach((s) => { s.done = false; }); cw.phase = 'exercise'; cwRender(); });
+    await p.waitForTimeout(400);
+    return p.evaluate((FP) => { const lib = 'Ściąganie do twarzy (face pull)'; const im = document.querySelector('#clive-player-inner .cs-s-media img');
+      const mapped = mapPlanExercisesForClient([{ name: FP, sets: '3', reps: '14' }], 'c1', PL[0], PL[0].days[0])[0] || {};
+      const good = 'https://firebasestorage.googleapis.com/v0/b/x/o/nowy-face-pull.webp?alt=media'; const urls = [FP, lib].flatMap((n) => [exThumbUrl(n), exGifUrl(n), assignedExVideoUrl(n), exGifMapLookup(n)]).concat(mapped.gif, mapped.video).map((x) => String(x || ''));
+      window.EX_PREVIEW_REMOTE = { 'ściąganie do twarzy (face pull)': good }; const swapped = exThumbUrl(lib) === good;
+      return { im: im ? im.getAttribute('src') : '', urls, swapped }; }, FP); })();
+  ok('face pull: w serii nasza grafika START / KONIEC', /EX-FACE-PULL-pair/.test(bad.im), bad.im);
+  ok('face pull: animacja z hantlami nigdzie nie wraca', !bad.urls.some((u) => /0a9e95d9|mvjhirjl/.test(u)) && bad.urls.some((u) => /Cable%20Face%20Pull/.test(u)), JSON.stringify(bad.urls));
+  ok('face pull: nowy plik wgrany w bibliotece działa', bad.swapped); await shot('8-face-pull');
+  await p.evaluate(() => cwClose(true));
+
   const U = 'Przyciąganie Zupełnie Nowe na wyciągu';
   await start(p, U); let t = await txt(p);
   ok('nieznany wyciąg: krok „Znajdź sprzęt” bez cudzej grafiki', (await step(p)) === 'find' && /Znajdź sprzęt/.test(t) && /Poszukaj wyciągu/.test(t) && !(await p.$('.pg-media img')), t); await shot('5-nieznane');

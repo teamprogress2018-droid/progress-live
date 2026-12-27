@@ -2299,9 +2299,19 @@ function mediaUrlLooksAssignedToOtherExercise(url,name){
 window.mediaUrlLooksAssignedToOtherExercise=mediaUrlLooksAssignedToOtherExercise;
 window.invalidateMediaOwnershipCheckCache=()=>_mediaOwnershipCheckCache.clear();
 
+/* Pliki z biblioteki trenera przypisane do złego ruchu (Piotr 27.12): do „Ściąganie do twarzy (face pull)” trafiła animacja
+ * odwrotnych rozpiętek z hantlami. Pomijamy dokładnie te pliki, więc wchodzi następne, właściwe źródło; nowy plik wgrany
+ * w bibliotece działa od razu. */
+const EX_WRONG_MEDIA_FILES=[
+  '0a9e95d9c8fb2aedd0f59dcde70df6a98de2d3a9ca9998e3f486648f576c8997',
+  'sciaganie-do-twarzy-face-pull-mvjhirjl-100-card'
+];
+function isWrongExerciseMediaUrl(url){const u=String(url||'');return EX_WRONG_MEDIA_FILES.some(f=>u.includes(f));}
+window.isWrongExerciseMediaUrl=isWrongExerciseMediaUrl;
+
 function normalizeRemoteExerciseMediaUrl(url){
   const u=String(url||'').trim();
-  if(!u)return '';
+  if(!u||isWrongExerciseMediaUrl(u))return '';
   const fixed=typeof normalizeVideoAssetsCdnUrl==='function'?(normalizeVideoAssetsCdnUrl(u)||u):u;
   return fixed||u;
 }
@@ -2310,7 +2320,7 @@ function normalizeRemoteExerciseMediaUrl(url){
 function exGifMapLookup(name){
   const local=mediaMapGet(window.EX_GIF_MANIFEST,name);
   const remote=mediaMapGet(window.EX_GIF_REMOTE,name);
-  if(remote){
+  if(remote&&!isWrongExerciseMediaUrl(remote)){
     const fixed=normalizeRemoteExerciseMediaUrl(remote);
     if(fixed&&typeof isVideoMediaUrl==='function'&&isVideoMediaUrl(fixed)&&mediaUrlLooksAssignedToOtherExercise(fixed,name))
       return local||'';
