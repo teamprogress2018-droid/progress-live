@@ -69,7 +69,9 @@
 // Wersja 185: spóźnione potwierdzenie zapisu nie cofa zakończonego treningu na „w toku”.
 // Wersja 186: lokalne grafiki Progress Equipment RED i dokładne aliasy sprzętu.
 // Wersja 187: W03 — transakcyjny zapis i wykrywanie konfliktu dwóch urządzeń.
-const CACHE_NAME='progress-live-shell-v189';
+// Wersja 189: wydruk planu 12 tyg. czytelny, serie bez skoków z tygodnia na tydzień (#617).
+// Wersja 190: Face pull — właściwe zdjęcie i film zamiast animacji z hantlami (#638).
+const CACHE_NAME='progress-live-shell-v190';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
