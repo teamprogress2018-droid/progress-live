@@ -2483,8 +2483,8 @@ function exGifUrl(exOrName){
 window.exGifUrl=exGifUrl;
 
 /** Miniatura kart: GIF/zdjęcie (nie MP4 — <img> nie odtwarza wideo). Film zostaje w szczegółach / builderze przez exGifUrl. */
-function exThumbUrl(exOrName){
-  const progressPhoto=typeof window.progressPhotoFor==='function'?window.progressPhotoFor(exOrName):null;
+function exThumbUrl(exOrName,opts){
+  const progressPhoto=!(opts&&opts.legacyPhoto)&&typeof window.progressPhotoFor==='function'?window.progressPhotoFor(exOrName):null;
   if(progressPhoto)return progressPhoto.thumb;
   let ex=exOrName;
   if(typeof exOrName==='string')ex=typeof libExerciseByName==='function'?libExerciseByName(exOrName):null;
