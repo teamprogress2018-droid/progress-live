@@ -81,7 +81,7 @@ const noHScroll = (page) => page.evaluate(() => document.scrollingElement.scroll
   const browser = await chromium.launch({ headless: process.env.LAYOUT_HEADED !== '1' });
   for (const vp of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 430, height: 932 }]) {
     const w = vp.width;
-    const context = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true });
+    const context = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
@@ -90,7 +90,8 @@ const noHScroll = (page) => page.evaluate(() => document.scrollingElement.scroll
     await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
     // Zdjęcia techniki z GitHuba „nie wczytują się” (jak offline).
     await page.route(/raw\.githubusercontent\.com|githubusercontent|jsdelivr/, (r) => r.abort());
-    await page.route('**/assets/guide/progress-photos/**', r => r.abort());
+    let newPhotosBlocked=0;
+    await page.route('**/assets/guide/progress-photos/**', r => {newPhotosBlocked++; return r.abort();});
     await page.goto('http://localhost:' + port + '/index.html?nocache=mobile-fixes-' + w, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(500);
     await fixture(page);
@@ -187,6 +188,7 @@ const noHScroll = (page) => page.evaluate(() => document.scrollingElement.scroll
       return { broken: broken.length, fallback: fb ? fb.innerText : '' };
     });
     await page.screenshot({ path: path.join(shotDir, 'technique_' + w + '.png') });
+    ok(w + ': symulacja niedostępnych lokalnych zdjęć faktycznie zablokowała pliki',newPhotosBlocked>0,String(newPhotosBlocked));
     ok(w + ': Technika — brak zepsutego obrazka', tech.broken === 0, JSON.stringify(tech));
     ok(w + ': Technika — komunikat dla klienta', /nie wczytało/.test(tech.fallback), tech.fallback);
     ok(w + ': Technika — kontrast komunikatu >= 4,5:1', (await lowContrast(page, '#clive-player .cw-technique-media-fallback')).length === 0, JSON.stringify(await lowContrast(page, '#clive-player .cw-technique-media-fallback')));
