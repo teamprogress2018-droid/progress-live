@@ -3437,6 +3437,8 @@ function exCardPhotoWordIndex(){
   return index;
 }
 function exCardFallbackDatabasePhoto(e){
+  const progressPhoto=typeof window.progressPhotoFor==='function'?window.progressPhotoFor(e):null;
+  if(progressPhoto)return progressPhoto.thumb;
   const direct=typeof exPhotoMapLookup==='function'?String(exPhotoMapLookup(e&&e.name)||'').trim():'';
   if(direct)return direct;
   const score=new Map();
@@ -3764,12 +3766,14 @@ function exdPreviewMediaHtml(e){
   const assignedIsVideo=/\.(mp4|webm)(\?|#|$)/i.test(assigned);
   const esc=typeof escHtml==='function'?escHtml:(s=>String(s||''));
   let h='';
+  const progressPhoto=typeof window.progressPhotoFor==='function'?window.progressPhotoFor(e):null;
+  if(progressPhoto)h+=`<figure class="ex-detail-thumb" data-progress-photo-detail><img src="${esc(progressPhoto.pair)}" alt="${esc(e.name)}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${esc(window.progressPhotoLabel(progressPhoto))}</figcaption></figure>`;
   if(assignedIsVideo){
     h+=`<div class="exd-preview-media"><video id="exd-mp4-player" class="cw-technique-gif-img" src="${esc(assigned)}" autoplay loop muted playsinline controls preload="auto"></video></div>`;
   }else if(media){
     const skipGif=!!(assigned&&!assignedIsDrive&&media.gif&&typeof sameMediaUrl==='function'&&sameMediaUrl(assigned,media.gif));
     if(media.gif&&!skipGif&&typeof exTechniqueMediaHtml==='function')h+=exTechniqueMediaHtml({gif:media.gif,name:e.name},{});
-    else if(!media.gif&&media.img){h+=`<div class="ex-detail-thumb"><img src="${esc(media.img)}" alt="Technika: ${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer"></div>`;}
+    else if(!media.gif&&media.img&&!progressPhoto){h+=`<div class="ex-detail-thumb"><img src="${esc(media.img)}" alt="Technika: ${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer"></div>`;}
     const showVid=!!media.video&&!(media.gif&&typeof sameMediaUrl==='function'&&sameMediaUrl(media.gif,media.video));
     if(typeof coachMediaHtml==='function')h+=coachMediaHtml({...media,name:e.name,video:showVid?media.video:'',videoEmbed:showVid?media.videoEmbed:''},{showVideo:showVid,showGif:false});
   }

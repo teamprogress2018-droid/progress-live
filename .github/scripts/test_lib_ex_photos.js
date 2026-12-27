@@ -155,6 +155,29 @@ ok('butterfly stretch not pec-deck', /Groin/.test(ctx.exThumbUrl({ name: 'Rozci�
 ok('kb halo photo', /Around_The_Worlds/.test(ctx.exThumbUrl({ name: 'Okrążenie kettlebell (halo)' }) || ''));
 ok('push jerk photo', /Jerk/.test(ctx.exThumbUrl({ name: 'Pchanie sztangi (jerk)' }) || ''));
 
+
+// Progress photos: approved exact catalog names, separate thumbnails and full pairs,
+// no replacement of the existing movie/coach media or other exercise variants.
+const progressPhotoSrc=fs.readFileSync(path.join(root,'progress-exercise-photos.js'),'utf8');
+const progressRows=JSON.parse(progressPhotoSrc.match(/const rows=(\[[\s\S]*?\]);/)[1]);
+vm.runInContext(progressPhotoSrc,ctx);
+const slots=progressRows.map(r=>r.name);
+ok('92 approved unique exercise names',slots.length===92&&new Set(slots).size===92);
+ok('every approved photo has distinct lazy thumbnail and valid WebP pair',progressRows.every(r=>{
+  if(!r.thumb.endsWith('-thumb.webp')||!r.pair.endsWith('-pair.webp')||r.thumb===r.pair)return false;
+  return [r.thumb,r.pair].every(f=>{const b=fs.readFileSync(path.join(root,f));return b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP';});
+}));
+ok('exact matching does not assign photos to excluded variants or held drafts',
+  ['Przysiad do ławki z hantlem','Martwy ciąg rumuński z hantlami','Wejście na niski stopień z podparciem','Wspięcia na palce stojąc z masą ciała','Wspięcia na palce stojąc','Podciąganie na drążku','Uginanie nóg leżąc','Uginanie nóg siedząc','Frog pump','Wiosłowanie na maszynie','Wiosłowanie TRX','Wyciskanie landmine klęcząc jednorącz','Uginanie na maszynie','Prostowanie za głowę wyciąg','Brzuszki na maszynie'].every(n=>!windowObj.progressPhotoFor(n)));
+windowObj.EX_GIF_MANIFEST={'butterfly (peck deck)':pecGif,'butterfly-peck-deck':pecGif};
+windowObj.EX_GIF_REMOTE={};
+ok('new static photo appears without hiding original GIF',
+  ctx.exThumbUrl({name:'Butterfly (peck deck)'})===windowObj.progressPhotoFor('Butterfly (peck deck)').thumb&&ctx.exGifUrl({name:'Butterfly (peck deck)'})===pecGif);
+windowObj.EX_CUES=[{name:'Mostek biodrowy',guide:{status:'published',startImg:'assets/custom.webp'}}];
+ok('published trainer images retain precedence',!windowObj.progressPhotoFor('Mostek biodrowy'));
+windowObj.EX_CUES=[];
+ok('static hold labelled as two views, not two movement phases',!windowObj.progressPhotoLabel(windowObj.progressPhotoFor('Deska')).includes('START'));
+
 if (failed) {
   console.error(failed + ' failed');
   process.exit(1);
