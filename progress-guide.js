@@ -200,7 +200,7 @@
   const PG_TECH_DIR='assets/guide/start/';
   const PG_RED_TECH=[
     {id:'EX-EZ-CURL',ex:['Uginanie gryfem łamanym','Uginanie ramion ze sztangą EZ (stojąc)','Uginanie ramion ze sztangą łamaną stojąc','Uginanie ramion ze sztangą łamaną','Uginanie EZ','EZ bar curl']},
-    {id:'EX-FACE-PULL',ex:['Ściąganie do twarzy (face pull)','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)','Przyciąganie liny do twarzy','Przyciąganie linki do twarzy']}
+    {id:'EX-FACE-PULL',ex:['Ściąganie do twarzy (face pull)','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)','Face pull na wyciągu (linka z rozgałęzieniem)','Face pull na wyciągu (linka)','Face pull na wyciągu','Przyciąganie liny do twarzy','Przyciąganie linki do twarzy']}
   ];
   function pgTechniqueArt(name){
     const t=PG_RED_TECH.find(e=>e.ex.some(n=>key(n)===key(name)));
@@ -269,7 +269,7 @@
     if(!window._clientAppMode||window._pgNoBuiltin)return null;
     try{if(typeof cgSettings==='function'&&cgSettings().mode==='self')return null;}catch(e){}
     const names=pgNames(name);
-    const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return pgAuto(name);
+    const p=names.map(pgPilotFor).find(x=>x&&x.find&&x.setup&&x.technique);if(!p)return pgAuto(name)||pgBasic(name);
     const eq=[p.name].concat(names).map(pgEquipFor).find(Boolean);
     return Object.assign({status:'published',builtin:true,title:name},p,{title:name,img:eq&&!eq.check?pgEquipSrc(eq):'',equipmentRef:eq&&!eq.check?eq.id:''},pgTechniqueArt(name)||{});
   }
@@ -299,6 +299,40 @@
     return Object.assign({status:'published',builtin:true,auto:true,kind,name,title:name,equipment:kind==='body'?'':eq.label,find:PG_KIND[kind][0],
       setup,technique:move.join(' '),breath:'',errors:dot(cue.care),img:eq.img,equipmentRef:ref,
       cueLines:lib?{}:{setup:cue.prep.map(dot),technique:move}},pgTechniqueArt(name)||{});
+  }
+  /** Rodzaj sprzętu wprost z nazwy ćwiczenia — tylko wyciąg i maszyna (przy wolnym ciężarze nie ma czego szukać, Piotr 26.12). */
+  function pgNameKind(name){
+    const t=' '+String(name||'').toLowerCase()+' ';const end='(?![a-ząćęłńóśźż])';
+    if(/bez maszyny/.test(t))return '';
+    if(new RegExp('wyciąg(u|iem|i|ach|ami)?'+end+'|bram(a|ie|y|ą)'+end).test(t)&&!/smith/.test(t))return 'cable';
+    return new RegExp('maszyn(a|ie|y|ą)'+end+'|suwnic|butterfly|pec deck|peck deck|smith').test(t)?'machine':'';
+  }
+  /** Maszyna przed serią 1 także wtedy, gdy ćwiczenie nie ma opisu ani wskazówek (Piotr 27.12). Grafika tylko przy dokładnie rozpoznanym
+   *  sprzęcie; przy nieznanej nazwie sam krok „Znajdź sprzęt” — bez zgadywania maszyny i bez dopisywania techniki. */
+  function pgBasic(name){
+    const eq=pgNames(name).map(pgEquipFor).find(Boolean)||null;const known=eq&&!eq.check?eq:null;
+    const kind=eq?pgKind(eq.label):pgNameKind(name);if(kind!=='machine'&&kind!=='cable')return null;
+    return Object.assign({status:'published',builtin:true,auto:true,basic:true,kind,name,title:name,
+      equipment:known?known.label:kind==='cable'?'Wyciąg':'Maszyna',find:kind==='machine'&&!known?PG_KIND.other[0]:PG_KIND[kind][0],
+      setup:eq&&eq.red?'Dopasuj ustawienie stanowiska zgodnie z zaleceniami trenera. Sprawdź stabilność sprzętu i elementów regulacyjnych.':PG_KIND[kind][1],
+      technique:'',breath:'',errors:'',img:known?pgEquipSrc(known):'',equipmentRef:known?known.id:'',cueLines:{}},pgTechniqueArt(name)||{});
+  }
+  /** Ćwiczenia z planu, przy których klient nie zobaczy grafiki maszyny (dla trenera). */
+  function pgPlanGaps(plan){
+    const out=[];const seen=new Set();
+    ((plan&&plan.days)||[]).forEach(d=>((d&&d.exercises)||[]).forEach(e=>{
+      const p=typeof parsePlanExercise==='function'?parsePlanExercise(e):e;const n=String(p&&(p.name||p.n)||'').trim();
+      if(!n||seen.has(key(n)))return;seen.add(key(n));
+      const doc=pgGuide(n);if(doc&&doc.status==='published'&&(doc.studioImg||doc.img))return;
+      const eq=pgNames(n).map(pgEquipFor).find(Boolean);if(eq?eq.check:pgNameKind(n))out.push(n);
+    }));
+    return out;
+  }
+  function pgGapsHTML(c){
+    const plan=typeof capClientPlan==='function'?capClientPlan(c):null;const gaps=pgPlanGaps(plan);if(!gaps.length)return '';
+    return `<section class="wu-card" id="pg-gaps" role="note" aria-labelledby="pg-gaps-h"><h3 id="pg-gaps-h" class="cp-section-title" style="margin:0 0 6px;">BRAK GRAFIKI MASZYNY</h3>
+      <ul class="wu-list">${gaps.map(n=>`<li><b>${esc(n)}</b></li>`).join('')}</ul>
+      <p class="wu-sub">Klient zobaczy krok „Znajdź sprzęt” bez zdjęcia. Wybierz to ćwiczenie z biblioteki albo dodaj zdjęcie w przewodniku.</p></section>`;
   }
   /** Przewodnik widoczny dla klienta: opublikowany przez trenera, a bez niego gotowy z aplikacji. */
   function pgPublished(name){
@@ -352,7 +386,8 @@
     if((ex.sets||[]).some(s=>s&&s.done))return '';
     const g=pgPublished(ex.name);if(!g)return '';
     // Wygląd Pełny i ćwiczenia bez własnego przewodnika: kroki dokładnie wtedy, gdy byłby ekran „Przygotuj się”.
-    if(!pgGuided()||g.auto){
+    if(g.basic){if(!pgGuided())return '';}
+    else if(!pgGuided()||g.auto){
       if(!g.builtin||typeof cgCue!=='function')return '';
       if(!cw.pg||cw.pg[idx]==null){const q=cgCue(ex.name);if(!q||!(q.prep||[]).length||(cw.cgPrep&&cw.cgPrep[idx]))return '';}
     }
@@ -452,7 +487,7 @@
    * Przesunięcie palcem w lewo = dalej (jak główny przycisk), w prawo = poprzedni krok. Ostatni krok → ekran serii. */
   function pgIsMachine(g){if(g.kind)return g.kind==='machine'||g.kind==='cable';return /maszyn|wyciąg|wyciag|suwnic|butterfly|brama/i.test(g.equipment||'');}
   function pgTitle(st,g){
-    if(st==='find')return g.kind==='body'?'Znajdź miejsce':g.kind==='other'?'Przygotuj sprzęt':pgIsMachine(g)?'Znajdź tę maszynę':'Znajdź sprzęt';
+    if(st==='find')return g.kind==='body'?'Znajdź miejsce':g.kind==='other'?'Przygotuj sprzęt':pgIsMachine(g)&&!(g.basic&&!g.img)?'Znajdź tę maszynę':'Znajdź sprzęt';
     if(st==='setup')return pgIsMachine(g)?'Ustaw maszynę':'Przygotuj się';
     return 'Tak wykonaj ćwiczenie';
   }
@@ -606,13 +641,19 @@
   }
   function pgPhotoHTML(ex,g){return pgMediaHTML('find',ex,g);}
   function pgSpeakerSVG(){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';}
+  /** Czy jest co pokazać w kroku „Tak wykonaj ćwiczenie”, gdy nie mamy opisu ruchu: grafika START / KONIEC, film albo zdjęcie. */
+  function pgHasLook(ex,g){
+    if(g.startImg||g.endImg||(typeof csInlineVideoKind==='function'&&csInlineVideoKind(ex)))return true;
+    return !!(typeof exThumbUrl==='function'&&(exThumbUrl(ex)||exThumbUrl(ex.name)));
+  }
   function pgStepsOf(cw,idx,g){
     const ex=cw.exercises[idx];const mode=pgPref();
     if(mode==='one'||(mode==='auto'&&pgKnown(ex.name)))return ['one'];
     // Wolny ciężar, taśma, masa ciała: nie ma czego szukać ani ustawiać — od razu „Tak wykonaj ćwiczenie” (Piotr 26.12).
     // Przewodnik napisany przez trenera w Guide Studio zostaje taki, jaki jest.
     if(g.builtin&&!pgIsMachine(g))return ['technique'];
-    const list=[];if(g.find&&(typeof csMenuShows!=='function'||csMenuShows('find')))list.push('find');if(g.setup)list.push('setup');list.push('technique');
+    const list=[];if(g.find&&(typeof csMenuShows!=='function'||csMenuShows('find')))list.push('find');if(g.setup)list.push('setup');if(!g.basic||pgHasLook(ex,g))list.push('technique');
+    if(!list.length)list.push('technique');
     return list;
   }
   /** Krok wstecz (przesunięcie w prawo). */
@@ -991,7 +1032,21 @@
     uiAction('pg-photo-del',d=>{if(PGS.edit){PGS.edit[PG_IMG_SLOTS.some(x=>x[0]===d.f)?d.f:'studioImg']='';pgsRerender();}});
   }
 
-  Object.assign(window,{pgTechniqueArt,pgSeriesFallback,pgSeriesVisual,pgSeriesImgHTML,pgSeriesImageError,pgCheck,pgBuiltin,pgSetupItems,pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
+  Object.assign(window,{pgBasic,pgPlanGaps,pgTechniqueArt,pgSeriesFallback,pgSeriesVisual,pgSeriesImgHTML,pgSeriesImageError,pgCheck,pgBuiltin,pgSetupItems,pgDemoBoot,pgDemoRows,PG_DEMO_EX,pgKnown,pgSetKnown,pgLines,pgLevel,PG_PILOT_MACHINES,PG_EQUIPMENT,pgEquipFor,pgEquipSrc,PG_PILOT,PG_STATUSES,pgPilotFor,pgGuide,pgPublished,pgEquipImage,pgStage,pgAdvance,pgBack,pgRepeat,pgOpenSheet,pgPref,pgSetPref,PG_MODES,pgStepsOf,pgSheet,pgDoseText,
     pgsStudioHTML,pgsChip,pgsPatch,pgsPatchA,pgsSave,pgsPilot,pgsUpload,pgsComplete,pgInstallClient});
+  // Trener: w profilu klienta → Plan widać, przy których ćwiczeniach klient nie zobaczy maszyny.
+  const planOrig=window.renderCPPlan;
+  if(typeof planOrig==='function'&&!planOrig._pgGaps){
+    const wrapped=function(c){
+      const r=planOrig.apply(this,arguments);
+      try{
+        const old=document.getElementById('pg-gaps');if(old)old.remove();
+        const html=c&&c.id?pgGapsHTML(c):'';const wu=document.getElementById('wu-card'),body=document.getElementById('cp-body');
+        if(html&&wu)wu.insertAdjacentHTML('afterend',html);else if(html&&body)body.insertAdjacentHTML('afterbegin',html);
+      }catch(e){}
+      return r;
+    };
+    Object.assign(wrapped,planOrig,{_pgGaps:true});window.renderCPPlan=wrapped;
+  }
   pgInstallClient();
 })();

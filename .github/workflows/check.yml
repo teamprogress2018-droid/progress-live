@@ -1022,6 +1022,9 @@ jobs:
       - name: Przewodnik 3 kroków (znajdź, ustaw, wykonaj) z głosem
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_guide_three_steps_ui.js
+      - name: Maszyna przed serią 1 przy nieznanej nazwie ćwiczenia + lista braków dla trenera
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_guide_unknown_equipment_ui.js
       - name: Progress Equipment RED — fallback obrazu na rzeczywistym ekranie serii (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_equipment_red_ui.js

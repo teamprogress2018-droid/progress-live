@@ -15,7 +15,7 @@ const MAP={
   'Unoszenie bokiem':['Wznosy hantli bokiem','Wznosy bokiem z hantlami','Wznosy hantlami bokiem','Wznosy bokiem hantlami','Wznosy ramion bokiem z hantlami'],
   'Abdukcja biodra maszyna':['Odwodzenie nóg na maszynie','Odwodzenie bioder na maszynie','Odwodzenie biodra na maszynie','Odwodzenie ud na maszynie'],
   'Przywodzenie biodra maszyna':['Przywodzenie nóg na maszynie','Przywodzenie bioder na maszynie','Przywodzenie biodra na maszynie','Przywodzenie ud na maszynie'],
-  'Ściąganie do twarzy (face pull)':['Przyciąganie liny do twarzy','Przyciąganie linki do twarzy','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)'],
+  'Ściąganie do twarzy (face pull)':['Przyciąganie liny do twarzy','Przyciąganie linki do twarzy','Face pull na wyciągu (linka z uchwytami)','Face pull na wyciągu (lina)','Face pull na wyciągu (linka z rozgałęzieniem)','Face pull na wyciągu (linka)','Face pull na wyciągu'],
   'Uginanie nóg leżąc':['Uginanie nóg w leżeniu na maszynie','Uginanie nóg w leżeniu na brzuchu (maszyna)'],
   'Uginanie gryfem łamanym':['Uginanie ramion ze sztangą EZ (stojąc)','Uginanie ramion ze sztangą łamaną stojąc'],
   'Wypychanie bioder na maszynie':['Hip thrust na maszynie'],

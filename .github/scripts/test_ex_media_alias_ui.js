@@ -32,7 +32,7 @@ const NAME = 'Prostowanie ramion na wyciągu (linka, uchwyt V)';
       window.CL = [{ id: 'c1', trainerId: 't1', name: 'Testowa Klientka', status: 'active', appMode: 'simple', preferredWeekdays: [new Date().getDay()] }];
       window.PL = [{ id: 'p1', clientId: 'c1', trainerId: 't1', name: 'Plan', weekKeys: ['w1'], currentWeek: 'w1', startDate: todayYmd(), days: [{ day: 'Dzień 1', exercises: [{ name: N, sets: '4', reps: '12-14', kg: '32.5', rest: '60s' }] }] }];
       window.SE = []; window.TASKS = []; window.PACKAGES = []; window.MSGS = { c1: [] }; window.METRIC_ENTRIES = []; window.SETTINGS = { profile: { name: 'Trener' }, brand: {}, clientApp: { visibleSections: {} }, contact: {} };
-      document.documentElement.setAttribute('data-theme', 'dark'); enterClientLiveShell(); csStart('p1', 0); _cw.phase = 'exercise'; cwRender(); await new Promise((q) => setTimeout(q, 900));
+      document.documentElement.setAttribute('data-theme', 'dark'); enterClientLiveShell(); csStart('p1', 0); _cw.phase = 'exercise'; _cw.pg = { 0: 'done' }; /* kroki „Znajdź maszynę” (27.12) sprawdza test_guide_unknown_equipment_ui.js */ cwRender(); await new Promise((q) => setTimeout(q, 900));
       const m = document.querySelector('.cs-s-media'); const i = m && m.querySelector('img');
       return { img: !!i && i.naturalWidth > 0, h: m ? m.offsetHeight : 0, play: !!document.querySelector('[data-cs-play] .cs-video-play'), title: (document.querySelector('.cs-s-name') || {}).textContent };
     }, NAME);
