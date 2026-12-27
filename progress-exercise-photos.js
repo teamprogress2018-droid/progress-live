@@ -24,5 +24,51 @@ function progressPhotoLabel(row){
  if(row.type==='cycle_positions')return 'Ilustracja: dwie pozycje w ruchu';
  return 'Ilustracja ruchu: START / KONIEC';
 }
-root.progressPhotoFor=progressPhotoFor;root.progressPhotoLabel=progressPhotoLabel;
+
+/* Nazwy z planów → zdjęcie tego samego ruchu z zestawu powyżej i grafika maszyny (Piotr 27.12). Tylko dokładne nazwy, sprawdzone
+ * ręcznie; pusty pierwszy element = mamy samą maszynę. Używa tego ekran treningu klienta, biblioteka i panel trenera bez zmian. */
+const LOOK=[
+["Przysiad hack maszyna","EQ014",["Hack squat","Hack przysiad","Przysiad hack","Hack squat (maszyna)","Hack squat (maszyna) — wąski rozstaw","Hack squat / suwnica (wąski stance, czworogłowe)","Hack squat na suwnicy","Przysiad na maszynie hack"]],
+["Wyciskanie nogami","EQ003",["Wypychanie nóg na suwnicy (pośladki, szerszy stance)","Wypychanie nóg na suwnicy (suwnica 45°)","Wypychanie na suwnicy 45° (obunóż, wąski rozstaw)","Wypychanie na suwnicy (stopy średnio)","Leg press (maszyna) — stopy na szerokość bioder"]],
+["Ściąganie drążka wyciąg","EQ004",["Ściąganie drążka szerokim chwytem","Ściąganie wyciągu górnego szerokim chwytem (maszyna)","Ściąganie wyciągu szerokim chwytem (drążek prosty)","Ściąganie wyciągu szerokim chwytem (Lat Pulldown)","Ściąganie drążka szerokim chwytem (lat pulldown)","Ściąganie drążka wyciągu szerokim chwytem (Lat pulldown)","Ściąganie drążka wyciągu górnego nachwytem (Lat Pulldown)","Ściąganie wyciągu górnego nachwytem szerokim (lat pulldown)","Ściąganie drążka wyciągu górnego (chwyt szeroki)","Ściąganie drążka wyciągu górnego do klatki na szerokość barków (nachwyt)","Ściąganie drążka wyciągu górnego"]],
+["Wiosłowanie wyciągiem siedząc","EQ005",["Wiosłowanie na wyciągu poziomym (siedzące, rączka V)","Wiosłowanie wyciągiem poziomym — chwyt neutralny V-bar","Wiosłowanie siedząc na wyciągu dolnym","Wiosłowanie siedząc na wyciągu dolnym (chwyt neutralny)","Wiosłowanie na wyciągu siedząc (chwyt neutralny)","Wiosłowanie na maszynie poziomej (seated cable row — wąski uchwyt)","Wiosło na maszynie siedząc (cable seated row — chwyt neutralny)"]],
+["","EQ016",["Wiosłowanie na maszynie Hammer (siedząc)","Wiosłowanie na maszynie Hammer Strength (siedząc)","Wiosłowanie na maszynie z oparciem na klatce"]],
+["Wyciskanie na maszynie","EQ009",["Wyciskanie na maszynie Hammera (klatka, tor poziomy)","Wyciskanie na maszynie siedząc (neutralny chwyt)"]],
+["Wyciskanie barków maszyna","EQ010",["Wyciskanie żołnierskie na maszynie (siedząc)"]],
+["Wyprosty nóg maszyna","EQ001",["Prostowanie nóg na maszynie","Prostowanie nóg na maszynie (Leg Extension)"]],
+["","EQ015",["Uginanie nóg w leżeniu (maszyna)","Uginanie nóg w leżeniu na maszynie","Uginanie nóg w leżeniu na maszynie (Leg Curl)","Leg curl na maszynie leżąc (dwugłowe ud)","Uginanie nóg leżąc na maszynie"]],
+["Butterfly (peck deck)","EQ008",["Rozpiętki na maszynie (Pec Deck)","Rozpiętki na maszynie (pec-deck / motyl)"]],
+["Odwrotne rozpiętki maszyna","EQ008",["Odwrotne rozpiętki na maszynie","Odwrotne rozpiętki na maszynie (tył barku)","Odwrotne rozpiętki na maszynie (Pec Deck odwrócony)","Odwrotne butterfly na maszynie (Reverse Pec Deck)"]],
+["","EQ020",["Unoszenie ramion bokiem na maszynie (boczny bark)"]],
+["Prostowanie linką","EQ006",["Prostowanie ramion na wyciągu górnym — linka (triceps pushdown)","Prostowanie ramion na wyciągu (triceps pushdown, linka)","Prostowanie ramion na wyciągu (triceps, linka prosta)"]],
+["Prostowanie tricepsa wyciąg","EQ006",["Prostowanie ramion na wyciągu (uchwyt prosty)","Prostowanie ramion na wyciągu prostym drążkiem"]],
+["Rozpiętki na wyciągu w poziomie","EQ006",["Rozpiętki na wyciągu stojąc (kable skrzyżowane, chwyt neutralny)","Rozpiętki na wyciągu — kąt środkowy (cable crossover)"]],
+["Ściąganie do twarzy (face pull)","EQ006",["Face pull na wyciągu (lina, uchwyt na wysokości twarzy)","Facepull na wyciągu (lina, uchwyt na wysokości twarzy)","Face pull na wyciągu (linka z uchwytem)","Face pull na wyciągu (linka + uchwyty)","Face pull na wyciągu (lina, wysokość głowy)","Face pull na wyciągu linowym","Przyciąganie linki wyciągu górnego do twarzy stojąc (Face Pull)"]],
+["Wyciskanie Pallofa","EQ006",["Pallof press na wyciągu"]],
+["Unoszenie bokiem na wyciągu jednorącz","EQ006",["Unoszenie bokiem na wyciągu (jednorącz)"]],
+["Brzuszki na wyciągu","EQ006",["Allahy na wyciągu","Skłony tułowia z linką na wyciągu (klęcząc, brzuszki z liną)"]],
+["","EQ007",["Wspięcia na palce na suwnicy Smitha","Wspięcia na palce na suwnicy Smitha (jednonóż)","Wyciskanie na suwnicy Smitha — skos dodatni 30°"]],
+["Przysiad w bramie Smith","EQ007",["Przysiad ze sztangą (suwnica Smitha)","Przysiad na suwnicy Smitha"]],
+["","EQ003",["Wspięcia na palce na suwnicy (jednonóż naprzemiennie)"]],
+["Uginanie na skosie","",["Uginanie ramion z hantlami na ławce skośnej 45° (stretch)","Uginanie ramion z hantlami siedząc (ławka skośna ~45°)"]],
+["Deska z unoszeniem ramienia","",["Plank z uniesieniem ramienia (naprzemiennie)","Plank z uniesieniem ramienia naprzemiennie","Plank ze wzniesieniem ramienia (naprzemiennie)","Plank z uniesieniem ramienia (core asymetryczny)"]],
+["Deska","",["Plank (deska)","Plank na łokciach (deska)","Plank na łokciach (deska izometryczna)","Plank na przedramionach","Plank przedni na łokciach (statyczny)"]],
+["Wyciskanie hantli na ławce skośnej","",["Wyciskanie hantli na skosie dodatnim (30°)","Wyciskanie hantli na ławce skośnej (30°)","Wyciskanie hantli na ławce skośnej (30–45°)","Wyciskanie hantli na ławce skośnej dodatniej","Wyciskanie hantli na ławce skośnej dodatniej (30–45°)","Wyciskanie hantli na ławce skośnej w górę (incline press)"]],
+["Wyciskanie hantli siedząc","",["Wyciskanie hantli nad głowę siedząc","Wyciskanie hantli nad głowę siedząc z oparciem","Wyciskanie hantli nad głowę siedząc (przód barku)","Wyciskanie żołnierskie hantlami (siedząc)","Wyciskanie żołnierskie hantli siedząc"]],
+["Unoszenie bokiem","",["Unoszenie hantli bokiem","Unoszenie hantli bokiem (Lateral Raise)","Unoszenie hantli bokiem stojąc (boczny akton barku)"]],
+["Wypychanie bioder (hip thrust)","",["Hip thrust ze sztangą (barbell hip thrust)","Hip thrust ze sztangą na ławce","Hip thrust na ławce ze sztangą","Mostek biodrowy ze sztangą (Barbell Hip Thrust)","Mostek biodrowy ze sztangą (Hip Thrust na ławce)"]],
+["Martwy ciąg RDL","",["Martwy ciąg rumuński ze sztangą","Rumuński martwy ciąg ze sztangą","Rumuński martwy ciąg ze sztangą (z dotykaniem ud)"]],
+["Wiosłowanie hantlem","",["Wiosłowanie hantlem jednorącz (oparcie o ławkę)","Wiosłowanie hantlem jednorącz (podpór na ławce)","Wiosłowanie hantlem jednoręcz (z podparciem o ławkę)"]],
+["Wiosłowanie sztangą","",["Wiosłowanie sztangą w opadzie","Wiosłowanie sztangą w opadzie tułowia"]],
+["Uginanie na modlitewniku","",["Uginanie ramion na modlitewniku"]],
+["Wyciskanie hantli leżąc","",["Wyciskanie hantli leżąc płasko","Wyciskanie hantli na ławce płaskiej"]],
+["Martwy robak","",["Martwy robak (dead bug)","Dead Bug (robaczek martwy)","Dead Bug (naprzemienne ramię/noga)"]]
+];
+const LOOK_IDX=new Map();LOOK.forEach(([photo,eq,list])=>list.forEach(n=>LOOK_IDX.set(norm(n),{photo,eq})));
+/** {photo,eq}: zdjęcie ruchu (dokładna nazwa albo nazwa z planu) i id maszyny. */
+function progressLook(name){
+ const hit=LOOK_IDX.get(norm(name))||null;
+ return {photo:exact.get(norm(hit&&hit.photo||name))||null,eq:hit?hit.eq:''};
+}
+root.progressLook=progressLook;root.progressPhotoFor=progressPhotoFor;root.progressPhotoLabel=progressPhotoLabel;
 })(typeof window!=='undefined'?window:globalThis);

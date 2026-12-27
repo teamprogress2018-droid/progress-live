@@ -253,5 +253,7 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 **Ciemny trening w wyglądzie Prostym (27.12, client-theme.js `csThemeWorkout`):** gdy `body.cw-playing` i `cgsOn()`, a klient nie wybrał sam jasnego motywu, ekran jest ciemny od kroków przewodnika po serie i przerwy. Nic nie zapisuje się jako wybór klienta; po wyjściu wraca poprzedni motyw. Wygląd Pełny bez zmian. Test: `test_guide_unknown_equipment_ui.js`.
 
 **Złe pliki w bibliotece trenera (27.12, 01-core.js `EX_WRONG_MEDIA_FILES`):** dokładne pliki przypisane do innego ruchu są pomijane we wszystkich wyszukiwaniach obrazu i filmu; nowy plik działa od razu. Face pull w serii pokazuje własną grafikę START / KONIEC (`first` w `PG_RED_TECH`). Test: `test_guide_unknown_equipment_ui.js`.
+
+**Czysty ekran treningu (27.12, Piotr):** `LOOK` w progress-exercise-photos.js wiąże dokładne nazwy z planów ze zdjęciem ruchu i maszyną (`progressLook`). W treningu nasze zdjęcie wygrywa z obrazem z ogólnych baz (`pgIsStock`), wgrane przez trenera ma pierwszeństwo, a niedziałający plik (200 animacji w bibliotece ma 0 bajtów) zastępuje `pgMediaFailed`. Krok 3 bez dopisków o bólu i ocenie techniki (zgłoszenie bólu jest pod „?”). Przerwa: bez „Edytuj ostatnią serię”; poprawkę otwiera dotknięcie „Zapisano serię”. `cs-short-win`: iPhone z ekranu początkowego, okno krótsze o pasek zegara. Test: `test_clean_workout_ui.js`.
 - `pgPlanGaps` + karta `#pg-gaps` w profilu klienta → Plan: ćwiczenia, przy których klient nie zobaczy grafiki maszyny.
 - Test: test_guide_unknown_equipment_ui.js.

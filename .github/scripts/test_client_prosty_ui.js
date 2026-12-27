@@ -6,7 +6,7 @@
  *  Dzisiaj: „Cześć, Natalia”, karta „Trening na dziś” (N min · K ćwiczeń), „Zacznij trening”, „Napisz do Piotra”.
  *  Ćwiczenie: „Ćwiczenie 1 z 5”, nazwa, „Seria 1 z 3”, „Plan trenera: 6 kg × 10”, wpisane pola z ołówkiem, „Zapisz serię”.
  *  Przerwa: „Przerwa”, „Zapisano serię · 7,5 kg × 8”, kółko, „Wstrzymaj” (czas stoi) / „Wznów”, „+15 s”,
- *    „Następna seria · Seria 2 z 3 · 6 kg × 10”, „Jestem gotowa”, „Edytuj ostatnią serię” (poprawka i powrót do przerwy).
+ *    „Następna seria · Seria 2 z 3 · 6 kg × 10”, „Jestem gotowa”, dotknięcie „Zapisano serię” (poprawka i powrót do przerwy).
  *  Plan: „Mój plan”, „Silna od podstaw”, „Tydzień 2 z 12”, „Zrobione” / „Następny”, „Zobacz trening”.
  *  Postępy: „k z n treningów w tym tygodniu” + drzewo; „Historia treningów” i „Pomiary” → pełne Postępy z „‹ Postępy”.
  *  Trener: spotkanie, „Napisz do Piotra”, „Pakiet i płatności”, „Więcej opcji”.
@@ -160,7 +160,7 @@ const noOverflow = (page) => page.evaluate(() => document.documentElement.scroll
   t = await txt(page, '.cs-s-rest');
   ok('przerwa: „Przerwa” i „Zapisano serię · 7,5 kg × 8”', /Przerwa/.test(t) && /Zapisano serię · 7,5 kg × 8/.test(t), t);
   ok('przerwa: „Następna seria · Seria 2 z 3 · X kg × Y”', /Następna seria/.test(t) && /Seria 2 z 3 · [\d,]+ kg × \d+/.test(t), t);
-  ok('przerwa: „Wstrzymaj”, „+15 s”, „Jestem gotowa”, „Edytuj ostatnią serię”', /Wstrzymaj/.test(t) && /\+15 s/.test(t) && /Jestem gotowa/.test(t) && /Edytuj ostatnią serię/.test(t), t);
+  ok('przerwa: „Wstrzymaj”, „+15 s”, „Jestem gotowa”, bez linku na dole', /Wstrzymaj/.test(t) && /\+15 s/.test(t) && /Jestem gotowa/.test(t) && !/Edytuj ostatnią serię/.test(t), t);
   ok('przerwa: cele ≥ 44 px', !(await small(page, '.cs-s-rest button')).length, JSON.stringify(await small(page, '.cs-s-rest button')));
   await shot(page, 'prosty_6_przerwa');
   await page.click('[data-cs-s-pause]'); await page.waitForTimeout(150);
@@ -173,9 +173,9 @@ const noOverflow = (page) => page.evaluate(() => document.documentElement.scroll
   await page.click('[data-cs-s-pause]'); await page.waitForTimeout(2300);
   const p4 = await page.evaluate(() => ({ left: window._cw.restLeft, paused: !!window._cw.restPaused }));
   ok('„+15 s” w pauzie i „Wznów”: czas rośnie, potem znów leci', p3 > 0 && !p4.paused && p4.left < p3, JSON.stringify([p3, p4]));
-  // Edytuj ostatnią serię → pola tej serii → „Zapisz poprawkę” → z powrotem przerwa.
+  // Dotknięcie „Zapisano serię” → pola tej serii → „Zapisz poprawkę” → z powrotem przerwa.
   await page.click('[data-cs-s-editlast]'); await page.waitForTimeout(200);
-  ok('„Edytuj ostatnią serię”: „Poprawiasz serię 1 z 3” z wartościami 7,5 | 8', await page.evaluate(() => /Poprawiasz serię 1 z 3/.test(document.getElementById('clive-player-inner').innerText) && document.querySelector('[data-cs-field="kg"]').value === '7,5' && document.querySelector('[data-cs-field="reps"]').value === '8'));
+  ok('dotknięcie „Zapisano serię”: „Poprawiasz serię 1 z 3” z wartościami 7,5 | 8', await page.evaluate(() => /Poprawiasz serię 1 z 3/.test(document.getElementById('clive-player-inner').innerText) && document.querySelector('[data-cs-field="kg"]').value === '7,5' && document.querySelector('[data-cs-field="reps"]').value === '8'));
   await page.fill('[data-cs-field="reps"]', '9');
   await page.click('[data-cs-primary="edit"]'); await page.waitForTimeout(250);
   ok('„Zapisz poprawkę”: wraca przerwa z „7,5 kg × 9”', /Zapisano serię · 7,5 kg × 9/.test(await txt(page, '.cs-s-rest')), await txt(page, '#clive-player-inner'));

@@ -8,7 +8,7 @@
  *  Ćwiczenie: „‹ Ćwiczenie k z n” → film → nazwa → „Seria k z n” → „Plan trenera: 6 kg × 10” → pola Ciężar (kg) | Powtórzenia
  *     (już wpisane wartości z planu, ołówek = można zmienić) → „Zapisz serię”.
  *  Przerwa: „Przerwa” → „✓ Zapisano serię · 7,5 kg × 8” → kółko z czasem → „Wstrzymaj” / „+15 s” → „Następna seria …”
- *     → „Jestem gotowa/gotowy” + „Edytuj ostatnią serię”. Sygnał na końcu — jak dotąd (dźwięk / wibracja / głos).
+ *     → „Jestem gotowa/gotowy”; dotknięcie „Zapisano serię” otwiera poprawkę (Piotr 27.12: bez osobnego linku na dole). Sygnał na końcu — jak dotąd (dźwięk / wibracja / głos).
  *  Plan: „Mój plan”, nazwa programu, „Tydzień k z N”, lista treningów tygodnia (Zrobione / Następny), „Zobacz trening”.
  *  Postępy: „k z n treningów w tym tygodniu” + drzewo; „Historia treningów” i „Pomiary” otwierają pełne Postępy.
  *  Trener: spotkanie, „Napisz do [trenera]”, „Pakiet i płatności”, a pod „Więcej opcji” cała dotychczasowa lista.
@@ -308,7 +308,9 @@
     const originalMedia=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
     const still=typeof pgSeriesVisual==='function'?pgSeriesVisual(ex.name,originalMedia):null;
     const media=still?still.src:originalMedia;
-    const vidKind=typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
+    // Animacja z ogólnej bazy pod ▶ znika, gdy mamy własne zdjęcie ruchu; film trenera zostaje.
+    const stockGif=typeof pgIsStock==='function'&&typeof pgOwnMove==='function'&&!ex.video&&!ex.videoEmbed&&pgIsStock(ex.gif)&&!!pgOwnMove(ex.name);
+    const vidKind=!stockGif&&typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     const playing=vidKind&&cw.inlineVid===idx;
     const frameInner=playing&&typeof csInlineVideoHTML==='function'?csInlineVideoHTML(ex):(still&&typeof pgSeriesImgHTML==='function'?pgSeriesImgHTML(still):(media?`<img src="${esc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:''));
     const video=(media||vidKind)?`<div class="cs-a-video cs-s-media${media||playing?'':' no-media'}${playing?' is-playing':''}" data-cs-vframe data-cs-video>
@@ -381,6 +383,13 @@
   }
   /** Zegar przerwy jak na makiecie: 00:45 / 01:30. */
   function mmss(sec){sec=Math.max(0,Math.round(Number(sec)||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
+  /* iPhone, aplikacja z ekranu początkowego: okno bywa krótsze od ekranu o pasek zegara, więc dolny margines na pasek gestów
+   * jest już poza oknem. Bez tego przycisk wisi za wysoko, a treść nad nim jest ucięta. */
+  function shortWindow(){
+    try{const sa=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches&&/iPhone/.test(navigator.userAgent));
+      const gap=screen.height-window.innerHeight;document.documentElement.classList.toggle('cs-short-win',!!(sa&&window.innerHeight>window.innerWidth&&gap>=20&&gap<=70));}catch(e){}
+  }
+  shortWindow();window.addEventListener('resize',shortWindow);window.addEventListener('pageshow',shortWindow);
   function restHTML(cw){
     if(cw.lastSaved&&cw.lastSaved.exIdx!=null)cw._cgsLast={exIdx:cw.lastSaved.exIdx,setIdx:cw.lastSaved.setIdx};
     const last=cw._cgsLast&&((cw.exercises[cw._cgsLast.exIdx]||{}).sets||[])[cw._cgsLast.setIdx];
@@ -396,8 +405,8 @@
     const ready=g==='f'?'Jestem gotowa':g==='m'?'Jestem gotowy':'Zaczynam serię';
     return `<div class="cs-ex cs-rest-scr cs-s-rest" data-cs-simple>
       <div class="cs-ex-scroll"><div class="cs-s-rest-body">
-        <div class="cs-s-rest-top"><h2 class="cs-s-rest-h">Przerwa</h2>${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}</div>
-        ${saved?`<p class="cs-s-saved" data-cs-s-saved role="status">${ico('check',18)}<span>Zapisano serię · ${esc(saved)}</span></p>`:''}
+        <div class="cs-s-rest-top"><h2 class="cs-s-rest-h">Przerwa</h2><span class="cs-s-rest-tools">${typeof pvMuteBtnHTML==='function'?pvMuteBtnHTML():''}</span></div>
+        ${saved?`<button type="button" class="cs-s-saved" data-cs-s-saved data-cs-s-editlast aria-label="Zapisano serię, ${esc(saved)}. Dotknij, aby poprawić" onclick="cgsEditLast()">${ico('check',18)}<span>Zapisano serię · ${esc(saved)}</span></button>`:''}
         ${change&&lastEx&&(lastEx.sets||[]).length&&(lastEx.sets||[]).every(x=>x.done)&&typeof cgsEffortHTML==='function'?cgsEffortHTML(cw,lastEx):''}
         <div class="cs-rest-ring cs-s-ring${paused?' is-paused':''}" data-cs-rest-ring>
           <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle cx="100" cy="100" r="92" class="cs-ring-bg"/><circle cx="100" cy="100" r="92" class="cs-ring-arc" data-cs-rest-arc stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}" transform="rotate(-90 100 100)"/></svg>
@@ -415,7 +424,6 @@
       </div></div>
       <div class="cs-ex-foot cs-s-foot">
         <button type="button" class="cs-btn cs-btn-primary cs-s-cta" data-cs-s-ready onclick="cgsReady()">${ready}</button>
-        ${saved?`<button type="button" class="cs-link cs-s-link" data-cs-s-editlast onclick="cgsEditLast()">Edytuj ostatnią serię</button>`:''}
       </div>
     </div>`;
   }
@@ -484,7 +492,7 @@
     if(cw.restPaused){cw.restPaused=false;cw.restPausedMs=0;}
     if(typeof cwSkipRestTap==='function')cwSkipRestTap();else if(typeof cwSkipRest==='function')cwSkipRest();
   }
-  /** „Edytuj ostatnią serię” w przerwie: przerwa liczy się dalej, pola tej serii, „Zapisz poprawkę” wraca do przerwy. */
+  /** Dotknięcie „Zapisano serię” w przerwie: przerwa liczy się dalej, pola tej serii, „Zapisz poprawkę” wraca do przerwy. */
   function cgsEditLast(){
     const cw=window._cw;const l=cw&&cw._cgsLast;if(!l)return;
     const st=((cw.exercises[l.exIdx]||{}).sets||[])[l.setIdx];if(!st||!st.done)return;
