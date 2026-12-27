@@ -204,11 +204,11 @@
   ];
   function pgTechniqueArt(name){
     const t=PG_RED_TECH.find(e=>e.ex.some(n=>key(n)===key(name)));
-    return t?{first:!!t.first,pair:PG_TECH_DIR+t.id+'-pair.webp',startImg:PG_TECH_DIR+t.id+'-start.webp',endImg:PG_TECH_DIR+t.id+'-end.webp'}:null;
+    return t?{pair:PG_TECH_DIR+t.id+'-pair.webp',startImg:PG_TECH_DIR+t.id+'-start.webp',endImg:PG_TECH_DIR+t.id+'-end.webp'}:null;
   }
   function pgSeriesFallback(name){
     const art=pgTechniqueArt(name);
-    if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC',first:art.first};
+    if(art)return {src:art.pair,kind:'technique',label:'Ilustracja ruchu: START / KONIEC',first:PG_RED_TECH.some(e=>e.first&&e.ex.some(n=>key(n)===key(name)))};
     // Do sprzętu tylko jawna nazwa lub jawny alias; nie zgadujemy wariantu z fuzzy matching.
     const eq=pgEquipFor(name);
     if(eq&&!eq.check)return {src:pgEquipSrc(eq),kind:'equipment',label:'Przykładowa maszyna — nie pokaz ruchu'};
