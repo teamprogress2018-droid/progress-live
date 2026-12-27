@@ -41,6 +41,15 @@ const next = async (p) => { await p.click('[data-pg-primary]'); await p.waitForT
   const pic = await p.waitForFunction(() => [...document.querySelectorAll('#clive-player-inner .cs-s-media img')].some((i) => i.naturalWidth > 0), null, { timeout: 15000 }).then(() => true, () => false);
   ok('face pull: potem zwykły ekran serii z obrazem ruchu', (await step(p)) === '' && /Seria 1 z 3/.test(await txt(p)) && pic, await txt(p)); await shot('4-seria');
 
+  // Trening ciemny od kroków po serie i przerwę; po wyjściu wraca jasny motyw; własny wybór „jasny” zostaje.
+  const theme = () => p.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  ok('seria: ciemny ekran', (await theme()) === 'dark');
+  await p.click('[data-cs-primary="save"]'); await p.waitForTimeout(500); ok('przerwa: ciemny ekran', (await theme()) === 'dark'); await shot('6-przerwa');
+  await p.evaluate(() => applyBrandTheme()); ok('odświeżenie marki w trakcie treningu nie rozjaśnia ekranu', (await theme()) === 'dark');
+  await p.evaluate(() => cwClose(true)); await p.waitForTimeout(200); ok('po wyjściu wraca jasny motyw i nic nie zapisano jako wybór klienta', (await theme()) === 'light' && !(await p.evaluate(() => csThemeChoice()))); await shot('7-po-wyjsciu');
+  await p.evaluate(() => { csThemeSet('light'); csStart('p1', 0); }); await p.waitForTimeout(300); ok('klient, który sam wybrał jasny, ma jasny trening', (await theme()) === 'light');
+  await p.evaluate(() => { cwClose(true); csThemeSet('dark'); csStart('p1', 0); }); await p.waitForTimeout(200); await p.evaluate(() => cwClose(true)); await p.waitForTimeout(200); ok('wybór „ciemny” zostaje po treningu', (await theme()) === 'dark');
+
   const U = 'Przyciąganie Zupełnie Nowe na wyciągu';
   await start(p, U); let t = await txt(p);
   ok('nieznany wyciąg: krok „Znajdź sprzęt” bez cudzej grafiki', (await step(p)) === 'find' && /Znajdź sprzęt/.test(t) && /Poszukaj wyciągu/.test(t) && !(await p.$('.pg-media img')), t); await shot('5-nieznane');
@@ -49,7 +58,7 @@ const next = async (p) => { await p.click('[data-pg-primary]'); await p.waitForT
 
   for (const n of ['Zupełnie Nowe Uginanie hantlami', 'Nowe Wyciskanie sztangi', 'Nowe ćwiczenie', 'Wyciąganie nogi leżąc']) { await start(p, n); ok('bez dodatkowego kroku: ' + n, (await step(p)) === '', await txt(p)); }
   await start(p, U, { guideMode: 'self' }); ok('prowadzenie „Samodzielnie”: bez kroków', (await step(p)) === '');
-  await start(p, U, { mode: 'full' }); ok('wygląd Pełny: bez nowego kroku', (await step(p)) === '');
+  await start(p, U, { mode: 'full' }); ok('wygląd Pełny: bez nowego kroku', (await step(p)) === ''); ok('wygląd Pełny: motyw bez zmian', (await theme()) === 'light');
 
   const gaps = await p.evaluate(({ FP, U }) => pgPlanGaps({ days: [{ exercises: [FP, U, U, 'Wyciskanie hantli', 'Wyciskanie nogami', 'Nowe na maszynie'].map((name) => ({ name, sets: '3', reps: '10' })) }] }), { FP, U });
   ok('lista dla trenera: tylko ćwiczenia bez grafiki maszyny, bez powtórzeń', JSON.stringify(gaps) === JSON.stringify([U, 'Nowe na maszynie']), JSON.stringify(gaps));

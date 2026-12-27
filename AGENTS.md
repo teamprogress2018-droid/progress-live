@@ -249,5 +249,7 @@ Panele w zakładce Badania: **Nowe badania** (`recent` z bazy, tylko ostatnie 12
 
 ### Maszyna przed serią 1 przy nieznanej nazwie (27.12, progress-guide.js)
 - `pgBasic` (gdy brak `PG_PILOT` i `pgAuto`): kroki „Znajdź / Ustaw” dla ćwiczeń na maszynie i wyciągu, tylko wygląd Prosty i z włączonym `prep`. Grafika wyłącznie przy sprzęcie rozpoznanym dokładnie (`pgEquipFor` bez `check`); przy samej nazwie („na wyciągu”, „na maszynie”) krok bez zdjęcia. Techniki nie dopisujemy: krok „Tak wykonaj” tylko, gdy jest film, zdjęcie albo START/KONIEC (`pgHasLook`). Wolny ciężar bez zmian.
+
+**Ciemny trening w wyglądzie Prostym (27.12, client-theme.js `csThemeWorkout`):** gdy `body.cw-playing` i `cgsOn()`, a klient nie wybrał sam jasnego motywu, ekran jest ciemny od kroków przewodnika po serie i przerwy. Nic nie zapisuje się jako wybór klienta; po wyjściu wraca poprzedni motyw. Wygląd Pełny bez zmian. Test: `test_guide_unknown_equipment_ui.js`.
 - `pgPlanGaps` + karta `#pg-gaps` w profilu klienta → Plan: ćwiczenia, przy których klient nie zobaczy grafiki maszyny.
 - Test: test_guide_unknown_equipment_ui.js.
