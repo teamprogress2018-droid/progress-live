@@ -23,7 +23,8 @@ const MAP={
   'Rozpiętki na wyciągu':['Rozpiętki na bramie'],
   'Butterfly (peck deck)':['Butterfly','Pec deck','Peck deck','Rozpiętki na maszynie','Rozpiętki na maszynie (Butterfly / Pec Deck)','Rozpiętki na maszynie (Pec Deck)','Rozpiętki na maszynie (Butterfly)','Rozpiętki maszyna'],
   'Martwy ciąg klasyczny':['Martwy ciąg','Martwy ciąg ze sztangą'],
-  'Wyciskanie żołnierskie OHP':['OHP ze sztangą','OHP']
+  'Wyciskanie żołnierskie OHP':['OHP ze sztangą','OHP'],
+  'Wyciskanie hantli siedząc':['Wyciskanie hantli nad głowę siedząc','Wyciskanie hantli nad głowę siedząc z oparciem','Wyciskanie hantli nad głowę siedząc (przód barku)','Wyciskanie żołnierskie hantli siedząc','Wyciskanie żołnierskie hantlami (siedząc)']
 };
 const norm=s=>String(s||'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').trim();
 const IDX=new Map();

@@ -1902,3 +1902,12 @@ html[data-theme="dark"] .cs-prg-stages li.is-cur { background: rgba(230,57,57,.1
 .cg-pm-fig:not(:only-child) img { height: auto; aspect-ratio: 1; }
 .cg-pm figcaption { margin-top: 6px; text-align: center; font-size: .8125rem; color: var(--text-secondary); }
 .cg-pm-eq { margin: 0 0 12px; color: var(--text-primary); }
+
+/* Zamykanie filmu niezależnie od wyniku serii. Ramka i poster pozostają na swoim miejscu. */
+.cs-a-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font:700 1.8125rem/1 system-ui;cursor:pointer;z-index:3}
+.cs-a-close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.cs-a-video .cs-a-full{z-index:2}
+
+.cs-a-video-error{position:absolute;top:8px;left:8px;right:8px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.8125rem;line-height:1.35;z-index:4;pointer-events:none;text-align:center}
+.cs-a-video.no-media .cs-a-video-error{position:static;background:var(--text-primary);color:var(--bg-card)}

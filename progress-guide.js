@@ -548,7 +548,11 @@
   /** Plik nie działa (np. pusty w bibliotece): nasza grafika zamiast komunikatu, a gdy jej nie ma — bez pustej ramki. */
   function pgMediaFailed(el){
     const cw=window._cw;const ex=cw&&cw.exercises&&cw.exercises[cw.exIdx];if(!ex)return;
-    const box=el.closest('.pg-step .pg-media');const inline=!box&&pgGuided()&&el.closest('.cs-s-media')&&el.closest('[data-cs-inline-player]');
+    const box=el.closest('.pg-step .pg-media');
+    // Natywny odtwarzacz serii ma własny bezpieczny fallback i komunikat.
+    // Ten listener działa w fazie capture, więc musi przekazać obsługę PRZED wyzerowaniem inlineVid lub linków filmu.
+    if(!box&&el.tagName==='VIDEO'&&el.matches('[data-cs-inline-player]')&&el.closest('.cs-a-video')&&typeof csStopInline==='function'){csStopInline(true,el);return;}
+    const inline=!box&&pgGuided()&&el.closest('.cs-s-media')&&el.closest('[data-cs-inline-player]');
     if(!box&&!inline)return;
     if(typeof navigator==='undefined'||navigator.onLine!==false){if(ex.gif&&inlineSrc(el)===ex.gif)ex.gif='';else if(ex.video&&inlineSrc(el)===ex.video)ex.video='';}
     if(inline){cw.inlineVid=null;setTimeout(()=>{if(window._cw===cw&&typeof cwRender==='function')cwRender();},0);return;}

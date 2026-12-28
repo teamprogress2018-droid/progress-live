@@ -510,7 +510,9 @@ jobs:
       - name: 1n30c. Testy zwijania zamienników Live (max 3)
         run: node .github/scripts/test_live_alts_collapse.js
       - name: 1n31. Testy zdjęć w bibliotece ćwiczeń
-        run: node .github/scripts/test_lib_ex_photos.js
+        run: |
+          node .github/scripts/test_lib_ex_photos.js
+          node .github/scripts/test_progress_technique_play.js
       - name: 1n31b. Testy polskich nazw ćwiczeń w bibliotece
         run: node .github/scripts/test_ex_names_pl.js
       - name: 1n31b2. Testy ćwiczeń z atlasu TFS
@@ -1321,3 +1323,21 @@ jobs:
         run: node .github/scripts/test_generator_workbench.js
       - name: Propozycja, zapis, przywrócenie i wariant awaryjny
         run: node .github/scripts/test_generator_workbench_ui.js
+
+  technique_play:
+    name: Odtwarzacz techniki — pełny i prosty
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Przygotuj przeglądarkę testową
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Uruchom serwer i testy odtwarzacza
+        run: |
+          python3 -m http.server 8080 > /tmp/techplay-http.log 2>&1 &
+          sleep 2
+          node .github/scripts/test_progress_technique_play_ui.js
