@@ -59,6 +59,14 @@ const next = async (p) => { await p.click('[data-pg-primary]'); await p.waitForT
   ok('przerwa: cały blok „Następne ćwiczenie” nad przyciskiem', /Następne ćwiczenie/.test(rest.t) && /wąski rozstaw/.test(rest.t) && rest.nextBottom <= rest.footTop, JSON.stringify(rest));
   ok('przerwa: bez „Edytuj ostatnią serię”, jeden przycisk na samym dole', !/Edytuj ostatni/.test(rest.t) && rest.inFoot === 1 && rest.H - rest.btnBottom <= 16, JSON.stringify(rest));
   ok('przerwa: nagłówek pod zegarem telefonu', rest.hTop >= 47, JSON.stringify(rest));
+  // Równo rozłożone: odstępy między elementami i do przycisku podobne, na dużym i małym telefonie nic nie jest ucięte.
+  const spread = () => p.evaluate(() => { const b = [...document.querySelectorAll('.cs-s-rest-body > *')].filter((e) => e.offsetParent && !e.classList.contains('sr-only')).map((e) => e.getBoundingClientRect()); const foot = document.querySelector('.cs-s-rest .cs-ex-foot').getBoundingClientRect().top; const sc = document.querySelector('.cs-s-rest .cs-ex-scroll'); const g = b.slice(1).map((r, i) => Math.round(r.top - b[i].bottom)); return { g, end: Math.round(foot - b[b.length - 1].bottom), over: sc.scrollHeight - sc.clientHeight, x: Math.max(...b.map((r) => Math.abs(r.left + r.width / 2 - innerWidth / 2))) }; });
+  const vp = [];
+  for (const [w, hh, tag] of [[390, 797, 'iPhone'], [390, 844, 'pelny'], [430, 932, 'duzy'], [375, 667, 'SE']]) {
+    await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(150); const r = await spread(); vp.push(tag + JSON.stringify(r)); await shot('przerwa-' + tag);
+    ok('przerwa równo rozłożona i wyśrodkowana: ' + tag, r.x <= 1 && Math.min(...r.g) >= 8 && (tag === 'SE' ? r.over <= 60 : r.over <= 0 && Math.max(...r.g) - Math.min(...r.g) <= 2 && Math.abs(r.end - r.g[0]) <= 12), JSON.stringify(r));
+  }
+  await p.setViewportSize({ width: 390, height: 797 }); await p.waitForTimeout(150);
   await p.click('[data-cs-s-saved]'); await p.waitForTimeout(200); ok('dotknięcie „Zapisano serię” otwiera poprawkę', /Poprawiasz serię 3 z 3/.test(await txt(p)));
   await p.click('[data-cs-primary="edit"]'); await p.waitForTimeout(200); ok('po poprawce wraca przerwa', !!(await p.$('.cs-s-rest')));
 

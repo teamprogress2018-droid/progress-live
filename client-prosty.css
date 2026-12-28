@@ -177,3 +177,8 @@ button.cs-s-saved:focus-visible { outline: 3px solid var(--accent); outline-offs
 html.cs-short-win { --cs-sab: 0px; }
 @media (max-height: 860px) { .cs-s-rest .cs-s-ring { width: min(48vw, 186px); } .cs-s-rest .cs-s-rest-h { font-size: 2rem; } }
 @media (max-height: 700px) { .cs-s-rest .cs-s-ring { width: min(40vw, 150px); } .cs-s-rest .cs-s-ring .cs-rest-clock { font-size: 2.25rem; } .cs-s-rest .cs-s-rest-body { gap: 8px; } .cs-s-rest .cs-s-rest-h { font-size: 1.625rem; } .cs-s-rest-adj .cs-btn { min-height: 46px; } }
+
+/* Przerwa równo rozłożona między zegarem telefonu a przyciskiem (Piotr 28.12) — wolne miejsce dzieli się między elementy,
+   zamiast zostawać pod „Następna seria”. Gdy treści jest więcej niż ekranu, zostaje zwykłe przewijanie od góry. */
+.cw-ex-mode .cs-s-rest .cs-s-rest-body { align-self: flex-start; min-height: 100%; justify-content: space-evenly; }
+@media (min-height: 701px) { .cs-s-rest .cs-s-ring { width: min(54vw, 27vh, 230px); } }
