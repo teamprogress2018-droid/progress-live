@@ -74,7 +74,8 @@
 // Wersja 191: Face pull — właściwe zdjęcie i film zamiast animacji z hantlami (#638).
 // Wersja 192: czysty ekran treningu — nasze zdjęcia maszyn i ruchu, prostsza przerwa.
 // Wersja 193: Plan klienta — właściwa kolejność dni po treningu i „Zrobione” także bez internetu.
-const CACHE_NAME='progress-live-shell-v193';
+// Wersja 194: ekran przerwy równo rozłożony.
+const CACHE_NAME='progress-live-shell-v194';
 /* SDK Firebase (gstatic) ma w adresie numer wersji, więc plik pod danym adresem nigdy się nie zmienia.
    Trzymamy go w osobnej pamięci (nie kasowanej przy aktualizacji aplikacji): bez tego telefon bez sieci
    nie uruchomi logowania ani bazy, nawet gdy dane klienta są zapisane w telefonie. */
