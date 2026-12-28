@@ -64,6 +64,33 @@ const PORT = process.env.LAYOUT_PORT || '8080';
   });
   ok('kopia offline: wysłany trening dopisany raz, bez cudzych, data kopii bez zmian', !res.none && res.put && res.n === 1 && res.st === 'completed' && !res.obcy && res.same && res.pl === 1, JSON.stringify(res));
   await eq('kolejne otwarcie z kopii: Dzień 1 „Zrobione”', 'Dzisiaj=Dzień 1✓ | Środa=Dzień 2 | Piątek=Dzień 3');
+  // „W toku” i pytanie przed powtórką.
+  const list = () => p.evaluate(() => { window._csPlanOpen = null; enterClientLiveShell(); setClientLiveScreen('plan'); return [...document.querySelectorAll('.cs-s-rows .cs-s-row')].map((x) => x.innerText.replace(/\s+/g, ' ').trim()); });
+  const asks = () => p.evaluate(() => (document.querySelector('#cs-repeat') || { innerText: '' }).innerText.replace(/\s+/g, ' '));
+  const spy = () => p.evaluate(() => { window.__o = window.__o || window.cwOpen; window.__n = []; window.cwOpen = cwOpen = (a, i) => { window.__n.push(i); }; });
+  const opened = () => p.evaluate(() => window.__n.splice(0).join(','));
+  await boot({ cal: 1, wd: 1, done: [0] }); await spy();
+  const going = { id: 'g1', clientId: 'c1', trainerId: 't1', planId: 'p1', dayIdx: 2, type: 'Dzień 3', date: '2026-12-28', source: 'client', status: 'in_progress', updatedAt: '2026-12-28T08:50:00.000Z', confirmedSets: 2, exercises: [{ name: 'Przysiad', sets: [{ setNo: 1 }, { setNo: 2 }] }] };
+  await p.evaluate((g) => SE.push(g), going); let l = await list();
+  ok('zaczęty trening: „W toku” przy piątku, „Następny” przy środzie', /Piątek.*Dzień 3 W toku/.test(l[2]) && /Środa.*Dzień 2 Następny/.test(l[1]) && /Zrobione/.test(l[0]), l.join(' | '));
+  if (process.env.SHOTS) { await p.evaluate(() => csThemeSet('dark')); await p.clock.runFor(200); await p.screenshot({ path: process.env.SHOTS + '/plan-w-toku.png' }); }
+  await p.click('[data-cs-s-plan-open]'); ok('„Wróć do treningu” prowadzi do „Kontynuuj trening”', await p.evaluate(() => /w toku/.test(document.querySelector('.cs-hello').innerText) && !![...document.querySelectorAll('.cs-screen .cs-btn')].find((b) => /Kontynuuj trening/.test(b.innerText))));
+  await p.click('.cs-screen .cs-btn-primary'); ok('kontynuacja bez pytania', (await opened()) === '2' && !(await asks()));
+  await p.evaluate(() => { SE[SE.length - 1].confirmedSets = 0; SE[SE.length - 1].exercises = []; }); l = await list(); ok('pusty szkic to nie „W toku”', !/W toku/.test(l.join()), l.join(' | '));
+
+  await boot({ cal: 1, wd: 1, done: [2] }); await spy(); l = await list(); const fri = l.findIndex((x) => /Piątek/.test(x));
+  await p.evaluate((i) => csOpenPlanRow(i), fri); await p.click('.cs-screen .cs-btn-secondary'); let q = await asks();
+  ok('piątek po Dniu 3 zrobionym dzisiaj: pytanie zamiast startu', /już zrobiony/.test(q) && /Dzień 3 · dzisiaj/.test(q) && (await opened()) === '', q);
+  if (process.env.SHOTS) { await p.evaluate(() => csThemeSet('dark')); await p.clock.runFor(200); await p.screenshot({ path: process.env.SHOTS + '/plan-powtorka.png' }); }
+  await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); ok('klawiatura zostaje w oknie', await p.evaluate(() => !!document.activeElement.closest('#cs-repeat')));
+  await p.click('[data-cs-repeat-no]'); ok('„Wróć”: nic nie powstaje', !(await asks()) && (await opened()) === '');
+  await p.evaluate(() => csStart('p1', 2)); await p.keyboard.press('Escape'); ok('Escape zamyka', !(await asks()) && (await opened()) === '');
+  await p.evaluate(() => csStart('p1', 2)); await p.click('[data-cs-repeat-ok]'); ok('„Zrób jeszcze raz” zaczyna trening', !(await asks()) && (await opened()) === '2');
+  await p.evaluate(() => csStart('p1', 1)); ok('niezrobiony trening startuje od razu', !(await asks()) && (await opened()) === '1');
+  await p.evaluate(() => { SE.find((s) => s.id === 's0').date = '2026-12-23'; csStart('p1', 2); }); ok('zrobiony w zeszłym tygodniu: bez pytania', !(await asks()) && (await opened()) === '2');
+  // Plan z jednym treningiem na trzy dni w tygodniu: powtórka w innym dniu jest normalna.
+  await boot({ done: [0] }); await spy(); await p.evaluate(() => { PL[0].days = PL[0].days.slice(0, 1); csStart('p1', 0); }); ok('jeden trening w planie: dziś pyta', /już zrobiony/.test(await asks()) && (await opened()) === '');
+  await p.evaluate(() => { document.querySelector('[data-cs-repeat-no]').click(); }); await p.clock.setFixedTime(new Date('2026-12-30T10:00:00+01:00')); await p.evaluate(() => csStart('p1', 0)); ok('jeden trening w planie: w środę nie pyta', !(await asks()) && (await opened()) === '0');
   ok('bez błędów JS', !errs.length, errs.join(' | '));
   await b.close(); if (failed) process.exit(1); console.log('OK test_plan_week_order_ui');
 })().catch((e) => { console.error(e); process.exit(1); });

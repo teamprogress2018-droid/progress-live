@@ -166,8 +166,68 @@ function csChatVisible(){return typeof capClientSectionVisible!=='function'||cap
 function csTrainerAction(){return csChatVisible()?"setClientLiveScreen('messages')":"setClientLiveScreen('contact')";}
 
 /** Start z jednego dotknięcia: bez ekranu z listą ćwiczeń, od razu pierwsze ćwiczenie. */
-function csStart(planId,dayIdx){
+/** Rozpoczęty, niedokończony trening z tego dnia planu z co najmniej jedną zapisaną serią (telefon, odłożony albo z bazy).
+ * Pusty szkic (otwarty i zamknięty) to nie „W toku”. */
+function csInProgress(planId,dayIdx){
+  const f=typeof cwFindResumable==='function'?cwFindResumable(planId,dayIdx):null;
+  if(f&&!f.completeLocal){
+    // Zapis z bazy da się wznowić tylko z seriami (cwRemoteResumable); starsze zapisy nie mają pola confirmedSets.
+    const r=f.local?null:(window.SE||[]).find(x=>x&&x.id===f.sessionId);
+    const n=Number(f.confirmedSets)||(r?(r.exercises||[]).reduce((k,e)=>k+(e&&Array.isArray(e.sets)?e.sets.length:0),0):0);
+    if(n>0)return {sets:n};
+  }
+  const p=typeof cwParkedList==='function'?cwParkedList().map(x=>x.state).find(st=>st.planId===planId&&Number(st.dayIdx)===Number(dayIdx)&&!['completed','partial'].includes(st.status)):null;
+  const n=p&&typeof cwConfirmedSets==='function'?cwConfirmedSets(p):0;
+  return n>0?{sets:n}:null;
+}
+/** Kiedy ten trening z planu był już zrobiony w tym tygodniu ('' = nie był). Gdy plan ma mniej treningów niż klient dni
+ * w tygodniu, powtórki są normalne — wtedy liczy się tylko dzisiaj. */
+function csRepeatDate(c,plan,dayIdx){
+  if(!c||!plan)return '';
+  const today=csToday(),mon=csMonday(today);
+  const n=typeof planTrainingDayIdxs==='function'?planTrainingDayIdxs(plan).length:0;
+  const wds=typeof clientPreferredWeekdays==='function'?clientPreferredWeekdays(c):null;
+  const from=n>1&&n>=((wds&&wds.length)||0)?mon:today;
+  return csDoneSessions(c).concat(csPendingDoneList(c)).filter(s=>s.planId===plan.id&&s.dayIdx!=null&&Number(s.dayIdx)===Number(dayIdx)&&s.date>=from&&s.date<=today)
+    .map(s=>s.date).sort().pop()||'';
+}
+/** Pytanie przed powtórką (Piotr 28.12, test W02): piątek nadal proponował trening zrobiony w poniedziałek. */
+function csAskRepeat(planId,dayIdx,date,title){
+  csAskRepeatClose();
+  const when=date===csToday()?'dzisiaj':csDateLabel(date).toLowerCase();
+  window._csRepeat={planId,dayIdx,back:document.activeElement};
+  document.body.insertAdjacentHTML('beforeend',`<div class="pv-gate" id="cs-repeat" role="alertdialog" aria-modal="true" aria-labelledby="cs-repeat-h" aria-describedby="cs-repeat-d">
+    <div class="pv-gate-card">
+      <h2 id="cs-repeat-h">Ten trening jest już zrobiony</h2>
+      <p id="cs-repeat-d"><b>${csEsc(title)}</b> · ${csEsc(when)}. Zrobić go jeszcze raz?</p>
+      <button type="button" class="cs-btn cs-btn-primary" data-cs-repeat-no>Wróć</button>
+      <button type="button" class="cs-btn cs-btn-secondary" data-cs-repeat-ok>Zrób jeszcze raz</button>
+    </div></div>`);
+  const b=document.querySelector('#cs-repeat [data-cs-repeat-no]');if(b)b.focus();
+}
+function csAskRepeatClose(){const el=document.getElementById('cs-repeat');if(el)el.remove();const p=window._csRepeat;window._csRepeat=null;return p;}
+document.addEventListener('click',e=>{
+  const t=e.target&&e.target.closest?e.target.closest('[data-cs-repeat-ok],[data-cs-repeat-no]'):null;if(!t)return;
+  const p=csAskRepeatClose();if(!p)return;
+  if(t.hasAttribute('data-cs-repeat-ok'))csStart(p.planId,p.dayIdx,true);
+  else if(p.back&&p.back.isConnected&&p.back.focus)p.back.focus();
+});
+document.addEventListener('keydown',e=>{
+  const box=document.getElementById('cs-repeat');if(!box)return;
+  if(e.key==='Escape'){const p=csAskRepeatClose();if(p&&p.back&&p.back.isConnected&&p.back.focus)p.back.focus();return;}
+  if(e.key!=='Tab')return;
+  const b=[...box.querySelectorAll('button')],i=b.indexOf(document.activeElement);
+  e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();
+});
+window.csInProgress=csInProgress;window.csRepeatDate=csRepeatDate;
+function csStart(planId,dayIdx,again){
   if(typeof cwOpen!=='function')return;
+  if(!again){
+    const c=(window.CL||[]).find(x=>x&&x.id===window._clientId);
+    const plan=(window.PL||[]).find(p=>p&&p.id===planId);
+    const date=plan&&!csInProgress(planId,dayIdx)?csRepeatDate(c,plan,dayIdx):'';
+    if(date){csAskRepeat(planId,dayIdx,date,csDayTitle(plan.days[dayIdx],dayIdx).title);return;}
+  }
   cwOpen(planId,dayIdx);
   if(window._cw&&window._cw.phase==='overview')cwStartFlow();
 }
@@ -458,6 +518,16 @@ window.csTrainScreenHTML=csTrainScreenHTML;
 
 /* ---------------- Plan ---------------- */
 function csPlanRows(c,plan){
+  const rows=csPlanRowsBase(c,plan);
+  // Zaczęty trening: „W toku” przy pierwszym zaplanowanym wierszu z tym dniem planu.
+  const seen=new Set();
+  rows.forEach(r=>{
+    if(r.status!=='planned'||r.dayIdx==null||seen.has(r.dayIdx))return;
+    seen.add(r.dayIdx);const ip=csInProgress(plan.id,r.dayIdx);if(ip)r.inProgress=ip;
+  });
+  return rows;
+}
+function csPlanRowsBase(c,plan){
   const today=csToday(),mon=csMonday(today);
   // Trening zrobiony bez sieci jest „Zrobiony” od razu, zanim wyśle się do trenera (Piotr 28.12).
   const done=csDoneSessions(c).concat(csPendingDoneList(c));
@@ -514,6 +584,7 @@ function csPlanRows(c,plan){
   });
   return rows;
 }
+const CS_IN_PROGRESS=['w toku','is-planned'];
 const CS_STATUS={done:['wykonany','is-done'],planned:['zaplanowany','is-planned'],skipped:['nie udało się','is-skipped']};
 function csOpenPlanRow(i){
   const c=(window.CL||[]).find(x=>x&&x.id===window._clientId)||(window.CL||[])[0];
@@ -542,9 +613,10 @@ function csPlanDetailHTML(c,plan,open){
   const back=`<button type="button" class="cs-back" onclick="csClosePlanRow()">${csIcon('back',18)}Mój plan</button>`;
   if(!day)return `<div class="cs-screen">${back}<h1 class="cs-h1 cs-h1-page">Trening</h1><p class="cs-lead">Ten trening nie jest już w planie.</p></div>`;
   const t=csDayTitle(day,open.dayIdx);
-  const st=CS_STATUS[open.status]||CS_STATUS.planned;
+  const ip=open.status==='planned'?csInProgress(plan.id,open.dayIdx):null;
+  const st=ip?CS_IN_PROGRESS:CS_STATUS[open.status]||CS_STATUS.planned;
   const rows=(day.exercises||[]).map((raw,i)=>{const e=csExerciseMeta(raw);return `<li class="cs-ex-row"><span class="cs-ex-n">${i+1}</span><span class="cs-li-name">${csEsc(e.name)}</span><span class="cs-ex-meta">${csEsc(e.meta)}</span></li>`;}).join('');
-  const start=open.status==='planned'?`<button type="button" class="cs-btn ${open.today?'cs-btn-primary':'cs-btn-secondary'}" onclick="csStart('${csEsc(plan.id)}',${Number(open.dayIdx)})">${open.today?CS_PLAY_ICON+'Rozpocznij trening':'Rozpocznij ten trening'}</button>`:'';
+  const start=open.status==='planned'?`<button type="button" class="cs-btn ${open.today||ip?'cs-btn-primary':'cs-btn-secondary'}" onclick="csStart('${csEsc(plan.id)}',${Number(open.dayIdx)})">${ip?CS_PLAY_ICON+'Kontynuuj trening':open.today?CS_PLAY_ICON+'Rozpocznij trening':'Rozpocznij ten trening'}</button>`:'';
   return `<div class="cs-screen">${back}
     <header class="cs-hello"><h1 class="cs-h1 cs-h1-page">${csEsc(t.title)}</h1><p class="cs-lead">${csEsc(open.when||'')} · ${st[0]} · ok. ${csDurationMin(day)} min</p></header>
     <ol class="cs-list">${rows}</ol>${start}</div>`;
@@ -556,8 +628,8 @@ function csPlanHTML(c){
   if(open&&open.planId===plan.id)return csPlanDetailHTML(c,plan,open);
   const rows=csPlanRows(c,plan);
   const list=rows.map((r,i)=>{
-    const st=CS_STATUS[r.status]||CS_STATUS.planned;
-    const inner=`<span class="cs-row-main"><span class="cs-row-title">${csEsc(r.title)}</span><span class="cs-row-sub">${csEsc(r.when)}</span></span><span class="cs-pill ${st[1]}">${r.today&&r.status==='planned'?'dzisiaj':st[0]}</span>`;
+    const st=r.inProgress?CS_IN_PROGRESS:CS_STATUS[r.status]||CS_STATUS.planned;
+    const inner=`<span class="cs-row-main"><span class="cs-row-title">${csEsc(r.title)}</span><span class="cs-row-sub">${csEsc(r.when)}</span></span><span class="cs-pill ${st[1]}">${r.today&&r.status==='planned'&&!r.inProgress?'dzisiaj':st[0]}</span>`;
     return r.status==='skipped'
       ?`<li><div class="cs-row is-static">${inner}<span class="cs-row-chev"></span></div></li>`
       :`<li><button type="button" class="cs-row${r.today?' is-today':''}" onclick="csOpenPlanRow(${i})">${inner}<span class="cs-row-chev">${csIcon('chevron',18)}</span></button></li>`;
