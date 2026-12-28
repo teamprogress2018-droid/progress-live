@@ -72,23 +72,28 @@ function csDoneSessions(c){
   return (window.SE||[]).filter(s=>s&&c&&s.clientId===c.id&&s.date&&s.source!=='homework'&&done(s));
 }
 /** Trening zakończony bez sieci: szkic w telefonie (completed/partial), którego jeszcze nie ma w SE. */
-function csPendingDone(c){
+function csPendingDoneList(c){
   try{
-    if(!c||c.id!==window._clientId||typeof cwReadLocal!=='function')return null;
-    const st=(cwReadLocal()||{}).state;
-    if(!st||!['completed','partial'].includes(st.status)||!st.sessionId)return null;
-    // Progress Lab A06-03: w SE może już być wersja „w toku” tego treningu (zaczętego z siecią) — wtedy szkic zakończony offline
-    // nadal się liczy; pomijamy go tylko, gdy w SE jest wersja zakończona.
-    if((window.SE||[]).some(s=>s&&s.id===st.sessionId&&s.status!=='in_progress'))return null;
-    return {id:st.sessionId,date:String(st.completedAt||'').slice(0,10)||csToday()};
-  }catch(e){return null;}
+    if(!c||c.id!==window._clientId||typeof cwReadLocal!=='function')return [];
+    // Bieżący szkic i treningi odłożone (kilka treningów bez sieci) — wszystkie są zrobione, choć czekają na wysłanie.
+    const states=[(cwReadLocal()||{}).state].concat(typeof cwParkedList==='function'?cwParkedList().map(p=>p.state):[]);
+    const seen=new Set();
+    return states.filter(st=>{
+      if(!st||!['completed','partial'].includes(st.status)||!st.sessionId||seen.has(st.sessionId))return false;
+      seen.add(st.sessionId);
+      // Progress Lab A06-03: w SE może już być wersja „w toku” tego treningu (zaczętego z siecią) — wtedy szkic zakończony offline
+      // nadal się liczy; pomijamy go tylko, gdy w SE jest wersja zakończona.
+      return !(window.SE||[]).some(s=>s&&s.id===st.sessionId&&s.status!=='in_progress');
+    }).map(st=>({id:st.sessionId,date:String(st.completedAt||'').slice(0,10)||csToday(),planId:st.planId,dayIdx:st.dayIdx,type:st.dayName||'',createdAt:st.completedAt||'',pending:true}));
+  }catch(e){return [];}
 }
+function csPendingDone(c){return csPendingDoneList(c)[0]||null;}
 /** JEDNO źródło liczników „ile treningów”: dni z ukończonym treningiem (rosnąco, bez powtórzeń).
  * Dwa zapisy tego samego dnia (ponowne wysłanie, Live + aplikacja) = 1. Liczy też trening zakończony offline.
  * extra = trening właśnie zakończony, gdy jeszcze go nie ma w danych; excludeId = pomiń ten trening (stan „przed”). */
 function csDoneDays(c,extra,excludeId){
   const list=csDoneSessions(c).map(s=>({id:s.id,date:String(s.date||'').slice(0,10)}));
-  const p=csPendingDone(c);if(p)list.push(p);
+  csPendingDoneList(c).forEach(p=>list.push(p));
   if(extra&&extra.id&&!list.some(s=>s.id===extra.id))list.push({id:extra.id,date:String(extra.date||csToday()).slice(0,10)});
   const t=csToday();
   return [...new Set(list.filter(s=>!excludeId||s.id!==excludeId).map(s=>s.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=t))].sort();
@@ -104,7 +109,7 @@ function csBreakWeek(c,mon){
   for(let i=0;i<7;i++){const d=csAddDays(mon,i);if(!br.some(b=>d>=b.from&&d<=b.to))return false;}
   return true;
 }
-window.csDoneDays=csDoneDays;window.csPendingDone=csPendingDone;window.csBreaks=csBreaks;window.csBreakWeek=csBreakWeek;
+window.csDoneDays=csDoneDays;window.csPendingDone=csPendingDone;window.csPendingDoneList=csPendingDoneList;window.csBreaks=csBreaks;window.csBreakWeek=csBreakWeek;
 function csWeekDone(c,ymd){
   const mon=csMonday(ymd||csToday()),sun=csAddDays(mon,6);
   return csDoneDays(c).filter(d=>d>=mon&&d<=sun).length;
@@ -454,12 +459,24 @@ window.csTrainScreenHTML=csTrainScreenHTML;
 /* ---------------- Plan ---------------- */
 function csPlanRows(c,plan){
   const today=csToday(),mon=csMonday(today);
-  const done=csDoneSessions(c);
+  // Trening zrobiony bez sieci jest „Zrobiony” od razu, zanim wyśle się do trenera (Piotr 28.12).
+  const done=csDoneSessions(c).concat(csPendingDoneList(c));
   const train=typeof planTrainingDayIdxs==='function'?planTrainingDayIdxs(plan):[];
   const slot=typeof capTodaySlot==='function'?capTodaySlot(c):{};
   const startIdx=typeof suggestedPlanDayIdx==='function'?suggestedPlanDayIdx(c.id,plan):(train[0]||0);
   let pos=Math.max(0,train.indexOf(slot.kind==='workout'?slot.dayIdx:startIdx));
-  const takeNext=()=>{if(!train.length)return null;const idx=train[pos%train.length];pos++;return idx;};
+  // Dzisiejszy trening zrobiony: rotacja idzie dalej OD NIEGO, a nie od dnia przypisanego do dzisiaj (inaczej w dniu treningu
+  // środa pokazywała znów Dzień 1).
+  const last=done.filter(s=>s.date===today&&s.planId===plan.id&&s.dayIdx!=null&&train.includes(Number(s.dayIdx)))
+    .sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''))[0];
+  if(last)pos=train.indexOf(Number(last.dayIdx))+1;
+  // Kolejne dni: najpierw to, co „Dzisiaj” pokaże w danym dniu (kalendarz / dzień tygodnia z planu), dopiero potem rotacja.
+  const takeNext=d=>{
+    if(!train.length)return null;
+    const fixed=typeof planDayIdxForDate==='function'?planDayIdxForDate(c.id,plan,d):null;
+    if(fixed!=null&&train.includes(fixed)){pos=train.indexOf(fixed)+1;return fixed;}
+    const idx=train[pos%train.length];pos++;return idx;
+  };
   const wds=typeof clientPreferredWeekdays==='function'?clientPreferredWeekdays(c):null;
   const rows=[];
   if(wds&&wds.length){
@@ -468,17 +485,22 @@ function csPlanRows(c,plan){
     done.filter(s=>s.date>=mon&&s.date<=csAddDays(mon,6)).forEach(s=>dates.add(s.date));
     const planStart=String(plan.startDate||plan.createdAt||'').slice(0,10);
     [...dates].sort().forEach(d=>{
-      const sess=done.filter(s=>s.date===d).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''))[0];
+      const ofDay=done.filter(s=>s.date===d).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
       const when=d===today?'Dzisiaj':csDateLabel(d);
-      if(sess){
-        const idx=sess.dayIdx!=null?Number(sess.dayIdx):null;
-        const day=idx!=null&&sess.planId===plan.id?plan.days[idx]:null;
-        rows.push({date:d,when,status:'done',dayIdx:idx,sessionId:sess.id,title:day?csDayTitle(day,idx).title:(sess.dayName||sess.type||'Trening')});
+      if(ofDay.length){
+        // Dwa RÓŻNE treningi jednego dnia = dwa wiersze; ten sam zapisany dwa razy (ponowne wysłanie, Live + aplikacja) = jeden.
+        const byIdx=new Map();
+        ofDay.forEach(s=>{if(s.planId===plan.id&&s.dayIdx!=null&&plan.days[Number(s.dayIdx)]&&!byIdx.has(Number(s.dayIdx)))byIdx.set(Number(s.dayIdx),s);});
+        (byIdx.size?[...byIdx.values()].reverse():[ofDay[0]]).forEach(sess=>{
+          const idx=sess.dayIdx!=null?Number(sess.dayIdx):null;
+          const day=idx!=null&&sess.planId===plan.id?plan.days[idx]:null;
+          rows.push({date:d,when,status:'done',dayIdx:idx,sessionId:sess.pending?undefined:sess.id,title:day?csDayTitle(day,idx).title:(sess.dayName||sess.type||'Trening')});
+        });
       }else if(d<today){
         if(planStart&&d<planStart)return;
         rows.push({date:d,when,status:'skipped',dayIdx:null,title:'Trening'});
       }else{
-        const idx=d===today&&slot.kind==='workout'?slot.dayIdx:takeNext();
+        const idx=d===today&&slot.kind==='workout'?slot.dayIdx:takeNext(d);
         if(d===today&&slot.kind==='workout')pos=Math.max(0,train.indexOf(idx))+1;
         rows.push({date:d,when,status:'planned',today:d===today,dayIdx:idx,title:idx!=null?csDayTitle(plan.days[idx],idx).title:'Trening'});
       }
@@ -488,7 +510,7 @@ function csPlanRows(c,plan){
   train.forEach(idx=>{
     const sess=done.filter(s=>s.planId===plan.id&&Number(s.dayIdx)===idx&&s.date>=mon&&s.date<=today)[0];
     const isNext=!sess&&slot.kind==='workout'&&slot.dayIdx===idx;
-    rows.push({date:null,when:sess?csDateLabel(sess.date):(isNext?'Dzisiaj':'Do zrobienia w tym tygodniu'),status:sess?'done':'planned',today:isNext,dayIdx:idx,sessionId:sess&&sess.id,title:csDayTitle(plan.days[idx],idx).title});
+    rows.push({date:null,when:sess?csDateLabel(sess.date):(isNext?'Dzisiaj':'Do zrobienia w tym tygodniu'),status:sess?'done':'planned',today:isNext,dayIdx:idx,sessionId:sess&&!sess.pending?sess.id:undefined,title:csDayTitle(plan.days[idx],idx).title});
   });
   return rows;
 }
