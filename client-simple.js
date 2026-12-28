@@ -1763,6 +1763,7 @@ function csPlayInline(){
   if(fr&&fr.classList.contains('is-playing'))return;
   cw.inlineVid=cw.exIdx;
   if(!fr){if(typeof cwRender==='function')cwRender();return;}
+  const oldError=fr.querySelector('[data-cs-video-error]');if(oldError)oldError.remove();
   fr.classList.add('is-playing');fr.classList.remove('no-media');
   const media=fr.querySelector('[data-cs-media]');if(media){fr._csTechniquePoster=media.innerHTML;media.innerHTML=csInlineVideoHTML(ex);}
   const pb=fr.querySelector('[data-cs-play]');if(pb)pb.remove();
@@ -1791,7 +1792,10 @@ function csStopInline(failed=false,source=null){
     fr.classList.toggle('no-media',!poster);
   }
   if(!fr.querySelector('[data-cs-play]'))fr.insertAdjacentHTML('beforeend',csInlinePlayHTML());
-  if(failed&&typeof notify==='function')notify('Film chwilowo niedostępny. Zdjęcie i trening pozostają bez zmian.');
+  if(failed){
+    fr.insertAdjacentHTML('beforeend','<div class="cs-a-video-error" data-cs-video-error role="status">Film chwilowo niedostępny. Spróbuj ponownie.</div>');
+    if(typeof notify==='function')notify('Film chwilowo niedostępny. Zdjęcie i trening pozostają bez zmian.');
+  }
 }
 /** ⤢ pełny ekran: film (iPhone — systemowy odtwarzacz), inaczej cała ramka; bez wsparcia — arkusz „Technika”. */
 function csVideoFull(){

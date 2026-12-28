@@ -7,13 +7,13 @@ const url='http://localhost:'+(process.env.LAYOUT_PORT||8080)+'/index.html?nocac
 const fixture=process.env.TECHPLAY_MP4||path.join(__dirname,'fixtures','pip-a.webm');
 (async()=>{
  const browser=await ({chromium,webkit})[engine].launch(process.env.CHROMIUM_PATH&&engine==='chromium'?{executablePath:process.env.CHROMIUM_PATH}:{});
- try{for(const simple of [false,true]){
+ try{for(const simple of [false,true])for(const bad of [false,true]){
   const options={...devices['iPhone 13'],serviceWorkers:'block'}; delete options.defaultBrowserType;
   const ctx=await browser.newContext(options); const page=await ctx.newPage();
-  let bad=false; const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  let mediaRequests=0; const errors=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.dismiss());
   await page.route('**/*',r=>{const u=r.request().url();if(u.startsWith('http://localhost:'))return r.continue();
-    if(u.includes('Seated%20Dumbbell%20Shoulder%20Press'))return bad?r.abort():r.fulfill({path:fixture,contentType:fixture.endsWith('mp4')?'video/mp4':'video/webm'});
+    if(u.includes('Seated%20Dumbbell%20Shoulder%20Press')){mediaRequests++;return bad?r.fulfill({status:503,body:'Unavailable',headers:{'cache-control':'no-store'}}):r.fulfill({path:fixture,contentType:fixture.endsWith('mp4')?'video/mp4':'video/webm',headers:{'cache-control':'no-store'}});}
     return r.abort();});
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.evaluate(simple=>{
@@ -32,7 +32,18 @@ const fixture=process.env.TECHPLAY_MP4||path.join(__dirname,'fixtures','pip-a.we
   const set=()=>page.evaluate(()=>JSON.stringify(window._cw.exercises[0].sets));
   const before=await set();const poster=await frame.locator('[data-cs-media]').innerHTML();
   assert.ok(poster.includes('<img'),'poster exists');assert.equal(await frame.locator('video').count(),0,'no autoplay before click');
-  await play.click(); await frame.locator('[data-cs-stop]').waitFor();
+  assert.equal(mediaRequests,0,'no media request before tap');
+  await play.click();
+  if(bad){
+    const notice=frame.locator('[data-cs-video-error]');await notice.waitFor();
+    assert.match(await notice.innerText(),/Film chwilowo niedostępny/);
+    await play.waitFor();assert.equal(await frame.locator('video').count(),0);assert.equal(await set(),before);
+    assert.equal(await frame.locator('[data-cs-media]').innerHTML(),poster,'poster restored on failure');
+    assert.ok(mediaRequests>0,'failed media was requested');assert.equal(errors.length,0,errors.join('\n'));
+    console.log('PASS '+engine+' '+(simple?'prosty':'pełny')+': awaria sieci, komunikat, powrót zdjęcia, wyniki bez zmian');
+    await ctx.close();continue;
+  }
+  await frame.locator('[data-cs-stop]').waitFor();
   const player=frame.locator('video[data-cs-inline-player]');await player.waitFor();
   assert.match(await player.getAttribute('src'),/Seated%20Dumbbell%20Shoulder%20Press/);
   await page.waitForFunction(()=>{const v=document.querySelector('[data-cs-inline-player]');return v&&v.readyState>=2;});
@@ -40,9 +51,8 @@ const fixture=process.env.TECHPLAY_MP4||path.join(__dirname,'fixtures','pip-a.we
   const close=frame.locator('[data-cs-stop]');const rect=await close.boundingBox();assert.ok(rect.width>=44&&rect.height>=44);
   await close.click();await play.waitFor();assert.equal(await frame.locator('video').count(),0);
   assert.equal(await frame.locator('[data-cs-media]').innerHTML(),poster,'same poster restored');assert.equal(await set(),before);
-  bad=true;await play.click();await play.waitFor();assert.equal(await frame.locator('video').count(),0);assert.equal(await set(),before);
-  assert.ok(await page.evaluate(()=>window._notes.some(n=>n.includes('niedostępny'))));
-  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS '+engine+' '+(simple?'prosty':'pełny')+': ▶, media, ×, powrót zdjęcia, błąd sieci, wyniki bez zmian');
+  assert.ok(mediaRequests>0,'media requested after tap');
+  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS '+engine+' '+(simple?'prosty':'pełny')+': ▶, media, ×, powrót zdjęcia, wyniki bez zmian');
   await ctx.close();
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

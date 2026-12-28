@@ -55,11 +55,11 @@ async function setup(browser, P) {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
   await page.route('https://www.gstatic.com/firebasejs/**', (r) => r.abort());
-  // Media spoza aplikacji: deterministyczna atrapa (bez sieci) — obrazek 1×1 i pusty film.
+  // Media spoza aplikacji: deterministyczna atrapa (bez sieci) — obrazek 1×1 i prawidłowy lokalny film testowy.
   await page.route(/^https?:\/\/(?!localhost)/, (r) => {
     const t = r.request().resourceType();
     if (t === 'image') return r.fulfill({ body: PNG1, contentType: 'image/png' });
-    if (t === 'media') return r.fulfill({ body: '', contentType: 'video/mp4' });
+    if (t === 'media') return r.fulfill({ path: path.join(__dirname, 'fixtures', 'pip-a.webm'), contentType: 'video/webm' });
     if (t === 'document') return r.fulfill({ body: '<html><body style="background:#000"></body></html>', contentType: 'text/html' });
     return r.continue();
   });
