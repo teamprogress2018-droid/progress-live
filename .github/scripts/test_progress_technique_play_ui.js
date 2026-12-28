@@ -35,11 +35,13 @@ const fixture=process.env.TECHPLAY_MP4||path.join(__dirname,'fixtures','pip-a.we
   assert.equal(mediaRequests,0,'no media request before tap');
   await play.click();
   if(bad){
-    const notice=frame.locator('[data-cs-video-error]');await notice.waitFor();
+    const notice=frame.locator('[data-cs-video-error]');try{await notice.waitFor({timeout:8000});}catch(e){console.error('failure diagnostics',await page.evaluate(()=>({idx:window._cw&&window._cw.exIdx,inline:window._cw&&window._cw.inlineVid,notice:document.querySelector('[data-cs-video-error]')?.outerHTML,video:document.querySelector('[data-cs-inline-player]')?.outerHTML,notes:window._notes,frame:document.querySelector('[data-cs-vframe]')?.outerHTML.slice(0,1200)})),{mediaRequests});throw e;}
     assert.match(await notice.innerText(),/Film chwilowo niedostępny/);
     await play.waitFor();assert.equal(await frame.locator('video').count(),0);assert.equal(await set(),before);
     assert.equal(await frame.locator('[data-cs-media]').innerHTML(),poster,'poster restored on failure');
-    assert.ok(mediaRequests>0,'failed media was requested');assert.equal(errors.length,0,errors.join('\n'));
+    assert.ok(mediaRequests>0,'failed media was requested');
+    await page.evaluate(()=>cwRender());await notice.waitFor();assert.equal(await set(),before,'render keeps results and error');
+    assert.equal(await frame.locator('video').count(),0,'render does not repeat failed playback');assert.equal(errors.length,0,errors.join('\n'));
     console.log('PASS '+engine+' '+(simple?'prosty':'pełny')+': awaria sieci, komunikat, powrót zdjęcia, wyniki bez zmian');
     await ctx.close();continue;
   }

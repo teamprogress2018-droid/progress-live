@@ -1637,6 +1637,7 @@ function cwSimpleExerciseHTML(cw,ex){
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing||inPip?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:`<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>`}</button>`}
         ${playing&&!inPip?csInlineCloseHTML():''}
+        ${!playing&&!inPip?csInlineErrorHTML(cw,ex):''}
         ${vidKind&&!inPip?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${csIcon('expand',20)}</button>`:''}
         ${pipBtn}
       </div>`
@@ -1727,6 +1728,13 @@ function csVerifiedTechniqueVideo(ex){
   if(!names.includes(n))return '';
   return 'https://cdn.jsdelivr.net/gh/teamprogress2018-droid/progress-live-video-assets@d7dcf95c296ad18b00ec9dc076ba80a6b343ad1e/Wyciskanie%20hantli%20nad%20g%C5%82ow%C4%99%20siedz%C4%85c%20(Seated%20Dumbbell%20Shoulder%20Press).mp4';
 }
+// Stan prezentacji wideo jest ulotny (WeakMap), nigdy nie trafia do planu ani zapisu treningu.
+const CS_INLINE_ATTEMPTS=new WeakMap();let csInlineAttemptId=0;
+function csInlineState(cw,ex){
+  const a=cw&&CS_INLINE_ATTEMPTS.get(cw),s=csInlineVideoSource(ex);
+  return a&&a.idx===cw.exIdx&&s&&a.url===s.url?a:null;
+}
+function csInlineErrorHTML(cw,ex){const a=csInlineState(cw,ex);return a&&a.failed?'<div class="cs-a-video-error" data-cs-video-error role="status">Film chwilowo niedostępny. Spróbuj ponownie.</div>':'';}
 function csInlineVideoSource(ex){
   if(!ex)return null;
   if(ex.videoEmbed)return {kind:'embed',url:String(ex.videoEmbed)};
@@ -1741,11 +1749,11 @@ function csInlineVideoSource(ex){
 function csInlineVideoKind(ex){const s=csInlineVideoSource(ex);return s?s.kind:'';}
 function csInlineVideoHTML(ex){
   const s=csInlineVideoSource(ex);if(!s)return '';
-  const k=s.kind;
+  const k=s.kind,attempt=csInlineState(window._cw,ex);
   if(k==='embed'){const u=s.url;const src=u+(u.includes('?')?'&':'?')+'autoplay=1&playsinline=1&rel=0';
     return `<iframe src="${csEsc(src)}" title="Film techniki: ${csEsc(ex.name)}" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen data-cs-inline-player></iframe>`;}
   if(k==='file'||/\.(mp4|webm|m4v)(\?|#|$)/i.test(s.url))
-    return `<video src="${csEsc(s.url)}" controls autoplay${k==='gif'?' loop muted':''} playsinline preload="metadata" data-cs-inline-player onerror="csStopInline(true,this)"></video>`;
+    return `<video src="${csEsc(s.url)}" controls autoplay${k==='gif'?' loop muted':''} playsinline preload="metadata" data-cs-inline-player data-cs-inline-token="${attempt?attempt.token:''}" onerror="csStopInline(true,this)"></video>`;
   if(k==='gif'){
     if(typeof exTechniqueMediaHtml==='function')return `<div class="cs-a-inline" data-cs-inline-player>${exTechniqueMediaHtml({gif:s.url,name:ex.name},{})}</div>`;
     return `<img src="${csEsc(s.url)}" alt="Technika: ${csEsc(ex.name)}" data-cs-inline-player>`;}
@@ -1761,6 +1769,7 @@ function csPlayInline(){
   if(host&&host.classList.contains('cs-ex-tight')){cwOpenSheet('tech');return;}
   const fr=document.querySelector('#clive-player-inner [data-cs-vframe]');
   if(fr&&fr.classList.contains('is-playing'))return;
+  CS_INLINE_ATTEMPTS.set(cw,{idx:cw.exIdx,url:csInlineVideoSource(ex).url,token:++csInlineAttemptId,failed:false});
   cw.inlineVid=cw.exIdx;
   if(!fr){if(typeof cwRender==='function')cwRender();return;}
   const oldError=fr.querySelector('[data-cs-video-error]');if(oldError)oldError.remove();
@@ -1774,10 +1783,13 @@ function csPlayInline(){
 function csStopInline(failed=false,source=null){
   const cw=window._cw;if(!cw||cw.inlineVid!==cw.exIdx)return;
   const fr=document.querySelector('#clive-player-inner [data-cs-vframe]');
-  if(source&&(!fr||fr.querySelector('video[data-cs-inline-player]')!==source))return;
+  const ex=cw.exercises[cw.exIdx],attempt=csInlineState(cw,ex);
+  // Re-render prostego ekranu może wymienić video; błąd z tej samej próby nadal jest ważny.
+  if(source&&(!fr||fr.querySelector('video[data-cs-inline-player]')!==source)&&!(attempt&&source.getAttribute('data-cs-inline-token')===String(attempt.token)))return;
+  if(failed&&attempt)attempt.failed=true;else if(!failed)CS_INLINE_ATTEMPTS.delete(cw);
   cw.inlineVid=-1;
   if(!fr){return;}
-  const ex=cw.exercises[cw.exIdx],media=fr.querySelector('[data-cs-media]');
+  const media=fr.querySelector('[data-cs-media]');
   const video=fr.querySelector('video[data-cs-inline-player]');if(video){try{video.pause();}catch(e){}}
   const close=fr.querySelector('[data-cs-stop]');if(close)close.remove();
   fr.classList.remove('is-playing');
@@ -1793,7 +1805,7 @@ function csStopInline(failed=false,source=null){
   }
   if(!fr.querySelector('[data-cs-play]'))fr.insertAdjacentHTML('beforeend',csInlinePlayHTML());
   if(failed){
-    fr.insertAdjacentHTML('beforeend','<div class="cs-a-video-error" data-cs-video-error role="status">Film chwilowo niedostępny. Spróbuj ponownie.</div>');
+    if(!fr.querySelector('[data-cs-video-error]'))fr.insertAdjacentHTML('beforeend',csInlineErrorHTML(cw,ex));
     if(typeof notify==='function')notify('Film chwilowo niedostępny. Zdjęcie i trening pozostają bez zmian.');
   }
 }
@@ -1812,7 +1824,7 @@ function csVideoFull(){
   }catch(e){}
   cwOpenSheet('tech');
 }
-window.csVerifiedTechniqueVideo=csVerifiedTechniqueVideo;window.csInlineVideoSource=csInlineVideoSource;window.csInlineCloseHTML=csInlineCloseHTML;window.csStopInline=csStopInline;window.csInlineVideoKind=csInlineVideoKind;window.csInlineVideoHTML=csInlineVideoHTML;window.csPlayInline=csPlayInline;window.csVideoFull=csVideoFull;
+window.csVerifiedTechniqueVideo=csVerifiedTechniqueVideo;window.csInlineVideoSource=csInlineVideoSource;window.csInlineCloseHTML=csInlineCloseHTML;window.csInlineErrorHTML=csInlineErrorHTML;window.csStopInline=csStopInline;window.csInlineVideoKind=csInlineVideoKind;window.csInlineVideoHTML=csInlineVideoHTML;window.csPlayInline=csPlayInline;window.csVideoFull=csVideoFull;
 window.cwSimpleExerciseHTML=cwSimpleExerciseHTML;
 /** Przerwa: dłużej / krócej o 15 s (bez wychodzenia z ekranu). */
 function cwRestAdd(d){

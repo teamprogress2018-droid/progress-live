@@ -318,6 +318,7 @@
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:'▶'}</span>`:'<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>'}</button>`}
         ${playing&&typeof csInlineCloseHTML==='function'?csInlineCloseHTML():''}
+        ${!playing&&typeof csInlineErrorHTML==='function'?csInlineErrorHTML(cw,ex):''}
         ${vidKind?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${ico('expand',20)}</button>`:''}
       </div>`:'';
     const err=cw.setError&&cw.setError.exIdx===idx&&cw.setError.setIdx===fi?cw.setError:null;
