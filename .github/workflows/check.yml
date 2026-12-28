@@ -510,7 +510,9 @@ jobs:
       - name: 1n30c. Testy zwijania zamienników Live (max 3)
         run: node .github/scripts/test_live_alts_collapse.js
       - name: 1n31. Testy zdjęć w bibliotece ćwiczeń
-        run: node .github/scripts/test_lib_ex_photos.js
+        run: |
+          node .github/scripts/test_lib_ex_photos.js
+          node .github/scripts/test_progress_library_thumbnails.js
       - name: 1n31b. Testy polskich nazw ćwiczeń w bibliotece
         run: node .github/scripts/test_ex_names_pl.js
       - name: 1n31b2. Testy ćwiczeń z atlasu TFS

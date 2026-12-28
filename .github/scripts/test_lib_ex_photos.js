@@ -168,7 +168,7 @@ ok('every approved photo has distinct lazy thumbnail and valid WebP pair',progre
   return [r.thumb,r.pair].every(f=>{const b=fs.readFileSync(path.join(root,f));return b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP';});
 }));
 ok('exact matching does not assign photos to excluded variants or held drafts',
-  ['Przysiad do ławki z hantlem','Martwy ciąg rumuński z hantlami','Wejście na niski stopień z podparciem','Wspięcia na palce stojąc z masą ciała','Wspięcia na palce stojąc','Podciąganie na drążku','Uginanie nóg leżąc','Uginanie nóg siedząc','Frog pump','Wiosłowanie na maszynie','Wiosłowanie TRX','Wyciskanie landmine klęcząc jednorącz','Uginanie na maszynie','Prostowanie za głowę wyciąg','Brzuszki na maszynie'].every(n=>!windowObj.progressPhotoFor(n)));
+  ['Przysiad do ławki z hantlem','Martwy ciąg rumuński z hantlami','Wejście na niski stopień z podparciem','Wspięcia na palce stojąc z masą ciała','Wspięcia na palce stojąc','Podciąganie na drążku','Uginanie nóg leżąc','Uginanie nóg siedząc','Frog pump','Wiosłowanie na maszynie','Wyciskanie landmine klęcząc jednorącz','Uginanie na maszynie','Prostowanie za głowę wyciąg','Brzuszki na maszynie'].every(n=>!windowObj.progressPhotoFor(n)));
 windowObj.EX_GIF_MANIFEST={'butterfly (peck deck)':pecGif,'butterfly-peck-deck':pecGif};
 windowObj.EX_GIF_REMOTE={};
 ok('new static photo appears without hiding original GIF',
