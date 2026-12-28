@@ -510,7 +510,9 @@ jobs:
       - name: 1n30c. Testy zwijania zamienników Live (max 3)
         run: node .github/scripts/test_live_alts_collapse.js
       - name: 1n31. Testy zdjęć w bibliotece ćwiczeń
-        run: node .github/scripts/test_lib_ex_photos.js
+        run: |
+          node .github/scripts/test_lib_ex_photos.js
+          node .github/scripts/test_progress_technique_play.js
       - name: 1n31b. Testy polskich nazw ćwiczeń w bibliotece
         run: node .github/scripts/test_ex_names_pl.js
       - name: 1n31b2. Testy ćwiczeń z atlasu TFS
@@ -895,6 +897,10 @@ jobs:
         env:
           BROWSER: chromium
         run: node .github/scripts/test_client_iphone_webkit_ui.js
+
+      - name: Odtwarzacz techniki — ▶ i × w obu trybach klienta
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_progress_technique_play_ui.js
 
       - name: 6d2. Ekran treningu klienta na iPhonie (safe area, Wróć, Zapisz serię, Cofnij, nawigacja bez swipe)
         if: ${{ !cancelled() }}

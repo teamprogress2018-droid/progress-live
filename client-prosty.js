@@ -310,12 +310,14 @@
     const media=still?still.src:originalMedia;
     // Animacja z ogólnej bazy pod ▶ znika, gdy mamy własne zdjęcie ruchu; film trenera zostaje.
     const stockGif=typeof pgIsStock==='function'&&typeof pgOwnMove==='function'&&!ex.video&&!ex.videoEmbed&&pgIsStock(ex.gif)&&!!pgOwnMove(ex.name);
-    const vidKind=!stockGif&&typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
+    const verified=typeof csVerifiedTechniqueVideo==='function'&&!!csVerifiedTechniqueVideo(ex);
+    const vidKind=(!stockGif||verified)&&typeof csInlineVideoKind==='function'?csInlineVideoKind(ex):'';
     const playing=vidKind&&cw.inlineVid===idx;
     const frameInner=playing&&typeof csInlineVideoHTML==='function'?csInlineVideoHTML(ex):(still&&typeof pgSeriesImgHTML==='function'?pgSeriesImgHTML(still):(media?`<img src="${esc(media)}" alt="" loading="lazy" onerror="this.closest('.cs-a-video').classList.add('no-media');this.remove()">`:''));
     const video=(media||vidKind)?`<div class="cs-a-video cs-s-media${media||playing?'':' no-media'}${playing?' is-playing':''}" data-cs-vframe data-cs-video>
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${typeof CS_PLAY_ICON!=='undefined'?CS_PLAY_ICON:'▶'}</span>`:'<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>'}</button>`}
+        ${playing&&typeof csInlineCloseHTML==='function'?csInlineCloseHTML():''}
         ${vidKind?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${ico('expand',20)}</button>`:''}
       </div>`:'';
     const err=cw.setError&&cw.setError.exIdx===idx&&cw.setError.setIdx===fi?cw.setError:null;

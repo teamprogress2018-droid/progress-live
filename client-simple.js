@@ -1636,6 +1636,7 @@ function cwSimpleExerciseHTML(cw,ex){
   const video=(media||vidKind)?`<div class="cs-a-video${media||playing||inPip?'':' no-media'}${playing?' is-playing':''}${inPip?' is-pip':''}" data-cs-vframe data-cs-video>
         <div class="cs-video-frame" data-cs-media>${frameInner}</div>
         ${playing||inPip?'':`<button type="button" class="cs-a-play${vidKind?'':' cs-tech-btn'}" data-cs-play aria-label="${vidKind?'Odtwórz film techniki':'Jak wykonać ćwiczenie?'}" onclick="${vidKind?'csPlayInline()':"cwOpenSheet('tech')"}">${vidKind?`<span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span>`:`<span class="cs-a-tech">Jak wykonać ćwiczenie?</span>`}</button>`}
+        ${playing&&!inPip?csInlineCloseHTML():''}
         ${vidKind&&!inPip?`<button type="button" class="cs-a-full" data-cs-full aria-label="Film na pełnym ekranie" onclick="csVideoFull()">${csIcon('expand',20)}</button>`:''}
         ${pipBtn}
       </div>`
@@ -1716,42 +1717,81 @@ function cwEditSave(){
   cwRender();
 }
 window.cwPickSet=cwPickSet;window.cwEditSave=cwEditSave;window.csRirShort=csRirShort;
-/** Jaki film da się odtworzyć na ekranie ćwiczenia: embed (YouTube itp.), plik wideo albo animacja GIF/MP4. */
-function csInlineVideoKind(ex){
-  if(!ex)return '';
-  if(ex.videoEmbed)return 'embed';
+/** Źródło zatwierdzone dla dokładnych nazw. Ten sam plik został rozpoznany w audycie klatek (#123),
+ * SHA256 3981e8e78be07df8831953db0df98e6d4ff65ce874d47ec3344ce65111d951c9.
+ * Nie używamy podobnych nazw dla innych wariantów. Bez zmian w danych planu.
+ */
+function csVerifiedTechniqueVideo(ex){
+  const n=String(ex&&ex.name||'').trim().toLocaleLowerCase('pl-PL').replace(/\s+/g,' ');
+  const names=['wyciskanie hantli siedząc','wyciskanie hantli nad głowę siedząc','wyciskanie hantli nad głowę siedząc z oparciem','wyciskanie hantli nad głowę siedząc (przód barku)','wyciskanie żołnierskie hantli siedząc','wyciskanie żołnierskie hantlami (siedząc)'];
+  if(!names.includes(n))return '';
+  return 'https://cdn.jsdelivr.net/gh/teamprogress2018-droid/progress-live-video-assets@d7dcf95c296ad18b00ec9dc076ba80a6b343ad1e/Wyciskanie%20hantli%20nad%20g%C5%82ow%C4%99%20siedz%C4%85c%20(Seated%20Dumbbell%20Shoulder%20Press).mp4';
+}
+function csInlineVideoSource(ex){
+  if(!ex)return null;
+  if(ex.videoEmbed)return {kind:'embed',url:String(ex.videoEmbed)};
   const v=String(ex.video||'');
-  if(v&&((typeof coachVideoIsFile==='function'&&coachVideoIsFile(v))||ex.isFile||/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(v)))return 'file';
-  if(ex.gif)return 'gif';
-  return '';
+  if(v&&((typeof coachVideoIsFile==='function'&&coachVideoIsFile(v))||ex.isFile||/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(v)))return {kind:'file',url:v};
+  const g=String(ex.gif||'');
+  const verified=csVerifiedTechniqueVideo(ex);
+  if(verified&&(!g||(typeof pgIsStock==='function'&&pgIsStock(g))))return {kind:'file',url:verified};
+  return g?{kind:'gif',url:g}:null;
 }
+/** Jaki film da się odtworzyć na ekranie ćwiczenia. */
+function csInlineVideoKind(ex){const s=csInlineVideoSource(ex);return s?s.kind:'';}
 function csInlineVideoHTML(ex){
-  const k=csInlineVideoKind(ex);
-  if(k==='embed'){const u=String(ex.videoEmbed);const src=u+(u.includes('?')?'&':'?')+'autoplay=1&playsinline=1&rel=0';
+  const s=csInlineVideoSource(ex);if(!s)return '';
+  const k=s.kind;
+  if(k==='embed'){const u=s.url;const src=u+(u.includes('?')?'&':'?')+'autoplay=1&playsinline=1&rel=0';
     return `<iframe src="${csEsc(src)}" title="Film techniki: ${csEsc(ex.name)}" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen data-cs-inline-player></iframe>`;}
-  if(k==='file')return `<video src="${csEsc(ex.video)}" controls autoplay playsinline preload="metadata" data-cs-inline-player></video>`;
-  if(k==='gif'){const g=String(ex.gif);
-    if(/\.(mp4|webm|m4v)(\?|#|$)/i.test(g))return `<video src="${csEsc(g)}" autoplay loop muted playsinline data-cs-inline-player></video>`;
-    // Animacje z Dysku Google i inne źródła: ten sam odtwarzacz co w „Technice”.
-    if(typeof exTechniqueMediaHtml==='function')return `<div class="cs-a-inline" data-cs-inline-player>${exTechniqueMediaHtml({gif:g,name:ex.name},{})}</div>`;
-    return `<img src="${csEsc(g)}" alt="Technika: ${csEsc(ex.name)}" data-cs-inline-player>`;}
+  if(k==='file'||/\.(mp4|webm|m4v)(\?|#|$)/i.test(s.url))
+    return `<video src="${csEsc(s.url)}" controls autoplay${k==='gif'?' loop muted':''} playsinline preload="metadata" data-cs-inline-player onerror="csStopInline(true,this)"></video>`;
+  if(k==='gif'){
+    if(typeof exTechniqueMediaHtml==='function')return `<div class="cs-a-inline" data-cs-inline-player>${exTechniqueMediaHtml({gif:s.url,name:ex.name},{})}</div>`;
+    return `<img src="${csEsc(s.url)}" alt="Technika: ${csEsc(ex.name)}" data-cs-inline-player>`;}
   return '';
 }
-/** ▶ na podglądzie: film gra w tej samej ramce, bez wychodzenia z ekranu ćwiczenia. */
+function csInlineCloseHTML(){return '<button type="button" class="cs-a-close" data-cs-stop aria-label="Zamknij film i wróć do zdjęcia" onclick="csStopInline()">×</button>';}
+function csInlinePlayHTML(){return `<button type="button" class="cs-a-play" data-cs-play aria-label="Odtwórz film techniki" onclick="csPlayInline()"><span class="cs-video-play" aria-hidden="true">${CS_PLAY_ICON}</span></button>`;}
+/** ▶ gra w istniejącej ramce. Nie dotykamy danych treningu ani wpisanych pól. */
 function csPlayInline(){
   const cw=window._cw;if(!cw)return;
+  const ex=cw.exercises[cw.exIdx];if(!csInlineVideoKind(ex))return;
   const host=document.getElementById('clive-player-inner');
-  // Bardzo mało miejsca (duża czcionka): film w pełnym widoku „Technika” zamiast w zwiniętej ramce.
   if(host&&host.classList.contains('cs-ex-tight')){cwOpenSheet('tech');return;}
-  cw.inlineVid=cw.exIdx;
   const fr=document.querySelector('#clive-player-inner [data-cs-vframe]');
-  const ex=cw.exercises[cw.exIdx];
-  if(!fr||!ex){if(typeof cwRender==='function')cwRender();return;}
+  if(fr&&fr.classList.contains('is-playing'))return;
+  cw.inlineVid=cw.exIdx;
+  if(!fr){if(typeof cwRender==='function')cwRender();return;}
   fr.classList.add('is-playing');fr.classList.remove('no-media');
-  const media=fr.querySelector('[data-cs-media]');if(media)media.innerHTML=csInlineVideoHTML(ex);
+  const media=fr.querySelector('[data-cs-media]');if(media){fr._csTechniquePoster=media.innerHTML;media.innerHTML=csInlineVideoHTML(ex);}
   const pb=fr.querySelector('[data-cs-play]');if(pb)pb.remove();
+  if(!fr.querySelector('[data-cs-stop]'))fr.insertAdjacentHTML('beforeend',csInlineCloseHTML());
   const v=fr.querySelector('video[data-cs-inline-player]');
   if(v){try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+}
+function csStopInline(failed=false,source=null){
+  const cw=window._cw;if(!cw||cw.inlineVid!==cw.exIdx)return;
+  const fr=document.querySelector('#clive-player-inner [data-cs-vframe]');
+  if(source&&(!fr||fr.querySelector('video[data-cs-inline-player]')!==source))return;
+  cw.inlineVid=-1;
+  if(!fr){return;}
+  const ex=cw.exercises[cw.exIdx],media=fr.querySelector('[data-cs-media]');
+  const video=fr.querySelector('video[data-cs-inline-player]');if(video){try{video.pause();}catch(e){}}
+  const close=fr.querySelector('[data-cs-stop]');if(close)close.remove();
+  fr.classList.remove('is-playing');
+  if(media){
+    let poster=fr._csTechniquePoster;
+    if(poster==null){
+      const original=(()=>{try{return typeof exThumbUrl==='function'?String(exThumbUrl(ex.name)||''):'';}catch(e){return '';}})();
+      const visual=typeof pgSeriesVisual==='function'?pgSeriesVisual(ex.name,original):null;
+      poster=visual&&visual.src&&typeof pgSeriesImgHTML==='function'?pgSeriesImgHTML(visual):original?`<img src="${csEsc(original)}" alt="" loading="lazy">`:'';
+    }
+    media.innerHTML=poster;delete fr._csTechniquePoster;
+    fr.classList.toggle('no-media',!poster);
+  }
+  if(!fr.querySelector('[data-cs-play]'))fr.insertAdjacentHTML('beforeend',csInlinePlayHTML());
+  if(failed&&typeof notify==='function')notify('Film chwilowo niedostępny. Zdjęcie i trening pozostają bez zmian.');
 }
 /** ⤢ pełny ekran: film (iPhone — systemowy odtwarzacz), inaczej cała ramka; bez wsparcia — arkusz „Technika”. */
 function csVideoFull(){
@@ -1768,7 +1808,7 @@ function csVideoFull(){
   }catch(e){}
   cwOpenSheet('tech');
 }
-window.csInlineVideoKind=csInlineVideoKind;window.csInlineVideoHTML=csInlineVideoHTML;window.csPlayInline=csPlayInline;window.csVideoFull=csVideoFull;
+window.csVerifiedTechniqueVideo=csVerifiedTechniqueVideo;window.csInlineVideoSource=csInlineVideoSource;window.csInlineCloseHTML=csInlineCloseHTML;window.csStopInline=csStopInline;window.csInlineVideoKind=csInlineVideoKind;window.csInlineVideoHTML=csInlineVideoHTML;window.csPlayInline=csPlayInline;window.csVideoFull=csVideoFull;
 window.cwSimpleExerciseHTML=cwSimpleExerciseHTML;
 /** Przerwa: dłużej / krócej o 15 s (bez wychodzenia z ekranu). */
 function cwRestAdd(d){

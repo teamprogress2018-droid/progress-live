@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const s=fs.readFileSync('client-simple.js','utf8'), pro=fs.readFileSync('client-prosty.js','utf8'), alias=fs.readFileSync('ex-media-alias.js','utf8');
+let playing=false,noMedia=false,pb=true,close=false,paused=false,plays=0,notices=[],render=0;
+const media={innerHTML:'<img src="local-poster.webp" data-pg-illustration>'};
+const v={play(){plays++;return Promise.resolve();},pause(){paused=true;}};
+const frame={_csTechniquePoster:null,classList:{contains:x=>x==='is-playing'&&playing,add:x=>{if(x==='is-playing')playing=true},remove:x=>{if(x==='is-playing')playing=false;if(x==='no-media')noMedia=false},toggle:(x,y)=>{if(x==='no-media')noMedia=y}},querySelector:x=>x==='[data-cs-media]'?media:x==='[data-cs-play]'&&pb?{remove(){pb=false}}:x==='[data-cs-stop]'&&close?{remove(){close=false}}:x.includes('video')&&media.innerHTML.includes('<video')?v:null,insertAdjacentHTML(pos,html){if(html.includes('data-cs-stop'))close=true;else if(html.includes('data-cs-play'))pb=true}};
+const doc={getElementById:()=>({classList:{contains:()=>false}}),querySelector:()=>frame};
+const ex={name:'Wyciskanie hantli nad głowę siedząc (przód barku)',sets:[{kg:'27',reps:'12',done:false}]};
+const cw={exIdx:0,inlineVid:-1,exercises:[ex],restLeft:80};
+const ctx={window:{_cw:cw},document:doc,console,CS_PLAY_ICON:'▶',csEsc:s=>String(s),notify:s=>notices.push(s),pgIsStock:s=>/free-exercise-db/.test(s),cwRender:()=>render++,pgSeriesVisual:()=>({src:'local-poster.webp'}),pgSeriesImgHTML:()=>'<img src="local-poster.webp" data-pg-illustration>'};
+vm.createContext(ctx);vm.runInContext(s.slice(s.indexOf('function csVerifiedTechniqueVideo'),s.indexOf('/** ⤢ pełny ekran')),ctx);
+let n=0;function ok(title,cond){assert(cond,title);console.log('PASS '+title);n++}
+const verified=ctx.csVerifiedTechniqueVideo(ex);
+ok('exact plan name resolves verified shoulder MP4',verified.includes('Seated%20Dumbbell%20Shoulder%20Press')&&ctx.csInlineVideoKind(ex)==='file');
+ok('alias only, reject unrelated variants',!ctx.csVerifiedTechniqueVideo({name:'Wyciskanie hantli nad głowę jednorącz'})&&!ctx.csVerifiedTechniqueVideo({name:'Wyciskanie hantli na ławce skośnej'}));
+ok('valid video in older plan without media gets play',ctx.csInlineVideoHTML(ex).includes('<video')&&ctx.csInlineVideoHTML(ex).includes('controls'));
+ok('explicit coach video retains precedence',ctx.csInlineVideoSource({...ex,video:'https://example.invalid/assigned.mp4'}).url==='https://example.invalid/assigned.mp4');
+ok('explicit embed retains precedence',ctx.csInlineVideoSource({...ex,videoEmbed:'https://example.invalid/embed'}).kind==='embed');
+ok('stock preview overridden only by exact verified motion',ctx.csInlineVideoSource({...ex,gif:'https://example.invalid/free-exercise-db/x.gif'}).url===verified);
+ok('non-stock explicit animation remains',ctx.csInlineVideoSource({...ex,gif:'https://example.invalid/coach.gif'}).url.endsWith('coach.gif'));
+ok('no media for unknown name',ctx.csInlineVideoKind({name:'Nieznane ćwiczenie'})==='');
+ok('both modes render play and close controls',s.includes('playing&&!inPip?csInlineCloseHTML()')&&pro.includes('playing&&typeof csInlineCloseHTML')&&pro.includes('(!stockGif||verified)'));
+ok('exact alias added to legacy plan loader',alias.includes("'Wyciskanie hantli nad głowę siedząc (przód barku)'"));
+ok('poster before intentional tap',!playing&&media.innerHTML.includes('<img')&&plays===0);
+const before=JSON.stringify(ex.sets);ctx.csPlayInline();
+ok('plays in same frame after tap',playing&&cw.inlineVid===0&&!pb&&close&&media.innerHTML.includes('<video')&&plays===1);
+ok('does not alter result or rest',JSON.stringify(ex.sets)===before&&cw.restLeft===80&&render===0);
+ctx.csStopInline();
+ok('X restores original photo and play',!playing&&pb&&!close&&media.innerHTML.includes('local-poster.webp')&&paused&&cw.inlineVid===-1);
+ok('results unchanged after closing',JSON.stringify(ex.sets)===before&&render===0);
+ctx.csPlayInline();ctx.csStopInline(true);
+ok('video error returns to photo and communicates',!playing&&pb&&notices.some(x=>x.includes('niedostępny')));
+ok('error never changes set',JSON.stringify(ex.sets)===before);
+console.log(n+' PASS, 0 FAIL');
