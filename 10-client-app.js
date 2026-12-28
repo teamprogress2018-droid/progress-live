@@ -1558,6 +1558,8 @@ async function cwPersist(cw,status){
     const old=window.SE.find(s=>s.id===saved.id);
     if(old)Object.assign(old,saved);else window.SE.push(saved);
     cwWriteLocal(cw,true);
+    // Zakończony trening od razu do kopii w telefonie (Plan bez internetu pokazuje „Zrobione”).
+    if(['completed','partial'].includes(saved.status)&&typeof window.coSave==='function')try{Promise.resolve(window.coSave()).catch(()=>{});}catch(e){}
     if(latest&&window._cw===cw&&!cwW03SameData(record,saved)&&typeof cwRender==='function')cwRender();
     return true;
   }catch(e){

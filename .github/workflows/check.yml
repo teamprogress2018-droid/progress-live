@@ -1031,6 +1031,9 @@ jobs:
       - name: Czysty ekran treningu — nasze zdjęcia, bez dopisków, prosta przerwa
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_clean_workout_ui.js
+      - name: Plan klienta — kolejność dni po treningu i „Zrobione” bez internetu
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_plan_week_order_ui.js
       - name: Progress Equipment RED — fallback obrazu na rzeczywistym ekranie serii (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_equipment_red_ui.js

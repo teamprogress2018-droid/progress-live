@@ -4486,24 +4486,39 @@ function plannedSessionForDate(clientId,planId,dateYmd){
 }
 window.plannedSessionForDate=plannedSessionForDate;
 
+/** Dzień planu przypisany do daty: sesja z kalendarza, potem dzień tygodnia z planu; null = decyduje rotacja.
+ * Wspólne dla „Dzisiaj” i listy tygodnia w Planie klienta — oba miejsca muszą pokazywać ten sam trening. */
+function planDayIdxForDate(clientId,plan,ymd){
+  if(!plan||!plan.days||!plan.days.length||!ymd)return null;
+  const train=planTrainingDayIdxs(plan);
+  if(!train.length)return null;
+  const planned=plannedSessionForDate(clientId,plan.id,ymd);
+  if(planned){
+    const idx=Number(planned.dayIdx);
+    if(train.indexOf(idx)>=0)return idx;
+  }
+  const dow=new Date(ymd+'T12:00:00').getDay();
+  // Plan bez przypisanych dni: dni treningowe klienta po kolei (jak hydratePlanDaysWeekdays), a nie pn/wt/śr z góry.
+  const client=(window.CL||[]).find(c=>c&&c.id===clientId);
+  const pref=client&&typeof clientPreferredWeekdays==='function'?clientPreferredWeekdays(client):null;
+  const byWd=train.find((i,pos)=>{
+    const d=plan.days[i];
+    return d&&typeof planDayWeekday==='function'&&(pref&&pref.length?planDayWeekday(d,pos,pref):planDayWeekday(d,i))===dow;
+  });
+  if(byWd!=null)return byWd;
+  if(plan.days.length===7)return(dow+6)%7;
+  return null;
+}
+window.planDayIdxForDate=planDayIdxForDate;
+
 function suggestedPlanDayIdx(clientId,plan){
   if(!plan||!plan.days||!plan.days.length)return 0;
   const train=planTrainingDayIdxs(plan);
   if(!train.length)return 0;
   // Kalendarz: jeśli dziś jest zaplanowana sesja z tego planu — bierz jej dayIdx (Live / Today).
-  const today=typeof todayYmd==='function'?todayYmd():'';
-  const planned=plannedSessionForDate(clientId,plan.id,today);
-  if(planned){
-    const idx=Number(planned.dayIdx);
-    if(train.indexOf(idx)>=0)return idx;
-  }
-  const todayDow=new Date().getDay();
-  const byWd=train.find(i=>{
-    const d=plan.days[i];
-    return d&&typeof planDayWeekday==='function'&&planDayWeekday(d,i)===todayDow;
-  });
-  if(byWd!=null)return byWd;
-  if(plan.days.length===7)return(todayDow+6)%7;
+  const now=new Date();
+  const fixed=planDayIdxForDate(clientId,plan,typeof todayYmd==='function'?todayYmd():now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'));
+  if(fixed!=null)return fixed;
   const past=(window.SE||[]).filter(s=>s.clientId===clientId&&s.planId===plan.id&&s.dayIdx!=null&&(s.source==='live'||s.source==='client'))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
   if(!past.length)return train[0];

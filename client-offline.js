@@ -63,7 +63,8 @@ const clone=v=>{try{return JSON.parse(JSON.stringify(v==null?null:v));}catch(e){
 async function coSave(){
   try{
     const uid=window._uid,acc=window._clientAccount,cid=window._clientId;
-    if(!uid||!acc||!cid||!window._clientAppMode||!window._tenantDataReady||window._clientOffline)return false;
+    if(!uid||!acc||!cid||!window._clientAppMode||!window._tenantDataReady)return false;
+    if(window._clientOffline)return coPatchSessions(uid,cid);
     const M=coMsgs();const msgs=((M&&M[cid])||[]).slice(-MSG_LIMIT);
     const snap={v:VERSION,savedAt:new Date().toISOString(),uid,
       account:clone({...acc}),
@@ -79,6 +80,21 @@ async function coSave(){
     coWrapSignOut();
     return true;
   }catch(e){return false;}
+}
+/** Aplikacja otwarta z kopii: danych nie wczytano na nowo, więc kopii nie nadpisujemy — dopisujemy tylko własne treningi
+ * klienta potwierdzone przez serwer po powrocie sieci. Bez tego kolejne otwarcie offline pokazywało zrobiony trening jako „Następny”. */
+async function coPatchSessions(uid,cid){
+  const snap=await coGet(uid);
+  if(!snap||!snap.data||!snap.account||snap.account.clientId!==cid||window._uid!==uid)return false;
+  const list=Array.isArray(snap.data.SE)?snap.data.SE:[];let n=0;
+  (window.SE||[]).forEach(s=>{
+    if(!s||!s.id||s.source!=='client'||s.clientId!==cid)return;
+    const i=list.findIndex(x=>x&&x.id===s.id);
+    if(i<0){list.push(clone(s));n++;}
+    else if(String(s.updatedAt||'')>String(list[i].updatedAt||'')){list[i]=clone(s);n++;}
+  });
+  if(!n)return false;
+  snap.data.SE=list;await coPut(uid,snap);return true;
 }
 let _saveT=null;
 function coSaveSoon(){clearTimeout(_saveT);_saveT=setTimeout(coSave,1500);}
