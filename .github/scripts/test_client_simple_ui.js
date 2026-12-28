@@ -91,7 +91,7 @@ function ok(name, cond, extra) {
 
   await page.evaluate(() => setClientLiveScreen('plan'));
   const plan = await page.evaluate(() => document.getElementById('clive-screen-content').innerText);
-  ok('plan list is simple', /Mój plan/.test(plan) && /dzisiaj|zaplanowany/.test(plan) && !/Przysiad goblet/.test(plan), plan);
+  ok('plan list is simple', /Mój plan/.test(plan) && /w toku/.test(plan) && !/Przysiad goblet/.test(plan), plan);
   await page.click('.cs-row');
   const detail = await page.evaluate(() => document.getElementById('clive-screen-content').innerText);
   ok('plan detail shows exercises', /Przysiad goblet/.test(detail) && /3 × 10 · 20 kg/.test(detail), detail);

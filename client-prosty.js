@@ -181,23 +181,25 @@
     const open=window._csPlanOpen;
     if(!plan||(open&&open.planId===plan.id)||typeof csPlanRows!=='function')return orig;
     const rows=csPlanRows(c,plan);
-    const nextI=rows.findIndex(r=>r.status==='planned');
+    const goI=rows.findIndex(r=>r.inProgress);
+    const nextI=rows.findIndex(r=>r.status==='planned'&&!r.inProgress);
+    const ctaI=goI>=0?goI:nextI;
     // UX 3.0: tydzień programu jak w treningu klienta i Treningu Live (od startu planu), nie stałe plan.currentWeek.
     const pw=typeof cwPlanWeek==='function'?cwPlanWeek(plan):null;
     const wk=pw?{k:pw.idx+1,n:pw.n}:Array.isArray(plan.weekKeys)&&plan.weekKeys.length?{k:Math.max(0,plan.weekKeys.indexOf(plan.currentWeek))+1,n:plan.weekKeys.length}:null;
     const list=rows.map((r,i)=>{
       const done=r.status==='done',skipped=r.status==='skipped',next=i===nextI;
-      const chip=done?'<span class="cs-s-chip is-done">Zrobione</span>':skipped?'<span class="cs-s-chip is-skip">Pominięty</span>':next?'<span class="cs-s-chip is-next">Następny</span>':`<span class="cs-s-chev" aria-hidden="true">${ico('chevron',18)}</span>`;
+      const chip=done?'<span class="cs-s-chip is-done">Zrobione</span>':skipped?'<span class="cs-s-chip is-skip">Pominięty</span>':r.inProgress?'<span class="cs-s-chip is-next" data-cs-s-going>W toku</span>':next?'<span class="cs-s-chip is-next">Następny</span>':`<span class="cs-s-chev" aria-hidden="true">${ico('chevron',18)}</span>`;
       const lead=done?`<span class="cs-s-lead is-done" aria-hidden="true">${ico('check',16)}</span>`:`<span class="cs-s-lead" aria-hidden="true">${ico('calendar',18)}</span>`;
       const body=`${lead}<span class="cs-s-row-t"><b>${esc(r.when)} · ${esc(r.title)}</b></span>${chip}`;
-      return skipped?`<li><div class="cs-s-row is-static">${body}</div></li>`:`<li><button type="button" class="cs-s-row${next?' is-next':''}" data-cs-s-plan-row="${i}" onclick="csOpenPlanRow(${i})">${body}</button></li>`;
+      return skipped?`<li><div class="cs-s-row is-static">${body}</div></li>`:`<li><button type="button" class="cs-s-row${i===ctaI?' is-next':''}" data-cs-s-plan-row="${i}" onclick="csOpenPlanRow(${i})">${body}</button></li>`;
     }).join('');
     return `<div class="cs-screen cs-s cs-s-plan" data-cs-simple>
       <h1 class="cs-h1 cs-s-h1 cs-s-accent">Mój plan</h1>
       <p class="cs-s-sub">${esc(plan.name||'Plan treningowy')}</p>
       ${wk?`<p class="cs-s-week" data-cs-s-week>Tydzień ${wk.k} z ${wk.n}</p>`:''}
       <ul class="cs-s-rows">${list||'<li class="cs-lead">Brak treningów w tym tygodniu.</li>'}</ul>
-      ${nextI>=0?`<button type="button" class="cs-btn cs-btn-secondary cs-s-cta2" data-cs-s-plan-open onclick="csOpenPlanRow(${nextI})">Zobacz trening</button>`:''}
+      ${ctaI>=0?`<button type="button" class="cs-btn cs-btn-secondary cs-s-cta2" data-cs-s-plan-open onclick="csOpenPlanRow(${ctaI})">${goI>=0?'Wróć do treningu':'Zobacz trening'}</button>`:''}
     </div>`;
   }
 
