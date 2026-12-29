@@ -2178,13 +2178,14 @@ window.csRestHTML=csRestHTML;window.csRestClock=csRestClock;
 })();
 
 /* ---------- Rozgrzewka przypisana przez trenera (client.warmup) ----------
- * Trener wybiera ćwiczenia ze swojej biblioteki (warmup.js). Klient tylko odhacza wykonanie albo pomija;
- * aplikacja niczego nie dobiera sama. Wynik trafia do planSnapshot.warmup przy pierwszym zapisie sesji. */
-function csClientWarmup(){
+ * Najpierw rozgrzewka zatwierdzona do tego dnia planu (smart-warmup.js), potem ogólna (warmup.js). Klient odhacza, pomija
+ * albo zgłasza ból; widzi wyłącznie to, co trener zapisał. Wynik trafia do planSnapshot.warmup przy pierwszym zapisie sesji. */
+function csClientWarmup(planId,dayIdx){
   const c=(window.CL||[]).find(x=>x&&x.id===window._clientId);
-  const w=c&&c.warmup;
+  const day=planId&&typeof swDayEntry==='function'?swDayEntry(c,planId,dayIdx):null;
+  const w=day||(c&&c.warmup);
   const items=(w&&Array.isArray(w.items)?w.items:[]).filter(i=>i&&String(i.name||'').trim()).slice(0,12);
-  return items.length?{items,note:String(w.note||'').slice(0,300)}:null;
+  return items.length?{items,note:String(w.note||'').slice(0,300),minutes:day?Number(day.minutes)||0:0}:null;
 }
 function cwStartFlow(){
   const cw=window._cw;if(!cw)return;
@@ -2195,9 +2196,9 @@ function cwStartFlow(){
   if(fresh&&typeof cwReadyAttach==='function')cwReadyAttach(cw);
   // Progress Voice (client-voice.js): powitanie raz na trening (klucz w cw.pvSaid).
   if(fresh&&typeof pvEmit==='function')pvEmit('WORKOUT_START',{returning:typeof pvReturning==='function'&&pvReturning()});
-  const wu=fresh?csClientWarmup():null;
+  const wu=fresh?csClientWarmup(cw.planId,cw.dayIdx):null;
   if(wu){
-    cw.warmup={items:wu.items.map(i=>({name:String(i.name).trim().slice(0,120),dose:String(i.dose||'').trim().slice(0,40)})),note:wu.note,done:wu.items.map(()=>false)};
+    cw.warmup={items:wu.items.map(i=>({name:String(i.name).trim().slice(0,120),dose:String(i.dose||'').trim().slice(0,40)})),note:wu.note,minutes:wu.minutes,done:wu.items.map(()=>false),pain:[]};
     cw.phase='warmup';cwRender();if(typeof pvEmit==='function')pvEmit('WARMUP_START');return;
   }
   if(typeof cwBegin==='function')cwBegin();
@@ -2205,6 +2206,7 @@ function cwStartFlow(){
 function cwWarmupToggle(i){
   const cw=window._cw;if(!cw||!cw.warmup||cw.warmup.done[i]==null)return;
   cw.warmup.done[i]=!cw.warmup.done[i];
+  if(cw.warmup.done[i])cw.warmup.pain=(cw.warmup.pain||[]).filter(k=>k!==i);
   const row=document.querySelector(`[data-cs-wu="${i}"]`);
   if(row){row.classList.toggle('is-done',cw.warmup.done[i]);row.setAttribute('aria-checked',cw.warmup.done[i]?'true':'false');}
   const n=cw.warmup.done.filter(Boolean).length;
@@ -2213,14 +2215,73 @@ function cwWarmupToggle(i){
 function cwWarmupFinish(skip){
   const cw=window._cw;if(!cw||!cw.warmup)return;
   const done=skip?cw.warmup.done.map(()=>false):cw.warmup.done.slice();
-  cw.warmupLog={items:cw.warmup.items.map(i=>i.name),done,skipped:!done.some(Boolean)};
+  cw.warmupLog={items:cw.warmup.items.map(i=>i.name),done,skipped:!done.some(Boolean),...((cw.warmup.pain||[]).length?{pain:cw.warmup.pain.map(i=>cw.warmup.items[i]&&cw.warmup.items[i].name).filter(Boolean)}:{})};
   if(!cw.warmupLog.skipped&&typeof pvEmit==='function')pvEmit('WARMUP_COMPLETE');
   if(typeof cwBegin==='function')cwBegin();
 }
+/** Widoki rozgrzewki: '' = lista, 'how' = jak zrobić ćwiczenie, 'pain' = „Coś boli”. */
+function cwWarmupView(view,i){
+  const cw=window._cw;if(!cw||!cw.warmup)return;
+  cw.warmup.view=view||'';if(i!=null)cw.warmup.at=Number(i);
+  cwRender();
+  setTimeout(()=>{const h=document.querySelector('.cs-wu .cs-ex-name');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}},0);
+}
+function cwWarmupHowDone(){
+  const cw=window._cw;if(!cw||!cw.warmup)return;const w=cw.warmup;
+  w.done[w.at]=true;w.pain=(w.pain||[]).filter(k=>k!==w.at);cwWarmupView('');
+}
+/** „Coś boli”: ćwiczenie zostaje niezrobione, trener dostaje wiadomość (kolejka telefonu, także bez sieci). Trening NIE jest blokowany (Piotr 27.12). */
+async function cwWarmupPain(){
+  const cw=window._cw;if(!cw||!cw.warmup)return;const w=cw.warmup,i=w.at,it=w.items[i];if(!it)return;
+  w.pain=w.pain||[];w.done[i]=false;const again=w.pain.includes(i);if(!again)w.pain.push(i);
+  cwWarmupView('');
+  if(again)return;
+  const id='msg_wupain_'+String(cw.sessionId||'s'+Date.now()).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,120)+'_'+i;
+  const text='Ból w rozgrzewce'+(cw.dayName?' ('+cw.dayName+')':'')+': '+it.name+'. Pomijam to ćwiczenie.';
+  let res='pending';
+  try{res=typeof csOutboxQueue==='function'?await csOutboxQueue(id,text,cw.sessionId):'error';}catch(e){res='pending';}
+  if(typeof notify==='function')notify(res==='sent'?'Trener dostał wiadomość':res==='error'?'Nie udało się zapisać. Napisz do trenera w czacie':'Zapisane. Wyślemy, gdy wróci internet');
+}
+const csWuName=name=>typeof swLabel==='function'?swLabel(name):String(name||'');
+const csWuHow=name=>{
+  const steps=typeof swHowFor==='function'?swHowFor(name):[];const tip=steps.length?'':csTechHowTip({name});
+  const m=typeof resolveCoachMedia==='function'?resolveCoachMedia({name}):null;
+  // Bez obcych zdjęć z bazy (Piotr 27.12): tylko film albo grafika trenera; inaczej same kroki.
+  const url=[m&&m.gif,m&&m.isFile&&m.video,m&&m.img].find(u=>u&&!/free-exercise-db|^(\.\/)?assets\/ex\/|i\.ytimg\.com/.test(String(u)))||'';
+  return {steps:steps.length?steps:tip?[tip]:[],url};
+};
+function csWarmupTop(label,back){
+  return `<div class="cs-ex-top"><button type="button" class="cs-back-btn" onclick="${back?"cwWarmupView('')":'cwClose()'}">${csIcon('back',20)}<span>${back?'Wróć':'Wyjdź'}</span></button><span class="cs-ex-pos">${label}</span><span class="cs-ex-clock" aria-hidden="true"></span></div>`;
+}
+function csWarmupHowHTML(w){
+  const it=w.items[w.at],h=csWuHow(it.name);
+  const media=h.url&&typeof exTechniqueMediaHtml==='function'?exTechniqueMediaHtml({gif:h.url,name:csWuName(it.name)},{caption:false}):'';
+  return `<div class="cs-ex cs-wu">${csWarmupTop((w.at+1)+' z '+w.items.length,true)}
+    <div class="cs-ex-scroll"><div class="cs-ex-body">
+      ${media?`<div class="cs-wu-media">${media}</div>`:''}
+      <div class="cs-wu-howhead"><h2 class="cs-ex-name">${csEsc(csWuName(it.name))}</h2>${it.dose?`<b>${csEsc(it.dose)}</b>`:''}</div>
+      ${h.steps.length?`<ol class="cs-wu-steps">${h.steps.map(s=>`<li>${csEsc(s)}</li>`).join('')}</ol>`:''}
+    </div></div>
+    <div class="cs-ex-foot"><button type="button" class="cs-btn cs-btn-primary" data-cs-wu-howdone onclick="cwWarmupHowDone()">Zrobione</button>
+      <button type="button" class="cs-link cs-wu-skip" onclick="cwWarmupView('pain',${w.at})">Coś boli</button></div></div>`;
+}
+function csWarmupPainHTML(w){
+  const at=w.items[w.at]?w.at:0;w.at=at;
+  return `<div class="cs-ex cs-wu">${csWarmupTop('Coś boli',true)}
+    <div class="cs-ex-scroll"><div class="cs-ex-body">
+      <h2 class="cs-ex-name">Przerwij to ćwiczenie</h2>
+      <p class="cs-wu-hint">Zaznacz, przy czym boli. Trener to zobaczy.</p>
+      <div class="cs-wu-list" role="radiogroup" aria-label="Przy czym boli">${w.items.map((x,i)=>`<button type="button" role="radio" aria-checked="${i===at}" class="cs-wu-row is-pick${i===at?' is-on':''}" data-cs-wu-pain="${i}" onclick="cwWarmupView('pain',${i})"><span class="cs-wu-name">${csEsc(csWuName(x.name))}</span></button>`).join('')}</div>
+      <p class="cs-wu-hint">Ból jest ostry albo narasta? Nie zaczynaj treningu i skontaktuj się z lekarzem lub fizjoterapeutą.</p>
+    </div></div>
+    <div class="cs-ex-foot"><button type="button" class="cs-btn cs-btn-primary" data-cs-wu-painsend onclick="cwWarmupPain()">Pomiń je i powiadom trenera</button></div></div>`;
+}
 function csWarmupHTML(cw){
   const w=cw.warmup||{items:[],done:[]};
+  if(w.view==='how'&&w.items[w.at])return csWarmupHowHTML(w);
+  if(w.view==='pain'&&w.items.length)return csWarmupPainHTML(w);
   const n=w.done.filter(Boolean).length;
-  const rows=w.items.map((it,i)=>`<button type="button" role="checkbox" aria-checked="${w.done[i]?'true':'false'}" class="cs-wu-row${w.done[i]?' is-done':''}" data-cs-wu="${i}" onclick="cwWarmupToggle(${i})"><span class="cs-wu-box" aria-hidden="true">${csIcon('check',18)}</span><span class="cs-wu-name">${csEsc(it.name)}</span>${it.dose?`<span class="cs-wu-dose">${csEsc(it.dose)}</span>`:''}</button>`).join('');
+  const rows=w.items.map((it,i)=>{const h=csWuHow(it.name),pain=(w.pain||[]).includes(i);return `<div class="cs-wu-item"><button type="button" role="checkbox" aria-checked="${w.done[i]?'true':'false'}" class="cs-wu-row${w.done[i]?' is-done':''}" data-cs-wu="${i}" onclick="cwWarmupToggle(${i})"><span class="cs-wu-box" aria-hidden="true">${csIcon('check',18)}</span><span class="cs-wu-name">${csEsc(csWuName(it.name))}</span>${pain?'<span class="cs-wu-dose is-pain">Zgłoszono ból</span>':it.dose?`<span class="cs-wu-dose">${csEsc(it.dose)}</span>`:''}</button>${h.steps.length||h.url?`<button type="button" class="cs-wu-how" data-cs-wu-how="${i}" aria-label="Jak zrobić: ${csEsc(csWuName(it.name))}" onclick="cwWarmupView('how',${i})">Jak?</button>`:''}</div>`;}).join('');
   return `<div class="cs-ex cs-wu">
     <div class="cs-ex-top">
       <button type="button" class="cs-back-btn" onclick="cwClose()">${csIcon('back',20)}<span>Wyjdź</span></button>
@@ -2231,17 +2292,18 @@ function csWarmupHTML(cw){
       <div class="cs-eyebrow">OD TWOJEGO TRENERA</div>
       <h2 class="cs-ex-name">Najpierw rozgrzewka</h2>
       ${w.note?`<p class="cs-key-note" role="note"><b>Trener:</b> ${csEsc(w.note)}</p>`:''}
-      <p class="cs-wu-hint">Zaznacz ćwiczenia, które zrobiłeś. Jeśli coś boli, pomiń je i napisz do trenera.</p>
+      <p class="cs-wu-hint">Zaznacz, co już zrobione.${w.minutes?' Zajmie to ok. '+Number(w.minutes)+' min.':''}</p>
       <div class="cs-wu-list" role="group" aria-label="Ćwiczenia rozgrzewki">${rows}</div>
       <p class="cs-wu-count" data-cs-wu-count aria-live="polite">Zrobione: ${n} z ${w.items.length}</p>
     </div></div>
     <div class="cs-ex-foot">
-      <button type="button" class="cs-link cs-wu-skip" onclick="cwWarmupFinish(true)">Pomiń rozgrzewkę</button>
+      <button type="button" class="cs-link cs-wu-skip" onclick="cwWarmupView('pain',Math.max(0,window._cw.warmup.done.indexOf(false)))">Coś boli</button>
       <button type="button" class="cs-btn cs-btn-primary" data-cs-primary="warmup" onclick="cwWarmupFinish(false)">Zacznij trening</button>
+      <button type="button" class="cs-link cs-wu-skip" onclick="cwWarmupFinish(true)">Pomiń rozgrzewkę</button>
     </div>
   </div>`;
 }
-window.csClientWarmup=csClientWarmup;window.cwStartFlow=cwStartFlow;window.cwWarmupToggle=cwWarmupToggle;window.cwWarmupFinish=cwWarmupFinish;window.csWarmupHTML=csWarmupHTML;
+window.csClientWarmup=csClientWarmup;window.cwStartFlow=cwStartFlow;window.cwWarmupToggle=cwWarmupToggle;window.cwWarmupFinish=cwWarmupFinish;window.csWarmupHTML=csWarmupHTML;window.cwWarmupView=cwWarmupView;window.cwWarmupHowDone=cwWarmupHowDone;window.cwWarmupPain=cwWarmupPain;
 
 /* ---------- Podsumowanie po treningu ---------- */
 function csFinishStats(cw){
@@ -2252,7 +2314,7 @@ function csFinishStats(cw){
 function csWarmupSummary(log){
   if(!log||!Array.isArray(log.items)||!log.items.length)return '';
   const n=(log.done||[]).filter(Boolean).length;
-  return log.skipped?'pominięta':n===log.items.length?'zrobiona':('zrobione '+n+' z '+log.items.length);
+  return (log.skipped?'pominięta':n===log.items.length?'zrobiona':('zrobione '+n+' z '+log.items.length))+(Array.isArray(log.pain)&&log.pain.length?' · ból: '+log.pain.join(', '):'');
 }
 function cwSetFeel(v){
   const cw=window._cw;if(!cw)return;
