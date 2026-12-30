@@ -3437,7 +3437,8 @@ function exCardPhotoWordIndex(){
   return index;
 }
 function exCardFallbackDatabasePhoto(e){
-  const progressPhoto=typeof window.progressPhotoFor==='function'?window.progressPhotoFor(e):null;
+  const progressPhoto=typeof window.progressLibraryPhotoFor==='function'?window.progressLibraryPhotoFor(e):
+    typeof window.progressPhotoFor==='function'?window.progressPhotoFor(e):null;
   if(progressPhoto)return progressPhoto.thumb;
   const direct=typeof exPhotoMapLookup==='function'?String(exPhotoMapLookup(e&&e.name)||'').trim():'';
   if(direct)return direct;
@@ -3766,7 +3767,8 @@ function exdPreviewMediaHtml(e){
   const assignedIsVideo=/\.(mp4|webm)(\?|#|$)/i.test(assigned);
   const esc=typeof escHtml==='function'?escHtml:(s=>String(s||''));
   let h='';
-  const progressPhoto=typeof window.progressPhotoFor==='function'?window.progressPhotoFor(e):null;
+  const progressPhoto=typeof window.progressLibraryPhotoFor==='function'?window.progressLibraryPhotoFor(e):
+    typeof window.progressPhotoFor==='function'?window.progressPhotoFor(e):null;
   if(progressPhoto)h+=`<figure class="ex-detail-thumb" data-progress-photo-detail><img src="${esc(progressPhoto.pair)}" alt="${esc(e.name)}" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${esc(window.progressPhotoLabel(progressPhoto))}</figcaption></figure>`;
   if(assignedIsVideo){
     h+=`<div class="exd-preview-media"><video id="exd-mp4-player" class="cw-technique-gif-img" src="${esc(assigned)}" autoplay loop muted playsinline controls preload="auto"></video></div>`;
