@@ -327,7 +327,7 @@ function ok(name, cond, extra) {
 
   const trxRow = await libCard('Wiosłowanie TRX');
   await page.screenshot({ path: path.join(shotDir, 'lib_trx_row_card.png') });
-  ok('trx row card has photo', trxRow.found && /Inverted_Row_with_Straps/.test(trxRow.img) && !trxRow.placeholder && trxRow.w > 0, JSON.stringify(trxRow));
+  ok('trx row card has photo', trxRow.found && /progress-photos-20261228\/trx-row-thumb\.webp/.test(trxRow.img) && !trxRow.placeholder && trxRow.w > 0, JSON.stringify(trxRow));
 
   const superman = await libCard('Superman');
   await page.screenshot({ path: path.join(shotDir, 'lib_superman_card.png') });
@@ -339,7 +339,7 @@ function ok(name, cond, extra) {
 
   const yates = await libCard('Wiosłowanie Yatesa');
   await page.screenshot({ path: path.join(shotDir, 'lib_yates_row_card.png') });
-  ok('yates row card has photo', yates.found && /Reverse_Grip_Bent-Over/.test(yates.img) && !yates.placeholder && yates.w > 0, JSON.stringify(yates));
+  ok('yates row card has photo', yates.found && /progress-photos-20261228\/yates-row-thumb\.webp/.test(yates.img) && !yates.placeholder && yates.w > 0, JSON.stringify(yates));
 
   const airbike = await libCard('Airbike');
   await page.screenshot({ path: path.join(shotDir, 'lib_airbike_card.png') });
