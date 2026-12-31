@@ -513,6 +513,7 @@ jobs:
         run: |
           node .github/scripts/test_lib_ex_photos.js
           node .github/scripts/test_progress_technique_play.js
+          node .github/scripts/test_progress_library_thumbnails.js
       - name: 1n31b. Testy polskich nazw ćwiczeń w bibliotece
         run: node .github/scripts/test_ex_names_pl.js
       - name: 1n31b2. Testy ćwiczeń z atlasu TFS
