@@ -55,12 +55,12 @@
     const warn=n=>conf[String(n).toLowerCase()]?`<span class="wu-flag" title="Nazwa pasuje do obszaru z ograniczeń klienta — sprawdź sam, czy to ćwiczenie jest dla niego odpowiednie.">⚠ sprawdź: ${esc(conf[String(n).toLowerCase()])}</span>`:'';
     if(!st){
       return `<section class="wu-card" id="wu-card" aria-labelledby="wu-title">
-        <div class="wu-head"><h3 id="wu-title" class="cp-section-title" style="margin:0;">ROZGRZEWKA PRZED TRENINGIEM</h3>
+        <div class="wu-head"><h3 id="wu-title" class="cp-section-title" style="margin:0;">ROZGRZEWKA OGÓLNA</h3>
           <button type="button" class="btn btn-ghost btn-sm" data-act="wu-edit" data-cid="${esc(c.id)}">${items.length?'Zmień':'Ustaw rozgrzewkę'}</button></div>
         ${items.length?`<ol class="wu-list">${items.map(i=>`<li><b>${esc(i.name)}</b>${i.dose?` <span class="wu-dose">${esc(i.dose)}</span>`:''} ${warn(i.name)}</li>`).join('')}</ol>
           ${c.warmup&&c.warmup.note?`<p class="wu-note">Notatka dla klienta: ${esc(c.warmup.note)}</p>`:''}
-          <p class="wu-sub">Klient zobaczy tę listę przed każdym treningiem i zaznaczy, co zrobił.</p>`
-        :`<p class="wu-sub">Brak przypisanej rozgrzewki. Klient zaczyna od razu od pierwszego ćwiczenia.</p>`}
+          <p class="wu-sub">Klient zobaczy tę listę przed treningami bez osobnej rozgrzewki do dnia i zaznaczy, co zrobił.</p>`
+        :`<p class="wu-sub">Brak ogólnej rozgrzewki. W dniach bez zatwierdzonej rozgrzewki klient zaczyna od pierwszego ćwiczenia.</p>`}
       </section>`;
     }
     const res=wuSearch(st.q);
@@ -108,7 +108,9 @@
     const st=window._wuEdit;const c=cur();if(!st||!c||st.saving)return;
     const items=st.items.map(i=>({name:i.name,dose:String(i.dose||'').trim().slice(0,40)})).slice(0,WU_MAX);
     const prev=c.warmup;
-    c.warmup=items.length?{items,note:String(st.note||'').trim().slice(0,300),updatedAt:new Date().toISOString()}:null;
+    // Zatwierdzone rozgrzewki do dni planu (smart-warmup.js) zostają przy zmianie rozgrzewki ogólnej.
+    const days=prev&&Array.isArray(prev.days)?prev.days:[];
+    c.warmup=items.length||days.length?{items,note:String(st.note||'').trim().slice(0,300),updatedAt:new Date().toISOString(),...(days.length?{days}:{})}:null;
     st.saving=true;st.error='';wuRender(c);
     let ok=false;
     try{ok=typeof persistById==='function'?!!(await persistById('clients',c)):false;}catch(e){ok=false;}

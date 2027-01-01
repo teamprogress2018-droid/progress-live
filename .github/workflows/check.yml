@@ -1037,6 +1037,9 @@ jobs:
       - name: Plan klienta — kolejność dni po treningu i „Zrobione” bez internetu
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_plan_week_order_ui.js
+      - name: Smart Warm-up — propozycja, zatwierdzanie i widok klienta
+        if: ${{ !cancelled() }}
+        run: node .github/scripts/test_smart_warmup_ui.js
       - name: Progress Equipment RED — fallback obrazu na rzeczywistym ekranie serii (UI)
         if: ${{ !cancelled() }}
         run: node .github/scripts/test_equipment_red_ui.js

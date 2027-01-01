@@ -81,5 +81,5 @@ ok('zapis treningu: planSnapshot.variant', /\.\.\.\(cw\.variant\?\{variant:cw\.v
 ok('wiadomość „Zrobiłem trening”: „Wariant: …”', /'Wariant: '\+xpSummary\(cw\.variant\)/.test(js));
 ok('okno treningu trenera: wariant', /data-recorded-variant/.test(tr));
 ok('karta trenera pod rozgrzewką (renderCPPlan)', /window\.renderCPPlan=wrapped/.test(src)&&/insertAdjacentHTML\('afterend',xpCardHTML\(c\)\)/.test(src));
-ok('skrypt po warmup.js', /<script src="warmup\.js\?v=1"><\/script>\s*<script src="express\.js\?v=\d+"><\/script>/.test(html));
+ok('skrypt po warmup.js', /<script src="warmup\.js\?v=\d+"><\/script>\s*<script src="smart-warmup\.js\?v=\d+"><\/script>\s*<script src="express\.js\?v=\d+"><\/script>/.test(html));
 if(fails){console.log(fails+' failed');process.exit(1);}console.log('Progress Express (logika): OK');
